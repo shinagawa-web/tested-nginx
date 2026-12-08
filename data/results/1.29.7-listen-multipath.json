@@ -5,7 +5,7 @@
       "test": {
         "result": "emerg",
         "exit": 1,
-        "output": "2026/12/08 06:23:57 [emerg] 1#1: invalid parameter \"multipath\" in /etc/nginx/nginx.conf:4\nnginx: [emerg] invalid parameter \"multipath\" in /etc/nginx/nginx.conf:4\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+        "output": "2026/12/08 07:08:58 [emerg] 1#1: invalid parameter \"multipath\" in /etc/nginx/nginx.conf:4\nnginx: [emerg] invalid parameter \"multipath\" in /etc/nginx/nginx.conf:4\nnginx: configuration file /etc/nginx/nginx.conf test failed"
       }
     }
   },
@@ -15,7 +15,7 @@
       "test": {
         "result": "emerg",
         "exit": 1,
-        "output": "2026/12/08 06:23:56 [emerg] 1#1: invalid parameter \"multipath\" in /etc/nginx/nginx.conf:4\nnginx: [emerg] invalid parameter \"multipath\" in /etc/nginx/nginx.conf:4\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+        "output": "2026/12/08 07:09:04 [emerg] 1#1: invalid parameter \"multipath\" in /etc/nginx/nginx.conf:4\nnginx: [emerg] invalid parameter \"multipath\" in /etc/nginx/nginx.conf:4\nnginx: configuration file /etc/nginx/nginx.conf test failed"
       }
     }
   },
@@ -25,7 +25,7 @@
       "test": {
         "result": "emerg",
         "exit": 1,
-        "output": "2026/12/08 06:23:59 [emerg] 1#1: invalid parameter \"multipath\" in /etc/nginx/nginx.conf:4\nnginx: [emerg] invalid parameter \"multipath\" in /etc/nginx/nginx.conf:4\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+        "output": "2026/12/08 07:09:08 [emerg] 1#1: invalid parameter \"multipath\" in /etc/nginx/nginx.conf:4\nnginx: [emerg] invalid parameter \"multipath\" in /etc/nginx/nginx.conf:4\nnginx: configuration file /etc/nginx/nginx.conf test failed"
       }
     }
   },
@@ -35,7 +35,7 @@
       "test": {
         "result": "emerg",
         "exit": 1,
-        "output": "2026/12/08 06:24:04 [emerg] 1#1: invalid parameter \"multipath\" in /etc/nginx/nginx.conf:4\nnginx: [emerg] invalid parameter \"multipath\" in /etc/nginx/nginx.conf:4\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+        "output": "2026/12/08 07:09:03 [emerg] 1#1: invalid parameter \"multipath\" in /etc/nginx/nginx.conf:4\nnginx: [emerg] invalid parameter \"multipath\" in /etc/nginx/nginx.conf:4\nnginx: configuration file /etc/nginx/nginx.conf test failed"
       }
     }
   },
@@ -45,7 +45,7 @@
       "test": {
         "result": "emerg",
         "exit": 1,
-        "output": "2026/12/08 06:23:55 [emerg] 1#1: invalid parameter \"multipath\" in /etc/nginx/nginx.conf:4\nnginx: [emerg] invalid parameter \"multipath\" in /etc/nginx/nginx.conf:4\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+        "output": "2026/12/08 07:08:58 [emerg] 1#1: invalid parameter \"multipath\" in /etc/nginx/nginx.conf:4\nnginx: [emerg] invalid parameter \"multipath\" in /etc/nginx/nginx.conf:4\nnginx: configuration file /etc/nginx/nginx.conf test failed"
       }
     }
   },
@@ -55,7 +55,7 @@
       "test": {
         "result": "emerg",
         "exit": 1,
-        "output": "2026/12/08 06:23:55 [emerg] 1#1: invalid parameter \"multipath\" in /etc/nginx/nginx.conf:4\nnginx: [emerg] invalid parameter \"multipath\" in /etc/nginx/nginx.conf:4\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+        "output": "2026/12/08 07:09:01 [emerg] 1#1: invalid parameter \"multipath\" in /etc/nginx/nginx.conf:4\nnginx: [emerg] invalid parameter \"multipath\" in /etc/nginx/nginx.conf:4\nnginx: configuration file /etc/nginx/nginx.conf test failed"
       }
     }
   },
@@ -65,7 +65,7 @@
       "test": {
         "result": "emerg",
         "exit": 1,
-        "output": "2026/12/08 06:23:58 [emerg] 1#1: invalid parameter \"multipath\" in /etc/nginx/nginx.conf:4\nnginx: [emerg] invalid parameter \"multipath\" in /etc/nginx/nginx.conf:4\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+        "output": "2026/12/08 07:08:59 [emerg] 1#1: invalid parameter \"multipath\" in /etc/nginx/nginx.conf:4\nnginx: [emerg] invalid parameter \"multipath\" in /etc/nginx/nginx.conf:4\nnginx: configuration file /etc/nginx/nginx.conf test failed"
       }
     }
   },
@@ -75,7 +75,7 @@
       "test": {
         "result": "emerg",
         "exit": 1,
-        "output": "2026/12/08 06:23:58 [emerg] 1#1: invalid parameter \"multipath\" in /etc/nginx/nginx.conf:4\nnginx: [emerg] invalid parameter \"multipath\" in /etc/nginx/nginx.conf:4\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+        "output": "2026/12/08 07:09:20 [emerg] 1#1: invalid parameter \"multipath\" in /etc/nginx/nginx.conf:4\nnginx: [emerg] invalid parameter \"multipath\" in /etc/nginx/nginx.conf:4\nnginx: configuration file /etc/nginx/nginx.conf test failed"
       }
     }
   },
@@ -85,7 +85,7 @@
       "test": {
         "result": "emerg",
         "exit": 1,
-        "output": "2026/12/08 06:24:02 [emerg] 1#1: invalid parameter \"multipath\" in /etc/nginx/nginx.conf:4\nnginx: [emerg] invalid parameter \"multipath\" in /etc/nginx/nginx.conf:4\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+        "output": "2026/12/08 07:09:02 [emerg] 1#1: invalid parameter \"multipath\" in /etc/nginx/nginx.conf:4\nnginx: [emerg] invalid parameter \"multipath\" in /etc/nginx/nginx.conf:4\nnginx: configuration file /etc/nginx/nginx.conf test failed"
       }
     }
   },
@@ -95,7 +95,7 @@
       "test": {
         "result": "emerg",
         "exit": 1,
-        "output": "2026/12/08 06:23:58 [emerg] 1#1: invalid parameter \"multipath\" in /etc/nginx/nginx.conf:4\nnginx: [emerg] invalid parameter \"multipath\" in /etc/nginx/nginx.conf:4\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+        "output": "2026/12/08 07:09:01 [emerg] 1#1: invalid parameter \"multipath\" in /etc/nginx/nginx.conf:4\nnginx: [emerg] invalid parameter \"multipath\" in /etc/nginx/nginx.conf:4\nnginx: configuration file /etc/nginx/nginx.conf test failed"
       }
     }
   },
@@ -105,7 +105,7 @@
       "test": {
         "result": "emerg",
         "exit": 1,
-        "output": "2026/12/08 06:24:01 [emerg] 1#1: invalid parameter \"multipath\" in /etc/nginx/nginx.conf:4\nnginx: [emerg] invalid parameter \"multipath\" in /etc/nginx/nginx.conf:4\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+        "output": "2026/12/08 07:09:09 [emerg] 1#1: invalid parameter \"multipath\" in /etc/nginx/nginx.conf:4\nnginx: [emerg] invalid parameter \"multipath\" in /etc/nginx/nginx.conf:4\nnginx: configuration file /etc/nginx/nginx.conf test failed"
       }
     }
   },
