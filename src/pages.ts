@@ -40,7 +40,7 @@ export const upgradeHandler = (L: Lang) => (c: Context) => {
   const [a, b] = (c.req.param('pair') ?? '').split('-to-')
   if (!V.includes(a) || !V.includes(b) || V.indexOf(a) >= V.indexOf(b)) return c.notFound()
   const r = makeRender(L)
-  return c.render(raw(r.upgradePage(changes, a, b)), {
+  return c.render(raw(r.upgradePage(changes, a, b, url(other(L), 'upgrade/'))), {
     lang: L,
     title: `${r.t.uh1(a, b)} | tested-nginx`,
     other: upgradeUrl(other(L), a, b),
