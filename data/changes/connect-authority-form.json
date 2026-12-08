@@ -10,7 +10,7 @@
     "type": "any"
   },
   "request": {
-    "type": "connect"
+    "type": "connectAuthority"
   },
   "summary": {
     "en": "Clients that send a `CONNECT` request with a host and port, such as `CONNECT localhost:8080`, now get 405 Not Allowed instead of 400 Bad Request. The request is refused with an error page on every version; only the status code changes.",

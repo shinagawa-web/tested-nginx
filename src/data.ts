@@ -21,12 +21,12 @@ export type RequestCondition =
   | { type: 'dupHeader' }
   | { type: 'ctlUri' }
   | { type: 'putSpace' }
-  | { type: 'connect' }
+  | { type: 'connectAuthority' }
 export type BackendCondition = { type: 'twoLengths' } | { type: 'dupHeader' } | { type: 'accelExpires' }
 export type Fix =
   | { none: true }
   | { diff: string; checked: { from: string; to: string }; result: Result }
-export type Side = { result: Result; output: string; shown: string; from: string; to: string }
+export type Side = { result: Result; output: string; shown: string; from: string; to: string; shownAt?: string }
 export type Exchange = {
   config: string
   request?: string
@@ -224,8 +224,13 @@ const build = (c: ChangeFile): Change => {
     fail(c.id, `the result changes in ${runs[cut].v} (${runs[cut].tag}), but since is ${c.since} (minor ${minor(c.since)})`)
   const b = runs[cut - 1]
   const a = runs[cut]
-  const before: Side = { result: b.result, output: outputOf(kind, b.r), shown: shownOf(kind, b.r, b.result), from: V[0], to: b.v }
-  const after: Side = { result: a.result, output: outputOf(kind, a.r), shown: shownOf(kind, a.r, a.result), from: a.v, to: V[V.length - 1] }
+  const side = (x: (typeof runs)[number], range: typeof runs, from: string, to: string): Side => {
+    const shown = shownOf(kind, x.r, x.result)
+    const varies = range.some((y) => shownOf(kind, y.r, y.result) !== shown)
+    return { result: x.result, output: outputOf(kind, x.r), shown, from, to, ...(varies ? { shownAt: x.v } : {}) }
+  }
+  const before = side(b, runs.slice(0, cut), V[0], b.v)
+  const after = side(a, runs.slice(cut), a.v, V[V.length - 1])
   if (c.summary && kindOf({ test: c.test, before, after }) === 'added')
     throw new Error(`data/changes/${c.id}.json: an added change must not have a summary (it only restates the title)`)
   let fix: Fix | undefined
