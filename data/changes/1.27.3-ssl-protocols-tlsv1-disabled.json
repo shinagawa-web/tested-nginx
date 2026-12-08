@@ -1,7 +1,7 @@
 {
   "id": "1.27.3-ssl-protocols-tlsv1-disabled",
   "since": "1.27.3",
-  "verified": false,
+  "verified": true,
   "test": {
     "kind": "tls",
     "file": "tests/1.27.3-ssl-protocols-tlsv1-disabled.toml"
