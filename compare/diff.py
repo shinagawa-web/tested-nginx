@@ -7,7 +7,7 @@ SUITES = ("upstream", "twinx")
 
 
 def suite_of(name):
-    return "twinx" if name.startswith("twinx/") else "upstream"
+    return "twinx" if name.startswith("twinx_") else "upstream"
 
 
 def file_state(data, name):

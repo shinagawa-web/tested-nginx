@@ -96,11 +96,11 @@ jobs:
         run: |
           mkdir nginx-tests
           curl -fsSL "https://github.com/nginx/nginx-tests/archive/$TESTS_COMMIT.tar.gz" | tar xz --strip-components=1 -C nginx-tests
-          mkdir twinx nginx-tests/twinx
+          mkdir twinx
           curl -fsSL "https://github.com/shinagawa-web/twinx/archive/$TWINX_COMMIT.tar.gz" | tar xz --strip-components=1 -C twinx
-          cp twinx/harness/nginx-tests/extra/*.t nginx-tests/twinx/
-          ls nginx-tests/*.t | wc -l
-          ls nginx-tests/twinx/*.t | wc -l
+          cp twinx/harness/nginx-tests/extra/twinx_*.t nginx-tests/
+          ls nginx-tests/*.t | grep -vc /twinx_
+          ls nginx-tests/twinx_*.t | wc -l
       - name: Run nginx-tests
         env:
           TEST_NGINX_BINARY: /home/runner/nginx/sbin/nginx
@@ -114,7 +114,7 @@ jobs:
             "${{ matrix.version }}" "$TESTS_COMMIT" "$TWINX_COMMIT" "$(. /etc/os-release; echo "$PRETTY_NAME")" "$(openssl version)" > out/meta.json
           cp unavailable.txt out/ 2>/dev/null || true
           cd nginx-tests
-          prove -v -j4 --exec "$GITHUB_WORKSPACE/compare/run-one.sh" ./*.t twinx/*.t > ../out/prove.log 2>&1 || true
+          prove -v -j4 --exec "$GITHUB_WORKSPACE/compare/run-one.sh" ./*.t > ../out/prove.log 2>&1 || true
           tail -n 30 ../out/prove.log
       - name: Parse TAP
         run: python3 compare/parse.py out/tap out/meta.json > "out/results-${{ matrix.version }}.json"
