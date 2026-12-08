@@ -1,4 +1,4 @@
-import { type Change, type Condition, type Lang, type Result, type RespResult, V, kindOf } from './data'
+import { type Change, type Condition, type Lang, type ObservedResult, type Result, type RespResult, V, kindOf } from './data'
 import { en, type Strings } from './i18n/en'
 import { ja } from './i18n/ja'
 
@@ -117,7 +117,9 @@ export const makeRender = (L: Lang) => {
     return r.type === 'tls' ? t.rq.tls(r.protocol) : r.type === 'header' ? t.rq.header(r.name) : t.rq[r.type]
   }
   const beText = (c: Change) => (c.backend ? t.be[c.backend.type] : '')
+  const observed = (r: Result): r is ObservedResult => typeof r === 'object' && 'observed' in r
   const resPart = (c: Change, r: Result, o: Result) => {
+    if (observed(r)) return t.obs(r.observed, r.present)
     if (c.test.kind === 'start') return t.start[r as string]
     if (c.test.kind === 'tls') return t.tls[r as string]
     const a = r as RespResult
@@ -131,7 +133,7 @@ export const makeRender = (L: Lang) => {
   }
   const resText = (c: Change, r: Result) => resPart(c, r, r === c.before.result ? c.after.result : c.before.result)
   const resFull = (c: Change, r: Result) => {
-    if (c.test.kind !== 'resp') return resText(c, r)
+    if (c.test.kind !== 'resp' || observed(r)) return resText(c, r)
     const a = r as RespResult
     return [t.status(a.status), a.header ? t.header(a.header) : '', a.body != null ? t.body(vis(a.body)) : '']
       .filter(Boolean)
@@ -141,9 +143,15 @@ export const makeRender = (L: Lang) => {
     const a = c.condition.type === 'any' && (c.request || c.backend) ? '' : condText(c)
     return [a, rqText(c), beText(c)].filter(Boolean).join(t.join)
   }
-  const title = (c: Change) => `${condAll(c)}${t.col}${resText(c, c.before.result)} → ${resText(c, c.after.result)}`
+  const outcome = (c: Change) => {
+    const b = c.before.result
+    const a = c.after.result
+    if (observed(b) && observed(a)) return t.obs(b.observed, b.present, a.present)
+    return `${resText(c, b)} → ${resText(c, a)}`
+  }
+  const title = (c: Change) => `${condAll(c)}${t.col}${outcome(c)}`
   const kindTag = (c: Change) => `<span class="k k-${kindOf(c)}">${esc(t.kinds[kindOf(c)])}</span>`
-  const rg = (a: string, b: string) => t.range(a, b)
+  const rg = (a: string, b: string) => (a === b ? a : t.range(a, b))
 
   const messages = (c: Change) => {
     const out: { level: string; text: string; side: 'before' | 'after' }[] = []
@@ -186,8 +194,8 @@ export const makeRender = (L: Lang) => {
       c.test.kind === 'start'
         ? ''
         : part(
-            c.test.kind === 'tls' ? t.exres : x.repeat ? t.exrespn(x.repeat) : t.exresp,
-            `<div class="sides">${side(t.oldr(c.before.from, c.before.to), c.before, 'side')}${side(t.newr(c.after.from, c.after.to), c.after, 'side after')}</div>`,
+            x.observe ? t.exberq : c.test.kind === 'tls' ? t.exres : x.repeat ? t.exrespn(x.repeat) : t.exresp,
+            `<div class="sides">${side(t.oldr(rg(c.before.from, c.before.to)), c.before, 'side')}${side(t.newr(rg(c.after.from, c.after.to)), c.after, 'side after')}</div>`,
           )
     return `<section class="ex">${part(t.excfg, `<pre>${esc(x.config)}</pre>`)}${sent}${be}${got}</section>`
   }
@@ -216,7 +224,7 @@ export const makeRender = (L: Lang) => {
         : esc(c.fix && 'none' in c.fix ? t.fixn : t.fixq)
 
   const upgradeRow = (c: Change) =>
-    `<tr><td class="v"><a href="${changeUrl(L, c.id)}">${esc(c.since)}</a></td><td>${kindTag(c)}</td><td>${fmt(condAll(c))}</td><td>${fmt(resText(c, c.before.result))} → ${fmt(resText(c, c.after.result))}</td><td>${fixCell(c)}</td></tr>`
+    `<tr><td class="v"><a href="${changeUrl(L, c.id)}">${esc(c.since)}</a></td><td>${kindTag(c)}</td><td>${fmt(condAll(c))}</td><td>${fmt(outcome(c))}</td><td>${fixCell(c)}</td></tr>`
 
   const upgradeHead = `<div class="scroll"><table><thead><tr><th>${esc(t.ver)}</th><th>${esc(t.kindh)}</th><th>${esc(t.condh)}</th><th>${esc(t.ba)}</th><th>${esc(t.fixc)}</th></tr></thead><tbody>`
   const upgradeTail = '</tbody></table></div>'

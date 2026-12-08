@@ -4,7 +4,8 @@ import versions from '../data/versions.json'
 export type Lang = 'en' | 'ja'
 export type Kind = 'start' | 'tls' | 'resp'
 export type RespResult = { status: number; reason?: string; body?: string; header?: string[] }
-export type Result = string | RespResult
+export type ObservedResult = { observed: string; present: boolean }
+export type Result = string | RespResult | ObservedResult
 export type Condition =
   | { type: 'param'; directive: string; parameter: string }
   | { type: 'var'; prefix: string }
@@ -25,7 +26,14 @@ export type Fix =
   | { none: true }
   | { diff: string; checked: { from: string; to: string }; result: Result }
 export type Side = { result: Result; output: string; shown: string; from: string; to: string }
-export type Exchange = { config: string; request?: string; backend?: string; client?: string; repeat?: number }
+export type Exchange = {
+  config: string
+  request?: string
+  backend?: string
+  client?: string
+  repeat?: number
+  observe?: 'backend-request'
+}
 type ChangeFile = {
   id: string
   since: string
@@ -51,6 +59,7 @@ type CaseRun = {
   body?: string
   raw?: string
   status_line?: string
+  backend_request?: string
 }
 type TestFile = {
   kind: Kind
@@ -58,6 +67,8 @@ type TestFile = {
   request?: string
   backend?: string
   header?: string
+  observe?: 'backend-request'
+  observe_header?: string
   repeat?: number
   protocol?: string
   cases: Record<string, { config: string; request?: string; backend?: string; repeat?: number; protocol?: string }>
@@ -79,7 +90,13 @@ const headerLines = (r: CaseRun, name: string) =>
     .slice(1)
     .filter((l) => l.toLowerCase().startsWith(`${name.toLowerCase()}:`))
 
-const resultOf = (kind: Kind, r: CaseRun, header?: string): Result => {
+const observedOf = (r: CaseRun, name: string): ObservedResult => {
+  if (r.backend_request == null) throw new Error(`no backend request recorded`)
+  return { observed: name, present: headerLines({ raw: r.backend_request }, name).length > 0 }
+}
+
+const resultOf = (kind: Kind, r: CaseRun, header?: string, observe?: string): Result => {
+  if (observe) return observedOf(r, observe)
   if (kind !== 'resp') return r.result as string
   if (r.status == null) return r.result as string
   const line = r.status_line ?? (r.raw ?? '').split('\r\n')[0]
@@ -104,6 +121,7 @@ const outputOf = (kind: Kind, r: CaseRun) =>
   kind === 'resp' && r.raw != null ? r.raw.replace(/\r\n/g, '\n') : kind === 'tls' ? tlsOutput(r) : (r.output ?? '')
 
 const shownOf = (kind: Kind, r: CaseRun, result: Result) => {
+  if (typeof result === 'object' && 'observed' in result) return (r.backend_request ?? '').replace(/\r\n/g, '\n')
   if (kind === 'tls') return tlsOutput(r)
   if (kind !== 'resp') return ''
   const line = r.status_line ?? (r.raw ?? '').split('\r\n')[0]
@@ -144,6 +162,10 @@ const exchangeOf = (file: string, t: TestFile): Exchange => {
     const be = tc.backend ?? t.backend
     const n = tc.repeat ?? t.repeat ?? 1
     const crlf = (x: string) => x.replace(/\r\n/g, '\n').replace(/\n+$/, '')
+    if (t.observe && t.observe !== 'backend-request') bad(`unknown observe ${t.observe}`)
+    if (t.observe && !t.observe_header) bad('observe needs observe_header')
+    if (t.observe)
+      return { config, request: crlf(rq), observe: t.observe, ...(n > 1 ? { repeat: n } : {}) }
     return { config, request: crlf(rq), ...(be != null ? { backend: crlf(be) } : {}), ...(n > 1 ? { repeat: n } : {}) }
   }
   if (t.kind === 'tls') {
@@ -180,10 +202,18 @@ const build = (c: ChangeFile): Change => {
   const exchange = exchangeOf(c.test.file, tf)
   const kind = c.test.kind
   const hd = tf.header
+  const ob = tf.observe ? tf.observe_header : undefined
+  const res1 = (v: string, r: CaseRun) => {
+    try {
+      return resultOf(kind, r, hd, ob)
+    } catch (e) {
+      return fail(c.id, `${v}: ${(e as Error).message}`)
+    }
+  }
   const runs = V.map((v) => {
     const e = res[v]
     const r = e?.cases?.test ?? fail(c.id, `no test result for ${v}`)
-    return { v, tag: e.tag, r, result: resultOf(kind, r, hd), fix: e.cases?.fix }
+    return { v, tag: e.tag, r, result: res1(v, r), fix: e.cases?.fix }
   })
   const cut = runs.findIndex((x, i) => i > 0 && !same(x.result, runs[i - 1].result))
   if (cut < 0) fail(c.id, 'the result is the same on every version')
@@ -200,7 +230,7 @@ const build = (c: ChangeFile): Change => {
   let fix: Fix | undefined
   if (c.fix && 'diff' in c.fix) {
     const checked = runs.slice(cut)
-    const fr = checked.map((x) => (x.fix ? resultOf(kind, x.fix, hd) : fail(c.id, `no fix result for ${x.v}`)))
+    const fr = checked.map((x) => (x.fix ? res1(x.v, x.fix) : fail(c.id, `no fix result for ${x.v}`)))
     if (fr.some((x) => !same(x, fr[0]))) fail(c.id, 'the fix gives different results on the new versions')
     fix = { diff: c.fix.diff, checked: { from: after.from, to: after.to }, result: fr[0] }
   } else if (c.fix) fix = c.fix

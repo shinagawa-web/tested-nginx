@@ -63,8 +63,9 @@ export const en = {
   exresp: 'Response',
   exrespn: (n: number) => `Response to the ${['second', 'third', 'fourth', 'fifth'][n - 2] ?? `${n}th`} request`,
   exres: 'Result',
-  oldr: (a: string, b: string) => `Old behavior (${a} – ${b})`,
-  newr: (a: string, b: string) => `New behavior (${a} – ${b})`,
+  exberq: 'Request the backend received',
+  oldr: (r: string) => `Old behavior (${r})`,
+  newr: (r: string) => `New behavior (${r})`,
   upto: (v: string) => `Up to ${v}`,
   fromv: (v: string) => `From ${v}`,
   tfile: 'The test this page is built from:',
@@ -95,6 +96,10 @@ export const en = {
   reason: (r: string) => (r ? `reason phrase \`${r}\`` : 'no reason phrase'),
   body: (b: string) => `body \`${b}\``,
   header: (h: string[]) => h.map((l) => `\`${l}\``).join(', '),
+  obs: (n: string, a: boolean, b?: boolean) => {
+    const w = (x: boolean) => (x ? 'present' : 'absent')
+    return `\`${n}\` ${w(a)}${b == null ? '' : ` → ${w(b)}`}`
+  },
   cond: {
     param: (d: string, p: string) => `\`${d}\` has the \`${p}\` parameter`,
     var: (p: string) => `uses a \`${p}\` variable`,
