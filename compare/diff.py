@@ -81,6 +81,7 @@ def main():
         "new": nv,
         "tests_commit": new["meta"].get("tests_commit"),
         "twinx_commit": new["meta"].get("twinx_commit"),
+        "regex": {ov: old["meta"].get("regex"), nv: new["meta"].get("regex")},
         "suites": {
             suite: {
                 "counts": {ov: counts(old, suite), nv: counts(new, suite)},
@@ -98,6 +99,9 @@ def main():
     lines = [f"# nginx-tests: {ov} vs {nv}", ""]
     lines.append(f"nginx-tests commit: `{summary['tests_commit']}`")
     lines.append(f"twinx commit: `{summary['twinx_commit']}`")
+    lines.append(
+        "regex library: " + ", ".join(f"{v} `{r or 'unknown'}`" for v, r in summary["regex"].items())
+    )
     lines.append("")
     lines.append("| suite | version | files | ran | skipped | incomplete |")
     lines.append("|---|---|---|---|---|---|")
