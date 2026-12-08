@@ -10,7 +10,7 @@ def order(key):
 
 def main():
     src, dst, missing = sys.argv[1], sys.argv[2], json.loads(sys.argv[3])
-    base = sys.argv[4] if len(sys.argv) > 4 else None
+    base = sys.argv[4]
     runs_by_test = {}
     for path in sorted(glob.glob(os.path.join(src, "**", "*.jsonl"), recursive=True)):
         key = os.path.basename(path)[:-len(".jsonl")]
@@ -23,7 +23,7 @@ def main():
     results = {}
     for tid, runs in runs_by_test.items():
         merged = {}
-        if base and os.path.exists(os.path.join(base, f"{tid}.json")):
+        if os.path.exists(os.path.join(base, f"{tid}.json")):
             with open(os.path.join(base, f"{tid}.json")) as f:
                 merged = json.load(f)
         merged.update(runs)

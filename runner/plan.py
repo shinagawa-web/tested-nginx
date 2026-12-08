@@ -64,41 +64,34 @@ def plan(event, base, tests_spec, versions_spec):
     if event == "pull_request":
         tests = changed_tests(base)
         if not tests:
-            return [], [], "results"
+            return [], []
         tags, missing = latest_per_minor()
-        return [{"key": m, "tag": t, "tests": tests} for m, t in tags.items()], missing, "results"
+        return [{"key": m, "tag": t, "tests": tests} for m, t in tags.items()], missing
     if event == "schedule":
         versions_spec = "new"
     tests = chosen_tests(tests_spec)
-    versions = re.split(r"[\s,]+", versions_spec.strip())
-    if versions in ([""], ["latest"]):
+    if versions_spec.strip() in ("", "latest"):
         tags, missing = latest_per_minor()
-        return [{"key": m, "tag": t, "tests": tests} for m, t in tags.items()], missing, "results"
-    if versions == ["new"]:
-        tags, _ = latest_per_minor()
-        runs = []
-        for m, t in tags.items():
-            stale = [i for i in tests if recorded(i).get(m, {}).get("tag") != t]
-            if stale:
-                runs.append({"key": m, "tag": t, "tests": stale})
-        return runs, [], "results"
-    bad = [v for v in versions if not re.fullmatch(r"\d+\.\d+\.\d+", v)]
-    if bad:
-        sys.exit(f"versions must be exact releases like 1.23.0: {' '.join(bad)}")
-    return [{"key": v, "tag": v, "tests": tests} for v in versions], [], "versions-results"
+        return [{"key": m, "tag": t, "tests": tests} for m, t in tags.items()], missing
+    tags, _ = latest_per_minor()
+    runs = []
+    for m, t in tags.items():
+        stale = [i for i in tests if recorded(i).get(m, {}).get("tag") != t]
+        if stale:
+            runs.append({"key": m, "tag": t, "tests": stale})
+    return runs, []
 
 
 def main():
-    runs, missing, artifact = plan(os.environ.get("EVENT", ""), os.environ.get("BASE", ""),
-                                   os.environ.get("TESTS", "all"), os.environ.get("VERSIONS", "latest"))
+    runs, missing = plan(os.environ.get("EVENT", ""), os.environ.get("BASE", ""),
+                         os.environ.get("TESTS", "all"), os.environ.get("VERSIONS", "latest"))
     for r in runs:
         r["tests"] = " ".join(r["tests"])
-    print(json.dumps({"runs": runs, "missing": missing, "artifact": artifact}, indent=2), file=sys.stderr)
+    print(json.dumps({"runs": runs, "missing": missing}, indent=2), file=sys.stderr)
     with open(os.environ.get("GITHUB_OUTPUT", "/dev/stdout"), "a") as f:
         f.write(f"matrix={json.dumps({'include': runs})}\n")
         f.write(f"any={'true' if runs else 'false'}\n")
         f.write(f"missing={json.dumps(missing)}\n")
-        f.write(f"artifact={artifact}\n")
 
 
 if __name__ == "__main__":

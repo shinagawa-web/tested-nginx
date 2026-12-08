@@ -7,7 +7,9 @@ on:
         description: "Test ids to run, separated by spaces or commas, or all"
         default: all
       versions:
-        description: "latest (newest patch of every minor), new (only releases not yet in data/results), or exact releases such as 1.23.0 1.23.1 1.23.2 (written to the versions-results artifact)"
+        description: "latest runs the newest patch of every minor; new runs only releases not yet in data/results"
+        type: choice
+        options: [latest, new]
         default: latest
   schedule:
     - cron: "17 3 * * *"
@@ -27,7 +29,6 @@ jobs:
       matrix: ${{ steps.plan.outputs.matrix }}
       any: ${{ steps.plan.outputs.any }}
       missing: ${{ steps.plan.outputs.missing }}
-      artifact: ${{ steps.plan.outputs.artifact }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -76,14 +77,8 @@ jobs:
           path: runs
       - env:
           MISSING: ${{ needs.plan.outputs.missing }}
-          ARTIFACT: ${{ needs.plan.outputs.artifact }}
-        run: |
-          if [ "$ARTIFACT" = results ]; then
-            python3 runner/merge.py runs out "$MISSING" data/results
-          else
-            python3 runner/merge.py runs out "$MISSING"
-          fi
+        run: python3 runner/merge.py runs out "$MISSING" data/results
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ needs.plan.outputs.artifact }}
+          name: results
           path: out
