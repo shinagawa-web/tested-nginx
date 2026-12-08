@@ -2,6 +2,17 @@ name: runs
 
 on:
   workflow_dispatch:
+    inputs:
+      tests:
+        description: "Test ids to run, separated by spaces or commas, or all"
+        default: all
+      versions:
+        description: "latest runs the newest patch of every minor; new runs only releases not yet in data/results"
+        type: choice
+        options: [latest, new]
+        default: latest
+  schedule:
+    - cron: "17 3 * * *"
   pull_request:
     paths:
       - "tests/**"
@@ -12,38 +23,51 @@ permissions:
   contents: read
 
 jobs:
-  tags:
+  plan:
     runs-on: ubuntu-latest
     outputs:
-      matrix: ${{ steps.tags.outputs.matrix }}
-      missing: ${{ steps.tags.outputs.missing }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+      any: ${{ steps.plan.outputs.any }}
+      missing: ${{ steps.plan.outputs.missing }}
     steps:
       - uses: actions/checkout@v4
-      - id: tags
-        run: python3 runner/tags.py
+        with:
+          fetch-depth: 0
+      - id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          TESTS: ${{ inputs.tests || 'all' }}
+          VERSIONS: ${{ inputs.versions || 'latest' }}
+        run: python3 runner/plan.py
 
   run:
-    needs: tags
+    needs: plan
+    if: needs.plan.outputs.any == 'true'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
-      matrix: ${{ fromJson(needs.tags.outputs.matrix) }}
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v4
-      - run: |
+      - env:
+          KEY: ${{ matrix.key }}
+          TAG: ${{ matrix.tag }}
+          TESTS: ${{ matrix.tests }}
+        run: |
           mkdir -p out
-          for t in tests/*.toml; do
-            python3 runner/run.py "$t" "${{ matrix.tag }}" >> "out/${{ matrix.minor }}.jsonl"
+          for t in $TESTS; do
+            python3 runner/run.py "tests/$t.toml" "$TAG" >> "out/$KEY.jsonl"
           done
-          cat "out/${{ matrix.minor }}.jsonl"
+          cat "out/$KEY.jsonl"
       - uses: actions/upload-artifact@v4
         with:
-          name: run-${{ matrix.minor }}
+          name: run-${{ matrix.key }}
           path: out
 
   merge:
-    needs: [tags, run]
-    if: always() && needs.tags.result == 'success'
+    needs: [plan, run]
+    if: always() && needs.plan.outputs.any == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -51,8 +75,10 @@ jobs:
         with:
           pattern: run-*
           path: runs
-      - run: python3 runner/merge.py runs results '${{ needs.tags.outputs.missing }}'
+      - env:
+          MISSING: ${{ needs.plan.outputs.missing }}
+        run: python3 runner/merge.py runs out "$MISSING" data/results
       - uses: actions/upload-artifact@v4
         with:
           name: results
-          path: results
+          path: out
