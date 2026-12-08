@@ -1,0 +1,16 @@
+{
+  "id": "1.23.0-proxy-duplicate-single-headers",
+  "since": "1.23.0",
+  "verified": false,
+  "test": {
+    "kind": "resp",
+    "file": "tests/1.23.0-proxy-duplicate-single-headers.toml"
+  },
+  "condition": {
+    "type": "uses",
+    "directive": "proxy_pass"
+  },
+  "backend": {
+    "type": "dupHeader"
+  }
+}

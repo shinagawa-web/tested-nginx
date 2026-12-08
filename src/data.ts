@@ -3,20 +3,22 @@ import versions from '../data/versions.json'
 
 export type Lang = 'en' | 'ja'
 export type Kind = 'start' | 'tls' | 'resp'
-export type RespResult = { status: number; body?: string }
+export type RespResult = { status: number; body?: string; header?: string[] }
 export type Result = string | RespResult
 export type Condition =
   | { type: 'param'; directive: string; parameter: string }
   | { type: 'var'; prefix: string }
   | { type: 'absent'; directive: string; with: string }
   | { type: 'protocolRedefined' }
+  | { type: 'uses'; directive: string }
   | { type: 'any' }
 export type RequestCondition = { type: 'tls'; protocol: string } | { type: 'dupHeader' } | { type: 'ctlUri' }
+export type BackendCondition = { type: 'badLength' } | { type: 'dupHeader' } | { type: 'accelExpires' }
 export type Fix =
   | { none: true }
   | { diff: string; checked: { from: string; to: string }; result: Result }
 export type Side = { result: Result; output: string; shown: string; from: string; to: string }
-export type Exchange = { config: string; request?: string; client?: string }
+export type Exchange = { config: string; request?: string; backend?: string; client?: string }
 type ChangeFile = {
   id: string
   since: string
@@ -24,6 +26,7 @@ type ChangeFile = {
   test: { kind: Kind; file: string }
   condition: Condition
   request?: RequestCondition
+  backend?: BackendCondition
   fix?: { none: true } | { diff: string }
   changes?: { version: string; type: string; text: string }
   summary?: { en: string; ja: string }
@@ -46,8 +49,10 @@ type TestFile = {
   kind: Kind
   shown?: string
   request?: string
+  backend?: string
+  header?: string
   protocol?: string
-  cases: Record<string, { config: string; request?: string; protocol?: string }>
+  cases: Record<string, { config: string; request?: string; backend?: string; protocol?: string }>
 }
 type ResultFile = Record<string, { tag: string; missing?: boolean; cases?: Record<string, CaseRun> }>
 
@@ -59,10 +64,19 @@ const testFiles = import.meta.glob<string>('/tests/*.toml', { eager: true, query
 
 const minor = (v: string) => v.split('.').slice(0, 2).join('.')
 
-const resultOf = (kind: Kind, r: CaseRun): Result => {
+const headerLines = (r: CaseRun, name: string) =>
+  (r.raw ?? '')
+    .split('\r\n\r\n')[0]
+    .split('\r\n')
+    .slice(1)
+    .filter((l) => l.toLowerCase().startsWith(`${name.toLowerCase()}:`))
+
+const resultOf = (kind: Kind, r: CaseRun, header?: string): Result => {
   if (kind !== 'resp') return r.result as string
   if (r.status == null) return r.result as string
-  return r.status >= 200 && r.status < 300 && r.body != null ? { status: r.status, body: r.body } : { status: r.status }
+  const res: RespResult =
+    r.status >= 200 && r.status < 300 && r.body != null ? { status: r.status, body: r.body } : { status: r.status }
+  return header ? { ...res, header: headerLines(r, header) } : res
 }
 
 const tlsOutput = (r: CaseRun) => {
@@ -81,8 +95,9 @@ const shownOf = (kind: Kind, r: CaseRun, result: Result) => {
   if (kind === 'tls') return tlsOutput(r)
   if (kind !== 'resp') return ''
   const line = r.status_line ?? (r.raw ?? '').split('\r\n')[0]
+  const head = [line, ...(typeof result === 'object' ? (result.header ?? []) : [])].join('\n')
   const body = typeof result === 'object' ? result.body : undefined
-  return body != null ? `${line}\n\n${body}` : line
+  return body != null ? `${head}\n\n${body}` : head
 }
 
 const indent = (l: string) => l.length - l.trimStart().length
@@ -114,7 +129,9 @@ const exchangeOf = (file: string, t: TestFile): Exchange => {
   const config = shown.replace(/^\n+|\s+$/g, '')
   if (t.kind === 'resp') {
     const rq = tc.request ?? t.request ?? bad('no request')
-    return { config, request: rq.replace(/\r\n/g, '\n').replace(/\n+$/, '') }
+    const be = tc.backend ?? t.backend
+    const crlf = (x: string) => x.replace(/\r\n/g, '\n').replace(/\n+$/, '')
+    return { config, request: crlf(rq), ...(be != null ? { backend: crlf(be) } : {}) }
   }
   if (t.kind === 'tls') {
     const p = tc.protocol ?? t.protocol ?? bad('no protocol')
@@ -142,12 +159,14 @@ export const kindOf = (c: { test: { kind: Kind }; before: Side; after: Side }): 
 const build = (c: ChangeFile): Change => {
   const res = resultFiles[`/data/results/${c.id}.json`] ?? fail(c.id, 'no results for a verified change')
   const raw = testFiles[`/${c.test.file}`] ?? fail(c.id, `test file ${c.test.file} not found`)
-  const exchange = exchangeOf(c.test.file, parse(raw) as unknown as TestFile)
+  const tf = parse(raw) as unknown as TestFile
+  const exchange = exchangeOf(c.test.file, tf)
   const kind = c.test.kind
+  const hd = tf.header
   const runs = V.map((v) => {
     const e = res[v]
     const r = e?.cases?.test ?? fail(c.id, `no test result for ${v}`)
-    return { v, tag: e.tag, r, result: resultOf(kind, r), fix: e.cases?.fix }
+    return { v, tag: e.tag, r, result: resultOf(kind, r, hd), fix: e.cases?.fix }
   })
   const cut = runs.findIndex((x, i) => i > 0 && !same(x.result, runs[i - 1].result))
   if (cut < 0) fail(c.id, 'the result is the same on every version')
@@ -164,7 +183,7 @@ const build = (c: ChangeFile): Change => {
   let fix: Fix | undefined
   if (c.fix && 'diff' in c.fix) {
     const checked = runs.slice(cut)
-    const fr = checked.map((x) => (x.fix ? resultOf(kind, x.fix) : fail(c.id, `no fix result for ${x.v}`)))
+    const fr = checked.map((x) => (x.fix ? resultOf(kind, x.fix, hd) : fail(c.id, `no fix result for ${x.v}`)))
     if (fr.some((x) => !same(x, fr[0]))) fail(c.id, 'the fix gives different results on the new versions')
     fix = { diff: c.fix.diff, checked: { from: after.from, to: after.to }, result: fr[0] }
   } else if (c.fix) fix = c.fix
