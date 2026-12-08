@@ -138,7 +138,11 @@ def fetch(port, request):
 def run_resp(image, mounts, request, backend=None, repeat=1):
     net, bid = start_backend(backend) if backend is not None else (None, None)
     try:
-        return resp(image, mounts, request, net, repeat)
+        out = resp(image, mounts, request, net, repeat)
+        if net and out.get("result") == "error":
+            q = sh(["docker", "logs", bid]) if bid else None
+            out["backend_log"] = (q.stdout + q.stderr).strip() if q else "no backend container"
+        return out
     finally:
         if net:
             stop_backend(net, bid)
@@ -154,8 +158,7 @@ def resp(image, mounts, request, net, repeat):
         if not data:
             break
     if not data:
-        stop_server(cid)
-        return {"result": "error", "output": err}
+        return {"result": "error", "output": err, "log": stop_server(cid)}
     log = stop_server(cid)
     head, _, body = data.partition(b"\r\n\r\n")
     lines = head.decode("latin-1").split("\r\n")
