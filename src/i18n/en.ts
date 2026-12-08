@@ -1,6 +1,7 @@
 export const en = {
   note: 'Look-only mock-up. Every page would be generated from test runs. The results and the quoted CHANGES entries below have not been checked yet.',
-  home: 'Home',
+  vers: 'Versions',
+  sections: [['versions/', 'Versions', 'How nginx behavior changes between versions']] as [string, string, string][],
   up: 'Upgrade',
   chs: 'Changes',
   msgs: 'Messages',

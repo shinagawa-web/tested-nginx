@@ -1,0 +1,30 @@
+{
+  "id": "ssl-protocols-tlsv1-disabled",
+  "since": "1.27.3",
+  "verified": true,
+  "test": {
+    "kind": "tls",
+    "file": "tests/ssl-protocols-tlsv1-disabled.toml"
+  },
+  "condition": {
+    "type": "absent",
+    "directive": "ssl_protocols",
+    "with": "listen ... ssl"
+  },
+  "request": {
+    "type": "tls",
+    "protocol": "TLSv1.1"
+  },
+  "fix": {
+    "diff": "  server {\n      listen 443 ssl;\n      ssl_certificate     a.crt;\n      ssl_certificate_key a.key;\n      ssl_ciphers DEFAULT:@SECLEVEL=0;\n+     ssl_protocols TLSv1 TLSv1.1 TLSv1.2 TLSv1.3;\n  }"
+  },
+  "changes": {
+    "version": "1.27.3",
+    "type": "Change",
+    "text": "now TLSv1 and TLSv1.1 protocols are disabled by default."
+  },
+  "summary": {
+    "en": "Old clients that can only speak TLSv1 or TLSv1.1 can no longer connect to servers that do not set `ssl_protocols`. Configurations that set `ssl_protocols` themselves are not affected.",
+    "ja": "`ssl_protocols` を指定していないサーバーに、TLSv1 や TLSv1.1 しか使えない古いクライアントが接続できなくなります。`ssl_protocols` を自分で指定している設定には影響しません。"
+  }
+}

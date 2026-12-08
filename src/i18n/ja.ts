@@ -3,7 +3,8 @@ import { en, type Strings } from './en'
 export const ja: Strings = {
   ...en,
   note: '見た目を確認するための試作です。公開するサイトでは、すべてのページをテストの実行結果から自動生成します。このページの結果と CHANGES の引用は、まだ検証していません。',
-  home: 'ホーム',
+  vers: 'バージョン',
+  sections: [['versions/', 'バージョン', 'nginx のバージョンごとの動作の違い']],
   up: 'バージョンアップ',
   chs: '変更点',
   msgs: 'メッセージ',

@@ -1,0 +1,17 @@
+id = "listen-multipath"
+kind = "start"
+shown = """
+server {
+    listen 80 multipath;
+}
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    server {
+        listen 80 multipath;
+    }
+}
+"""

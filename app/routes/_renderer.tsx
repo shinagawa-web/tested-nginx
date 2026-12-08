@@ -8,9 +8,9 @@ const PLAN = 'https://github.com/shinagawa-web/tested-nginx/issues/1'
 export default jsxRenderer(({ children, lang, title, other, current }) => {
   const t = strings[lang]
   const nav: [string, string, string][] = [
-    ['home', '', t.home],
-    ['upgrade', 'upgrade/1.18-to-1.30/', t.up],
-    ['changes', 'changes/', t.chs],
+    ['versions', 'versions/', t.vers],
+    ['upgrade', 'versions/1.18-to-1.30/', t.up],
+    ['changes', 'versions/changes/', t.chs],
   ]
   return (
     <html lang={lang}>

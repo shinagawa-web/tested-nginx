@@ -1,0 +1,19 @@
+{
+  "id": "listen-quic",
+  "since": "1.25.0",
+  "verified": true,
+  "test": {
+    "kind": "start",
+    "file": "tests/listen-quic.toml"
+  },
+  "condition": {
+    "type": "param",
+    "directive": "listen",
+    "parameter": "quic"
+  },
+  "changes": {
+    "version": "1.25.0",
+    "type": "Feature",
+    "text": "experimental HTTP/3 support."
+  }
+}

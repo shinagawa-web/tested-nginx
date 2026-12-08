@@ -196,7 +196,21 @@ const build = (c: ChangeFile): Change => {
   return { ...c, before, after, exchange, fix }
 }
 
-export const changes: Change[] = Object.values(changeFiles)
+const checkSlugs = (files: Record<string, ChangeFile>) => {
+  const seen = new Map<string, string>()
+  for (const [path, c] of Object.entries(files)) {
+    if (path !== `/data/changes/${c.id}.json`) throw new Error(`${path}: id ${c.id} must match the file name`)
+    if (c.id === 'changes') throw new Error(`${path}: the slug changes is taken by the change list`)
+    if (/^\d+(\.\d+)*-to-\d+(\.\d+)*$/.test(c.id)) throw new Error(`${path}: the slug ${c.id} looks like a version pair`)
+    if (/^\d+\.\d+/.test(c.id)) throw new Error(`${path}: the slug ${c.id} must not carry a version`)
+    const prev = seen.get(c.id)
+    if (prev) throw new Error(`${path}: the slug ${c.id} is already used by ${prev}`)
+    seen.set(c.id, path)
+  }
+  return Object.values(files)
+}
+
+export const changes: Change[] = checkSlugs(changeFiles)
   .filter((c) => c.verified)
   .map(build)
   .sort((a, b) => b.since.localeCompare(a.since, undefined, { numeric: true }))

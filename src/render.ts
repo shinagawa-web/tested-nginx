@@ -7,8 +7,9 @@ export const strings: Record<Lang, Strings> = { en, ja }
 const BASE = __BASE_PATH__
 
 export const url = (L: Lang, path: string) => `${BASE}${L === 'ja' ? 'ja/' : ''}${path}`
-export const changeUrl = (L: Lang, id: string) => url(L, `changes/${id}/`)
-export const upgradeUrl = (L: Lang, a: string, b: string) => url(L, `upgrade/${a}-to-${b}/`)
+export const versionsUrl = (L: Lang, path: string) => url(L, `versions/${path}`)
+export const changeUrl = (L: Lang, id: string) => versionsUrl(L, `${id}/`)
+export const upgradeUrl = (L: Lang, a: string, b: string) => versionsUrl(L, `${a}-to-${b}/`)
 
 export const EXAMPLE_CONF =
   'server {\n    listen 443 ssl http2;\n    server_name example.com;\n    ssl_certificate     /etc/ssl/example.crt;\n    ssl_certificate_key /etc/ssl/example.key;\n\n    location /api/ {\n        proxy_pass http://app:8000/;\n        proxy_set_header X-User $http_x_user;\n    }\n}'
@@ -226,7 +227,7 @@ export const makeRender = (L: Lang) => {
   const upgradePage = (xs: Change[], a: string, b: string, otherBase: string) => {
     const all = inRange(xs, a, b)
     const data = {
-      base: url(L, 'upgrade/'),
+      base: versionsUrl(L, ''),
       other: otherBase,
       rows: [...xs].reverse().map((c) => ({ v: vi(c.since), c: c.condition, h: upgradeRow(c) })),
       h1: t.uh1('{a}', '{b}'),
@@ -251,7 +252,7 @@ export const makeRender = (L: Lang) => {
     const a = V[0]
     const b = V.includes('1.30') ? '1.30' : V[V.length - 1]
     const data = {
-      base: url(L, 'upgrade/'),
+      base: versionsUrl(L, ''),
       newer: `<p class="sub">${esc(t.newer)}</p>`,
       none: `<li class="small">${esc(t.none)}</li>`,
       items: xs.map((c) => ({
@@ -267,7 +268,10 @@ export const makeRender = (L: Lang) => {
   <script>${homeScript}</script>`
   }
 
-  return { t, title, changePage, homePage, upgradePage, changesPage, changeTable, kindOf, condText, rqText, beText, resText, resFull, condAll }
+  const sitePage = () =>
+    `<h1>tested-nginx</h1><ul class="plain">${t.sections.map(([path, name, line]) => `<li><a href="${url(L, path)}">${esc(name)}</a> ${esc(line)}</li>`).join('')}</ul>`
+
+  return { t, title, sitePage, changePage, homePage, upgradePage, changesPage, changeTable, kindOf, condText, rqText, beText, resText, resFull, condAll }
 }
 
 const upgradeScript = `{
