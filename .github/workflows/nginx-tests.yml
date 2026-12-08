@@ -66,8 +66,11 @@ jobs:
     outputs:
       matrix: ${{ steps.m.outputs.matrix }}
       regex: ${{ steps.m.outputs.regex }}
+      era_commit: ${{ steps.m.outputs.era_commit }}
     steps:
       - id: m
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           echo "matrix={\"version\":[\"$OLD\",\"$NEW\"]}" >> "$GITHUB_OUTPUT"
           oldest=$(printf '%s\n' "$OLD" "$NEW" | sort -V | head -n1)
@@ -76,6 +79,11 @@ jobs:
           else
             echo "regex=pcre2-system" >> "$GITHUB_OUTPUT"
           fi
+          released=$(gh api "repos/nginx/nginx/commits/release-$oldest" --jq .commit.committer.date)
+          era=$(gh api "repos/nginx/nginx-tests/commits?until=${released%%T*}T23:59:59Z&per_page=1" --jq '.[0].sha')
+          echo "release-$oldest: $released, nginx-tests era commit: $era"
+          test -n "$era"
+          echo "era_commit=$era" >> "$GITHUB_OUTPUT"
 
   run:
     needs: versions
@@ -86,6 +94,7 @@ jobs:
       matrix: ${{ fromJson(needs.versions.outputs.matrix) }}
     env:
       REGEX: ${{ needs.versions.outputs.regex }}
+      ERA_COMMIT: ${{ needs.versions.outputs.era_commit }}
     steps:
       - uses: actions/checkout@v4
       - name: Cache PCRE source
@@ -137,6 +146,9 @@ jobs:
           cp twinx/harness/nginx-tests/extra/twinx_*.t nginx-tests/
           ls nginx-tests/*.t | grep -vc /twinx_
           ls nginx-tests/twinx_*.t | wc -l
+          mkdir nginx-tests-era
+          curl -fsSL "https://github.com/nginx/nginx-tests/archive/$ERA_COMMIT.tar.gz" | tar xz --strip-components=1 -C nginx-tests-era
+          ls nginx-tests-era/*.t | wc -l
       - name: Run nginx-tests
         env:
           TEST_NGINX_BINARY: /home/runner/nginx/sbin/nginx
@@ -153,12 +165,15 @@ jobs:
           echo "TEST_NGINX_BINARY=$TEST_NGINX_BINARY"
           "$TEST_NGINX_BINARY" -V 2> out/nginx-V.txt
           cat out/nginx-V.txt
-          printf '{"version":"%s","tests_commit":"%s","twinx_commit":"%s","os":"%s","openssl":"%s","regex":"%s","wrapper":"%s"}\n' \
-            "${{ matrix.version }}" "$TESTS_COMMIT" "$TWINX_COMMIT" "$(. /etc/os-release; echo "$PRETTY_NAME")" "$(openssl version)" "$REGEX" "$wrapper" > out/meta.json
+          printf '{"version":"%s","tests_commit":"%s","era_tests_commit":"%s","twinx_commit":"%s","os":"%s","openssl":"%s","regex":"%s","wrapper":"%s"}\n' \
+            "${{ matrix.version }}" "$TESTS_COMMIT" "$ERA_COMMIT" "$TWINX_COMMIT" "$(. /etc/os-release; echo "$PRETTY_NAME")" "$(openssl version)" "$REGEX" "$wrapper" > out/meta.json
           cp unavailable.txt out/ 2>/dev/null || true
           cd nginx-tests
           prove -v -j4 --exec "$GITHUB_WORKSPACE/compare/run-one.sh" ./*.t > ../out/prove.log 2>&1 || true
           tail -n 30 ../out/prove.log
+          cd ../nginx-tests-era
+          TAP_DIR="$TAP_DIR/era" prove -v -j4 --exec "$GITHUB_WORKSPACE/compare/run-one.sh" ./*.t > ../out/prove-era.log 2>&1 || true
+          tail -n 30 ../out/prove-era.log
       - name: Parse TAP
         run: python3 compare/parse.py out/tap out/meta.json > "out/results-${{ matrix.version }}.json"
       - uses: actions/upload-artifact@v4
