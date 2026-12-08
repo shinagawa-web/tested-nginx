@@ -1,7 +1,7 @@
 {
   "id": "1.23.4-listen-options-redefined",
   "since": "1.23.4",
-  "verified": false,
+  "verified": true,
   "test": {
     "kind": "start",
     "file": "tests/1.23.4-listen-options-redefined.toml"
