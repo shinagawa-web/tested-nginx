@@ -1,6 +1,6 @@
 {
   "id": "1.23.0-proxy-cache-x-accel-expires-order",
-  "since": "1.23.0",
+  "since": "1.23",
   "verified": true,
   "test": {
     "kind": "resp",
@@ -12,5 +12,9 @@
   },
   "backend": {
     "type": "accelExpires"
+  },
+  "summary": {
+    "en": "When the backend sends `X-Accel-Expires` after a past `Expires` and `Cache-Control: no-cache`, nginx now caches the response and answers the repeat request from the cache. Before, such a response was not cached, so the repeat request went to the backend again.",
+    "ja": "バックエンドが過去の `Expires` と `Cache-Control: no-cache` の後に `X-Accel-Expires` を送ると、その応答がキャッシュされ、同じリクエストにはキャッシュから応答するようになります。これまではキャッシュされず、2 回目のリクエストもバックエンドに送られていました。"
   }
 }

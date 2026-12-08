@@ -13,12 +13,12 @@ export type Condition =
   | { type: 'uses'; directive: string }
   | { type: 'any' }
 export type RequestCondition = { type: 'tls'; protocol: string } | { type: 'dupHeader' } | { type: 'ctlUri' }
-export type BackendCondition = { type: 'badLength' } | { type: 'dupHeader' } | { type: 'accelExpires' }
+export type BackendCondition = { type: 'twoLengths' } | { type: 'dupHeader' } | { type: 'accelExpires' }
 export type Fix =
   | { none: true }
   | { diff: string; checked: { from: string; to: string }; result: Result }
 export type Side = { result: Result; output: string; shown: string; from: string; to: string }
-export type Exchange = { config: string; request?: string; backend?: string; client?: string }
+export type Exchange = { config: string; request?: string; backend?: string; client?: string; repeat?: number }
 type ChangeFile = {
   id: string
   since: string
@@ -51,8 +51,9 @@ type TestFile = {
   request?: string
   backend?: string
   header?: string
+  repeat?: number
   protocol?: string
-  cases: Record<string, { config: string; request?: string; backend?: string; protocol?: string }>
+  cases: Record<string, { config: string; request?: string; backend?: string; repeat?: number; protocol?: string }>
 }
 type ResultFile = Record<string, { tag: string; missing?: boolean; cases?: Record<string, CaseRun> }>
 
@@ -130,8 +131,9 @@ const exchangeOf = (file: string, t: TestFile): Exchange => {
   if (t.kind === 'resp') {
     const rq = tc.request ?? t.request ?? bad('no request')
     const be = tc.backend ?? t.backend
+    const n = tc.repeat ?? t.repeat ?? 1
     const crlf = (x: string) => x.replace(/\r\n/g, '\n').replace(/\n+$/, '')
-    return { config, request: crlf(rq), ...(be != null ? { backend: crlf(be) } : {}) }
+    return { config, request: crlf(rq), ...(be != null ? { backend: crlf(be) } : {}), ...(n > 1 ? { repeat: n } : {}) }
   }
   if (t.kind === 'tls') {
     const p = tc.protocol ?? t.protocol ?? bad('no protocol')
@@ -157,6 +159,10 @@ export const kindOf = (c: { test: { kind: Kind }; before: Side; after: Side }): 
 }
 
 const build = (c: ChangeFile): Change => {
+  const patch = /^\d+\.\d+\.\d+$/.test(c.since)
+  if (c.changes && !patch) throw new Error(`data/changes/${c.id}.json: since must be the patch version from the CHANGES entry`)
+  if (!c.changes && !/^\d+\.\d+$/.test(c.since))
+    throw new Error(`data/changes/${c.id}.json: without a CHANGES entry, since must be a minor version such as 1.23`)
   const res = resultFiles[`/data/results/${c.id}.json`] ?? fail(c.id, 'no results for a verified change')
   const raw = testFiles[`/${c.test.file}`] ?? fail(c.id, `test file ${c.test.file} not found`)
   const tf = parse(raw) as unknown as TestFile

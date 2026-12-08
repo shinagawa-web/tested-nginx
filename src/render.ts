@@ -129,7 +129,7 @@ export const makeRender = (L: Lang) => {
   const exchangeBlock = (c: Change) => {
     const x = c.exchange
     const part = (h: string, body: string) => `<h3>${esc(h)}</h3>${body}`
-    const sent = x.request != null ? part(t.exreq, `<pre>${esc(vis(x.request))}</pre>`) : x.client != null ? part(t.excli, `<pre>${esc(x.client)}</pre>`) : ''
+    const sent = x.request != null ? part(x.repeat ? t.exreqn(x.repeat) : t.exreq, `<pre>${esc(vis(x.request))}</pre>`) : x.client != null ? part(t.excli, `<pre>${esc(x.client)}</pre>`) : ''
     const side = (h: string, s: Change['before'], cls: string) =>
       `<div class="${cls}"><h4>${esc(h)}</h4><pre>${esc(vis(s.shown))}</pre></div>`
     const be = x.backend != null ? part(t.exbe, `<pre>${esc(vis(x.backend))}</pre>`) : ''
@@ -137,7 +137,7 @@ export const makeRender = (L: Lang) => {
       c.test.kind === 'start'
         ? ''
         : part(
-            c.test.kind === 'tls' ? t.exres : t.exresp,
+            c.test.kind === 'tls' ? t.exres : x.repeat ? t.exrespn(x.repeat) : t.exresp,
             `<div class="sides">${side(t.oldr(c.before.from, c.before.to), c.before, 'side')}${side(t.newr(c.after.from, c.after.to), c.after, 'side after')}</div>`,
           )
     return `<section class="ex">${part(t.excfg, `<pre>${esc(x.config)}</pre>`)}${sent}${be}${got}</section>`

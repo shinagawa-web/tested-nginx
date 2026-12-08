@@ -1,6 +1,6 @@
 {
   "id": "1.23.0-proxy-duplicate-single-headers",
-  "since": "1.23.0",
+  "since": "1.23",
   "verified": true,
   "test": {
     "kind": "resp",
@@ -12,5 +12,9 @@
   },
   "backend": {
     "type": "dupHeader"
+  },
+  "summary": {
+    "en": "When the backend sends `ETag` twice, clients now get only the first line and the second is dropped. The status stays 200 and nothing is written to the error log.",
+    "ja": "バックエンドが `ETag` を 2 回送ると、クライアントには最初の 1 行だけが届き、2 行目は捨てられます。ステータスは 200 のままで、エラーログにも何も出ません。"
   }
 }
