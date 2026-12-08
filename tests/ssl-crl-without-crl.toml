@@ -1,0 +1,21 @@
+id = "ssl-crl-without-crl"
+kind = "start"
+shown = """
+server {
+    listen 443 ssl;
+    ssl_crl a.crt;
+}
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    server {
+        listen 443 ssl;
+        ssl_certificate     a.crt;
+        ssl_certificate_key a.key;
+        ssl_crl             a.crt;
+    }
+}
+"""
