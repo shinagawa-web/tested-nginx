@@ -237,7 +237,7 @@ export const makeRender = (L: Lang) => {
     }
     return `<h1>${esc(t.uh1(a, b))}</h1>
   <div class="row"><div><label for="uf">${esc(t.from)}</label><select id="uf">${opts(a)}</select></div><div><label for="ut">${esc(t.to)}</label><select id="ut">${opts(b)}</select></div></div>
-  <div style="margin-top:16px"><label for="uc">nginx.conf</label><p class="small">${fmt(t.ta)}</p><textarea id="uc" spellcheck="false">${esc(EXAMPLE_CONF)}</textarea><div class="row" style="margin-top:8px"><button type="button" class="btn" id="ufb">${esc(t.pickfiles)}</button><button type="button" class="btn" id="udb">${esc(t.pickdir)}</button><input type="file" id="uff" multiple hidden><input type="file" id="udf" multiple webkitdirectory hidden></div></div>
+  <div style="margin-top:16px"><label for="uc">nginx.conf</label><p class="small">${fmt(t.ta)}</p><textarea id="uc" spellcheck="false">${esc(EXAMPLE_CONF)}</textarea><div class="row" style="margin-top:8px"><button type="button" class="btn" id="udb">${esc(t.pickdir)}</button><input type="file" id="udf" multiple webkitdirectory hidden></div></div>
   <h2>${esc(t.chs)}</h2><div id="ures">${upgradeResults(all, EXAMPLE_CONF)}</div>
   <script type="application/json" id="udata">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>
   <script>${upgradeScript}</script>`
@@ -286,18 +286,32 @@ const go=()=>{
   else $("ures").innerHTML=D.newer;
 };
 $("uc").addEventListener("input",show);
-const read=f=>new Promise((ok,ng)=>{const r=new FileReader();r.onload=()=>ok({path:f.webkitRelativePath||f.name,text:String(r.result)});r.onerror=()=>ng(r.error);r.readAsText(f)});
-const load=async e=>{
-  const fs=[...e.target.files];
-  if(!fs.length)return;
-  $("uc").value=resolveIncludes(await Promise.all(fs.map(read)));
-  e.target.value="";
+const read=(f,path)=>new Promise((ok,ng)=>{const r=new FileReader();r.onload=()=>ok({path,text:String(r.result)});r.onerror=()=>ng(r.error);r.readAsText(f)});
+const fill=async xs=>{
+  if(!xs.length)return;
+  $("uc").value=resolveIncludes(await Promise.all(xs.map(([f,p])=>read(f,p))));
   show();
 };
-$("uff").addEventListener("change",load);
-$("udf").addEventListener("change",load);
-$("ufb").addEventListener("click",()=>$("uff").click());
+const entries=d=>new Promise((ok,ng)=>{const r=d.createReader(),all=[];const next=()=>r.readEntries(es=>{if(es.length){all.push(...es);next()}else ok(all)},ng);next()});
+const walk=async e=>{
+  if(e.isFile)return [[await new Promise((ok,ng)=>e.file(ok,ng)),e.fullPath.replace(/^[/]+/,"")]];
+  if(!e.isDirectory)return [];
+  return (await Promise.all((await entries(e)).map(walk))).flat();
+};
+$("udf").addEventListener("change",async e=>{
+  const xs=[...e.target.files].map(f=>[f,f.webkitRelativePath||f.name]);
+  e.target.value="";
+  await fill(xs);
+});
 $("udb").addEventListener("click",()=>$("udf").click());
+$("uc").addEventListener("dragover",e=>{if([...e.dataTransfer.types].includes("Files")){e.preventDefault();e.dataTransfer.dropEffect="copy"}});
+$("uc").addEventListener("drop",async e=>{
+  if(![...e.dataTransfer.types].includes("Files"))return;
+  e.preventDefault();
+  const es=[...e.dataTransfer.items].map(i=>i.webkitGetAsEntry&&i.webkitGetAsEntry());
+  const xs=es.every(Boolean)?(await Promise.all(es.map(walk))).flat():[...e.dataTransfer.files].map(f=>[f,f.name]);
+  await fill(xs);
+});
 $("uf").addEventListener("change",go);
 $("ut").addEventListener("change",go);
 }`
