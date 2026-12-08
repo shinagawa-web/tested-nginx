@@ -4,26 +4,38 @@ import os
 import sys
 
 
+def order(key):
+    return [int(x) for x in key.split(".")]
+
+
 def main():
     src, dst, missing = sys.argv[1], sys.argv[2], json.loads(sys.argv[3])
-    results = {}
+    base = sys.argv[4] if len(sys.argv) > 4 else None
+    runs_by_test = {}
     for path in sorted(glob.glob(os.path.join(src, "**", "*.jsonl"), recursive=True)):
-        minor = os.path.basename(path)[:-len(".jsonl")]
+        key = os.path.basename(path)[:-len(".jsonl")]
         with open(path) as f:
             for line in f:
                 if line.strip():
                     r = json.loads(line)
                     entry = {k: v for k, v in r.items() if k not in ("id", "kind")}
-                    results.setdefault(r["id"], {})[minor] = entry
-    for m in missing:
-        for runs in results.values():
-            runs[m] = {"missing": True}
+                    runs_by_test.setdefault(r["id"], {})[key] = entry
+    results = {}
+    for tid, runs in runs_by_test.items():
+        merged = {}
+        if base and os.path.exists(os.path.join(base, f"{tid}.json")):
+            with open(os.path.join(base, f"{tid}.json")) as f:
+                merged = json.load(f)
+        merged.update(runs)
+        for m in missing:
+            merged[m] = {"missing": True}
+        results[tid] = dict(sorted(merged.items(), key=lambda kv: order(kv[0])))
     os.makedirs(dst, exist_ok=True)
     with open(os.path.join(dst, "results.json"), "w") as f:
         json.dump({"missing": missing, "results": results}, f, indent=2, sort_keys=True)
     for tid, runs in results.items():
         with open(os.path.join(dst, f"{tid}.json"), "w") as f:
-            json.dump(dict(sorted(runs.items(), key=lambda kv: [int(x) for x in kv[0].split(".")])), f, indent=2)
+            json.dump(runs, f, indent=2)
             f.write("\n")
 
 
