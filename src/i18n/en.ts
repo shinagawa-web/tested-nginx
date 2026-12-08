@@ -98,6 +98,7 @@ export const en = {
     param: (d: string, p: string) => `\`${d}\` has the \`${p}\` parameter`,
     var: (p: string) => `uses a \`${p}\` variable`,
     uses: (d: string) => `uses \`${d}\``,
+    fileLacks: (d: string, c: string) => `\`${d}\` pointing at a file with no ${c}`,
     absent: (d: string, w: string) => `uses \`${w}\` and does not set \`${d}\``,
     protocolRedefined:
       'Configuration where one `listen` on a port has socket parameters (such as `backlog=` or `reuseport`) and another `listen` on the same port has `ssl`, `http2` or `proxy_protocol` that the first lacks',

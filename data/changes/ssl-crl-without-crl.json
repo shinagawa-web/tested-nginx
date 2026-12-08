@@ -7,8 +7,9 @@
     "file": "tests/ssl-crl-without-crl.toml"
   },
   "condition": {
-    "type": "uses",
-    "directive": "ssl_crl"
+    "type": "fileLacks",
+    "directive": "ssl_crl",
+    "content": "CRL"
   },
   "summary": {
     "en": "Configurations whose `ssl_crl` file holds a certificate but no CRL now fail to start, where nginx used to accept the file. `nginx -t` reports `cannot load CRL` with the file name and `PEM_read_bio_X509_CRL() failed`.",
