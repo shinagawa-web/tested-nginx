@@ -99,6 +99,7 @@ export const ja: Strings = {
   rq: {
     dupHeader: '同じヘッダーが複数行あるリクエスト',
     ctlUri: 'URI に制御文字を含むリクエスト',
+    putSpace: 'パスにエンコードした空白（`%20`）を含む `PUT` リクエスト',
     connect: '`CONNECT` リクエスト',
     tls: (p) => `${p} で接続するクライアント`,
     header: (n) => `\`${n}\` ヘッダーのあるリクエスト`,

@@ -19,6 +19,7 @@ export type RequestCondition =
   | { type: 'header'; name: string }
   | { type: 'dupHeader' }
   | { type: 'ctlUri' }
+  | { type: 'putSpace' }
   | { type: 'connect' }
 export type BackendCondition = { type: 'twoLengths' } | { type: 'dupHeader' } | { type: 'accelExpires' }
 export type Fix =

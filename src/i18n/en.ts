@@ -109,6 +109,7 @@ export const en = {
   rq: {
     dupHeader: 'a request with the same header on several lines',
     ctlUri: 'a request with a control character in the URI',
+    putSpace: 'a `PUT` request to a path with an encoded space (`%20`)',
     connect: 'a `CONNECT` request',
     tls: (p: string) => `a client connecting with ${p}`,
     header: (n: string) => `a request with a \`${n}\` header`,
