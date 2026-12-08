@@ -1,0 +1,12 @@
+id = "1.29.7-listen-multipath"
+kind = "start"
+
+[cases.test]
+config = """
+events {}
+http {
+    server {
+        listen 80 multipath;
+    }
+}
+"""
