@@ -112,6 +112,11 @@ def run_tls(image, mounts, protocol):
     if port is None:
         stop_server(cid)
         return {"result": "nostart", "output": err}
+    for _ in range(30):
+        probe = sh(["openssl", "s_client", "-tls1_2", "-connect", f"127.0.0.1:{port}"], input="", timeout=30)
+        if probe.returncode == 0:
+            break
+        time.sleep(0.5)
     p = sh(["openssl", "s_client", f"-{protocol}", "-cipher", "DEFAULT:@SECLEVEL=0",
             "-connect", f"127.0.0.1:{port}", "-servername", "a"],
            input="", timeout=30)
