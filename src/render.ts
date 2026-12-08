@@ -152,6 +152,7 @@ export const makeRender = (L: Lang) => {
   const title = (c: Change) => `${condAll(c)}${t.col}${outcome(c)}`
   const kindTag = (c: Change) => `<span class="k k-${kindOf(c)}">${esc(t.kinds[kindOf(c)])}</span>`
   const rg = (a: string, b: string) => (a === b ? a : t.range(a, b))
+  const shownRange = (s: Change['before']) => (s.shownAt ? t.shownAt(rg(s.from, s.to), s.shownAt) : rg(s.from, s.to))
 
   const messages = (c: Change) => {
     const out: { level: string; text: string; side: 'before' | 'after' }[] = []
@@ -195,7 +196,7 @@ export const makeRender = (L: Lang) => {
         ? ''
         : part(
             x.observe ? t.exberq : c.test.kind === 'tls' ? t.exres : x.repeat ? t.exrespn(x.repeat) : t.exresp,
-            `<div class="sides">${side(t.oldr(rg(c.before.from, c.before.to)), c.before, 'side')}${side(t.newr(rg(c.after.from, c.after.to)), c.after, 'side after')}</div>`,
+            `<div class="sides">${side(t.oldr(shownRange(c.before)), c.before, 'side')}${side(t.newr(shownRange(c.after)), c.after, 'side after')}</div>`,
           )
     return `<section class="ex">${part(t.excfg, `<pre>${esc(x.config)}</pre>`)}${sent}${be}${got}</section>`
   }
