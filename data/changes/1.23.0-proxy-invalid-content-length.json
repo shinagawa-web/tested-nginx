@@ -1,6 +1,6 @@
 {
   "id": "1.23.0-proxy-invalid-content-length",
-  "since": "1.23.0",
+  "since": "1.23",
   "verified": true,
   "test": {
     "kind": "resp",

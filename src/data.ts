@@ -159,6 +159,10 @@ export const kindOf = (c: { test: { kind: Kind }; before: Side; after: Side }): 
 }
 
 const build = (c: ChangeFile): Change => {
+  const patch = /^\d+\.\d+\.\d+$/.test(c.since)
+  if (c.changes && !patch) throw new Error(`data/changes/${c.id}.json: since must be the patch version from the CHANGES entry`)
+  if (!c.changes && !/^\d+\.\d+$/.test(c.since))
+    throw new Error(`data/changes/${c.id}.json: without a CHANGES entry, since must be a minor version such as 1.23`)
   const res = resultFiles[`/data/results/${c.id}.json`] ?? fail(c.id, 'no results for a verified change')
   const raw = testFiles[`/${c.test.file}`] ?? fail(c.id, `test file ${c.test.file} not found`)
   const tf = parse(raw) as unknown as TestFile
