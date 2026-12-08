@@ -14,6 +14,8 @@
   "request": {
     "type": "imapQuotedAfterLiteral"
   },
+  "commit": "82840d165144",
+  "commitTitle": "Mail: fixed backslash handling in IMAP literals.",
   "summary": {
     "en": "When an IMAP client sends `LOGIN` with the user name as a literal (`{18+}`) and the password as a quoted string with a backslash escape, nginx used to drop the backslash from the literal user name before passing it to `auth_http`, so `te\\\"st@example.com` arrived as `te\"st@example.com` and the login was refused. It now passes the literal as sent and the login succeeds. The same user name and password sent as two quoted strings log in on every version.",
     "ja": "IMAP のクライアントが `LOGIN` でユーザー名をリテラル（`{18+}`）で、パスワードをバックスラッシュでエスケープした引用符付き文字列で送ると、これまではリテラルのユーザー名からバックスラッシュが取り除かれて `auth_http` に渡され、`te\\\"st@example.com` が `te\"st@example.com` として届いてログインが拒否されていました。これからはリテラルを送られたとおりに渡し、ログインが成功します。同じユーザー名とパスワードを 2 つの引用符付き文字列で送った場合は、どのバージョンでもログインできます。"

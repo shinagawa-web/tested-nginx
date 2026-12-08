@@ -14,6 +14,8 @@
   "request": {
     "type": "noProxyHeader"
   },
+  "commit": "aefd862ab197",
+  "commitTitle": "HTTP/2: \"http2\" directive.",
   "summary": {
     "en": "On a plain-text `listen ... http2 proxy_protocol` port, a connection that starts with something other than a PROXY protocol header is now closed without nginx sending a single byte. Before, nginx answered with HTTP/2 frames that end with a GOAWAY frame with `PROTOCOL_ERROR`.",
     "ja": "平文の `listen ... http2 proxy_protocol` のポートで、PROXY プロトコルのヘッダーで始まらない接続は、nginx が 1 バイトも送らずに閉じるようになります。以前は `PROTOCOL_ERROR` の GOAWAY フレームで終わる HTTP/2 のフレームを返していました。"
