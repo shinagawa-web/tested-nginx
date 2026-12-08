@@ -13,12 +13,12 @@ export type Condition =
   | { type: 'uses'; directive: string }
   | { type: 'any' }
 export type RequestCondition = { type: 'tls'; protocol: string } | { type: 'dupHeader' } | { type: 'ctlUri' }
-export type BackendCondition = { type: 'badLength' } | { type: 'dupHeader' } | { type: 'accelExpires' }
+export type BackendCondition = { type: 'twoLengths' } | { type: 'dupHeader' } | { type: 'accelExpires' }
 export type Fix =
   | { none: true }
   | { diff: string; checked: { from: string; to: string }; result: Result }
 export type Side = { result: Result; output: string; shown: string; from: string; to: string }
-export type Exchange = { config: string; request?: string; backend?: string; client?: string }
+export type Exchange = { config: string; request?: string; backend?: string; client?: string; repeat?: number }
 type ChangeFile = {
   id: string
   since: string
@@ -51,8 +51,9 @@ type TestFile = {
   request?: string
   backend?: string
   header?: string
+  repeat?: number
   protocol?: string
-  cases: Record<string, { config: string; request?: string; backend?: string; protocol?: string }>
+  cases: Record<string, { config: string; request?: string; backend?: string; repeat?: number; protocol?: string }>
 }
 type ResultFile = Record<string, { tag: string; missing?: boolean; cases?: Record<string, CaseRun> }>
 
@@ -130,8 +131,9 @@ const exchangeOf = (file: string, t: TestFile): Exchange => {
   if (t.kind === 'resp') {
     const rq = tc.request ?? t.request ?? bad('no request')
     const be = tc.backend ?? t.backend
+    const n = tc.repeat ?? t.repeat ?? 1
     const crlf = (x: string) => x.replace(/\r\n/g, '\n').replace(/\n+$/, '')
-    return { config, request: crlf(rq), ...(be != null ? { backend: crlf(be) } : {}) }
+    return { config, request: crlf(rq), ...(be != null ? { backend: crlf(be) } : {}), ...(n > 1 ? { repeat: n } : {}) }
   }
   if (t.kind === 'tls') {
     const p = tc.protocol ?? t.protocol ?? bad('no protocol')
