@@ -188,7 +188,25 @@ export const makeRender = (L: Lang) => {
 
   const changesPage = (xs: Change[]) => `<h1>${esc(t.chh1)}</h1>${changeTable(xs, true)}`
 
-  const homePage = (xs: Change[]) => `<h1>${esc(t.h1)}</h1><p class="sub">${esc(t.hsub)}</p><h2>${esc(t.latest)}</h2>${changeTable(xs)}`
+  const homePage = (xs: Change[]) => {
+    const a = V[0]
+    const b = V.includes('1.30') ? '1.30' : V[V.length - 1]
+    const data = {
+      base: url(L, 'upgrade/'),
+      newer: `<p class="sub">${esc(t.newer)}</p>`,
+      none: `<li class="small">${esc(t.none)}</li>`,
+      items: xs.map((c) => ({
+        h: `<li><a href="${changeUrl(L, c.id)}">${fmt(title(c))}</a></li>`,
+        s: [title(c), c.id, c.changes?.text ?? '', c.before.output, c.after.output].join(' ').toLowerCase(),
+      })),
+    }
+    return `<h1>${esc(t.h1)}</h1>
+  <h2>${esc(t.up)}</h2><div class="row"><div><label for="hf">${esc(t.from)}</label><select id="hf">${opts(a)}</select></div><div><label for="ht">${esc(t.to)}</label><select id="ht">${opts(b)}</select></div><a class="btn" id="hgo" href="${upgradeUrl(L, a, b)}">${esc(t.go)}</a></div><div id="hmsg"></div>
+  <h2>${esc(t.find)}</h2><input id="q" type="search" placeholder="${esc(t.findph)}" aria-label="${esc(t.find)}"><ul class="plain" id="hits"></ul>
+  <h2>${esc(t.latest)}</h2>${changeTable(xs.slice(0, 5))}
+  <script type="application/json" id="hdata">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>
+  <script>${homeScript}</script>`
+  }
 
   return { t, title, changePage, homePage, upgradePage, changesPage, changeTable, kindOf, condText, rqText, resText, resFull, condAll }
 }
@@ -211,4 +229,22 @@ const go=()=>{
 $("uc").addEventListener("input",show);
 $("uf").addEventListener("change",go);
 $("ut").addEventListener("change",go);
+}`
+
+const homeScript = `{
+const D=JSON.parse(document.getElementById("hdata").textContent);
+const $=id=>document.getElementById(id);
+const ok=()=>{const V=[...$("hf").options].map(o=>o.value);return V.indexOf($("hf").value)<V.indexOf($("ht").value)};
+const pair=()=>{
+  if(ok()){$("hgo").href=D.base+$("hf").value+"-to-"+$("ht").value+"/";$("hmsg").innerHTML=""}
+  else $("hmsg").innerHTML=D.newer;
+};
+$("hf").addEventListener("change",pair);
+$("ht").addEventListener("change",pair);
+$("hgo").addEventListener("click",e=>{if(!ok()){e.preventDefault();$("hmsg").innerHTML=D.newer}});
+$("q").addEventListener("input",()=>{
+  const q=$("q").value.trim().toLowerCase();
+  if(!q){$("hits").innerHTML="";return}
+  $("hits").innerHTML=D.items.filter(c=>c.s.includes(q)).map(c=>c.h).join("")||D.none;
+});
 }`

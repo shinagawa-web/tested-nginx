@@ -7,7 +7,6 @@ export const en = {
   other: '日本語',
   foot: 'Each minor version is tested at its last patch release. Plan:',
   h1: 'How nginx behavior changes between versions',
-  hsub: 'Generated from tests run on nginx 1.18 to 1.31.',
   from: 'From',
   to: 'To',
   go: 'Show changes',
