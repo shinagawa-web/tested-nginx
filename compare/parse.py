@@ -34,6 +34,10 @@ def parse_line(line):
     return number, entry
 
 
+def suite_of(name):
+    return "twinx" if name.startswith("twinx/") else "upstream"
+
+
 def parse_file(path):
     tests = {}
     plan = None
@@ -69,8 +73,8 @@ def main():
     files = {}
     skipped = {}
     incomplete = {}
-    for path in sorted(tap_dir.glob("*.tap")):
-        name = path.name[: -len(".tap")]
+    for path in sorted(tap_dir.rglob("*.tap")):
+        name = path.relative_to(tap_dir).as_posix()[: -len(".tap")]
         tests, plan, skip, bail, count = parse_file(path)
         files[name] = tests
         if skip is not None:
@@ -95,11 +99,14 @@ def main():
     }
     json.dump(out, sys.stdout, indent=1, sort_keys=True)
     sys.stdout.write("\n")
-    ran = len(files) - len(skipped)
-    print(
-        f"{meta.get('version')}: {len(files)} files, {ran} ran, {len(skipped)} skipped, {len(incomplete)} incomplete",
-        file=sys.stderr,
-    )
+    for suite in ("upstream", "twinx"):
+        names = [n for n in files if suite_of(n) == suite]
+        nskip = sum(1 for n in names if n in skipped)
+        ninc = sum(1 for n in names if n in incomplete)
+        print(
+            f"{meta.get('version')} {suite}: {len(names)} files, {len(names) - nskip} ran, {nskip} skipped, {ninc} incomplete",
+            file=sys.stderr,
+        )
 
 
 if __name__ == "__main__":

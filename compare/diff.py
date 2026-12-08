@@ -3,6 +3,11 @@ import sys
 from pathlib import Path
 
 ABSENT = "absent"
+SUITES = ("upstream", "twinx")
+
+
+def suite_of(name):
+    return "twinx" if name.startswith("twinx/") else "upstream"
 
 
 def file_state(data, name):
@@ -30,6 +35,7 @@ def main():
         if os_ != ns_:
             file_diffs.append(
                 {
+                    "suite": suite_of(name),
                     "file": name,
                     ov: os_,
                     nv: ns_,
@@ -49,6 +55,7 @@ def main():
             if ostat != nstat:
                 subtest_diffs.append(
                     {
+                        "suite": suite_of(name),
                         "file": name,
                         "number": int(num) if num.isdigit() else num,
                         "name": n.get("name") or o.get("name") or "",
@@ -59,24 +66,30 @@ def main():
                     }
                 )
 
-    def counts(data):
-        total = len(data["files"])
-        skipped = len(data["skipped"])
+    def counts(data, suite):
+        names = [n for n in data["files"] if suite_of(n) == suite]
+        skipped = sum(1 for n in names if n in data["skipped"])
         return {
-            "files": total,
-            "ran": total - skipped,
+            "files": len(names),
+            "ran": len(names) - skipped,
             "skipped": skipped,
-            "incomplete": len(data["incomplete"]),
+            "incomplete": sum(1 for n in names if n in data["incomplete"]),
         }
 
     summary = {
         "old": ov,
         "new": nv,
         "tests_commit": new["meta"].get("tests_commit"),
-        "counts": {ov: counts(old), nv: counts(new)},
-        "differing_files": len(file_diffs),
-        "differing_subtests": len(subtest_diffs),
-        "files_with_differing_subtests": len({d["file"] for d in subtest_diffs}),
+        "twinx_commit": new["meta"].get("twinx_commit"),
+        "suites": {
+            suite: {
+                "counts": {ov: counts(old, suite), nv: counts(new, suite)},
+                "differing_files": sum(1 for d in file_diffs if d["suite"] == suite),
+                "differing_subtests": sum(1 for d in subtest_diffs if d["suite"] == suite),
+                "files_with_differing_subtests": len({d["file"] for d in subtest_diffs if d["suite"] == suite}),
+            }
+            for suite in SUITES
+        },
     }
     (out_dir / "diff.json").write_text(
         json.dumps({"summary": summary, "files": file_diffs, "subtests": subtest_diffs}, indent=1) + "\n"
@@ -84,35 +97,44 @@ def main():
 
     lines = [f"# nginx-tests: {ov} vs {nv}", ""]
     lines.append(f"nginx-tests commit: `{summary['tests_commit']}`")
+    lines.append(f"twinx commit: `{summary['twinx_commit']}`")
     lines.append("")
-    lines.append("| version | files | ran | skipped | incomplete |")
-    lines.append("|---|---|---|---|---|")
-    for v, c in summary["counts"].items():
-        lines.append(f"| {v} | {c['files']} | {c['ran']} | {c['skipped']} | {c['incomplete']} |")
-    lines.append("")
-    lines.append(f"Files whose state differs: {summary['differing_files']}")
-    lines.append(
-        f"Subtests whose status differs: {summary['differing_subtests']} in {summary['files_with_differing_subtests']} files"
-    )
-    lines.append("")
-    lines.append("## Files")
-    lines.append("")
-    lines.append(f"| file | {ov} | {nv} | reason {ov} | reason {nv} |")
-    lines.append("|---|---|---|---|---|")
-    for d in file_diffs:
-        lines.append(
-            f"| {d['file']} | {d[ov]} | {d[nv]} | {cell(d['old_reason'])} | {cell(d['new_reason'])} |"
-        )
-    lines.append("")
-    lines.append("## Subtests")
-    lines.append("")
-    lines.append(f"| file | # | name | {ov} | {nv} | reason |")
+    lines.append("| suite | version | files | ran | skipped | incomplete |")
     lines.append("|---|---|---|---|---|---|")
-    for d in subtest_diffs:
-        reason = "; ".join(r for r in (d["old_reason"], d["new_reason"]) if r)
+    for suite, info in summary["suites"].items():
+        for v, c in info["counts"].items():
+            lines.append(f"| {suite} | {v} | {c['files']} | {c['ran']} | {c['skipped']} | {c['incomplete']} |")
+    lines.append("")
+    for suite, info in summary["suites"].items():
         lines.append(
-            f"| {d['file']} | {d['number']} | {cell(d['name'])} | {d[ov]} | {d[nv]} | {cell(reason)} |"
+            f"{suite}: {info['differing_files']} files differ in state, "
+            f"{info['differing_subtests']} subtests differ in status in {info['files_with_differing_subtests']} files"
         )
+        lines.append("")
+    for suite in SUITES:
+        lines.append(f"## {suite}: files")
+        lines.append("")
+        lines.append(f"| file | {ov} | {nv} | reason {ov} | reason {nv} |")
+        lines.append("|---|---|---|---|---|")
+        for d in file_diffs:
+            if d["suite"] != suite:
+                continue
+            lines.append(
+                f"| {d['file']} | {d[ov]} | {d[nv]} | {cell(d['old_reason'])} | {cell(d['new_reason'])} |"
+            )
+        lines.append("")
+        lines.append(f"## {suite}: subtests")
+        lines.append("")
+        lines.append(f"| file | # | name | {ov} | {nv} | reason |")
+        lines.append("|---|---|---|---|---|---|")
+        for d in subtest_diffs:
+            if d["suite"] != suite:
+                continue
+            reason = "; ".join(r for r in (d["old_reason"], d["new_reason"]) if r)
+            lines.append(
+                f"| {d['file']} | {d['number']} | {cell(d['name'])} | {d[ov]} | {d[nv]} | {cell(reason)} |"
+            )
+        lines.append("")
     (out_dir / "diff.md").write_text("\n".join(lines) + "\n")
     print(json.dumps(summary, indent=1))
 

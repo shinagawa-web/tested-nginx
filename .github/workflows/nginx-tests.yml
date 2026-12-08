@@ -12,6 +12,9 @@ on:
       tests_commit:
         description: nginx-tests commit
         default: "b588d2053a92475b8c2379429d531dbbbb443c43"
+      twinx_commit:
+        description: twinx commit for harness/nginx-tests/extra
+        default: "d8550a79ad4b32df8ace8d24cf37c64935fb81fd"
   pull_request:
     paths:
       - "compare/**"
@@ -24,6 +27,7 @@ env:
   OLD: ${{ inputs.old || '1.22.1' }}
   NEW: ${{ inputs.new || '1.23.4' }}
   TESTS_COMMIT: ${{ inputs.tests_commit || 'b588d2053a92475b8c2379429d531dbbbb443c43' }}
+  TWINX_COMMIT: ${{ inputs.twinx_commit || 'd8550a79ad4b32df8ace8d24cf37c64935fb81fd' }}
   CONFIGURE: >-
     --prefix=/home/runner/nginx
     --with-perl_modules_path=/home/runner/nginx/perl
@@ -78,7 +82,7 @@ jobs:
           sudo apt-get install -y -q build-essential libpcre2-dev zlib1g-dev libssl-dev libperl-dev
           for p in libio-socket-ssl-perl libnet-ssleay-perl libcryptx-perl libfcgi-perl libscgi-perl \
                    libcache-memcached-perl libcache-memcached-fast-perl libprotocol-websocket-perl \
-                   libgd-perl libio-socket-ip-perl memcached; do
+                   libgd-perl libio-socket-ip-perl memcached uwsgi-core uwsgi-plugin-python3 ffmpeg; do
             sudo apt-get install -y -q "$p" || echo "unavailable: $p" | tee -a unavailable.txt
           done
       - name: Build nginx
@@ -92,6 +96,11 @@ jobs:
         run: |
           mkdir nginx-tests
           curl -fsSL "https://github.com/nginx/nginx-tests/archive/$TESTS_COMMIT.tar.gz" | tar xz --strip-components=1 -C nginx-tests
+          mkdir twinx nginx-tests/twinx
+          curl -fsSL "https://github.com/shinagawa-web/twinx/archive/$TWINX_COMMIT.tar.gz" | tar xz --strip-components=1 -C twinx
+          cp twinx/harness/nginx-tests/extra/*.t nginx-tests/twinx/
+          ls nginx-tests/*.t | wc -l
+          ls nginx-tests/twinx/*.t | wc -l
       - name: Run nginx-tests
         env:
           TEST_NGINX_BINARY: /home/runner/nginx/sbin/nginx
@@ -101,11 +110,11 @@ jobs:
           mkdir -p "$TAP_DIR"
           "$TEST_NGINX_BINARY" -V 2> out/nginx-V.txt
           cat out/nginx-V.txt
-          printf '{"version":"%s","tests_commit":"%s","os":"%s","openssl":"%s"}\n' \
-            "${{ matrix.version }}" "$TESTS_COMMIT" "$(. /etc/os-release; echo "$PRETTY_NAME")" "$(openssl version)" > out/meta.json
+          printf '{"version":"%s","tests_commit":"%s","twinx_commit":"%s","os":"%s","openssl":"%s"}\n' \
+            "${{ matrix.version }}" "$TESTS_COMMIT" "$TWINX_COMMIT" "$(. /etc/os-release; echo "$PRETTY_NAME")" "$(openssl version)" > out/meta.json
           cp unavailable.txt out/ 2>/dev/null || true
           cd nginx-tests
-          prove -v -j4 --exec "$GITHUB_WORKSPACE/compare/run-one.sh" ./*.t > ../out/prove.log 2>&1 || true
+          prove -v -j4 --exec "$GITHUB_WORKSPACE/compare/run-one.sh" ./*.t twinx/*.t > ../out/prove.log 2>&1 || true
           tail -n 30 ../out/prove.log
       - name: Parse TAP
         run: python3 compare/parse.py out/tap out/meta.json > "out/results-${{ matrix.version }}.json"
