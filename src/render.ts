@@ -122,6 +122,7 @@ export const makeRender = (L: Lang) => {
     if (observed(r)) return t.obs(r.observed, r.present)
     if (c.test.kind === 'start') return t.start[r as string]
     if (c.test.kind === 'tls') return t.tls[r as string]
+    if (typeof r === 'string') return `\`${r}\``
     const a = r as RespResult
     const b = o as RespResult
     const p: string[] = []
@@ -133,7 +134,7 @@ export const makeRender = (L: Lang) => {
   }
   const resText = (c: Change, r: Result) => resPart(c, r, r === c.before.result ? c.after.result : c.before.result)
   const resFull = (c: Change, r: Result) => {
-    if (c.test.kind !== 'resp' || observed(r)) return resText(c, r)
+    if (c.test.kind !== 'resp' || observed(r) || typeof r === 'string') return resText(c, r)
     const a = r as RespResult
     return [t.status(a.status), a.header ? t.header(a.header) : '', a.body != null ? t.body(vis(a.body)) : '']
       .filter(Boolean)

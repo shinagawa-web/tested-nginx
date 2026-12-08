@@ -107,6 +107,7 @@ export const ja: Strings = {
     ctlUri: 'URI に制御文字を含むリクエスト',
     putSpace: 'パスにエンコードした空白（`%20`）を含む `PUT` リクエスト',
     connectAuthority: 'ホストとポートを指定した `CONNECT` リクエスト',
+    h2BadPreface: 'HTTP/2 の接続開始の文字列（プリフェイス）ではないデータ',
     tls: (p) => `${p} で接続するクライアント`,
     header: (n) => `\`${n}\` ヘッダーのあるリクエスト`,
   },
