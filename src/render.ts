@@ -266,26 +266,32 @@ export const makeRender = (L: Lang) => {
   <script>${upgradeScript}</script>`
   }
 
-  const changesPage = (xs: Change[]) => `<h1>${esc(t.chh1)}</h1>${changeTable(xs, true)}`
-
-  const homePage = (xs: Change[]) => {
-    const a = V[0]
-    const b = V.includes('1.30') ? '1.30' : V[V.length - 1]
+  const changesPage = (xs: Change[]) => {
     const data = {
-      base: versionsUrl(L, ''),
-      newer: `<p class="sub">${esc(t.newer)}</p>`,
       none: `<li class="small">${esc(t.none)}</li>`,
       items: xs.map((c) => ({
         h: `<li><a href="${changeUrl(L, c.id)}">${fmt(title(c))}</a></li>`,
         s: [title(c), c.id, c.changes?.text ?? '', c.before.output, c.after.output].join(' ').toLowerCase(),
       })),
     }
-    return `<h1>${esc(t.h1)}</h1>
-  <h2>${esc(t.up)}</h2><div class="row"><div><label for="hf">${esc(t.from)}</label><select id="hf">${opts(a)}</select></div><div><label for="ht">${esc(t.to)}</label><select id="ht">${opts(b)}</select></div><a class="btn" id="hgo" href="${upgradeUrl(L, a, b)}">${esc(t.go)}</a></div><div id="hmsg"></div>
-  <h2>${esc(t.find)}</h2><input id="q" type="search" placeholder="${esc(t.findph)}" aria-label="${esc(t.find)}"><ul class="plain" id="hits"></ul>
-  <h2>${esc(t.latest)}</h2>${changeTable(xs.slice(0, 5))}
+    return `<h1>${esc(t.chh1)}</h1>
+  <div style="margin-bottom:16px"><input id="q" type="search" placeholder="${esc(t.findph)}" aria-label="${esc(t.find)}"><ul class="plain" id="hits"></ul></div>
+  ${changeTable(xs, true)}
+  <script type="application/json" id="qdata">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>
+  <script>${searchScript}</script>`
+  }
+
+  const upgradeIndex = () => {
+    const a = V[0]
+    const b = V.includes('1.30') ? '1.30' : V[V.length - 1]
+    const data = {
+      base: versionsUrl(L, ''),
+      newer: `<p class="sub">${esc(t.newer)}</p>`,
+    }
+    return `<h1>${esc(t.up)}</h1>
+  <div class="row"><div><label for="hf">${esc(t.from)}</label><select id="hf">${opts(a)}</select></div><div><label for="ht">${esc(t.to)}</label><select id="ht">${opts(b)}</select></div><a class="btn" id="hgo" href="${upgradeUrl(L, a, b)}">${esc(t.go)}</a></div><div id="hmsg"></div>
   <script type="application/json" id="hdata">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>
-  <script>${homeScript}</script>`
+  <script>${pickScript}</script>`
   }
 
   const sitePage = () =>
@@ -296,7 +302,7 @@ export const makeRender = (L: Lang) => {
     return `<h1>${esc(name)}</h1><p>${esc(line)}</p><p class="sub">${esc(t.notready)}</p>`
   }
 
-  return { t, title, sitePage, sectionPage, changePage, homePage, upgradePage, changesPage, changeTable, kindOf, condText, rqText, beText, resText, resFull, condAll }
+  return { t, title, sitePage, sectionPage, changePage, upgradeIndex, upgradePage, changesPage, changeTable, kindOf, condText, rqText, beText, resText, resFull, condAll }
 }
 
 const upgradeScript = `{
@@ -358,7 +364,7 @@ $("uf").addEventListener("change",go);
 $("ut").addEventListener("change",go);
 }`
 
-const homeScript = `{
+const pickScript = `{
 const D=JSON.parse(document.getElementById("hdata").textContent);
 const $=id=>document.getElementById(id);
 const ok=()=>{const V=[...$("hf").options].map(o=>o.value);return V.indexOf($("hf").value)<V.indexOf($("ht").value)};
@@ -369,6 +375,11 @@ const pair=()=>{
 $("hf").addEventListener("change",pair);
 $("ht").addEventListener("change",pair);
 $("hgo").addEventListener("click",e=>{if(!ok()){e.preventDefault();$("hmsg").innerHTML=D.newer}});
+}`
+
+const searchScript = `{
+const D=JSON.parse(document.getElementById("qdata").textContent);
+const $=id=>document.getElementById(id);
 $("q").addEventListener("input",()=>{
   const q=$("q").value.trim().toLowerCase();
   if(!q){$("hits").innerHTML="";return}
