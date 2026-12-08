@@ -108,6 +108,7 @@ export const ja: Strings = {
     putSpace: 'パスにエンコードした空白（`%20`）を含む `PUT` リクエスト',
     connectAuthority: 'ホストとポートを指定した `CONNECT` リクエスト',
     h2BadPreface: 'HTTP/2 の接続開始の文字列（プリフェイス）ではないデータ',
+    h2ColonName: 'ヘッダー名にコロンを含む HTTP/2 のリクエスト',
     tls: (p) => `${p} で接続するクライアント`,
     header: (n) => `\`${n}\` ヘッダーのあるリクエスト`,
   },
