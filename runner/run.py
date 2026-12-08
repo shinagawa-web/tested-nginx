@@ -9,7 +9,7 @@ import tomllib
 import uuid
 
 BACKEND = r"""
-import os, re, socket
+import json, os, socket
 data = os.environb[b"RESPONSE"]
 s = socket.socket()
 s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -24,15 +24,8 @@ while True:
         if not chunk:
             break
         buf += chunk
-    out = data
-    if b"{length}" in out:
-        got = {}
-        for line in buf.split(b"\r\n\r\n")[0].split(b"\r\n")[1:]:
-            k, _, v = line.partition(b":")
-            got[k.strip().lower()] = v.strip()
-        out = re.sub(rb"\{h:([^}]+)\}", lambda m: got.get(m.group(1).lower(), b"none"), out)
-        out = out.replace(b"{length}", str(len(out.split(b"\r\n\r\n", 1)[1])).encode())
-    c.sendall(out)
+    print("request " + json.dumps(buf.split(b"\r\n\r\n")[0].decode("latin-1")), flush=True)
+    c.sendall(data)
     c.close()
 """
 
@@ -148,6 +141,10 @@ def run_resp(image, mounts, request, backend=None, repeat=1):
     net, bid = start_backend(backend) if backend is not None else (None, None)
     try:
         out = resp(image, mounts, request, net, repeat)
+        if bid:
+            got = [l[len("request "):] for l in sh(["docker", "logs", bid]).stdout.splitlines() if l.startswith("request ")]
+            if got:
+                out["backend_request"] = json.loads(got[-1])
         if net and out.get("result") == "error":
             q = sh(["docker", "logs", bid]) if bid else None
             out["backend_log"] = (q.stdout + q.stderr).strip() if q else "no backend container"
