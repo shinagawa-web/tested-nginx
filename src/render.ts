@@ -19,7 +19,7 @@ export function matches(k: Condition, conf: string) {
   if (k.type === 'any') return true
   if (k.type === 'param') return listens.some((a) => a.slice(1).includes(k.parameter))
   if (k.type === 'var') return conf.includes(k.prefix)
-  if (k.type === 'uses') return new RegExp(`(?<=^|[;{}])\\s*${k.directive}\\s`, 'm').test(conf)
+  if (k.type === 'uses' || k.type === 'fileLacks') return new RegExp(`(?<=^|[;{}])\\s*${k.directive}\\s`, 'm').test(conf)
   if (k.type === 'absent') return listens.some((a) => a.includes('ssl')) && !new RegExp(`\\b${k.directive}\\b`).test(conf)
   if (k.type === 'protocolRedefined') {
     const key = (a: string) => {
@@ -101,12 +101,14 @@ export const makeRender = (L: Lang) => {
             ? f.protocolRedefined
             : k.type === 'uses'
               ? f.uses(k.directive)
-              : f.any
+              : k.type === 'fileLacks'
+                ? f.fileLacks(k.directive, k.content)
+                : f.any
   }
   const rqText = (c: Change) => {
     const r = c.request
     if (!r) return ''
-    return r.type === 'tls' ? t.rq.tls(r.protocol) : t.rq[r.type]
+    return r.type === 'tls' ? t.rq.tls(r.protocol) : r.type === 'header' ? t.rq.header(r.name) : t.rq[r.type]
   }
   const beText = (c: Change) => (c.backend ? t.be[c.backend.type] : '')
   const resPart = (c: Change, r: Result, o: Result) => {
