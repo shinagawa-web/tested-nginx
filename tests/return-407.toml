@@ -1,0 +1,47 @@
+id = "return-407"
+kind = "resp"
+request = "GET / HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n"
+shown = """
+location / {
+    return 407;
+}
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        location / {
+            return 407;
+        }
+    }
+}
+"""
+
+[cases.text]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        location / {
+            return 407 "denied";
+        }
+    }
+}
+"""
+
+[cases.other]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        location / {
+            return 401;
+        }
+    }
+}
+"""

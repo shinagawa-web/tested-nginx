@@ -1,0 +1,19 @@
+{
+  "id": "connect-authority-form",
+  "since": "1.29",
+  "verified": true,
+  "test": {
+    "kind": "resp",
+    "file": "tests/connect-authority-form.toml"
+  },
+  "condition": {
+    "type": "any"
+  },
+  "request": {
+    "type": "connectAuthority"
+  },
+  "summary": {
+    "en": "Clients that send a `CONNECT` request with a host and port, such as `CONNECT localhost:8080`, now get 405 Not Allowed instead of 400 Bad Request. The request is refused with an error page on every version; only the status code changes.",
+    "ja": "`CONNECT localhost:8080` のようにホストとポートを指定した `CONNECT` リクエストを送るクライアントは、400 Bad Request の代わりに 405 Not Allowed を受け取るようになります。どのバージョンでもリクエストはエラーページで拒否され、変わるのはステータスコードだけです。"
+  }
+}

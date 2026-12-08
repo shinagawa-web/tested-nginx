@@ -3,22 +3,44 @@ import versions from '../data/versions.json'
 
 export type Lang = 'en' | 'ja'
 export type Kind = 'start' | 'tls' | 'resp'
-export type RespResult = { status: number; body?: string; header?: string[] }
-export type Result = string | RespResult
+export type RespResult = { status: number; reason?: string; body?: string; header?: string[] }
+export type ObservedResult = { observed: string; present: boolean }
+export type Result = string | RespResult | ObservedResult
 export type Condition =
   | { type: 'param'; directive: string; parameter: string }
   | { type: 'var'; prefix: string }
   | { type: 'absent'; directive: string; with: string }
   | { type: 'protocolRedefined' }
   | { type: 'uses'; directive: string }
+  | { type: 'usesWith'; directive: string; args: string }
+  | { type: 'fileLacks'; directive: string; content: string }
   | { type: 'any' }
-export type RequestCondition = { type: 'tls'; protocol: string } | { type: 'dupHeader' } | { type: 'ctlUri' }
+export type RequestCondition =
+  | { type: 'tls'; protocol: string }
+  | { type: 'header'; name: string }
+  | { type: 'dupHeader' }
+  | { type: 'ctlUri' }
+  | { type: 'putSpace' }
+  | { type: 'connectAuthority' }
+  | { type: 'h2BadPreface' }
+  | { type: 'h2ColonName' }
+  | { type: 'h2GoawayStream1' }
+  | { type: 'noProxyHeader' }
+  | { type: 'resumeOtherName' }
 export type BackendCondition = { type: 'twoLengths' } | { type: 'dupHeader' } | { type: 'accelExpires' }
 export type Fix =
   | { none: true }
   | { diff: string; checked: { from: string; to: string }; result: Result }
-export type Side = { result: Result; output: string; shown: string; from: string; to: string }
-export type Exchange = { config: string; request?: string; backend?: string; client?: string; repeat?: number }
+export type Side = { result: Result; output: string; shown: string; from: string; to: string; shownAt?: string }
+export type Exchange = {
+  config: string
+  request?: string
+  backend?: string
+  client?: string
+  repeat?: number
+  observe?: 'backend-request'
+}
+type H2Frame = { type: string; stream: number }
 type ChangeFile = {
   id: string
   since: string
@@ -44,6 +66,9 @@ type CaseRun = {
   body?: string
   raw?: string
   status_line?: string
+  backend_request?: string
+  frames?: string[]
+  closed?: boolean
 }
 type TestFile = {
   kind: Kind
@@ -51,9 +76,18 @@ type TestFile = {
   request?: string
   backend?: string
   header?: string
+  observe?: 'backend-request'
+  observe_header?: string
   repeat?: number
   protocol?: string
-  cases: Record<string, { config: string; request?: string; backend?: string; repeat?: number; protocol?: string }>
+  resume_from?: string
+  servername?: string
+  h2_headers?: [string, string][]
+  h2_frames?: H2Frame[]
+  cases: Record<
+    string,
+    { config: string; request?: string; backend?: string; repeat?: number; protocol?: string; h2_headers?: [string, string][]; h2_frames?: H2Frame[] }
+  >
 }
 type ResultFile = Record<string, { tag: string; missing?: boolean; cases?: Record<string, CaseRun> }>
 
@@ -72,15 +106,31 @@ const headerLines = (r: CaseRun, name: string) =>
     .slice(1)
     .filter((l) => l.toLowerCase().startsWith(`${name.toLowerCase()}:`))
 
-const resultOf = (kind: Kind, r: CaseRun, header?: string): Result => {
-  if (kind !== 'resp') return r.result as string
+const observedOf = (r: CaseRun, name: string): ObservedResult => {
+  if (r.backend_request == null) throw new Error(`no backend request recorded`)
+  return { observed: name, present: headerLines({ raw: r.backend_request }, name).length > 0 }
+}
+
+const resultOf = (kind: Kind, r: CaseRun, header?: string, observe?: string): Result => {
+  if (observe) return observedOf(r, observe)
+  if (kind !== 'resp' && r.status == null) return r.result as string
+  if (r.frames?.length) return r.frames.filter((f) => !f.startsWith('HTTP/2 DATA')).pop() ?? r.frames[r.frames.length - 1]
+  if (r.closed) return 'closed'
   if (r.status == null) return r.result as string
+  const line = r.status_line ?? (r.raw ?? '').split('\r\n')[0]
+  const reason = line.split(' ').slice(2).join(' ').trim()
   const res: RespResult =
-    r.status >= 200 && r.status < 300 && r.body != null ? { status: r.status, body: r.body } : { status: r.status }
+    r.status >= 200 && r.status < 300 && r.body != null
+      ? { status: r.status, reason, body: r.body }
+      : { status: r.status, reason }
   return header ? { ...res, header: headerLines(r, header) } : res
 }
 
 const tlsOutput = (r: CaseRun) => {
+  if (r.status != null) {
+    const out = (r.output ?? '').trim()
+    return r.status >= 200 && r.status < 300 && r.body != null ? `${out}\n\n${r.body.replace(/\n+$/, '')}` : out
+  }
   const lines = (r.output ?? '').split('\n')
   const keep =
     r.result === 'ok'
@@ -93,8 +143,10 @@ const outputOf = (kind: Kind, r: CaseRun) =>
   kind === 'resp' && r.raw != null ? r.raw.replace(/\r\n/g, '\n') : kind === 'tls' ? tlsOutput(r) : (r.output ?? '')
 
 const shownOf = (kind: Kind, r: CaseRun, result: Result) => {
+  if (typeof result === 'object' && 'observed' in result) return (r.backend_request ?? '').replace(/\r\n/g, '\n')
   if (kind === 'tls') return tlsOutput(r)
   if (kind !== 'resp') return ''
+  if (r.frames?.length) return r.frames.join('\n')
   const line = r.status_line ?? (r.raw ?? '').split('\r\n')[0]
   const head = [line, ...(typeof result === 'object' ? (result.header ?? []) : [])].join('\n')
   const body = typeof result === 'object' ? result.body : undefined
@@ -129,14 +181,33 @@ const exchangeOf = (file: string, t: TestFile): Exchange => {
   if (!excerptOf(tc.config, shown)) bad('the shown lines are not found in order in the config of the test case')
   const config = shown.replace(/^\n+|\s+$/g, '')
   if (t.kind === 'resp') {
-    const rq = tc.request ?? t.request ?? bad('no request')
+    const h2 = tc.h2_headers ?? t.h2_headers
+    const extra = (tc.h2_frames ?? t.h2_frames ?? []).map((f) => `HTTP/2 ${f.type} stream ${f.stream}`)
+    const rq =
+      tc.request ??
+      t.request ??
+      (h2 ? ['HTTP/2 SETTINGS', ...extra, 'HTTP/2 HEADERS', ...h2.map(([n, v]) => `  ${n}: ${v}`)].join('\n') : bad('no request'))
     const be = tc.backend ?? t.backend
     const n = tc.repeat ?? t.repeat ?? 1
     const crlf = (x: string) => x.replace(/\r\n/g, '\n').replace(/\n+$/, '')
+    if (t.observe && t.observe !== 'backend-request') bad(`unknown observe ${t.observe}`)
+    if (t.observe && !t.observe_header) bad('observe needs observe_header')
+    if (t.observe)
+      return { config, request: crlf(rq), observe: t.observe, ...(n > 1 ? { repeat: n } : {}) }
     return { config, request: crlf(rq), ...(be != null ? { backend: crlf(be) } : {}), ...(n > 1 ? { repeat: n } : {}) }
   }
   if (t.kind === 'tls') {
     const p = tc.protocol ?? t.protocol ?? bad('no protocol')
+    if (t.resume_from) {
+      const rq = (t.request ?? bad('no request')).replace(/\r\n/g, '\\r\\n')
+      return {
+        config,
+        client: [
+          `openssl s_client -${p} -connect 127.0.0.1:443 -servername ${t.resume_from} -sess_out sess.pem < /dev/null`,
+          `printf '${rq}' | openssl s_client -${p} -connect 127.0.0.1:443 -servername ${t.servername ?? bad('no servername')} -sess_in sess.pem -ign_eof`,
+        ].join('\n'),
+      }
+    }
     return { config, client: `openssl s_client -${p} -cipher DEFAULT:@SECLEVEL=0 -connect 127.0.0.1:443 -servername a` }
   }
   return { config }
@@ -169,10 +240,18 @@ const build = (c: ChangeFile): Change => {
   const exchange = exchangeOf(c.test.file, tf)
   const kind = c.test.kind
   const hd = tf.header
+  const ob = tf.observe ? tf.observe_header : undefined
+  const res1 = (v: string, r: CaseRun) => {
+    try {
+      return resultOf(kind, r, hd, ob)
+    } catch (e) {
+      return fail(c.id, `${v}: ${(e as Error).message}`)
+    }
+  }
   const runs = V.map((v) => {
     const e = res[v]
     const r = e?.cases?.test ?? fail(c.id, `no test result for ${v}`)
-    return { v, tag: e.tag, r, result: resultOf(kind, r, hd), fix: e.cases?.fix }
+    return { v, tag: e.tag, r, result: res1(v, r), fix: e.cases?.fix }
   })
   const cut = runs.findIndex((x, i) => i > 0 && !same(x.result, runs[i - 1].result))
   if (cut < 0) fail(c.id, 'the result is the same on every version')
@@ -182,14 +261,19 @@ const build = (c: ChangeFile): Change => {
     fail(c.id, `the result changes in ${runs[cut].v} (${runs[cut].tag}), but since is ${c.since} (minor ${minor(c.since)})`)
   const b = runs[cut - 1]
   const a = runs[cut]
-  const before: Side = { result: b.result, output: outputOf(kind, b.r), shown: shownOf(kind, b.r, b.result), from: V[0], to: b.v }
-  const after: Side = { result: a.result, output: outputOf(kind, a.r), shown: shownOf(kind, a.r, a.result), from: a.v, to: V[V.length - 1] }
+  const side = (x: (typeof runs)[number], range: typeof runs, from: string, to: string): Side => {
+    const shown = shownOf(kind, x.r, x.result)
+    const varies = range.some((y) => shownOf(kind, y.r, y.result) !== shown)
+    return { result: x.result, output: outputOf(kind, x.r), shown, from, to, ...(varies ? { shownAt: x.v } : {}) }
+  }
+  const before = side(b, runs.slice(0, cut), V[0], b.v)
+  const after = side(a, runs.slice(cut), a.v, V[V.length - 1])
   if (c.summary && kindOf({ test: c.test, before, after }) === 'added')
     throw new Error(`data/changes/${c.id}.json: an added change must not have a summary (it only restates the title)`)
   let fix: Fix | undefined
   if (c.fix && 'diff' in c.fix) {
     const checked = runs.slice(cut)
-    const fr = checked.map((x) => (x.fix ? resultOf(kind, x.fix, hd) : fail(c.id, `no fix result for ${x.v}`)))
+    const fr = checked.map((x) => (x.fix ? res1(x.v, x.fix) : fail(c.id, `no fix result for ${x.v}`)))
     if (fr.some((x) => !same(x, fr[0]))) fail(c.id, 'the fix gives different results on the new versions')
     fix = { diff: c.fix.diff, checked: { from: after.from, to: after.to }, result: fr[0] }
   } else if (c.fix) fix = c.fix

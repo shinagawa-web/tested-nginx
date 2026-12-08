@@ -63,8 +63,10 @@ export const en = {
   exresp: 'Response',
   exrespn: (n: number) => `Response to the ${['second', 'third', 'fourth', 'fifth'][n - 2] ?? `${n}th`} request`,
   exres: 'Result',
-  oldr: (a: string, b: string) => `Old behavior (${a} – ${b})`,
-  newr: (a: string, b: string) => `New behavior (${a} – ${b})`,
+  exberq: 'Request the backend received',
+  oldr: (r: string) => `Old behavior (${r})`,
+  newr: (r: string) => `New behavior (${r})`,
+  shownAt: (r: string, v: string) => `${r}, shown: ${v}`,
   upto: (v: string) => `Up to ${v}`,
   fromv: (v: string) => `From ${v}`,
   tfile: 'The test this page is built from:',
@@ -91,13 +93,21 @@ export const en = {
   msg: 'Message',
   start: { ok: 'Starts', warn: 'Starts with a warning', emerg: 'Does not start' } as Record<string, string>,
   tls: { ok: 'Connects', fail: 'Cannot connect' } as Record<string, string>,
+  closed: 'no answer (connection closed)',
   status: (s: number) => `status ${s}`,
+  reason: (r: string) => (r ? `reason phrase \`${r}\`` : 'no reason phrase'),
   body: (b: string) => `body \`${b}\``,
   header: (h: string[]) => h.map((l) => `\`${l}\``).join(', '),
+  obs: (n: string, a: boolean, b?: boolean) => {
+    const w = (x: boolean) => (x ? 'present' : 'absent')
+    return `\`${n}\` ${w(a)}${b == null ? '' : ` → ${w(b)}`}`
+  },
   cond: {
     param: (d: string, p: string) => `\`${d}\` has the \`${p}\` parameter`,
     var: (p: string) => `uses a \`${p}\` variable`,
     uses: (d: string) => `uses \`${d}\``,
+    usesWith: (d: string, a: string) => `uses \`${d} ${a}\``,
+    fileLacks: (d: string, c: string) => `\`${d}\` pointing at a file with no ${c}`,
     absent: (d: string, w: string) => `uses \`${w}\` and does not set \`${d}\``,
     protocolRedefined:
       'Configuration where one `listen` on a port has socket parameters (such as `backlog=` or `reuseport`) and another `listen` on the same port has `ssl`, `http2` or `proxy_protocol` that the first lacks',
@@ -106,7 +116,15 @@ export const en = {
   rq: {
     dupHeader: 'a request with the same header on several lines',
     ctlUri: 'a request with a control character in the URI',
+    putSpace: 'a `PUT` request to a path with an encoded space (`%20`)',
+    connectAuthority: 'a `CONNECT` request to a host and port',
+    h2BadPreface: 'bytes that are not the HTTP/2 client preface',
+    h2ColonName: 'an HTTP/2 request with a colon in a header name',
+    h2GoawayStream1: 'an HTTP/2 connection that sends GOAWAY on stream 1',
+    noProxyHeader: 'a connection that does not start with a PROXY protocol header',
+    resumeOtherName: 'a connection that tries to resume a TLSv1.2 session with another server name',
     tls: (p: string) => `a client connecting with ${p}`,
+    header: (n: string) => `a request with a \`${n}\` header`,
   },
   be: {
     twoLengths: 'a backend that sends two different `Content-Length` values',

@@ -1,0 +1,52 @@
+id = "proxy-connection-dropped"
+kind = "resp"
+request = "GET / HTTP/1.1\r\nHost: a\r\nProxy-Connection: keep-alive\r\nConnection: close\r\n\r\n"
+backend = "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Length: 2\r\n\r\nok"
+observe = "backend-request"
+observe_header = "Proxy-Connection"
+shown = """
+location / {
+    proxy_pass http://backend:8080;
+}
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        location / {
+            proxy_pass http://backend:8080;
+        }
+    }
+}
+"""
+
+[cases.fix]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        location / {
+            proxy_pass http://backend:8080;
+            proxy_set_header Proxy-Connection $http_proxy_connection;
+        }
+    }
+}
+"""
+
+[cases.plain]
+request = "GET / HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n"
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        location / {
+            proxy_pass http://backend:8080;
+        }
+    }
+}
+"""

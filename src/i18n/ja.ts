@@ -64,8 +64,10 @@ export const ja: Strings = {
   exresp: '応答',
   exrespn: (n) => `${n} 回目の応答`,
   exres: '結果',
-  oldr: (a, b) => `変更前（${a}〜${b}）`,
-  newr: (a, b) => `変更後（${a}〜${b}）`,
+  exberq: 'バックエンドが受け取ったリクエスト',
+  oldr: (r) => `変更前（${r}）`,
+  newr: (r) => `変更後（${r}）`,
+  shownAt: (r, v) => `${r}、表示は ${v}`,
   tfile: 'このページの生成元のテスト：',
   msgsh: 'nginx が出力するメッセージ',
   log: 'nginx の CHANGES',
@@ -81,13 +83,21 @@ export const ja: Strings = {
   chh1: '変更点の一覧',
   start: { ok: '起動する', warn: '起動するが警告が出る', emerg: '起動しない' },
   tls: { ok: '接続できる', fail: '接続できない' },
+  closed: '応答なし（接続を閉じる）',
   status: (s) => `ステータス ${s}`,
+  reason: (r) => (r ? `理由句 \`${r}\`` : '理由句なし'),
   body: (b) => `本文 \`${b}\``,
   header: (h) => h.map((l) => `\`${l}\``).join('、'),
+  obs: (n, a, b) => {
+    const w = (x: boolean) => (x ? 'あり' : 'なし')
+    return `\`${n}\` ${w(a)}${b == null ? '' : ` → ${w(b)}`}`
+  },
   cond: {
     param: (d, p) => `\`${d}\` に \`${p}\` パラメータを指定した設定`,
     var: (p) => `\`${p}\` で始まる変数を使う設定`,
     uses: (d) => `\`${d}\` を使う設定`,
+    usesWith: (d, a) => `\`${d} ${a}\` を使う設定`,
+    fileLacks: (d, c) => `\`${d}\` に ${c} を含まないファイルを指定した設定`,
     absent: (d, w) => `\`${w}\` を使い \`${d}\` を指定しない設定`,
     protocolRedefined:
       '同じポートの `listen` の一方に `backlog=` や `reuseport` などのソケットのパラメータがあり、もう一方にだけ `ssl`・`http2`・`proxy_protocol` がある設定',
@@ -96,7 +106,15 @@ export const ja: Strings = {
   rq: {
     dupHeader: '同じヘッダーが複数行あるリクエスト',
     ctlUri: 'URI に制御文字を含むリクエスト',
+    putSpace: 'パスにエンコードした空白（`%20`）を含む `PUT` リクエスト',
+    connectAuthority: 'ホストとポートを指定した `CONNECT` リクエスト',
+    h2BadPreface: 'HTTP/2 の接続開始の文字列（プリフェイス）ではないデータ',
+    h2ColonName: 'ヘッダー名にコロンを含む HTTP/2 のリクエスト',
+    h2GoawayStream1: 'ストリーム 1 で GOAWAY を送る HTTP/2 の接続',
+    noProxyHeader: 'PROXY プロトコルのヘッダーで始まらない接続',
+    resumeOtherName: '別のサーバー名で TLSv1.2 のセッションを再開しようとする接続',
     tls: (p) => `${p} で接続するクライアント`,
+    header: (n) => `\`${n}\` ヘッダーのあるリクエスト`,
   },
   be: {
     twoLengths: '値の違う `Content-Length` を 2 つ送るバックエンド',
