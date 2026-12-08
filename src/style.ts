@@ -56,8 +56,10 @@ select,input,textarea{font:inherit;font-size:var(--text-base);color:var(--foregr
 select,input{height:var(--space-10);padding-block:0;max-width:100%}
 input[type=search]{width:100%}
 textarea{width:100%;min-height:12rem;font-family:var(--font-mono);font-size:var(--text-sm);resize:vertical;background:var(--muted);border-color:transparent;box-shadow:none}
+textarea.over{border-color:var(--ring);outline:2px solid var(--ring);outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:var(--space-4);align-items:end}
-.btn{display:inline-flex;align-items:center;min-height:var(--space-10);padding:var(--space-2) var(--space-4);border:0;border-radius:calc(var(--radius) - 2px);background:var(--primary);color:var(--primary-foreground);text-decoration:none;font-size:var(--text-sm);font-weight:500}
+.btn{display:inline-flex;align-items:center;min-height:var(--space-10);padding:var(--space-2) var(--space-4);border:0;border-radius:calc(var(--radius) - 2px);background:var(--primary);color:var(--primary-foreground);text-decoration:none;font-size:var(--text-sm);font-weight:500;gap:.35em}
+.btn code{background:none;padding:0;color:inherit}
 .btn:hover{background:oklch(.205 0 0/.9)}
 button.btn{font:inherit;font-size:var(--text-sm);font-weight:500;cursor:pointer;background:var(--muted);color:var(--foreground)}
 button.btn:hover{background:var(--border)}

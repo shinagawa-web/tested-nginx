@@ -260,7 +260,7 @@ export const makeRender = (L: Lang) => {
     }
     return `<h1 id="uh">${esc(t.uh1(a, b))}</h1>
   <div class="row"><div><label for="uf">${esc(t.from)}</label><select id="uf">${opts(a)}</select></div><div><label for="ut">${esc(t.to)}</label><select id="ut">${opts(b)}</select></div></div>
-  <div style="margin-top:16px"><label for="uc">nginx.conf</label><p class="small">${fmt(t.ta)}</p><textarea id="uc" spellcheck="false">${esc(EXAMPLE_CONF)}</textarea><div class="row" style="margin-top:8px"><button type="button" class="btn" id="udb">${esc(t.pickdir)}</button><input type="file" id="udf" multiple webkitdirectory hidden></div></div>
+  <div style="margin-top:16px"><label for="uc">nginx.conf</label><p class="small">${fmt(t.ta)}</p><textarea id="uc" spellcheck="false">${esc(EXAMPLE_CONF)}</textarea><div class="row" style="margin-top:8px"><button type="button" class="btn" id="udb">${fmt(t.pickdir)}</button><input type="file" id="udf" multiple webkitdirectory hidden></div><p class="small" style="margin-top:8px">${esc(t.local)}</p></div>
   <h2>${esc(t.chs)}</h2><div id="ures">${upgradeResults(all, EXAMPLE_CONF)}</div>
   <script type="application/json" id="udata">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>
   <script>${upgradeScript}</script>`
@@ -339,8 +339,10 @@ $("udf").addEventListener("change",async e=>{
   await fill(xs);
 });
 $("udb").addEventListener("click",()=>$("udf").click());
-$("uc").addEventListener("dragover",e=>{if([...e.dataTransfer.types].includes("Files")){e.preventDefault();e.dataTransfer.dropEffect="copy"}});
+$("uc").addEventListener("dragover",e=>{if([...e.dataTransfer.types].includes("Files")){e.preventDefault();e.dataTransfer.dropEffect="copy";$("uc").classList.add("over")}});
+$("uc").addEventListener("dragleave",()=>$("uc").classList.remove("over"));
 $("uc").addEventListener("drop",async e=>{
+  $("uc").classList.remove("over");
   if(![...e.dataTransfer.types].includes("Files"))return;
   e.preventDefault();
   const es=[...e.dataTransfer.items].map(i=>i.webkitGetAsEntry&&i.webkitGetAsEntry());
