@@ -24,6 +24,7 @@ export type RequestCondition =
   | { type: 'connectAuthority' }
   | { type: 'h2BadPreface' }
   | { type: 'h2ColonName' }
+  | { type: 'h2GoawayStream1' }
 export type BackendCondition = { type: 'twoLengths' } | { type: 'dupHeader' } | { type: 'accelExpires' }
 export type Fix =
   | { none: true }
@@ -37,6 +38,7 @@ export type Exchange = {
   repeat?: number
   observe?: 'backend-request'
 }
+type H2Frame = { type: string; stream: number }
 type ChangeFile = {
   id: string
   since: string
@@ -76,9 +78,10 @@ type TestFile = {
   repeat?: number
   protocol?: string
   h2_headers?: [string, string][]
+  h2_frames?: H2Frame[]
   cases: Record<
     string,
-    { config: string; request?: string; backend?: string; repeat?: number; protocol?: string; h2_headers?: [string, string][] }
+    { config: string; request?: string; backend?: string; repeat?: number; protocol?: string; h2_headers?: [string, string][]; h2_frames?: H2Frame[] }
   >
 }
 type ResultFile = Record<string, { tag: string; missing?: boolean; cases?: Record<string, CaseRun> }>
@@ -169,10 +172,11 @@ const exchangeOf = (file: string, t: TestFile): Exchange => {
   const config = shown.replace(/^\n+|\s+$/g, '')
   if (t.kind === 'resp') {
     const h2 = tc.h2_headers ?? t.h2_headers
+    const extra = (tc.h2_frames ?? t.h2_frames ?? []).map((f) => `HTTP/2 ${f.type} stream ${f.stream}`)
     const rq =
       tc.request ??
       t.request ??
-      (h2 ? ['HTTP/2 SETTINGS', 'HTTP/2 HEADERS', ...h2.map(([n, v]) => `  ${n}: ${v}`)].join('\n') : bad('no request'))
+      (h2 ? ['HTTP/2 SETTINGS', ...extra, 'HTTP/2 HEADERS', ...h2.map(([n, v]) => `  ${n}: ${v}`)].join('\n') : bad('no request'))
     const be = tc.backend ?? t.backend
     const n = tc.repeat ?? t.repeat ?? 1
     const crlf = (x: string) => x.replace(/\r\n/g, '\n').replace(/\n+$/, '')

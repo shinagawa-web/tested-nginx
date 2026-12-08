@@ -213,12 +213,20 @@ def h2_frame(kind, flags, sid, payload):
     return len(payload).to_bytes(3, "big") + bytes([kind, flags]) + sid.to_bytes(4, "big") + payload
 
 
-def h2_request(headers):
+def h2_extra(f):
+    payload = b""
+    if f["type"] == "GOAWAY":
+        payload = (f.get("last_stream", 0).to_bytes(4, "big") + H2_ERRORS.index(f.get("error", "NO_ERROR")).to_bytes(4, "big")
+                   + f.get("debug", "").encode("latin-1"))
+    return h2_frame(H2_TYPES.index(f["type"]), f.get("flags", 0), f["stream"], payload)
+
+
+def h2_request(headers, frames=()):
     block = b""
     for name, value in headers:
         n, v = name.encode("latin-1"), value.encode("latin-1")
         block += b"\x00" + h2_int(len(n), 7) + n + h2_int(len(v), 7) + v
-    return H2_PREFACE + h2_frame(4, 0, 0, b"") + h2_frame(1, 0x5, 1, block)
+    return H2_PREFACE + h2_frame(4, 0, 0, b"") + b"".join(map(h2_extra, frames)) + h2_frame(1, 0x5, 1, block)
 
 
 def h2_done(data):
@@ -355,7 +363,7 @@ def main():
             cases[name] = run_start(image, mounts)
         elif t["kind"] == "resp":
             h2 = case.get("h2_headers", t.get("h2_headers"))
-            request = h2_request(h2) if h2 else case.get("request", t["request"])
+            request = h2_request(h2, case.get("h2_frames", t.get("h2_frames", []))) if h2 else case.get("request", t["request"])
             cases[name] = run_resp(image, mounts, request,
                                    case.get("backend", t.get("backend")), case.get("repeat", t.get("repeat", 1)))
         elif t["kind"] == "tls":
