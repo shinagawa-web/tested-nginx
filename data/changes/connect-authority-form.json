@@ -1,0 +1,15 @@
+{
+  "id": "connect-authority-form",
+  "since": "1.29",
+  "verified": false,
+  "test": {
+    "kind": "resp",
+    "file": "tests/connect-authority-form.toml"
+  },
+  "condition": {
+    "type": "any"
+  },
+  "request": {
+    "type": "connect"
+  }
+}
