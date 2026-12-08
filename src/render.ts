@@ -4,7 +4,7 @@ import { ja } from './i18n/ja'
 
 export const strings: Record<Lang, Strings> = { en, ja }
 
-const BASE = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`
+const BASE = __BASE_PATH__
 
 export const url = (L: Lang, path: string) => `${BASE}${L === 'ja' ? 'ja/' : ''}${path}`
 export const changeUrl = (L: Lang, id: string) => url(L, `changes/${id}/`)
