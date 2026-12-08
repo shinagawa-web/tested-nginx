@@ -69,7 +69,8 @@ export const ja: Strings = {
     param: (d, p) => `\`${d}\` に \`${p}\` パラメータを指定した設定`,
     var: (p) => `\`${p}\` で始まる変数を使う設定`,
     absent: (d, w) => `\`${w}\` を使い \`${d}\` を指定しない設定`,
-    conflict: (d) => `同じポートの \`${d}\` でパラメータが server ごとに異なる設定`,
+    protocolRedefined:
+      '同じポートの `listen` の一方に `backlog=` や `reuseport` などのソケットのパラメータがあり、もう一方にだけ `ssl`・`http2`・`proxy_protocol` がある設定',
     any: 'すべての設定',
   },
   rq: {

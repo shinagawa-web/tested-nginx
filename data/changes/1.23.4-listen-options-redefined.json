@@ -7,20 +7,10 @@
     "file": "tests/1.23.4-listen-options-redefined.toml"
   },
   "condition": {
-    "type": "conflict",
-    "directive": "listen"
+    "type": "protocolRedefined"
   },
-  "run": {
-    "config": "server {\n    listen 443 backlog=511;\n    server_name a;\n}\nserver {\n    listen 443 ssl;\n    server_name b;\n}",
-    "request": "nginx -t"
-  },
-  "before": {
-    "result": "ok",
-    "output": "nginx: configuration file /etc/nginx/nginx.conf test is successful"
-  },
-  "after": {
-    "result": "warn",
-    "output": "nginx: [warn] protocol options redefined for 0.0.0.0:443 in /etc/nginx/nginx.conf:6\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+  "fix": {
+    "diff": "  server {\n-     listen 443 backlog=511;\n+     listen 443 ssl backlog=511;\n      server_name a;\n  }\n  server {\n      listen 443 ssl;\n      server_name b;\n  }"
   },
   "changes": {
     "version": "1.23.4",
