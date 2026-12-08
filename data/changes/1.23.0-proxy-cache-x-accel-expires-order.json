@@ -1,0 +1,16 @@
+{
+  "id": "1.23.0-proxy-cache-x-accel-expires-order",
+  "since": "1.23.0",
+  "verified": true,
+  "test": {
+    "kind": "resp",
+    "file": "tests/1.23.0-proxy-cache-x-accel-expires-order.toml"
+  },
+  "condition": {
+    "type": "uses",
+    "directive": "proxy_cache"
+  },
+  "backend": {
+    "type": "accelExpires"
+  }
+}

@@ -18,6 +18,7 @@ export function matches(k: Condition, conf: string) {
   if (k.type === 'any') return true
   if (k.type === 'param') return listens.some((a) => a.slice(1).includes(k.parameter))
   if (k.type === 'var') return conf.includes(k.prefix)
+  if (k.type === 'uses') return new RegExp(`(?<=^|[;{}])\\s*${k.directive}\\s`, 'm').test(conf)
   if (k.type === 'absent') return listens.some((a) => a.includes('ssl')) && !new RegExp(`\\b${k.directive}\\b`).test(conf)
   if (k.type === 'protocolRedefined') {
     const key = (a: string) => {
@@ -58,13 +59,16 @@ export const makeRender = (L: Lang) => {
           ? f.absent(k.directive, k.with)
           : k.type === 'protocolRedefined'
             ? f.protocolRedefined
-            : f.any
+            : k.type === 'uses'
+              ? f.uses(k.directive)
+              : f.any
   }
   const rqText = (c: Change) => {
     const r = c.request
     if (!r) return ''
     return r.type === 'tls' ? t.rq.tls(r.protocol) : t.rq[r.type]
   }
+  const beText = (c: Change) => (c.backend ? t.be[c.backend.type] : '')
   const resPart = (c: Change, r: Result, o: Result) => {
     if (c.test.kind === 'start') return t.start[r as string]
     if (c.test.kind === 'tls') return t.tls[r as string]
@@ -73,18 +77,20 @@ export const makeRender = (L: Lang) => {
     const p: string[] = []
     if (a.status !== b.status) p.push(t.status(a.status))
     if (a.body != null && b.body != null && a.body !== b.body) p.push(t.body(vis(a.body)))
+    if (a.header && JSON.stringify(a.header) !== JSON.stringify(b.header)) p.push(t.header(a.header))
     return p.join(t.list)
   }
   const resText = (c: Change, r: Result) => resPart(c, r, r === c.before.result ? c.after.result : c.before.result)
   const resFull = (c: Change, r: Result) => {
     if (c.test.kind !== 'resp') return resText(c, r)
     const a = r as RespResult
-    return [t.status(a.status), a.body != null ? t.body(vis(a.body)) : ''].filter(Boolean).join(t.list)
+    return [t.status(a.status), a.header ? t.header(a.header) : '', a.body != null ? t.body(vis(a.body)) : '']
+      .filter(Boolean)
+      .join(t.list)
   }
   const condAll = (c: Change) => {
-    const a = c.condition.type === 'any' && c.request ? '' : condText(c)
-    const b = rqText(c)
-    return a && b ? a + t.join + b : a || b
+    const a = c.condition.type === 'any' && (c.request || c.backend) ? '' : condText(c)
+    return [a, rqText(c), beText(c)].filter(Boolean).join(t.join)
   }
   const title = (c: Change) => `${condAll(c)}${t.col}${resText(c, c.before.result)} → ${resText(c, c.after.result)}`
   const kindTag = (c: Change) => `<span class="k k-${kindOf(c)}">${esc(t.kinds[kindOf(c)])}</span>`
@@ -126,6 +132,7 @@ export const makeRender = (L: Lang) => {
     const sent = x.request != null ? part(t.exreq, `<pre>${esc(vis(x.request))}</pre>`) : x.client != null ? part(t.excli, `<pre>${esc(x.client)}</pre>`) : ''
     const side = (h: string, s: Change['before'], cls: string) =>
       `<div class="${cls}"><h4>${esc(h)}</h4><pre>${esc(vis(s.shown))}</pre></div>`
+    const be = x.backend != null ? part(t.exbe, `<pre>${esc(vis(x.backend))}</pre>`) : ''
     const got =
       c.test.kind === 'start'
         ? ''
@@ -133,7 +140,7 @@ export const makeRender = (L: Lang) => {
             c.test.kind === 'tls' ? t.exres : t.exresp,
             `<div class="sides">${side(t.oldr(c.before.from, c.before.to), c.before, 'side')}${side(t.newr(c.after.from, c.after.to), c.after, 'side after')}</div>`,
           )
-    return `<section class="ex">${part(t.excfg, `<pre>${esc(x.config)}</pre>`)}${sent}${got}</section>`
+    return `<section class="ex">${part(t.excfg, `<pre>${esc(x.config)}</pre>`)}${sent}${be}${got}</section>`
   }
 
   const changePage = (c: Change, repo: string) => {
@@ -141,7 +148,7 @@ export const makeRender = (L: Lang) => {
     const start = c.test.kind === 'start'
     return `<h1>${fmt(title(c))}</h1>
   ${c.summary ? `<p>${fmt(c.summary[L])}</p>` : ''}
-  <dl class="facts"><dt>${esc(t.kindh)}</dt><dd>${kindTag(c)}</dd><dt>${esc(t.changed)}</dt><dd><code>${esc(c.since)}</code></dd><dt>${esc(t.aff)}</dt><dd>${fmt(condText(c))}</dd>${c.request ? `<dt>${esc(t.rqh)}</dt><dd>${fmt(rqText(c))}</dd>` : ''}<dt>${esc(t.oldb)}</dt><dd><code>${esc(rg(c.before.from, c.before.to))}</code></dd><dt>${esc(t.newb)}</dt><dd><code>${esc(rg(c.after.from, c.after.to))}</code></dd></dl>
+  <dl class="facts"><dt>${esc(t.kindh)}</dt><dd>${kindTag(c)}</dd><dt>${esc(t.changed)}</dt><dd><code>${esc(c.since)}</code></dd><dt>${esc(t.aff)}</dt><dd>${fmt(condText(c))}</dd>${c.request ? `<dt>${esc(t.rqh)}</dt><dd>${fmt(rqText(c))}</dd>` : ''}${c.backend ? `<dt>${esc(t.beh)}</dt><dd>${fmt(beText(c))}</dd>` : ''}<dt>${esc(t.oldb)}</dt><dd><code>${esc(rg(c.before.from, c.before.to))}</code></dd><dt>${esc(t.newb)}</dt><dd><code>${esc(rg(c.after.from, c.after.to))}</code></dd></dl>
   ${start ? '' : exchangeBlock(c)}
   ${fixSection(c)}
   ${start ? exchangeBlock(c) : ''}
@@ -219,7 +226,7 @@ export const makeRender = (L: Lang) => {
   <script>${homeScript}</script>`
   }
 
-  return { t, title, changePage, homePage, upgradePage, changesPage, changeTable, kindOf, condText, rqText, resText, resFull, condAll }
+  return { t, title, changePage, homePage, upgradePage, changesPage, changeTable, kindOf, condText, rqText, beText, resText, resFull, condAll }
 }
 
 const upgradeScript = `{

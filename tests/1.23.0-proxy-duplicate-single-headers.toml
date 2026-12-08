@@ -1,0 +1,23 @@
+id = "1.23.0-proxy-duplicate-single-headers"
+kind = "resp"
+request = "GET / HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n"
+backend = "HTTP/1.1 200 OK\r\nConnection: close\r\nETag: \"e\"\r\nETag: \"f\"\r\nContent-Length: 2\r\n\r\nok"
+header = "ETag"
+shown = """
+location / {
+    proxy_pass http://backend:8080;
+}
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        location / {
+            proxy_pass http://backend:8080;
+        }
+    }
+}
+"""
