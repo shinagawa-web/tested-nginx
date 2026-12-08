@@ -72,6 +72,16 @@ const fail = (id: string, msg: string): never => {
   throw new Error(`data/results/${id}.json: ${msg}`)
 }
 
+export type ChangeKind = 'added' | 'changed' | 'removed'
+
+export const kindOf = (c: { test: { kind: Kind }; before: Side; after: Side }): ChangeKind => {
+  const b = c.before.result
+  const a = c.after.result
+  if (c.test.kind === 'start' && b === 'emerg' && a !== 'emerg') return 'added'
+  if (c.test.kind === 'start' && a === 'emerg' && b !== 'emerg') return 'removed'
+  return 'changed'
+}
+
 const build = (c: ChangeFile): Change => {
   const res = resultFiles[`/data/results/${c.id}.json`] ?? fail(c.id, 'no results for a verified change')
   if (!testFiles[`/${c.test.file}`]) fail(c.id, `test file ${c.test.file} not found`)
@@ -91,6 +101,8 @@ const build = (c: ChangeFile): Change => {
   const a = runs[cut]
   const before: Side = { result: b.result, output: outputOf(kind, b.r), from: V[0], to: b.v }
   const after: Side = { result: a.result, output: outputOf(kind, a.r), from: a.v, to: V[V.length - 1] }
+  if (c.summary && kindOf({ test: c.test, before, after }) === 'added')
+    throw new Error(`data/changes/${c.id}.json: an added change must not have a summary (it only restates the title)`)
   let fix: Fix | undefined
   if (c.fix && 'diff' in c.fix) {
     const checked = runs.slice(cut)

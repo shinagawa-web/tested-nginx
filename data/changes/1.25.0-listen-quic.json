@@ -15,9 +15,5 @@
     "version": "1.25.0",
     "type": "Feature",
     "text": "experimental HTTP/3 support."
-  },
-  "summary": {
-    "en": "When one configuration is used with several nginx versions, only the newer versions can turn on HTTP/3 with `listen ... quic`. Older versions cannot load the configuration at all.",
-    "ja": "1 つの設定を複数の nginx バージョンで使う場合、`listen ... quic` で HTTP/3 を有効にできるのは新しいバージョンだけです。古いバージョンでは設定全体が読み込めません。"
   }
 }
