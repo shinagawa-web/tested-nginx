@@ -48,9 +48,10 @@ input[type=search]{width:100%}
 textarea{width:100%;min-height:190px;font-family:ui-monospace,Menlo,monospace;font-size:14px;resize:vertical}
 .row{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
 .btn{display:inline-block;min-height:42px;padding:9px 14px;border:1px solid var(--ink);border-radius:4px;color:var(--ink);text-decoration:none;font-size:15px}
+button.btn{font:inherit;font-size:15px;background:var(--bg);cursor:pointer}
 details summary{cursor:pointer;color:var(--mute);margin-top:14px}
 ul.plain{margin:6px 0 0;padding-left:1.1em}
-select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+select:focus-visible,input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--link);outline-offset:2px}
 footer{border-top:1px solid var(--line);padding:18px 0 28px;font-size:13px;color:var(--mute)}
 @media(max-width:700px){.sides{grid-template-columns:minmax(0,1fr)}.side h4{padding-top:0}code.nw{white-space:normal}.facts{grid-template-columns:minmax(0,1fr)}}
 `

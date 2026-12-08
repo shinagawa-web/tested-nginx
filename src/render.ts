@@ -39,6 +39,45 @@ export function matches(k: Condition, conf: string) {
   return false
 }
 
+export function clean(conf: string) {
+  return conf.replace(/^\s*nginx: .*$/gm, '').replace(/#.*$/gm, '')
+}
+
+export function resolveIncludes(files: { path: string; text: string }[]) {
+  const norm = (p: string) => p.replace(/\\/g, '/').replace(/^\.\//, '')
+  const fs = files.map((f) => ({ path: norm(f.path), text: f.text }))
+  const glob = (g: string) =>
+    g.replace(/[.+^${}()|\\]/g, '\\$&').replace(/\*/g, '[^/]*').replace(/\?/g, '[^/]')
+  const find = (pattern: string, skip: Set<string>) => {
+    const parts = pattern.replace(/^["']|["']$/g, '').replace(/^\/+/, '').split('/').filter((x) => x && x !== '.')
+    for (let i = 0; i < parts.length; i++) {
+      const re = new RegExp(`(^|/)${glob(parts.slice(i).join('/'))}$`)
+      const hit = fs.filter((f) => re.test(f.path) && !skip.has(f.path))
+      if (hit.length) return hit.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0))
+    }
+    return []
+  }
+  const incs = (text: string) =>
+    [...text.replace(/#.*$/gm, '').matchAll(/(?<=^|[;{}])\s*include\s+([^;{}\s]+)\s*;/gm)].map((m) => m[1])
+  const included = new Set<string>()
+  for (const f of fs) for (const p of incs(f.text)) for (const h of find(p, new Set([f.path]))) included.add(h.path)
+  const depth = (p: string) => p.split('/').length
+  const roots = fs
+    .filter((f) => !included.has(f.path))
+    .sort((a, b) => Number(/(^|\/)nginx\.conf$/.test(b.path)) - Number(/(^|\/)nginx\.conf$/.test(a.path)) || depth(a.path) - depth(b.path))
+  const seen = new Set<string>()
+  const out: string[] = []
+  const visit = (f: { path: string; text: string }) => {
+    if (seen.has(f.path)) return
+    seen.add(f.path)
+    out.push(`# configuration file ${f.path}:\n${f.text.replace(/\n?$/, '\n')}`)
+    for (const p of incs(f.text)) for (const h of find(p, seen)) visit(h)
+  }
+  for (const r of roots.length ? roots : fs.slice(0, 1)) visit(r)
+  for (const f of fs) visit(f)
+  return out.join('\n')
+}
+
 const vi = (v: string) => V.indexOf(v.split('.').slice(0, 2).join('.'))
 
 export const esc = (s: unknown) =>
@@ -177,7 +216,7 @@ export const makeRender = (L: Lang) => {
     xs.filter((c) => vi(c.since) > vi(a) && vi(c.since) <= vi(b)).reverse()
 
   const upgradeResults = (all: Change[], conf: string) => {
-    const cf = conf.replace(/#.*$/gm, '')
+    const cf = clean(conf)
     const has = cf.trim() !== ''
     const yes = has ? all.filter((c) => matches(c.condition, cf)) : all
     const tbl = yes.length ? upgradeHead + yes.map(upgradeRow).join('') + upgradeTail : noneHtml
@@ -198,7 +237,7 @@ export const makeRender = (L: Lang) => {
     }
     return `<h1>${esc(t.uh1(a, b))}</h1>
   <div class="row"><div><label for="uf">${esc(t.from)}</label><select id="uf">${opts(a)}</select></div><div><label for="ut">${esc(t.to)}</label><select id="ut">${opts(b)}</select></div></div>
-  <div style="margin-top:16px"><label for="uc">nginx.conf</label><p class="small">${esc(t.ta)}</p><textarea id="uc" spellcheck="false">${esc(EXAMPLE_CONF)}</textarea></div>
+  <div style="margin-top:16px"><label for="uc">nginx.conf</label><p class="small">${fmt(t.ta)}</p><textarea id="uc" spellcheck="false">${esc(EXAMPLE_CONF)}</textarea><div class="row" style="margin-top:8px"><button type="button" class="btn" id="ufb">${esc(t.pickfiles)}</button><button type="button" class="btn" id="udb">${esc(t.pickdir)}</button><input type="file" id="uff" multiple hidden><input type="file" id="udf" multiple webkitdirectory hidden></div></div>
   <h2>${esc(t.chs)}</h2><div id="ures">${upgradeResults(all, EXAMPLE_CONF)}</div>
   <script type="application/json" id="udata">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>
   <script>${upgradeScript}</script>`
@@ -231,10 +270,12 @@ export const makeRender = (L: Lang) => {
 
 const upgradeScript = `{
 const matches=${matches.toString()};
+const clean=${clean.toString()};
+const resolveIncludes=${resolveIncludes.toString()};
 const D=JSON.parse(document.getElementById("udata").textContent);
 const $=id=>document.getElementById(id);
 const show=()=>{
-  const conf=$("uc").value.replace(/#.*$/gm,""),has=conf.trim()!=="";
+  const conf=clean($("uc").value),has=conf.trim()!=="";
   const yes=has?D.rows.filter(r=>matches(r.c,conf)):D.rows;
   $("ures").innerHTML="<p></p>"+(yes.length?D.head+yes.map(r=>r.h).join("")+D.tail:D.none);
   $("ures").firstChild.textContent=has?D.cnt[yes.length]:D.cnt0;
@@ -245,6 +286,18 @@ const go=()=>{
   else $("ures").innerHTML=D.newer;
 };
 $("uc").addEventListener("input",show);
+const read=f=>new Promise((ok,ng)=>{const r=new FileReader();r.onload=()=>ok({path:f.webkitRelativePath||f.name,text:String(r.result)});r.onerror=()=>ng(r.error);r.readAsText(f)});
+const load=async e=>{
+  const fs=[...e.target.files];
+  if(!fs.length)return;
+  $("uc").value=resolveIncludes(await Promise.all(fs.map(read)));
+  e.target.value="";
+  show();
+};
+$("uff").addEventListener("change",load);
+$("udf").addEventListener("change",load);
+$("ufb").addEventListener("click",()=>$("uff").click());
+$("udb").addEventListener("click",()=>$("udf").click());
 $("uf").addEventListener("change",go);
 $("ut").addEventListener("change",go);
 }`
