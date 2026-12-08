@@ -1,6 +1,11 @@
 id = "1.23.4-ssl-protocols-default"
 kind = "tls"
 protocol = "tls1_3"
+shown = """
+server {
+    listen 443 ssl;
+}
+"""
 
 [cases.test]
 config = """

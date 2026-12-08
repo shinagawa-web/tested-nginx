@@ -1,6 +1,11 @@
 id = "1.27.3-ssl-protocols-tlsv1-disabled"
 kind = "tls"
 protocol = "tls1_1"
+shown = """
+server {
+    listen 443 ssl;
+}
+"""
 
 [cases.test]
 config = """

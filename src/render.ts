@@ -120,14 +120,31 @@ export const makeRender = (L: Lang) => {
     return `<h2>${esc(t.fixh)}</h2>${body}`
   }
 
+  const exchangeBlock = (c: Change) => {
+    const x = c.exchange
+    const part = (h: string, body: string) => `<h3>${esc(h)}</h3>${body}`
+    const sent = x.request != null ? part(t.exreq, `<pre>${esc(vis(x.request))}</pre>`) : x.client != null ? part(t.excli, `<pre>${esc(x.client)}</pre>`) : ''
+    const side = (h: string, s: Change['before'], cls: string) =>
+      `<div class="${cls}"><h4>${esc(h)}</h4><pre>${esc(vis(s.shown))}</pre></div>`
+    const got =
+      c.test.kind === 'start'
+        ? ''
+        : part(
+            c.test.kind === 'tls' ? t.exres : t.exresp,
+            `<div class="sides">${side(t.oldr(c.before.from, c.before.to), c.before, 'side')}${side(t.newr(c.after.from, c.after.to), c.after, 'side after')}</div>`,
+          )
+    return `<section class="ex">${part(t.excfg, `<pre>${esc(x.config)}</pre>`)}${sent}${got}</section>`
+  }
+
   const changePage = (c: Change, repo: string) => {
     const msgs = messages(c)
     const start = c.test.kind === 'start'
     return `<h1>${fmt(title(c))}</h1>
   ${c.summary ? `<p>${fmt(c.summary[L])}</p>` : ''}
   <dl class="facts"><dt>${esc(t.kindh)}</dt><dd>${kindTag(c)}</dd><dt>${esc(t.changed)}</dt><dd><code>${esc(c.since)}</code></dd><dt>${esc(t.aff)}</dt><dd>${fmt(condText(c))}</dd>${c.request ? `<dt>${esc(t.rqh)}</dt><dd>${fmt(rqText(c))}</dd>` : ''}<dt>${esc(t.oldb)}</dt><dd><code>${esc(rg(c.before.from, c.before.to))}</code></dd><dt>${esc(t.newb)}</dt><dd><code>${esc(rg(c.after.from, c.after.to))}</code></dd></dl>
-  ${start ? '' : `<h2>${esc(t.cmp)}</h2><div class="two"><div><h3>${esc(t.oldr(c.before.from, c.before.to))}</h3><p class="res">${fmt(resFull(c, c.before.result))}</p><pre>${esc(c.before.output)}</pre></div><div class="after"><h3>${esc(t.newr(c.after.from, c.after.to))}</h3><p class="res">${fmt(resFull(c, c.after.result))}</p><pre>${esc(c.after.output)}</pre></div></div>`}
+  ${start ? '' : exchangeBlock(c)}
   ${fixSection(c)}
+  ${start ? exchangeBlock(c) : ''}
   ${msgs.length ? `<h2>${esc(t.msgsh)}</h2><ul class="plain">${msgs.map((m) => `<li><code>[${esc(m.level)}] ${esc(m.text)}</code> <span class="small">${esc(m.side === 'after' ? t.mafter : t.mbefore)}</span></li>`).join('')}</ul>` : ''}
   <h2>${esc(t.log)}</h2>${c.changes ? `<blockquote><code>${esc(c.changes.version)}</code> ${esc(c.changes.type)}: ${esc(c.changes.text)}</blockquote><p class="small" style="margin-top:6px"><a href="https://nginx.org/en/CHANGES">nginx.org/en/CHANGES</a></p>` : `<p>${esc(t.nolog)}</p>`}
   <p class="small" style="margin-top:24px">${esc(t.tfile)} <a href="${repo}/blob/main/${esc(c.test.file)}">${esc(c.test.file)}</a></p>`

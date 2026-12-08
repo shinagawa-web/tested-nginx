@@ -1,3 +1,4 @@
+import { parse } from 'smol-toml'
 import versions from '../data/versions.json'
 
 export type Lang = 'en' | 'ja'
@@ -14,7 +15,8 @@ export type RequestCondition = { type: 'tls'; protocol: string } | { type: 'dupH
 export type Fix =
   | { none: true }
   | { diff: string; checked: { from: string; to: string }; result: Result }
-export type Side = { result: Result; output: string; from: string; to: string }
+export type Side = { result: Result; output: string; shown: string; from: string; to: string }
+export type Exchange = { config: string; request?: string; client?: string }
 type ChangeFile = {
   id: string
   since: string
@@ -29,6 +31,7 @@ type ChangeFile = {
 export type Change = Omit<ChangeFile, 'fix'> & {
   before: Side
   after: Side
+  exchange: Exchange
   fix?: Fix
 }
 type CaseRun = {
@@ -37,6 +40,14 @@ type CaseRun = {
   status?: number
   body?: string
   raw?: string
+  status_line?: string
+}
+type TestFile = {
+  kind: Kind
+  shown?: string
+  request?: string
+  protocol?: string
+  cases: Record<string, { config: string; request?: string; protocol?: string }>
 }
 type ResultFile = Record<string, { tag: string; missing?: boolean; cases?: Record<string, CaseRun> }>
 
@@ -66,6 +77,52 @@ const tlsOutput = (r: CaseRun) => {
 const outputOf = (kind: Kind, r: CaseRun) =>
   kind === 'resp' && r.raw != null ? r.raw.replace(/\r\n/g, '\n') : kind === 'tls' ? tlsOutput(r) : (r.output ?? '')
 
+const shownOf = (kind: Kind, r: CaseRun, result: Result) => {
+  if (kind === 'tls') return tlsOutput(r)
+  if (kind !== 'resp') return ''
+  const line = r.status_line ?? (r.raw ?? '').split('\r\n')[0]
+  const body = typeof result === 'object' ? result.body : undefined
+  return body != null ? `${line}\n\n${body}` : line
+}
+
+const indent = (l: string) => l.length - l.trimStart().length
+
+const excerptOf = (config: string, shown: string) => {
+  const c = config.split('\n')
+  const s = shown.replace(/^\n+|\s+$/g, '').split('\n')
+  for (let i = 0; i < c.length; i++) {
+    const d = indent(c[i]) - indent(s[0])
+    if (d < 0 || c[i].slice(d) !== s[0] || c[i].slice(0, d).trim() !== '') continue
+    let j = i
+    const ok = s.slice(1).every((l) => {
+      const want = l.trim() === '' ? '' : ' '.repeat(d) + l
+      j = c.findIndex((x, k) => k > j && x.trimEnd() === want)
+      return j >= 0
+    })
+    if (ok) return true
+  }
+  return false
+}
+
+const exchangeOf = (file: string, t: TestFile): Exchange => {
+  const bad = (msg: string): never => {
+    throw new Error(`${file}: ${msg}`)
+  }
+  const tc = t.cases.test ?? bad('no test case')
+  const shown = t.shown ?? bad('no shown snippet')
+  if (!excerptOf(tc.config, shown)) bad('the shown lines are not found in order in the config of the test case')
+  const config = shown.replace(/^\n+|\s+$/g, '')
+  if (t.kind === 'resp') {
+    const rq = tc.request ?? t.request ?? bad('no request')
+    return { config, request: rq.replace(/\r\n/g, '\n').replace(/\n+$/, '') }
+  }
+  if (t.kind === 'tls') {
+    const p = tc.protocol ?? t.protocol ?? bad('no protocol')
+    return { config, client: `openssl s_client -${p} -cipher DEFAULT:@SECLEVEL=0 -connect 127.0.0.1:443 -servername a` }
+  }
+  return { config }
+}
+
 const same = (a: Result, b: Result) => JSON.stringify(a) === JSON.stringify(b)
 
 const fail = (id: string, msg: string): never => {
@@ -84,7 +141,8 @@ export const kindOf = (c: { test: { kind: Kind }; before: Side; after: Side }): 
 
 const build = (c: ChangeFile): Change => {
   const res = resultFiles[`/data/results/${c.id}.json`] ?? fail(c.id, 'no results for a verified change')
-  if (!testFiles[`/${c.test.file}`]) fail(c.id, `test file ${c.test.file} not found`)
+  const raw = testFiles[`/${c.test.file}`] ?? fail(c.id, `test file ${c.test.file} not found`)
+  const exchange = exchangeOf(c.test.file, parse(raw) as unknown as TestFile)
   const kind = c.test.kind
   const runs = V.map((v) => {
     const e = res[v]
@@ -99,8 +157,8 @@ const build = (c: ChangeFile): Change => {
     fail(c.id, `the result changes in ${runs[cut].v} (${runs[cut].tag}), but since is ${c.since} (minor ${minor(c.since)})`)
   const b = runs[cut - 1]
   const a = runs[cut]
-  const before: Side = { result: b.result, output: outputOf(kind, b.r), from: V[0], to: b.v }
-  const after: Side = { result: a.result, output: outputOf(kind, a.r), from: a.v, to: V[V.length - 1] }
+  const before: Side = { result: b.result, output: outputOf(kind, b.r), shown: shownOf(kind, b.r, b.result), from: V[0], to: b.v }
+  const after: Side = { result: a.result, output: outputOf(kind, a.r), shown: shownOf(kind, a.r, a.result), from: a.v, to: V[V.length - 1] }
   if (c.summary && kindOf({ test: c.test, before, after }) === 'added')
     throw new Error(`data/changes/${c.id}.json: an added change must not have a summary (it only restates the title)`)
   let fix: Fix | undefined
@@ -110,7 +168,7 @@ const build = (c: ChangeFile): Change => {
     if (fr.some((x) => !same(x, fr[0]))) fail(c.id, 'the fix gives different results on the new versions')
     fix = { diff: c.fix.diff, checked: { from: after.from, to: after.to }, result: fr[0] }
   } else if (c.fix) fix = c.fix
-  return { ...c, before, after, fix }
+  return { ...c, before, after, exchange, fix }
 }
 
 export const changes: Change[] = Object.values(changeFiles)
