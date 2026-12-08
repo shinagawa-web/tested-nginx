@@ -34,9 +34,9 @@ def sh(args, **kw):
     return subprocess.run(args, capture_output=True, text=True, **kw)
 
 
-def make_cert(d):
-    sh(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-subj", "/CN=a",
-        "-days", "2", "-keyout", os.path.join(d, "a.key"), "-out", os.path.join(d, "a.crt")],
+def make_cert(d, name):
+    sh(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-subj", f"/CN={name}",
+        "-days", "2", "-keyout", os.path.join(d, f"{name}.key"), "-out", os.path.join(d, f"{name}.crt")],
        check=True)
 
 
@@ -44,11 +44,15 @@ def write_case(config):
     d = tempfile.mkdtemp()
     with open(os.path.join(d, "nginx.conf"), "w") as f:
         f.write(config.lstrip("\n"))
-    make_cert(d)
+    make_cert(d, "a")
+    names = ["nginx.conf", "a.crt", "a.key"]
+    if "b.crt" in config:
+        make_cert(d, "b")
+        names.append("b.crt")
     for name in os.listdir(d):
         os.chmod(os.path.join(d, name), 0o644)
     mounts = []
-    for name in ("nginx.conf", "a.crt", "a.key"):
+    for name in names:
         mounts += ["-v", f"{os.path.join(d, name)}:/etc/nginx/{name}:ro"]
     return mounts
 
@@ -226,7 +230,42 @@ def tls_outcome(out):
     return "\n".join(keep)
 
 
-def run_tls(image, mounts, protocol):
+def resume_outcome(out):
+    keep = []
+    for line in out.splitlines():
+        s = line.strip()
+        if s.startswith(("New, ", "Reused, ", "HTTP/")) or "SSL alert number" in s:
+            keep.append(s)
+    return "\n".join(keep)
+
+
+def run_resume(port, protocol, first, second, request):
+    with tempfile.TemporaryDirectory() as d:
+        sess = os.path.join(d, "sess.pem")
+        sh(["openssl", "s_client", f"-{protocol}", "-connect", f"127.0.0.1:{port}", "-servername", first,
+            "-sess_out", sess], input="", timeout=30)
+        p = sh(["openssl", "s_client", f"-{protocol}", "-connect", f"127.0.0.1:{port}", "-servername", second,
+                "-sess_in", sess, "-ign_eof"], input=request, timeout=30)
+    out = p.stdout + p.stderr
+    reused = ""
+    for line in out.splitlines():
+        if line.startswith(("New, ", "Reused, ")):
+            reused = line.split(",", 1)[0]
+    i = p.stdout.find("HTTP/")
+    if i < 0:
+        return {"result": "fail", "reused": reused, "exit": p.returncode, "output": resume_outcome(out)}
+    head, _, body = p.stdout[i:].partition("\r\n\r\n")
+    tail = body.splitlines(keepends=True)
+    while tail and tail[-1].strip() in ("closed", "DONE", "") or tail and tail[-1].startswith("read:errno="):
+        tail.pop()
+    status_line = head.split("\r\n")[0]
+    parts = status_line.split(" ", 2)
+    status = int(parts[1]) if len(parts) > 1 and parts[1].isdigit() else None
+    return {"result": "ok", "reused": reused, "status": status, "status_line": status_line, "body": "".join(tail),
+            "exit": p.returncode, "output": resume_outcome(out)}
+
+
+def run_tls(image, mounts, protocol, resume_from=None, servername=None, request=None):
     cid, port, err = start_server(image, mounts, 443)
     if port is None:
         stop_server(cid)
@@ -236,6 +275,10 @@ def run_tls(image, mounts, protocol):
         if probe.returncode == 0:
             break
         time.sleep(0.5)
+    if resume_from:
+        out = run_resume(port, protocol, resume_from, servername, request)
+        out["log"] = stop_server(cid)
+        return out
     p = sh(["openssl", "s_client", f"-{protocol}", "-cipher", "DEFAULT:@SECLEVEL=0",
             "-connect", f"127.0.0.1:{port}", "-servername", "a"],
            input="", timeout=30)
@@ -277,7 +320,8 @@ def main():
             cases[name] = run_resp(image, mounts, case.get("request", t["request"]),
                                    case.get("backend", t.get("backend")), case.get("repeat", t.get("repeat", 1)))
         elif t["kind"] == "tls":
-            cases[name] = run_tls(image, mounts, case.get("protocol", t["protocol"]))
+            cases[name] = run_tls(image, mounts, case.get("protocol", t["protocol"]), t.get("resume_from"),
+                                  t.get("servername"), t.get("request"))
     out["cases"] = cases
     print(json.dumps(out))
 
