@@ -78,14 +78,14 @@
     "tag": "1.23.4",
     "cases": {
       "test": {
-        "result": "ok",
+        "result": "warn",
         "exit": 0,
-        "output": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+        "output": "2026/12/08 06:28:38 [warn] 1#1: protocol options redefined for 0.0.0.0:443 in /etc/nginx/nginx.conf:10\nnginx: [warn] protocol options redefined for 0.0.0.0:443 in /etc/nginx/nginx.conf:10\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
       },
       "reversed": {
-        "result": "ok",
+        "result": "warn",
         "exit": 0,
-        "output": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+        "output": "2026/12/08 06:28:39 [warn] 1#1: protocol options redefined for 0.0.0.0:443 in /etc/nginx/nginx.conf:10\nnginx: [warn] protocol options redefined for 0.0.0.0:443 in /etc/nginx/nginx.conf:10\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
       }
     }
   },
@@ -93,14 +93,14 @@
     "tag": "1.24.0",
     "cases": {
       "test": {
-        "result": "ok",
+        "result": "warn",
         "exit": 0,
-        "output": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+        "output": "2026/12/08 06:28:42 [warn] 1#1: protocol options redefined for 0.0.0.0:443 in /etc/nginx/nginx.conf:10\nnginx: [warn] protocol options redefined for 0.0.0.0:443 in /etc/nginx/nginx.conf:10\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
       },
       "reversed": {
-        "result": "ok",
+        "result": "warn",
         "exit": 0,
-        "output": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+        "output": "2026/12/08 06:28:42 [warn] 1#1: protocol options redefined for 0.0.0.0:443 in /etc/nginx/nginx.conf:10\nnginx: [warn] protocol options redefined for 0.0.0.0:443 in /etc/nginx/nginx.conf:10\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
       }
     }
   },
@@ -110,12 +110,12 @@
       "test": {
         "result": "warn",
         "exit": 0,
-        "output": "2026/12/08 06:23:54 [warn] 1#1: the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:6\nnginx: [warn] the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:6\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+        "output": "2026/12/08 06:28:42 [warn] 1#1: protocol options redefined for 0.0.0.0:443 in /etc/nginx/nginx.conf:10\nnginx: [warn] protocol options redefined for 0.0.0.0:443 in /etc/nginx/nginx.conf:10\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
       },
       "reversed": {
         "result": "warn",
         "exit": 0,
-        "output": "2026/12/08 06:23:54 [warn] 1#1: the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:10\nnginx: [warn] the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:10\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+        "output": "2026/12/08 06:28:42 [warn] 1#1: protocol options redefined for 0.0.0.0:443 in /etc/nginx/nginx.conf:10\nnginx: [warn] protocol options redefined for 0.0.0.0:443 in /etc/nginx/nginx.conf:10\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
       }
     }
   },
@@ -125,12 +125,12 @@
       "test": {
         "result": "warn",
         "exit": 0,
-        "output": "2026/12/08 06:23:59 [warn] 1#1: the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:6\nnginx: [warn] the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:6\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+        "output": "2026/12/08 06:28:48 [warn] 1#1: protocol options redefined for 0.0.0.0:443 in /etc/nginx/nginx.conf:10\nnginx: [warn] protocol options redefined for 0.0.0.0:443 in /etc/nginx/nginx.conf:10\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
       },
       "reversed": {
         "result": "warn",
         "exit": 0,
-        "output": "2026/12/08 06:24:00 [warn] 1#1: the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:10\nnginx: [warn] the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:10\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+        "output": "2026/12/08 06:28:48 [warn] 1#1: protocol options redefined for 0.0.0.0:443 in /etc/nginx/nginx.conf:10\nnginx: [warn] protocol options redefined for 0.0.0.0:443 in /etc/nginx/nginx.conf:10\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
       }
     }
   },
@@ -140,12 +140,12 @@
       "test": {
         "result": "warn",
         "exit": 0,
-        "output": "2026/12/08 06:23:53 [warn] 1#1: the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:6\nnginx: [warn] the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:6\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+        "output": "2026/12/08 06:28:42 [warn] 1#1: protocol options redefined for 0.0.0.0:443 in /etc/nginx/nginx.conf:10\nnginx: [warn] protocol options redefined for 0.0.0.0:443 in /etc/nginx/nginx.conf:10\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
       },
       "reversed": {
         "result": "warn",
         "exit": 0,
-        "output": "2026/12/08 06:23:54 [warn] 1#1: the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:10\nnginx: [warn] the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:10\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+        "output": "2026/12/08 06:28:42 [warn] 1#1: protocol options redefined for 0.0.0.0:443 in /etc/nginx/nginx.conf:10\nnginx: [warn] protocol options redefined for 0.0.0.0:443 in /etc/nginx/nginx.conf:10\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
       }
     }
   },
@@ -155,12 +155,12 @@
       "test": {
         "result": "warn",
         "exit": 0,
-        "output": "2026/12/08 06:23:55 [warn] 1#1: the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:6\nnginx: [warn] the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:6\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+        "output": "2026/12/08 06:28:46 [warn] 1#1: protocol options redefined for 0.0.0.0:443 in /etc/nginx/nginx.conf:10\nnginx: [warn] protocol options redefined for 0.0.0.0:443 in /etc/nginx/nginx.conf:10\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
       },
       "reversed": {
         "result": "warn",
         "exit": 0,
-        "output": "2026/12/08 06:23:55 [warn] 1#1: the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:10\nnginx: [warn] the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:10\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+        "output": "2026/12/08 06:28:47 [warn] 1#1: protocol options redefined for 0.0.0.0:443 in /etc/nginx/nginx.conf:10\nnginx: [warn] protocol options redefined for 0.0.0.0:443 in /etc/nginx/nginx.conf:10\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
       }
     }
   },
@@ -170,12 +170,12 @@
       "test": {
         "result": "warn",
         "exit": 0,
-        "output": "2026/12/08 06:23:56 [warn] 1#1: the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:6\nnginx: [warn] the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:6\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+        "output": "2026/12/08 06:28:39 [warn] 1#1: protocol options redefined for 0.0.0.0:443 in /etc/nginx/nginx.conf:10\nnginx: [warn] protocol options redefined for 0.0.0.0:443 in /etc/nginx/nginx.conf:10\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
       },
       "reversed": {
         "result": "warn",
         "exit": 0,
-        "output": "2026/12/08 06:23:56 [warn] 1#1: the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:10\nnginx: [warn] the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:10\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+        "output": "2026/12/08 06:28:39 [warn] 1#1: protocol options redefined for 0.0.0.0:443 in /etc/nginx/nginx.conf:10\nnginx: [warn] protocol options redefined for 0.0.0.0:443 in /etc/nginx/nginx.conf:10\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
       }
     }
   },
@@ -185,12 +185,12 @@
       "test": {
         "result": "warn",
         "exit": 0,
-        "output": "2026/12/08 06:23:52 [warn] 1#1: the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:6\nnginx: [warn] the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:6\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+        "output": "2026/12/08 06:28:38 [warn] 1#1: protocol options redefined for 0.0.0.0:443 in /etc/nginx/nginx.conf:10\nnginx: [warn] protocol options redefined for 0.0.0.0:443 in /etc/nginx/nginx.conf:10\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
       },
       "reversed": {
         "result": "warn",
         "exit": 0,
-        "output": "2026/12/08 06:23:52 [warn] 1#1: the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:10\nnginx: [warn] the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:10\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+        "output": "2026/12/08 06:28:38 [warn] 1#1: protocol options redefined for 0.0.0.0:443 in /etc/nginx/nginx.conf:10\nnginx: [warn] protocol options redefined for 0.0.0.0:443 in /etc/nginx/nginx.conf:10\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
       }
     }
   },
@@ -200,12 +200,12 @@
       "test": {
         "result": "warn",
         "exit": 0,
-        "output": "2026/12/08 06:23:55 [warn] 1#1: the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:6\nnginx: [warn] the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:6\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+        "output": "2026/12/08 06:28:37 [warn] 1#1: protocol options redefined for 0.0.0.0:443 in /etc/nginx/nginx.conf:10\nnginx: [warn] protocol options redefined for 0.0.0.0:443 in /etc/nginx/nginx.conf:10\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
       },
       "reversed": {
         "result": "warn",
         "exit": 0,
-        "output": "2026/12/08 06:23:55 [warn] 1#1: the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:10\nnginx: [warn] the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:10\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+        "output": "2026/12/08 06:28:37 [warn] 1#1: protocol options redefined for 0.0.0.0:443 in /etc/nginx/nginx.conf:10\nnginx: [warn] protocol options redefined for 0.0.0.0:443 in /etc/nginx/nginx.conf:10\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
       }
     }
   }

@@ -11,7 +11,7 @@
     "directive": "listen"
   },
   "run": {
-    "config": "server {\n    listen 443 ssl http2;\n    server_name a;\n}\nserver {\n    listen 443 ssl;\n    server_name b;\n}",
+    "config": "server {\n    listen 443 backlog=511;\n    server_name a;\n}\nserver {\n    listen 443 ssl;\n    server_name b;\n}",
     "request": "nginx -t"
   },
   "before": {
