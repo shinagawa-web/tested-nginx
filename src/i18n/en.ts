@@ -19,7 +19,6 @@ export const en = {
   plan: 'Plan:',
   from: 'From',
   to: 'To',
-  go: 'Show changes',
   find: 'Search',
   findph: 'http2, ssl_protocols, deprecated',
   none: 'Nothing found.',
