@@ -7,11 +7,14 @@ a{color:var(--link)}
 .note{background:var(--soft);border-bottom:1px solid var(--line);font-size:13px;color:var(--mute);padding:6px 0}
 header{border-bottom:1px solid var(--line)}
 header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px;padding-top:12px;padding-bottom:12px}
-.brand{font-weight:700;color:var(--ink);text-decoration:none;margin-right:auto}
+.crumb{margin-right:auto;color:var(--mute);overflow-wrap:anywhere}
+.crumb a{color:var(--ink);text-decoration:none}
+.brand{font-weight:700}
+a.lang{border:1px solid var(--line);border-radius:4px;padding:4px 8px;color:var(--ink);font-size:14px;text-decoration:none}
+header .l2{padding-top:0;padding-bottom:8px}
 nav{display:flex;flex-wrap:wrap;gap:2px 16px;align-items:center}
-nav a{color:var(--mute);text-decoration:none;padding:6px 0;font-size:15px}
-nav a[aria-current=page]{color:var(--ink);text-decoration:underline;text-underline-offset:6px}
-nav a.lang{border:1px solid var(--line);border-radius:4px;padding:4px 8px;color:var(--ink);font-size:14px}
+nav a{color:var(--mute);text-decoration:none;padding:2px 0;font-size:14px}
+nav a[aria-current=page]{color:var(--ink);text-decoration:underline;text-underline-offset:5px}
 main{padding:28px 0 48px}
 h1{font-size:clamp(24px,3.4vw,32px);line-height:1.3;margin:0 0 10px;text-wrap:pretty}
 h2{font-size:18px;margin:32px 0 8px}
