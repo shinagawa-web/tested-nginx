@@ -27,6 +27,7 @@ export type RequestCondition =
   | { type: 'h2GoawayStream1' }
   | { type: 'noProxyHeader' }
   | { type: 'resumeOtherName' }
+  | { type: 'imapQuotedAfterLiteral' }
 export type BackendCondition = { type: 'twoLengths' } | { type: 'dupHeader' } | { type: 'accelExpires' }
 export type Fix =
   | { none: true }
@@ -68,12 +69,14 @@ type CaseRun = {
   status_line?: string
   backend_request?: string
   frames?: string[]
+  answers?: string[]
   closed?: boolean
 }
 type TestFile = {
   kind: Kind
   shown?: string
   request?: string
+  lines?: string[]
   backend?: string
   header?: string
   observe?: 'backend-request'
@@ -86,7 +89,7 @@ type TestFile = {
   h2_frames?: H2Frame[]
   cases: Record<
     string,
-    { config: string; request?: string; backend?: string; repeat?: number; protocol?: string; h2_headers?: [string, string][]; h2_frames?: H2Frame[] }
+    { config: string; request?: string; lines?: string[]; backend?: string; repeat?: number; protocol?: string; h2_headers?: [string, string][]; h2_frames?: H2Frame[] }
   >
 }
 type ResultFile = Record<string, { tag: string; missing?: boolean; cases?: Record<string, CaseRun> }>
@@ -147,6 +150,7 @@ const shownOf = (kind: Kind, r: CaseRun, result: Result) => {
   if (kind === 'tls') return tlsOutput(r)
   if (kind !== 'resp') return ''
   if (r.frames?.length) return r.frames.join('\n')
+  if (r.answers) return r.answers.join('\n')
   const line = r.status_line ?? (r.raw ?? '').split('\r\n')[0]
   const head = [line, ...(typeof result === 'object' ? (result.header ?? []) : [])].join('\n')
   const body = typeof result === 'object' ? result.body : undefined
@@ -180,6 +184,7 @@ const exchangeOf = (file: string, t: TestFile): Exchange => {
   const shown = t.shown ?? bad('no shown snippet')
   if (!excerptOf(tc.config, shown)) bad('the shown lines are not found in order in the config of the test case')
   const config = shown.replace(/^\n+|\s+$/g, '')
+  if (t.kind === 'resp' && (tc.lines ?? t.lines)) return { config, client: (tc.lines ?? t.lines ?? []).join('\n') }
   if (t.kind === 'resp') {
     const h2 = tc.h2_headers ?? t.h2_headers
     const extra = (tc.h2_frames ?? t.h2_frames ?? []).map((f) => `HTTP/2 ${f.type} stream ${f.stream}`)

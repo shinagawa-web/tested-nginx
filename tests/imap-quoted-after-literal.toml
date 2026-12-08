@@ -1,0 +1,41 @@
+id = "imap-quoted-after-literal"
+kind = "resp"
+port = 143
+lines = ['a01 LOGIN {18+}', 'te\"st@example.com "se\\\"cret"']
+shown = """
+mail {
+    auth_http http://backend:8080/auth;
+
+    server {
+        listen 143;
+        protocol imap;
+    }
+}
+"""
+
+[cases.test]
+config = """
+events {}
+mail {
+    auth_http http://backend:8080/auth;
+
+    server {
+        listen 143;
+        protocol imap;
+    }
+}
+"""
+
+[cases.quoted]
+lines = ['a01 LOGIN "te\\\"st@example.com" "se\\\"cret"']
+config = """
+events {}
+mail {
+    auth_http http://backend:8080/auth;
+
+    server {
+        listen 143;
+        protocol imap;
+    }
+}
+"""
