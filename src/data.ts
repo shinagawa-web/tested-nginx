@@ -67,7 +67,17 @@ const resultOf = (kind: Kind, r: CaseRun): Result => {
   return r.status >= 200 && r.status < 300 && r.body != null ? { status: r.status, body: r.body } : { status: r.status }
 }
 
-const outputOf = (kind: Kind, r: CaseRun) => (kind === 'resp' && r.raw != null ? r.raw.replace(/\r\n/g, '\n') : (r.output ?? ''))
+const tlsOutput = (r: CaseRun) => {
+  const lines = (r.output ?? '').split('\n')
+  const keep =
+    r.result === 'ok'
+      ? lines.filter((l) => l.startsWith('Protocol') || l.includes('Cipher is'))
+      : lines.filter((l) => l.includes('SSL alert number')).map((l) => l.replace(/^[0-9A-Fa-f]+:(?=error:)/, ''))
+  return keep.map((l) => l.trim()).join('\n')
+}
+
+const outputOf = (kind: Kind, r: CaseRun) =>
+  kind === 'resp' && r.raw != null ? r.raw.replace(/\r\n/g, '\n') : kind === 'tls' ? tlsOutput(r) : (r.output ?? '')
 
 const same = (a: Result, b: Result) => JSON.stringify(a) === JSON.stringify(b)
 

@@ -107,6 +107,14 @@ def run_resp(image, mounts, request):
             "raw": data.decode("latin-1"), "log": log}
 
 
+def tls_outcome(out):
+    keep = []
+    for line in out.splitlines():
+        if line.startswith("Protocol") or "Cipher is" in line or "SSL alert number" in line:
+            keep.append(line.strip())
+    return "\n".join(keep)
+
+
 def run_tls(image, mounts, protocol):
     cid, port, err = start_server(image, mounts, 443)
     if port is None:
@@ -129,7 +137,7 @@ def run_tls(image, mounts, protocol):
             proto = s.split(":", 1)[1].strip()
     ok = p.returncode == 0 and proto not in ("", "NONE") and "Cipher is (NONE)" not in out
     return {"result": "ok" if ok else "fail", "protocol": proto, "exit": p.returncode,
-            "output": out.strip()[-2000:], "log": log}
+            "output": tls_outcome(out), "log": log}
 
 
 def image_openssl(image):
