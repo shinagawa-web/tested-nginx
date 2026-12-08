@@ -121,7 +121,7 @@ def stop_server(cid):
 def fetch(port, request, half_close):
     data, err = b"", ""
     for _ in range(30):
-        data = b""
+        data, err = b"", ""
         try:
             s = socket.create_connection(("127.0.0.1", port), timeout=10)
             s.sendall(request.encode("latin-1"))
@@ -167,6 +167,8 @@ def h2_frames(data):
             line += " " + h2_error(int.from_bytes(payload[4:8], "big"))
         elif kind == 3 and n >= 4:
             line += " " + h2_error(int.from_bytes(payload[0:4], "big"))
+        elif kind == 1 and (status := h2_status(data[i + 4], payload)):
+            line += " :status " + status
         lines.append(line)
         i += 9 + n
     return lines
@@ -178,6 +180,92 @@ def is_text(data):
     except UnicodeDecodeError:
         return False
     return b"\x00" not in data
+
+
+def h2_status(flags, p):
+    if flags & 0x8 and p:
+        p = p[1:len(p) - p[0]]
+    if flags & 0x20:
+        p = p[5:]
+    if not p:
+        return None
+    b = p[0]
+    if b & 0x80 and 8 <= b & 0x7f <= 14:
+        return ["200", "204", "206", "304", "400", "404", "500"][(b & 0x7f) - 8]
+    if b in (0x48, 0x08, 0x18) and len(p) > 1 and not p[1] & 0x80:
+        return p[2:2 + p[1]].decode("latin-1")
+    return None
+
+
+H2_PREFACE = b"PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n"
+
+
+def h2_int(v, bits):
+    m = (1 << bits) - 1
+    if v < m:
+        return bytes([v])
+    out = [m]
+    v -= m
+    while v >= 128:
+        out.append(v % 128 | 128)
+        v //= 128
+    out.append(v)
+    return bytes(out)
+
+
+def h2_frame(kind, flags, sid, payload):
+    return len(payload).to_bytes(3, "big") + bytes([kind, flags]) + sid.to_bytes(4, "big") + payload
+
+
+def h2_extra(f):
+    payload = b""
+    if f["type"] == "GOAWAY":
+        payload = (f.get("last_stream", 0).to_bytes(4, "big") + H2_ERRORS.index(f.get("error", "NO_ERROR")).to_bytes(4, "big")
+                   + f.get("debug", "").encode("latin-1"))
+    return h2_frame(H2_TYPES.index(f["type"]), f.get("flags", 0), f["stream"], payload)
+
+
+def h2_request(headers, frames=()):
+    block = b""
+    for name, value in headers:
+        n, v = name.encode("latin-1"), value.encode("latin-1")
+        block += b"\x00" + h2_int(len(n), 7) + n + h2_int(len(v), 7) + v
+    return H2_PREFACE + h2_frame(4, 0, 0, b"") + b"".join(map(h2_extra, frames)) + h2_frame(1, 0x5, 1, block)
+
+
+def h2_done(data):
+    i = 0
+    while len(data) - i >= 9:
+        n = int.from_bytes(data[i:i + 3], "big")
+        kind, flags = data[i + 3], data[i + 4]
+        sid = int.from_bytes(data[i + 5:i + 9], "big") & 0x7fffffff
+        if len(data) - i - 9 < n:
+            return False
+        if kind == 7 or (sid == 1 and (kind == 3 or (kind in (0, 1) and flags & 1))):
+            return True
+        i += 9 + n
+    return False
+
+
+def fetch_h2(port, request):
+    data, err = b"", ""
+    for _ in range(30):
+        data = b""
+        try:
+            s = socket.create_connection(("127.0.0.1", port), timeout=5)
+            s.sendall(request)
+            while not h2_done(data):
+                chunk = s.recv(65536)
+                if not chunk:
+                    break
+                data += chunk
+            s.close()
+        except OSError as e:
+            err = str(e)
+        if data:
+            break
+        time.sleep(0.5)
+    return data, err
 
 
 def run_resp(image, mounts, request, backend=None, repeat=1):
@@ -203,12 +291,14 @@ def resp(image, mounts, request, net, repeat):
         stop_server(cid)
         return {"result": "nostart", "output": err}
     for _ in range(repeat):
-        data, err = fetch(port, request, net is None)
+        data, err = fetch_h2(port, request) if isinstance(request, bytes) else fetch(port, request, net is None)
         if not data:
             break
-    if not data:
+    if not data and err:
         return {"result": "error", "output": err, "log": stop_server(cid)}
     log = stop_server(cid)
+    if not data:
+        return {"status": None, "closed": True, "raw": "", "log": log}
     frames = None if data.startswith(b"HTTP/") else h2_frames(data)
     if frames:
         return {"status": None, "frames": frames, "raw": "\r\n".join(frames), "log": log}
@@ -318,7 +408,9 @@ def main():
         if t["kind"] == "start":
             cases[name] = run_start(image, mounts)
         elif t["kind"] == "resp":
-            cases[name] = run_resp(image, mounts, case.get("request", t["request"]),
+            h2 = case.get("h2_headers", t.get("h2_headers"))
+            request = h2_request(h2, case.get("h2_frames", t.get("h2_frames", []))) if h2 else case.get("request", t["request"])
+            cases[name] = run_resp(image, mounts, request,
                                    case.get("backend", t.get("backend")), case.get("repeat", t.get("repeat", 1)))
         elif t["kind"] == "tls":
             cases[name] = run_tls(image, mounts, case.get("protocol", t["protocol"]), t.get("resume_from"),

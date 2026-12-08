@@ -23,6 +23,9 @@ export type RequestCondition =
   | { type: 'putSpace' }
   | { type: 'connectAuthority' }
   | { type: 'h2BadPreface' }
+  | { type: 'h2ColonName' }
+  | { type: 'h2GoawayStream1' }
+  | { type: 'noProxyHeader' }
   | { type: 'resumeOtherName' }
 export type BackendCondition = { type: 'twoLengths' } | { type: 'dupHeader' } | { type: 'accelExpires' }
 export type Fix =
@@ -37,6 +40,7 @@ export type Exchange = {
   repeat?: number
   observe?: 'backend-request'
 }
+type H2Frame = { type: string; stream: number }
 type ChangeFile = {
   id: string
   since: string
@@ -64,6 +68,7 @@ type CaseRun = {
   status_line?: string
   backend_request?: string
   frames?: string[]
+  closed?: boolean
 }
 type TestFile = {
   kind: Kind
@@ -77,7 +82,12 @@ type TestFile = {
   protocol?: string
   resume_from?: string
   servername?: string
-  cases: Record<string, { config: string; request?: string; backend?: string; repeat?: number; protocol?: string }>
+  h2_headers?: [string, string][]
+  h2_frames?: H2Frame[]
+  cases: Record<
+    string,
+    { config: string; request?: string; backend?: string; repeat?: number; protocol?: string; h2_headers?: [string, string][]; h2_frames?: H2Frame[] }
+  >
 }
 type ResultFile = Record<string, { tag: string; missing?: boolean; cases?: Record<string, CaseRun> }>
 
@@ -104,7 +114,8 @@ const observedOf = (r: CaseRun, name: string): ObservedResult => {
 const resultOf = (kind: Kind, r: CaseRun, header?: string, observe?: string): Result => {
   if (observe) return observedOf(r, observe)
   if (kind !== 'resp' && r.status == null) return r.result as string
-  if (r.frames?.length) return r.frames[r.frames.length - 1]
+  if (r.frames?.length) return r.frames.filter((f) => !f.startsWith('HTTP/2 DATA')).pop() ?? r.frames[r.frames.length - 1]
+  if (r.closed) return 'closed'
   if (r.status == null) return r.result as string
   const line = r.status_line ?? (r.raw ?? '').split('\r\n')[0]
   const reason = line.split(' ').slice(2).join(' ').trim()
@@ -170,7 +181,12 @@ const exchangeOf = (file: string, t: TestFile): Exchange => {
   if (!excerptOf(tc.config, shown)) bad('the shown lines are not found in order in the config of the test case')
   const config = shown.replace(/^\n+|\s+$/g, '')
   if (t.kind === 'resp') {
-    const rq = tc.request ?? t.request ?? bad('no request')
+    const h2 = tc.h2_headers ?? t.h2_headers
+    const extra = (tc.h2_frames ?? t.h2_frames ?? []).map((f) => `HTTP/2 ${f.type} stream ${f.stream}`)
+    const rq =
+      tc.request ??
+      t.request ??
+      (h2 ? ['HTTP/2 SETTINGS', ...extra, 'HTTP/2 HEADERS', ...h2.map(([n, v]) => `  ${n}: ${v}`)].join('\n') : bad('no request'))
     const be = tc.backend ?? t.backend
     const n = tc.repeat ?? t.repeat ?? 1
     const crlf = (x: string) => x.replace(/\r\n/g, '\n').replace(/\n+$/, '')
