@@ -18,5 +18,9 @@
     "version": "1.25.1",
     "type": "Feature",
     "text": "the \"http2\" directive, which enables HTTP/2 on a per-server basis; the \"http2\" parameter of the \"listen\" directive is now deprecated."
+  },
+  "summary": {
+    "en": "Configurations that turn on HTTP/2 with `listen ... http2` are still accepted, but `nginx -t` now prints a deprecation warning for them. The replacement, `http2 on;`, is an unknown directive on older versions, so a configuration shared with them has to keep the old form and live with the warning.",
+    "ja": "`listen ... http2` で HTTP/2 を有効にしている設定はそのまま受け付けられますが、`nginx -t` が非推奨の警告を出すようになります。置き換え先の `http2 on;` は古いバージョンでは未知のディレクティブとしてエラーになるため、古いバージョンと共用する設定では従来の書き方のまま警告を受け入れることになります。"
   }
 }

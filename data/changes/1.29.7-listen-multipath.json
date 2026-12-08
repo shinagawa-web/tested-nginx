@@ -15,5 +15,9 @@
     "version": "1.29.7",
     "type": "Feature",
     "text": "the \"multipath\" parameter of the \"listen\" directive."
+  },
+  "summary": {
+    "en": "Anyone who keeps one configuration for several nginx versions can turn on Multipath TCP with `listen ... multipath` only for the newer ones. Older versions cannot load the configuration at all.",
+    "ja": "1 つの設定を複数の nginx バージョンで使う場合、`listen ... multipath` で Multipath TCP を有効にできるのは新しいバージョンだけです。それより古いバージョンでは設定全体が読み込めません。"
   }
 }

@@ -16,5 +16,9 @@
     "version": "1.23.4",
     "type": "Change",
     "text": "now nginx issues a warning if protocol parameters of a listening socket are redefined."
+  },
+  "summary": {
+    "en": "Configurations where, on the same port, one `listen` has a socket parameter such as `backlog=` and only another `listen` has `ssl` now make `nginx -t` print a warning. The configuration is still accepted.",
+    "ja": "同じポートで、ある `listen` に `backlog=` などのソケットのパラメータがあり、別の `listen` にだけ `ssl` が付いている設定では、`nginx -t` が警告を出すようになります。設定は受け付けられます。"
   }
 }

@@ -24,9 +24,9 @@ type ChangeFile = {
   request?: RequestCondition
   fix?: { none: true } | { diff: string }
   changes?: { version: string; type: string; text: string }
+  summary?: { en: string; ja: string }
 }
 export type Change = Omit<ChangeFile, 'fix'> & {
-  run: { config: string; request: string }
   before: Side
   after: Side
   fix?: Fix
@@ -47,19 +47,6 @@ const resultFiles = import.meta.glob<ResultFile>('/data/results/*.json', { eager
 const testFiles = import.meta.glob<string>('/tests/*.toml', { eager: true, query: '?raw', import: 'default' })
 
 const minor = (v: string) => v.split('.').slice(0, 2).join('.')
-
-const tomlString = (src: string, key: string) => {
-  const multi = src.match(new RegExp(`^${key}\\s*=\\s*"""\\n?([\\s\\S]*?)"""`, 'm'))
-  if (multi) return multi[1]
-  const basic = src.match(new RegExp(`^${key}\\s*=\\s*("(?:[^"\\\\]|\\\\.)*")`, 'm'))
-  return basic ? (JSON.parse(basic[1]) as string) : undefined
-}
-
-const tomlCase = (src: string, name: string) => {
-  const parts = src.split(/^\[cases\.(\w+)\]\s*$/m)
-  const i = parts.indexOf(name, 1)
-  return i > 0 ? parts[i + 1] : undefined
-}
 
 const resultOf = (kind: Kind, r: CaseRun): Result => {
   if (kind !== 'resp') return r.result as string
@@ -87,7 +74,7 @@ const fail = (id: string, msg: string): never => {
 
 const build = (c: ChangeFile): Change => {
   const res = resultFiles[`/data/results/${c.id}.json`] ?? fail(c.id, 'no results for a verified change')
-  const src = testFiles[`/${c.test.file}`] ?? fail(c.id, `test file ${c.test.file} not found`)
+  if (!testFiles[`/${c.test.file}`]) fail(c.id, `test file ${c.test.file} not found`)
   const kind = c.test.kind
   const runs = V.map((v) => {
     const e = res[v]
@@ -111,14 +98,7 @@ const build = (c: ChangeFile): Change => {
     if (fr.some((x) => !same(x, fr[0]))) fail(c.id, 'the fix gives different results on the new versions')
     fix = { diff: c.fix.diff, checked: { from: after.from, to: after.to }, result: fr[0] }
   } else if (c.fix) fix = c.fix
-  const config = (tomlString(tomlCase(src, 'test') ?? '', 'config') ?? '').replace(/^\n/, '').replace(/\n+$/, '')
-  const request =
-    kind === 'resp'
-      ? (tomlString(src, 'request') ?? '')
-      : kind === 'tls'
-        ? `openssl s_client -${tomlString(src, 'protocol')} -cipher DEFAULT:@SECLEVEL=0 -connect a:443 -servername a`
-        : 'nginx -t'
-  return { ...c, run: { config, request }, before, after, fix }
+  return { ...c, before, after, fix }
 }
 
 export const changes: Change[] = Object.values(changeFiles)

@@ -22,5 +22,9 @@
     "version": "1.27.3",
     "type": "Change",
     "text": "now TLSv1 and TLSv1.1 protocols are disabled by default."
+  },
+  "summary": {
+    "en": "Old clients that can only speak TLSv1 or TLSv1.1 can no longer connect to servers that do not set `ssl_protocols`. Configurations that set `ssl_protocols` themselves are not affected.",
+    "ja": "`ssl_protocols` を指定していないサーバーに、TLSv1 や TLSv1.1 しか使えない古いクライアントが接続できなくなります。`ssl_protocols` を自分で指定している設定には影響しません。"
   }
 }

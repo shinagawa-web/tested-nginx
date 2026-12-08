@@ -10,7 +10,7 @@
       "fix": {
         "result": "emerg",
         "exit": 1,
-        "output": "2026/12/08 06:23:57 [emerg] 1#1: unknown directive \"http2\" in /etc/nginx/nginx.conf:5\nnginx: [emerg] unknown directive \"http2\" in /etc/nginx/nginx.conf:5\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+        "output": "2026/12/08 07:08:56 [emerg] 1#1: unknown directive \"http2\" in /etc/nginx/nginx.conf:5\nnginx: [emerg] unknown directive \"http2\" in /etc/nginx/nginx.conf:5\nnginx: configuration file /etc/nginx/nginx.conf test failed"
       }
     }
   },
@@ -25,7 +25,7 @@
       "fix": {
         "result": "emerg",
         "exit": 1,
-        "output": "2026/12/08 06:23:55 [emerg] 1#1: unknown directive \"http2\" in /etc/nginx/nginx.conf:5\nnginx: [emerg] unknown directive \"http2\" in /etc/nginx/nginx.conf:5\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+        "output": "2026/12/08 07:09:01 [emerg] 1#1: unknown directive \"http2\" in /etc/nginx/nginx.conf:5\nnginx: [emerg] unknown directive \"http2\" in /etc/nginx/nginx.conf:5\nnginx: configuration file /etc/nginx/nginx.conf test failed"
       }
     }
   },
@@ -40,7 +40,7 @@
       "fix": {
         "result": "emerg",
         "exit": 1,
-        "output": "2026/12/08 06:23:59 [emerg] 1#1: unknown directive \"http2\" in /etc/nginx/nginx.conf:5\nnginx: [emerg] unknown directive \"http2\" in /etc/nginx/nginx.conf:5\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+        "output": "2026/12/08 07:09:04 [emerg] 1#1: unknown directive \"http2\" in /etc/nginx/nginx.conf:5\nnginx: [emerg] unknown directive \"http2\" in /etc/nginx/nginx.conf:5\nnginx: configuration file /etc/nginx/nginx.conf test failed"
       }
     }
   },
@@ -55,7 +55,7 @@
       "fix": {
         "result": "emerg",
         "exit": 1,
-        "output": "2026/12/08 06:24:03 [emerg] 1#1: unknown directive \"http2\" in /etc/nginx/nginx.conf:5\nnginx: [emerg] unknown directive \"http2\" in /etc/nginx/nginx.conf:5\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+        "output": "2026/12/08 07:09:00 [emerg] 1#1: unknown directive \"http2\" in /etc/nginx/nginx.conf:5\nnginx: [emerg] unknown directive \"http2\" in /etc/nginx/nginx.conf:5\nnginx: configuration file /etc/nginx/nginx.conf test failed"
       }
     }
   },
@@ -70,7 +70,7 @@
       "fix": {
         "result": "emerg",
         "exit": 1,
-        "output": "2026/12/08 06:23:54 [emerg] 1#1: unknown directive \"http2\" in /etc/nginx/nginx.conf:5\nnginx: [emerg] unknown directive \"http2\" in /etc/nginx/nginx.conf:5\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+        "output": "2026/12/08 07:08:56 [emerg] 1#1: unknown directive \"http2\" in /etc/nginx/nginx.conf:5\nnginx: [emerg] unknown directive \"http2\" in /etc/nginx/nginx.conf:5\nnginx: configuration file /etc/nginx/nginx.conf test failed"
       }
     }
   },
@@ -85,7 +85,7 @@
       "fix": {
         "result": "emerg",
         "exit": 1,
-        "output": "2026/12/08 06:23:55 [emerg] 1#1: unknown directive \"http2\" in /etc/nginx/nginx.conf:5\nnginx: [emerg] unknown directive \"http2\" in /etc/nginx/nginx.conf:5\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+        "output": "2026/12/08 07:08:58 [emerg] 1#1: unknown directive \"http2\" in /etc/nginx/nginx.conf:5\nnginx: [emerg] unknown directive \"http2\" in /etc/nginx/nginx.conf:5\nnginx: configuration file /etc/nginx/nginx.conf test failed"
       }
     }
   },
@@ -100,7 +100,7 @@
       "fix": {
         "result": "emerg",
         "exit": 1,
-        "output": "2026/12/08 06:23:57 [emerg] 1#1: unknown directive \"http2\" in /etc/nginx/nginx.conf:5\nnginx: [emerg] unknown directive \"http2\" in /etc/nginx/nginx.conf:5\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+        "output": "2026/12/08 07:08:57 [emerg] 1#1: unknown directive \"http2\" in /etc/nginx/nginx.conf:5\nnginx: [emerg] unknown directive \"http2\" in /etc/nginx/nginx.conf:5\nnginx: configuration file /etc/nginx/nginx.conf test failed"
       }
     }
   },
@@ -110,7 +110,7 @@
       "test": {
         "result": "warn",
         "exit": 0,
-        "output": "2026/12/08 06:23:57 [warn] 1#1: the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4\nnginx: [warn] the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+        "output": "2026/12/08 07:09:19 [warn] 1#1: the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4\nnginx: [warn] the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
       },
       "fix": {
         "result": "ok",
@@ -125,7 +125,7 @@
       "test": {
         "result": "warn",
         "exit": 0,
-        "output": "2026/12/08 06:24:02 [warn] 1#1: the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4\nnginx: [warn] the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+        "output": "2026/12/08 07:08:59 [warn] 1#1: the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4\nnginx: [warn] the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
       },
       "fix": {
         "result": "ok",
@@ -140,7 +140,7 @@
       "test": {
         "result": "warn",
         "exit": 0,
-        "output": "2026/12/08 06:23:57 [warn] 1#1: the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4\nnginx: [warn] the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+        "output": "2026/12/08 07:08:58 [warn] 1#1: the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4\nnginx: [warn] the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
       },
       "fix": {
         "result": "ok",
@@ -155,7 +155,7 @@
       "test": {
         "result": "warn",
         "exit": 0,
-        "output": "2026/12/08 06:24:00 [warn] 1#1: the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4\nnginx: [warn] the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+        "output": "2026/12/08 07:09:06 [warn] 1#1: the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4\nnginx: [warn] the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
       },
       "fix": {
         "result": "ok",
@@ -170,7 +170,7 @@
       "test": {
         "result": "warn",
         "exit": 0,
-        "output": "2026/12/08 06:24:01 [warn] 1#1: the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4\nnginx: [warn] the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+        "output": "2026/12/08 07:09:03 [warn] 1#1: the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4\nnginx: [warn] the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
       },
       "fix": {
         "result": "ok",
@@ -185,7 +185,7 @@
       "test": {
         "result": "warn",
         "exit": 0,
-        "output": "2026/12/08 06:23:56 [warn] 1#1: the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4\nnginx: [warn] the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+        "output": "2026/12/08 07:08:59 [warn] 1#1: the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4\nnginx: [warn] the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
       },
       "fix": {
         "result": "ok",
@@ -200,7 +200,7 @@
       "test": {
         "result": "warn",
         "exit": 0,
-        "output": "2026/12/08 06:23:59 [warn] 1#1: the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4\nnginx: [warn] the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+        "output": "2026/12/08 07:09:09 [warn] 1#1: the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4\nnginx: [warn] the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
       },
       "fix": {
         "result": "ok",

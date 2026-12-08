@@ -20,5 +20,9 @@
     "version": "1.23.0",
     "type": "Change",
     "text": "now nginx combines arbitrary header lines with identical names when sending to FastCGI, SCGI, and uwsgi backends, in the $r->header_in() method of the ngx_http_perl_module, and during lookup of the \"$http_...\", \"$sent_http_...\", \"$sent_trailer_...\", \"$upstream_http_...\", and \"$upstream_trailer_...\" variables."
+  },
+  "summary": {
+    "en": "In configurations that read a request header through a `$http_...` variable, when a header with the same name is sent on several lines, the value of the variable changes from the value of the first line to the values of all lines joined by commas. Requests that send the header once are not affected.",
+    "ja": "`$http_...` 変数でリクエストヘッダーを読んでいる設定では、同じ名前のヘッダーが複数行で送られたとき、変数の値が最初の行の値から、すべての行の値をカンマでつないだものに変わります。ヘッダーを 1 行だけ送るリクエストには影響しません。"
   }
 }
