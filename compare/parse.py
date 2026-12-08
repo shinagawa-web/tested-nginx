@@ -7,6 +7,7 @@ PLAN = re.compile(r"^1\.\.(\d+)(?:\s*#\s*(?:skip\w*)\s*(.*))?$", re.IGNORECASE)
 LINE = re.compile(r"^(not )?ok\b\s*(\d+)?\s*(?:-\s*)?(.*)$")
 DIRECTIVE = re.compile(r"(?<!\\)#\s*(skip|todo)\b\s*(.*)$", re.IGNORECASE)
 BAIL = re.compile(r"^Bail out!\s*(.*)$")
+STARTUP = re.compile(r"^nginx: |\[(emerg|alert|crit)\]|Can't start nginx")
 
 
 def parse_line(line):
@@ -67,12 +68,22 @@ def parse_file(path):
     return tests, plan, skip, bail, count
 
 
+def startup_error(path):
+    if not path.exists():
+        return None
+    for line in path.read_text(errors="replace").splitlines():
+        if STARTUP.search(line):
+            return line.strip()
+    return None
+
+
 def main():
     tap_dir = Path(sys.argv[1])
     meta = json.loads(Path(sys.argv[2]).read_text())
     files = {}
     skipped = {}
     incomplete = {}
+    startup_errors = {}
     for path in sorted(tap_dir.rglob("*.tap")):
         name = path.relative_to(tap_dir).as_posix()[: -len(".tap")]
         tests, plan, skip, bail, count = parse_file(path)
@@ -91,11 +102,16 @@ def main():
             problem = f"planned {plan}, ran {count}"
         if problem:
             incomplete[name] = problem
+            if not any(t["status"] in ("ok", "todo_ok") for t in tests.values()):
+                error = startup_error(tap_dir / f"{name}.err")
+                if error:
+                    startup_errors[name] = error
     out = {
         "meta": meta,
         "files": files,
         "skipped": skipped,
         "incomplete": incomplete,
+        "startup_errors": startup_errors,
     }
     json.dump(out, sys.stdout, indent=1, sort_keys=True)
     sys.stdout.write("\n")

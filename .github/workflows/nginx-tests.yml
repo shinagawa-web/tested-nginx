@@ -144,10 +144,17 @@ jobs:
           FILE_TIMEOUT: "300"
         run: |
           mkdir -p "$TAP_DIR"
+          wrapper=""
+          if [ "$(printf '%s\n' "${{ matrix.version }}" 1.19.5 | sort -V | head -n1)" != 1.19.5 ]; then
+            export NGINX_REAL_BINARY="$TEST_NGINX_BINARY"
+            export TEST_NGINX_BINARY="$GITHUB_WORKSPACE/compare/nginx-no-e.sh"
+            wrapper="compare/nginx-no-e.sh: drops -e (added in 1.19.5); startup errors go to <prefix>/logs/error.log, linked to the -e file"
+          fi
+          echo "TEST_NGINX_BINARY=$TEST_NGINX_BINARY"
           "$TEST_NGINX_BINARY" -V 2> out/nginx-V.txt
           cat out/nginx-V.txt
-          printf '{"version":"%s","tests_commit":"%s","twinx_commit":"%s","os":"%s","openssl":"%s","regex":"%s"}\n' \
-            "${{ matrix.version }}" "$TESTS_COMMIT" "$TWINX_COMMIT" "$(. /etc/os-release; echo "$PRETTY_NAME")" "$(openssl version)" "$REGEX" > out/meta.json
+          printf '{"version":"%s","tests_commit":"%s","twinx_commit":"%s","os":"%s","openssl":"%s","regex":"%s","wrapper":"%s"}\n' \
+            "${{ matrix.version }}" "$TESTS_COMMIT" "$TWINX_COMMIT" "$(. /etc/os-release; echo "$PRETTY_NAME")" "$(openssl version)" "$REGEX" "$wrapper" > out/meta.json
           cp unavailable.txt out/ 2>/dev/null || true
           cd nginx-tests
           prove -v -j4 --exec "$GITHUB_WORKSPACE/compare/run-one.sh" ./*.t > ../out/prove.log 2>&1 || true

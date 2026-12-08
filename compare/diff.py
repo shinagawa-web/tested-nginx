@@ -20,6 +20,25 @@ def file_state(data, name):
     return "ran"
 
 
+def never_started(data):
+    ran = [n for n in data["files"] if suite_of(n) == "upstream" and n not in data["skipped"]]
+    return all(
+        n in data["incomplete"]
+        and not any(t.get("status") in ("ok", "todo_ok") for t in data["files"][n].values())
+        for n in ran
+    )
+
+
+def first_startup_error(data):
+    errors = data.get("startup_errors") or {}
+    for name in sorted(errors):
+        if suite_of(name) == "upstream":
+            return name, errors[name]
+    for name in sorted(errors):
+        return name, errors[name]
+    return None, None
+
+
 def main():
     old = json.loads(Path(sys.argv[1]).read_text())
     new = json.loads(Path(sys.argv[2]).read_text())
@@ -76,9 +95,18 @@ def main():
             "incomplete": sum(1 for n in names if n in data["incomplete"]),
         }
 
+    not_comparable = {}
+    for v, data in ((ov, old), (nv, new)):
+        if never_started(data):
+            name, error = first_startup_error(data)
+            not_comparable[v] = {"file": name, "error": error}
+
     summary = {
         "old": ov,
         "new": nv,
+        "comparable": not not_comparable,
+        "not_comparable": not_comparable,
+        "wrapper": {ov: old["meta"].get("wrapper") or None, nv: new["meta"].get("wrapper") or None},
         "tests_commit": new["meta"].get("tests_commit"),
         "twinx_commit": new["meta"].get("twinx_commit"),
         "regex": {ov: old["meta"].get("regex"), nv: new["meta"].get("regex")},
@@ -102,6 +130,9 @@ def main():
     lines.append(
         "regex library: " + ", ".join(f"{v} `{r or 'unknown'}`" for v, r in summary["regex"].items())
     )
+    for v, w in summary["wrapper"].items():
+        if w:
+            lines.append(f"wrapper for {v}: {w}")
     lines.append("")
     lines.append("| suite | version | files | ran | skipped | incomplete |")
     lines.append("|---|---|---|---|---|---|")
@@ -109,6 +140,20 @@ def main():
         for v, c in info["counts"].items():
             lines.append(f"| {suite} | {v} | {c['files']} | {c['ran']} | {c['skipped']} | {c['incomplete']} |")
     lines.append("")
+    if not_comparable:
+        lines.append("## Not comparable")
+        lines.append("")
+        for v, info in not_comparable.items():
+            where = f" ({info['file']})" if info["file"] else ""
+            lines.append(
+                f"nginx {v} answered no request: every upstream file that ran stopped before its first ok subtest. "
+                f"First startup error{where}: `{info['error'] or 'not found in .err'}`"
+            )
+            lines.append("")
+        lines.append("The differences are not listed; diff.json still has them.")
+        (out_dir / "diff.md").write_text("\n".join(lines) + "\n")
+        print(json.dumps(summary, indent=1))
+        return
     for suite, info in summary["suites"].items():
         lines.append(
             f"{suite}: {info['differing_files']} files differ in state, "
