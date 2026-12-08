@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import socket
 import subprocess
 import sys
@@ -27,6 +28,67 @@ while True:
     print("request " + json.dumps(buf.split(b"\r\n\r\n")[0].decode("latin-1")), flush=True)
     c.sendall(data)
     c.close()
+"""
+
+MAIL_BACKEND = r"""
+import json, re, socket, threading
+from urllib.parse import unquote
+ip = socket.gethostbyname(socket.gethostname())
+users = {("test@example.com", "secret"), ('te\\"st@example.com', 'se\\"cret')}
+def listen(port):
+    s = socket.socket()
+    s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    s.bind(("0.0.0.0", port))
+    s.listen(16)
+    return s
+def auth(c):
+    buf = b""
+    while b"\r\n\r\n" not in buf:
+        chunk = c.recv(65536)
+        if not chunk:
+            break
+        buf += chunk
+    head = buf.split(b"\r\n\r\n")[0].decode("latin-1")
+    print("request " + json.dumps(head), flush=True)
+    h = {}
+    for line in head.split("\r\n")[1:]:
+        k, _, v = line.partition(":")
+        h[k.strip().lower()] = unquote(v.strip())
+    if (h.get("auth-user"), h.get("auth-pass")) in users:
+        reply = f"Auth-Status: OK\r\nAuth-Server: {ip}\r\nAuth-Port: 8143\r\n"
+    else:
+        reply = "Auth-Status: Invalid login or password\r\n"
+    c.sendall(("HTTP/1.0 200 OK\r\n" + reply + "Content-Length: 0\r\n\r\n").encode("latin-1"))
+    c.close()
+def imap(c):
+    f = c.makefile("rb")
+    c.sendall(b"* OK fake imap server ready\r\n")
+    while True:
+        line = f.readline()
+        if not line:
+            break
+        while m := re.search(rb"\{(\d+)\}\r?\n$", line):
+            c.sendall(b"+ \r\n")
+            line += f.read(int(m.group(1)))
+            line += f.readline()
+        print("imap " + json.dumps(line.decode("latin-1")), flush=True)
+        tag = line.split()[0] if line.split() else b""
+        rest = re.sub(rb"^\S+\s+", b"", line)
+        if re.match(rb"logout", rest, re.I):
+            c.sendall(tag + b" OK logout ok\r\n")
+        elif re.match(rb"login ", rest, re.I):
+            c.sendall(tag + b" OK login ok\r\n")
+        else:
+            c.sendall(tag + b" ERR unknown command\r\n")
+    c.close()
+def serve(s, fn):
+    while True:
+        c, _ = s.accept()
+        threading.Thread(target=fn, args=(c,), daemon=True).start()
+a, i = listen(8080), listen(8143)
+print("ready", flush=True)
+threading.Thread(target=serve, args=(i, imap), daemon=True).start()
+serve(a, auth)
 """
 
 
@@ -70,11 +132,12 @@ def run_start(image, mounts):
     return {"result": classify(p.returncode, p.stderr), "exit": p.returncode, "output": p.stderr.strip()}
 
 
-def start_backend(response):
+def start_backend(response, script=BACKEND):
     net = f"tn-{uuid.uuid4().hex[:12]}"
     sh(["docker", "network", "create", net], check=True)
-    p = sh(["docker", "run", "-d", "--network", net, "--network-alias", "backend", "-e", f"RESPONSE={response}",
-            "python:3-alpine", "python", "-c", BACKEND], timeout=600)
+    env = ["-e", f"RESPONSE={response}"] if response is not None else []
+    p = sh(["docker", "run", "-d", "--network", net, "--network-alias", "backend", *env,
+            "python:3-alpine", "python", "-c", script], timeout=600)
     cid = p.stdout.strip()
     for _ in range(100):
         if "ready" in sh(["docker", "logs", cid]).stdout:
@@ -312,6 +375,76 @@ def resp(image, mounts, request, net, repeat):
             "raw": data.decode("latin-1"), "log": log}
 
 
+def talk(port, lines):
+    answers, err, closed = [], "", False
+    for _ in range(30):
+        answers, err, closed = [], "", False
+        try:
+            s = socket.create_connection(("127.0.0.1", port), timeout=10)
+            f = s.makefile("rb")
+            greeting = f.readline()
+            if not greeting:
+                s.close()
+                time.sleep(0.5)
+                continue
+            answers.append(greeting.decode("latin-1").rstrip("\r\n"))
+            tag = None
+            for line in lines:
+                tag = tag or line.split(" ", 1)[0]
+                s.sendall(line.encode("latin-1") + b"\r\n")
+                if re.search(r"\{\d+\+\}$", line):
+                    continue
+                cont = re.search(r"\{\d+\}$", line)
+                while True:
+                    a = f.readline()
+                    if not a:
+                        closed = True
+                        break
+                    a = a.decode("latin-1").rstrip("\r\n")
+                    answers.append(a)
+                    if cont and a.startswith("+"):
+                        break
+                    if a.startswith(tag + " "):
+                        tag = None
+                        break
+                if closed:
+                    break
+            s.close()
+        except OSError as e:
+            err = str(e)
+        if answers:
+            break
+        time.sleep(0.5)
+    return answers, err, closed
+
+
+def run_mail(image, mounts, lines, port):
+    net, bid = start_backend(None, MAIL_BACKEND)
+    try:
+        cid, hostport, err = start_server(image, mounts, port, net)
+        if hostport is None:
+            stop_server(cid)
+            return {"result": "nostart", "output": err}
+        answers, err, closed = talk(hostport, lines)
+        log = stop_server(cid)
+        blog = sh(["docker", "logs", bid]).stdout.splitlines()
+        out = {"status": None, "answers": answers, "raw": "".join(a + "\r\n" for a in answers), "log": log}
+        if not answers:
+            out.update({"result": "error", "output": err})
+        elif closed:
+            out["closed_after"] = True
+        out["result"] = out.get("result") or answers[-1]
+        got = [json.loads(l[len("request "):]) for l in blog if l.startswith("request ")]
+        if got:
+            out["backend_request"] = got[-1]
+        imap = [json.loads(l[len("imap "):]) for l in blog if l.startswith("imap ")]
+        if imap:
+            out["backend_imap"] = imap
+        return out
+    finally:
+        stop_backend(net, bid)
+
+
 def tls_outcome(out):
     keep = []
     for line in out.splitlines():
@@ -407,6 +540,8 @@ def main():
         mounts = write_case(case["config"])
         if t["kind"] == "start":
             cases[name] = run_start(image, mounts)
+        elif t["kind"] == "resp" and case.get("lines", t.get("lines")):
+            cases[name] = run_mail(image, mounts, case.get("lines", t.get("lines")), t.get("port", 143))
         elif t["kind"] == "resp":
             h2 = case.get("h2_headers", t.get("h2_headers"))
             request = h2_request(h2, case.get("h2_frames", t.get("h2_frames", []))) if h2 else case.get("request", t["request"])
