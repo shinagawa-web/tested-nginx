@@ -8,7 +8,7 @@ export type Condition =
   | { type: 'param'; directive: string; parameter: string }
   | { type: 'var'; prefix: string }
   | { type: 'absent'; directive: string; with: string }
-  | { type: 'conflict'; directive: string }
+  | { type: 'protocolRedefined' }
   | { type: 'any' }
 export type RequestCondition = { type: 'tls'; protocol: string } | { type: 'dupHeader' } | { type: 'ctlUri' }
 export type Fix =

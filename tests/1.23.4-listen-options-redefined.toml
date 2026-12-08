@@ -34,3 +34,20 @@ http {
     }
 }
 """
+
+[cases.fix]
+config = """
+events {}
+http {
+    ssl_certificate     a.crt;
+    ssl_certificate_key a.key;
+    server {
+        listen 443 ssl backlog=511;
+        server_name a;
+    }
+    server {
+        listen 443 ssl;
+        server_name b;
+    }
+}
+"""

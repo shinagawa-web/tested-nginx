@@ -14,23 +14,26 @@ export const EXAMPLE_CONF =
   'server {\n    listen 443 ssl http2;\n    server_name example.com;\n    ssl_certificate     /etc/ssl/example.crt;\n    ssl_certificate_key /etc/ssl/example.key;\n\n    location /api/ {\n        proxy_pass http://app:8000/;\n        proxy_set_header X-User $http_x_user;\n    }\n}'
 
 export function matches(k: Condition, conf: string) {
-  const listens = [...conf.matchAll(/^\s*listen\s+([^;]+);/gm)].map((m) => m[1].trim().split(/\s+/))
+  const listens = [...conf.replace(/#.*$/gm, '').matchAll(/(?<=^|[;{}])\s*listen\s+([^;{}]+);/gm)].map((m) => m[1].trim().split(/\s+/))
   if (k.type === 'any') return true
   if (k.type === 'param') return listens.some((a) => a.slice(1).includes(k.parameter))
   if (k.type === 'var') return conf.includes(k.prefix)
   if (k.type === 'absent') return listens.some((a) => a.includes('ssl')) && !new RegExp(`\\b${k.directive}\\b`).test(conf)
-  if (k.type === 'conflict') {
-    const by: Record<string, Set<string>> = {}
-    for (const a of listens) {
-      const port = a[0].split(':').pop() as string
-      const p = a
-        .slice(1)
-        .filter((x) => ['ssl', 'http2', 'quic', 'proxy_protocol'].includes(x))
-        .sort()
-        .join(' ')
-      ;(by[port] ??= new Set()).add(p)
+  if (k.type === 'protocolRedefined') {
+    const key = (a: string) => {
+      if (a.startsWith('unix:')) return a
+      const s = /^\d+$/.test(a) ? `*:${a}` : /:\d+$/.test(a) ? a : `${a}:80`
+      return s.replace(/^0\.0\.0\.0:/, '*:')
     }
-    return Object.values(by).some((s) => s.size > 1)
+    const sock = (o: string) =>
+      ['reuseport', 'bind', 'deferred'].includes(o) ||
+      ['backlog=', 'rcvbuf=', 'sndbuf=', 'accept_filter=', 'setfib=', 'fastopen=', 'so_keepalive=', 'ipv6only='].some((p) => o.startsWith(p))
+    const proto = ['ssl', 'http2', 'proxy_protocol']
+    const by: Record<string, string[][]> = {}
+    for (const a of listens) (by[key(a[0])] ??= []).push(a.slice(1))
+    return Object.values(by).some((g) =>
+      g.some((x) => x.some(sock) && g.some((y) => y.some((o) => proto.includes(o) && !x.includes(o)))),
+    )
   }
   return false
 }
@@ -53,8 +56,8 @@ export const makeRender = (L: Lang) => {
         ? f.var(k.prefix)
         : k.type === 'absent'
           ? f.absent(k.directive, k.with)
-          : k.type === 'conflict'
-            ? f.conflict(k.directive)
+          : k.type === 'protocolRedefined'
+            ? f.protocolRedefined
             : f.any
   }
   const rqText = (c: Change) => {

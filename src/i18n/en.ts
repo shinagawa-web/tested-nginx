@@ -80,7 +80,8 @@ export const en = {
     param: (d: string, p: string) => `\`${d}\` has the \`${p}\` parameter`,
     var: (p: string) => `uses a \`${p}\` variable`,
     absent: (d: string, w: string) => `uses \`${w}\` and does not set \`${d}\``,
-    conflict: (d: string) => `two \`${d}\` on the same port with different parameters`,
+    protocolRedefined:
+      'Configuration where one `listen` on a port has socket parameters (such as `backlog=` or `reuseport`) and another `listen` on the same port has `ssl`, `http2` or `proxy_protocol` that the first lacks',
     any: 'every configuration',
   },
   rq: {
