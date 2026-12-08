@@ -36,6 +36,8 @@ def parse_line(line):
 
 
 def suite_of(name):
+    if name.startswith("era/"):
+        return "upstream-era"
     return "twinx" if name.startswith("twinx_") else "upstream"
 
 
@@ -115,7 +117,7 @@ def main():
     }
     json.dump(out, sys.stdout, indent=1, sort_keys=True)
     sys.stdout.write("\n")
-    for suite in ("upstream", "twinx"):
+    for suite in ("upstream", "upstream-era", "twinx"):
         names = [n for n in files if suite_of(n) == suite]
         nskip = sum(1 for n in names if n in skipped)
         ninc = sum(1 for n in names if n in incomplete)

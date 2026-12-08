@@ -3,10 +3,12 @@ import sys
 from pathlib import Path
 
 ABSENT = "absent"
-SUITES = ("upstream", "twinx")
+SUITES = ("upstream", "upstream-era", "twinx")
 
 
 def suite_of(name):
+    if name.startswith("era/"):
+        return "upstream-era"
     return "twinx" if name.startswith("twinx_") else "upstream"
 
 
@@ -20,22 +22,20 @@ def file_state(data, name):
     return "ran"
 
 
-def never_started(data):
-    ran = [n for n in data["files"] if suite_of(n) == "upstream" and n not in data["skipped"]]
-    return all(
+def never_started(data, suite):
+    ran = [n for n in data["files"] if suite_of(n) == suite and n not in data["skipped"]]
+    return bool(ran) and all(
         n in data["incomplete"]
         and not any(t.get("status") in ("ok", "todo_ok") for t in data["files"][n].values())
         for n in ran
     )
 
 
-def first_startup_error(data):
+def first_startup_error(data, suite):
     errors = data.get("startup_errors") or {}
     for name in sorted(errors):
-        if suite_of(name) == "upstream":
+        if suite_of(name) == suite:
             return name, errors[name]
-    for name in sorted(errors):
-        return name, errors[name]
     return None, None
 
 
@@ -96,10 +96,11 @@ def main():
         }
 
     not_comparable = {}
-    for v, data in ((ov, old), (nv, new)):
-        if never_started(data):
-            name, error = first_startup_error(data)
-            not_comparable[v] = {"file": name, "error": error}
+    for suite in SUITES:
+        for v, data in ((ov, old), (nv, new)):
+            if never_started(data, suite):
+                name, error = first_startup_error(data, suite)
+                not_comparable.setdefault(suite, {})[v] = {"file": name, "error": error}
 
     summary = {
         "old": ov,
@@ -108,6 +109,7 @@ def main():
         "not_comparable": not_comparable,
         "wrapper": {ov: old["meta"].get("wrapper") or None, nv: new["meta"].get("wrapper") or None},
         "tests_commit": new["meta"].get("tests_commit"),
+        "era_tests_commit": new["meta"].get("era_tests_commit"),
         "twinx_commit": new["meta"].get("twinx_commit"),
         "regex": {ov: old["meta"].get("regex"), nv: new["meta"].get("regex")},
         "suites": {
@@ -116,6 +118,7 @@ def main():
                 "differing_files": sum(1 for d in file_diffs if d["suite"] == suite),
                 "differing_subtests": sum(1 for d in subtest_diffs if d["suite"] == suite),
                 "files_with_differing_subtests": len({d["file"] for d in subtest_diffs if d["suite"] == suite}),
+                "comparable": suite not in not_comparable,
             }
             for suite in SUITES
         },
@@ -125,7 +128,8 @@ def main():
     )
 
     lines = [f"# nginx-tests: {ov} vs {nv}", ""]
-    lines.append(f"nginx-tests commit: `{summary['tests_commit']}`")
+    lines.append(f"nginx-tests commit (upstream): `{summary['tests_commit']}`")
+    lines.append(f"nginx-tests commit (upstream-era, last on or before the {ov} release date): `{summary['era_tests_commit']}`")
     lines.append(f"twinx commit: `{summary['twinx_commit']}`")
     lines.append(
         "regex library: " + ", ".join(f"{v} `{r or 'unknown'}`" for v, r in summary["regex"].items())
@@ -140,28 +144,32 @@ def main():
         for v, c in info["counts"].items():
             lines.append(f"| {suite} | {v} | {c['files']} | {c['ran']} | {c['skipped']} | {c['incomplete']} |")
     lines.append("")
-    if not_comparable:
-        lines.append("## Not comparable")
-        lines.append("")
-        for v, info in not_comparable.items():
-            where = f" ({info['file']})" if info["file"] else ""
-            lines.append(
-                f"nginx {v} answered no request: every upstream file that ran stopped before its first ok subtest. "
-                f"First startup error{where}: `{info['error'] or 'not found in .err'}`"
-            )
-            lines.append("")
-        lines.append("The differences are not listed; diff.json still has them.")
-        (out_dir / "diff.md").write_text("\n".join(lines) + "\n")
-        print(json.dumps(summary, indent=1))
-        return
     for suite, info in summary["suites"].items():
-        lines.append(
-            f"{suite}: {info['differing_files']} files differ in state, "
-            f"{info['differing_subtests']} subtests differ in status in {info['files_with_differing_subtests']} files"
-        )
+        if suite in not_comparable:
+            lines.append(f"{suite}: not comparable")
+        else:
+            lines.append(
+                f"{suite}: {info['differing_files']} files differ in state, "
+                f"{info['differing_subtests']} subtests differ in status in {info['files_with_differing_subtests']} files"
+            )
         lines.append("")
     for suite in SUITES:
-        lines.append(f"## {suite}: files")
+        lines.append(f"## {suite}")
+        lines.append("")
+        if suite in not_comparable:
+            lines.append("### Not comparable")
+            lines.append("")
+            for v, info in not_comparable[suite].items():
+                where = f" ({info['file']})" if info["file"] else ""
+                lines.append(
+                    f"nginx {v} answered no request: every {suite} file that ran stopped before its first ok subtest. "
+                    f"First startup error{where}: `{info['error'] or 'not found in .err'}`"
+                )
+                lines.append("")
+            lines.append("The differences are not listed; diff.json still has them.")
+            lines.append("")
+            continue
+        lines.append("### Files")
         lines.append("")
         lines.append(f"| file | {ov} | {nv} | reason {ov} | reason {nv} |")
         lines.append("|---|---|---|---|---|")
@@ -172,7 +180,7 @@ def main():
                 f"| {d['file']} | {d[ov]} | {d[nv]} | {cell(d['old_reason'])} | {cell(d['new_reason'])} |"
             )
         lines.append("")
-        lines.append(f"## {suite}: subtests")
+        lines.append("### Subtests")
         lines.append("")
         lines.append(f"| file | # | name | {ov} | {nv} | reason |")
         lines.append("|---|---|---|---|---|---|")
