@@ -1,0 +1,63 @@
+id = "listen-options-redefined"
+kind = "start"
+shown = """
+server {
+    listen 443 backlog=511;
+    server_name a;
+}
+server {
+    listen 443 ssl;
+    server_name b;
+}
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    ssl_certificate     a.crt;
+    ssl_certificate_key a.key;
+    server {
+        listen 443 backlog=511;
+        server_name a;
+    }
+    server {
+        listen 443 ssl;
+        server_name b;
+    }
+}
+"""
+
+[cases.reversed]
+config = """
+events {}
+http {
+    ssl_certificate     a.crt;
+    ssl_certificate_key a.key;
+    server {
+        listen 443 ssl;
+        server_name a;
+    }
+    server {
+        listen 443 backlog=511;
+        server_name b;
+    }
+}
+"""
+
+[cases.fix]
+config = """
+events {}
+http {
+    ssl_certificate     a.crt;
+    ssl_certificate_key a.key;
+    server {
+        listen 443 ssl backlog=511;
+        server_name a;
+    }
+    server {
+        listen 443 ssl;
+        server_name b;
+    }
+}
+"""

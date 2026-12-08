@@ -1,0 +1,27 @@
+{
+  "id": "ssl-protocols-default",
+  "since": "1.23.4",
+  "verified": true,
+  "test": {
+    "kind": "tls",
+    "file": "tests/ssl-protocols-default.toml"
+  },
+  "condition": {
+    "type": "absent",
+    "directive": "ssl_protocols",
+    "with": "listen ... ssl"
+  },
+  "request": {
+    "type": "tls",
+    "protocol": "TLSv1.3"
+  },
+  "changes": {
+    "version": "1.23.4",
+    "type": "Change",
+    "text": "now TLSv1.3 protocol is enabled by default."
+  },
+  "summary": {
+    "en": "Servers that do not set `ssl_protocols` now accept TLSv1.3, so clients that offer only TLSv1.3 can connect where their handshake used to fail. Configurations that set `ssl_protocols` themselves are not affected.",
+    "ja": "`ssl_protocols` を指定していないサーバーで TLSv1.3 が使えるようになり、TLSv1.3 しか提示しないクライアントも接続できるようになります。`ssl_protocols` を自分で指定している設定には影響しません。"
+  }
+}

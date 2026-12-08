@@ -3,16 +3,14 @@ import { raw } from 'hono/html'
 import { ssgParams } from 'hono/ssg'
 import { changes, findChange, type Lang } from './data'
 import { V } from './data'
-import { changeUrl, makeRender, upgradeUrl, url } from './render'
+import { changeUrl, makeRender, upgradeUrl, url, versionsUrl } from './render'
 
 const REPO = 'https://github.com/shinagawa-web/tested-nginx'
 const other = (L: Lang): Lang => (L === 'ja' ? 'en' : 'ja')
 const plain = (s: string) => s.replace(/`/g, '')
 
-export const changeParams = ssgParams(() => changes.map((c) => ({ id: c.id })))
-
-export const changeHandler = (L: Lang) => (c: Context) => {
-  const ch = findChange(c.req.param('id') ?? '')
+const changeHandler = (L: Lang) => (c: Context) => {
+  const ch = findChange(c.req.param('slug') ?? '')
   if (!ch) return c.notFound()
   const r = makeRender(L)
   return c.render(raw(r.changePage(ch, REPO)), {
@@ -23,24 +21,38 @@ export const changeHandler = (L: Lang) => (c: Context) => {
   })
 }
 
+export const siteHandler = (L: Lang) => (c: Context) => {
+  const r = makeRender(L)
+  return c.render(raw(r.sitePage()), {
+    lang: L,
+    title: 'tested-nginx',
+    other: url(other(L), ''),
+    current: 'site',
+  })
+}
+
 export const homeHandler = (L: Lang) => (c: Context) => {
   const r = makeRender(L)
   return c.render(raw(r.homePage(changes)), {
     lang: L,
     title: `${r.t.h1} | tested-nginx`,
-    other: url(other(L), ''),
-    current: 'home',
+    other: versionsUrl(other(L), ''),
+    current: 'versions',
   })
 }
 
-const pairs = V.flatMap((a, i) => V.slice(i + 1).map((b) => ({ pair: `${a}-to-${b}` })))
-export const upgradeParams = ssgParams(() => pairs)
+const pairs = V.flatMap((a, i) => V.slice(i + 1).map((b) => `${a}-to-${b}`))
+export const versionsParams = ssgParams(() => [...pairs, ...changes.map((c) => c.id)].map((slug) => ({ slug })))
 
-export const upgradeHandler = (L: Lang) => (c: Context) => {
-  const [a, b] = (c.req.param('pair') ?? '').split('-to-')
-  if (!V.includes(a) || !V.includes(b) || V.indexOf(a) >= V.indexOf(b)) return c.notFound()
+export const versionsHandler = (L: Lang) => (c: Context) => {
+  const slug = c.req.param('slug') ?? ''
+  return pairs.includes(slug) ? upgradeHandler(L, slug)(c) : changeHandler(L)(c)
+}
+
+const upgradeHandler = (L: Lang, pair: string) => (c: Context) => {
+  const [a, b] = pair.split('-to-')
   const r = makeRender(L)
-  return c.render(raw(r.upgradePage(changes, a, b, url(other(L), 'upgrade/'))), {
+  return c.render(raw(r.upgradePage(changes, a, b, versionsUrl(other(L), ''))), {
     lang: L,
     title: `${r.t.uh1(a, b)} | tested-nginx`,
     other: upgradeUrl(other(L), a, b),
@@ -53,7 +65,7 @@ export const changesHandler = (L: Lang) => (c: Context) => {
   return c.render(raw(r.changesPage(changes)), {
     lang: L,
     title: `${r.t.chh1} | tested-nginx`,
-    other: url(other(L), 'changes/'),
+    other: versionsUrl(other(L), 'changes/'),
     current: 'changes',
   })
 }

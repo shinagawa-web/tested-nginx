@@ -1,4 +1,4 @@
 import { createRoute } from 'honox/factory'
-import { homeHandler } from '../../../src/pages'
+import { siteHandler } from '../../../src/pages'
 
-export default createRoute(homeHandler('ja'))
+export default createRoute(siteHandler('ja'))

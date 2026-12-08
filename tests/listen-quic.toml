@@ -1,0 +1,19 @@
+id = "listen-quic"
+kind = "start"
+shown = """
+server {
+    listen 443 quic;
+}
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    server {
+        listen 443 quic;
+        ssl_certificate     a.crt;
+        ssl_certificate_key a.key;
+    }
+}
+"""
