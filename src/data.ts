@@ -26,6 +26,7 @@ export type RequestCondition =
   | { type: 'h2ColonName' }
   | { type: 'h2GoawayStream1' }
   | { type: 'noProxyHeader' }
+  | { type: 'resumeOtherName' }
 export type BackendCondition = { type: 'twoLengths' } | { type: 'dupHeader' } | { type: 'accelExpires' }
 export type Fix =
   | { none: true }
@@ -79,6 +80,8 @@ type TestFile = {
   observe_header?: string
   repeat?: number
   protocol?: string
+  resume_from?: string
+  servername?: string
   h2_headers?: [string, string][]
   h2_frames?: H2Frame[]
   cases: Record<
@@ -110,7 +113,7 @@ const observedOf = (r: CaseRun, name: string): ObservedResult => {
 
 const resultOf = (kind: Kind, r: CaseRun, header?: string, observe?: string): Result => {
   if (observe) return observedOf(r, observe)
-  if (kind !== 'resp') return r.result as string
+  if (kind !== 'resp' && r.status == null) return r.result as string
   if (r.frames?.length) return r.frames.filter((f) => !f.startsWith('HTTP/2 DATA')).pop() ?? r.frames[r.frames.length - 1]
   if (r.closed) return 'closed'
   if (r.status == null) return r.result as string
@@ -124,6 +127,10 @@ const resultOf = (kind: Kind, r: CaseRun, header?: string, observe?: string): Re
 }
 
 const tlsOutput = (r: CaseRun) => {
+  if (r.status != null) {
+    const out = (r.output ?? '').trim()
+    return r.status >= 200 && r.status < 300 && r.body != null ? `${out}\n\n${r.body.replace(/\n+$/, '')}` : out
+  }
   const lines = (r.output ?? '').split('\n')
   const keep =
     r.result === 'ok'
@@ -191,6 +198,16 @@ const exchangeOf = (file: string, t: TestFile): Exchange => {
   }
   if (t.kind === 'tls') {
     const p = tc.protocol ?? t.protocol ?? bad('no protocol')
+    if (t.resume_from) {
+      const rq = (t.request ?? bad('no request')).replace(/\r\n/g, '\\r\\n')
+      return {
+        config,
+        client: [
+          `openssl s_client -${p} -connect 127.0.0.1:443 -servername ${t.resume_from} -sess_out sess.pem < /dev/null`,
+          `printf '${rq}' | openssl s_client -${p} -connect 127.0.0.1:443 -servername ${t.servername ?? bad('no servername')} -sess_in sess.pem -ign_eof`,
+        ].join('\n'),
+      }
+    }
     return { config, client: `openssl s_client -${p} -cipher DEFAULT:@SECLEVEL=0 -connect 127.0.0.1:443 -servername a` }
   }
   return { config }
