@@ -22,6 +22,7 @@ export type RequestCondition =
   | { type: 'ctlUri' }
   | { type: 'putSpace' }
   | { type: 'connectAuthority' }
+  | { type: 'h2BadPreface' }
 export type BackendCondition = { type: 'twoLengths' } | { type: 'dupHeader' } | { type: 'accelExpires' }
 export type Fix =
   | { none: true }
@@ -61,6 +62,7 @@ type CaseRun = {
   raw?: string
   status_line?: string
   backend_request?: string
+  frames?: string[]
 }
 type TestFile = {
   kind: Kind
@@ -99,6 +101,7 @@ const observedOf = (r: CaseRun, name: string): ObservedResult => {
 const resultOf = (kind: Kind, r: CaseRun, header?: string, observe?: string): Result => {
   if (observe) return observedOf(r, observe)
   if (kind !== 'resp') return r.result as string
+  if (r.frames?.length) return r.frames[r.frames.length - 1]
   if (r.status == null) return r.result as string
   const line = r.status_line ?? (r.raw ?? '').split('\r\n')[0]
   const reason = line.split(' ').slice(2).join(' ').trim()
@@ -125,6 +128,7 @@ const shownOf = (kind: Kind, r: CaseRun, result: Result) => {
   if (typeof result === 'object' && 'observed' in result) return (r.backend_request ?? '').replace(/\r\n/g, '\n')
   if (kind === 'tls') return tlsOutput(r)
   if (kind !== 'resp') return ''
+  if (r.frames?.length) return r.frames.join('\n')
   const line = r.status_line ?? (r.raw ?? '').split('\r\n')[0]
   const head = [line, ...(typeof result === 'object' ? (result.header ?? []) : [])].join('\n')
   const body = typeof result === 'object' ? result.body : undefined

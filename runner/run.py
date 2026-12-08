@@ -137,6 +137,45 @@ def fetch(port, request, half_close):
     return data, err
 
 
+H2_TYPES = ["DATA", "HEADERS", "PRIORITY", "RST_STREAM", "SETTINGS", "PUSH_PROMISE", "PING", "GOAWAY",
+            "WINDOW_UPDATE", "CONTINUATION"]
+H2_ERRORS = ["NO_ERROR", "PROTOCOL_ERROR", "INTERNAL_ERROR", "FLOW_CONTROL_ERROR", "SETTINGS_TIMEOUT",
+             "STREAM_CLOSED", "FRAME_SIZE_ERROR", "REFUSED_STREAM", "CANCEL", "COMPRESSION_ERROR", "CONNECT_ERROR",
+             "ENHANCE_YOUR_CALM", "INADEQUATE_SECURITY", "HTTP_1_1_REQUIRED"]
+
+
+def h2_error(code):
+    return H2_ERRORS[code] if code < len(H2_ERRORS) else f"0x{code:x}"
+
+
+def h2_frames(data):
+    lines, i = [], 0
+    while i < len(data):
+        if len(data) - i < 9:
+            return None
+        n = int.from_bytes(data[i:i + 3], "big")
+        kind = data[i + 3]
+        payload = data[i + 9:i + 9 + n]
+        if kind >= len(H2_TYPES) or len(payload) < n:
+            return None
+        line = f"HTTP/2 {H2_TYPES[kind]}"
+        if kind == 7 and n >= 8:
+            line += " " + h2_error(int.from_bytes(payload[4:8], "big"))
+        elif kind == 3 and n >= 4:
+            line += " " + h2_error(int.from_bytes(payload[0:4], "big"))
+        lines.append(line)
+        i += 9 + n
+    return lines
+
+
+def is_text(data):
+    try:
+        data.decode("utf-8")
+    except UnicodeDecodeError:
+        return False
+    return b"\x00" not in data
+
+
 def run_resp(image, mounts, request, backend=None, repeat=1):
     net, bid = start_backend(backend) if backend is not None else (None, None)
     try:
@@ -166,6 +205,11 @@ def resp(image, mounts, request, net, repeat):
     if not data:
         return {"result": "error", "output": err, "log": stop_server(cid)}
     log = stop_server(cid)
+    frames = None if data.startswith(b"HTTP/") else h2_frames(data)
+    if frames:
+        return {"status": None, "frames": frames, "raw": "\r\n".join(frames), "log": log}
+    if not data.startswith(b"HTTP/") and not is_text(data):
+        return {"status": None, "raw": data.hex(), "log": log}
     head, _, body = data.partition(b"\r\n\r\n")
     lines = head.decode("latin-1").split("\r\n")
     parts = lines[0].split(" ", 2)
