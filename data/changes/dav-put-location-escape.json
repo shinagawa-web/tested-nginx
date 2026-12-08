@@ -16,6 +16,7 @@
   },
   "commit": "41a241b3ef74",
   "commitTitle": "Location header escaping in redirects (ticket #882).",
+  "release": "1.21.0",
   "summary": {
     "en": "When a `PUT` creates a file whose path has an encoded space (`%20`), the `Location` header of the `201 Created` response now keeps `%20`, where it used to carry a raw space. Clients that take the new file's URL from this header are affected, and the status stays 201. A `PUT` to a path without a space gets the same `Location` on every version.",
     "ja": "エンコードした空白（`%20`）を含むパスに `PUT` してファイルを作ると、`201 Created` の応答の `Location` ヘッダーに、これまでの生の空白の代わりに `%20` がそのまま残るようになります。影響を受けるのは、このヘッダーから新しいファイルの URL を取るクライアントで、ステータスは 201 のままです。空白のないパスへの `PUT` は、どのバージョンでも同じ `Location` を受け取ります。"

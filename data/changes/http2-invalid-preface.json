@@ -16,6 +16,7 @@
   },
   "commit": "aefd862ab197",
   "commitTitle": "HTTP/2: \"http2\" directive.",
+  "release": "1.25.1",
   "summary": {
     "en": "On a plain-text `listen ... http2` port, clients that send bytes that are not the HTTP/2 client preface now get an HTTP/1.1 `400 Bad Request` error page instead of HTTP/2 frames that end with a GOAWAY frame with `PROTOCOL_ERROR`. No HTTP/2 frame is sent at all any more, so a client that reads the answer as HTTP/2 finds no GOAWAY.",
     "ja": "平文の `listen ... http2` のポートで、HTTP/2 の接続開始の文字列（プリフェイス）ではないデータを送るクライアントは、`PROTOCOL_ERROR` の GOAWAY フレームで終わる HTTP/2 のフレームの代わりに、HTTP/1.1 の `400 Bad Request` のエラーページを受け取るようになります。HTTP/2 のフレームは 1 つも送られなくなるため、応答を HTTP/2 として読むクライアントには GOAWAY が届きません。"

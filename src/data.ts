@@ -56,6 +56,7 @@ type ChangeFile = {
   changes?: { version: string; type: string; text: string }
   commit?: string
   commitTitle?: string
+  release?: string
   summary?: { en: string; ja: string }
 }
 export type Change = Omit<ChangeFile, 'fix'> & {
@@ -104,7 +105,7 @@ const changeFiles = import.meta.glob<ChangeFile>('/data/changes/*.json', { eager
 const resultFiles = import.meta.glob<ResultFile>('/data/results/*.json', { eager: true, import: 'default' })
 const testFiles = import.meta.glob<string>('/tests/*.toml', { eager: true, query: '?raw', import: 'default' })
 
-const minor = (v: string) => v.split('.').slice(0, 2).join('.')
+export const minor = (v: string) => v.split('.').slice(0, 2).join('.')
 
 const headerLines = (r: CaseRun, name: string) =>
   (r.raw ?? '')
@@ -246,6 +247,11 @@ const build = (c: ChangeFile): Change => {
   if (c.changes && c.commit) throw new Error(`data/changes/${c.id}.json: a change with a CHANGES entry must not have a commit`)
   if (c.commit && !/^[0-9a-f]{7,40}$/.test(c.commit)) throw new Error(`data/changes/${c.id}.json: commit must be a hash in nginx/nginx`)
   if (!c.commit !== !c.commitTitle) throw new Error(`data/changes/${c.id}.json: commit and commitTitle go together`)
+  if (c.release != null && !c.commit) throw new Error(`data/changes/${c.id}.json: release goes only with commit`)
+  if (c.release != null && !/^\d+\.\d+\.\d+$/.test(c.release))
+    throw new Error(`data/changes/${c.id}.json: release must be the first nginx release with the commit, such as 1.23.4`)
+  if (c.release != null && minor(c.release) !== c.since)
+    throw new Error(`data/changes/${c.id}.json: release ${c.release} is not in since ${c.since}`)
   const res = resultFiles[`/data/results/${c.id}.json`] ?? fail(c.id, 'no results for a verified change')
   const raw = testFiles[`/${c.test.file}`] ?? fail(c.id, `test file ${c.test.file} not found`)
   const tf = parse(raw) as unknown as TestFile
@@ -309,6 +315,6 @@ const checkSlugs = (files: Record<string, ChangeFile>) => {
 export const changes: Change[] = checkSlugs(changeFiles)
   .filter((c) => c.verified)
   .map(build)
-  .sort((a, b) => b.since.localeCompare(a.since, undefined, { numeric: true }))
+  .sort((a, b) => (b.release ?? b.since).localeCompare(a.release ?? a.since, undefined, { numeric: true }))
 
 export const findChange = (id: string) => changes.find((c) => c.id === id)

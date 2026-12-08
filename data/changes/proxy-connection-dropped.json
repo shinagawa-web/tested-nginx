@@ -19,6 +19,7 @@
   },
   "commit": "00979ba9d843",
   "commitTitle": "Remove Proxy-Connection HTTP upstream header",
+  "release": "1.31.0",
   "summary": {
     "en": "In configurations that use `proxy_pass`, a `Proxy-Connection` header sent by the client is no longer passed on to the backend, so a backend that reads it now finds no such header. Requests without `Proxy-Connection` are not affected. Adding `proxy_set_header Proxy-Connection $http_proxy_connection;` passes the header to the backend again.",
     "ja": "`proxy_pass` を使う設定では、クライアントが送った `Proxy-Connection` ヘッダーがバックエンドに渡されなくなり、このヘッダーを読むバックエンドからは見えなくなります。`Proxy-Connection` を送らないリクエストには影響しません。`proxy_set_header Proxy-Connection $http_proxy_connection;` を加えると、再びバックエンドに渡されます。"
