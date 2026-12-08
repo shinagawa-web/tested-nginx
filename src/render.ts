@@ -1,4 +1,4 @@
-import { type Change, type Condition, type Lang, type ObservedResult, type Result, type RespResult, V, kindOf } from './data'
+import { type Change, type Condition, type Lang, type ObservedResult, type Result, type RespResult, V, kindOf, minor } from './data'
 import { en, type Strings } from './i18n/en'
 import { ja } from './i18n/ja'
 
@@ -167,7 +167,7 @@ export const makeRender = (L: Lang) => {
 
   const changeTable = (xs: Change[], cols = false) => {
     if (!xs.length) return `<p class="sub">${esc(t.none)}</p>`
-    return `<div class="scroll"><table><thead><tr><th>${esc(t.ver)}</th><th>${esc(t.kindh)}</th><th>${esc(t.ch)}</th>${cols ? `<th>${esc(t.inlog)}</th>` : ''}</tr></thead><tbody>${xs.map((c) => `<tr><td class="v">${esc(c.since)}</td><td>${kindTag(c)}</td><td><a href="${changeUrl(L, c.id)}">${fmt(title(c))}</a></td>${cols ? `<td>${esc(c.changes ? t.yes : t.no)}</td>` : ''}</tr>`).join('')}</tbody></table></div>`
+    return `<div class="scroll"><table><thead><tr><th>${esc(t.ver)}</th><th>${esc(t.kindh)}</th><th>${esc(t.ch)}</th>${cols ? `<th>${esc(t.inlog)}</th>` : ''}</tr></thead><tbody>${xs.map((c) => `<tr><td class="v">${esc(minor(c.since))}</td><td>${kindTag(c)}</td><td><a href="${changeUrl(L, c.id)}">${fmt(title(c))}</a></td>${cols ? `<td>${esc(c.changes ? t.yes : t.no)}</td>` : ''}</tr>`).join('')}</tbody></table></div>`
   }
 
   const fixSection = (c: Change) => {
@@ -208,12 +208,12 @@ export const makeRender = (L: Lang) => {
     const start = c.test.kind === 'start'
     return `<h1>${fmt(title(c))}</h1>
   ${c.summary ? `<p>${fmt(c.summary[L])}</p>` : ''}
-  <dl class="facts"><dt>${esc(t.kindh)}</dt><dd>${kindTag(c)}</dd><dt>${esc(t.changed)}</dt><dd><code>${esc(c.since)}</code></dd><dt>${esc(t.aff)}</dt><dd>${fmt(condText(c))}</dd>${c.request ? `<dt>${esc(t.rqh)}</dt><dd>${fmt(rqText(c))}</dd>` : ''}${c.backend ? `<dt>${esc(t.beh)}</dt><dd>${fmt(beText(c))}</dd>` : ''}<dt>${esc(t.oldb)}</dt><dd><code>${esc(rg(c.before.from, c.before.to))}</code></dd><dt>${esc(t.newb)}</dt><dd><code>${esc(rg(c.after.from, c.after.to))}</code></dd></dl>
+  <dl class="facts"><dt>${esc(t.kindh)}</dt><dd>${kindTag(c)}</dd><dt>${esc(t.changed)}</dt><dd><code>${esc(c.release ?? c.since)}</code></dd><dt>${esc(t.aff)}</dt><dd>${fmt(condText(c))}</dd>${c.request ? `<dt>${esc(t.rqh)}</dt><dd>${fmt(rqText(c))}</dd>` : ''}${c.backend ? `<dt>${esc(t.beh)}</dt><dd>${fmt(beText(c))}</dd>` : ''}<dt>${esc(t.oldb)}</dt><dd><code>${esc(rg(c.before.from, c.before.to))}</code></dd><dt>${esc(t.newb)}</dt><dd><code>${esc(rg(c.after.from, c.after.to))}</code></dd></dl>
   ${start ? '' : exchangeBlock(c)}
   ${fixSection(c)}
   ${start ? exchangeBlock(c) : ''}
   ${msgs.length ? `<h2>${esc(t.msgsh)}</h2><ul class="plain">${msgs.map((m) => `<li><code>[${esc(m.level)}] ${esc(m.text)}</code> <span class="small">${esc(m.side === 'after' ? t.mafter : t.mbefore)}</span></li>`).join('')}</ul>` : ''}
-  <h2>${esc(t.log)}</h2>${c.changes ? `<blockquote><code>${esc(c.changes.version)}</code> ${esc(c.changes.type)}: ${esc(c.changes.text)}</blockquote><p class="small" style="margin-top:6px"><a href="https://nginx.org/en/CHANGES">nginx.org/en/CHANGES</a></p>` : `<p>${esc(t.nolog)}</p>`}
+  <h2>${esc(t.log)}</h2>${c.changes ? `<blockquote><code>${esc(c.changes.version)}</code> ${esc(c.changes.type)}: ${esc(c.changes.text)}</blockquote><p class="small" style="margin-top:6px"><a href="https://nginx.org/en/CHANGES">nginx.org/en/CHANGES</a></p>` : c.commit ? `<p>${esc(t.nologc)}<a href="https://github.com/nginx/nginx/commit/${esc(c.commit)}">${esc(c.commitTitle ?? '')}</a> <code>${esc(c.commit)}</code></p>` : `<p>${esc(t.nolog)}</p>`}
   <p class="small" style="margin-top:24px">${esc(t.tfile)} <a href="${repo}/blob/main/${esc(c.test.file)}">${esc(c.test.file)}</a></p>`
   }
 
@@ -227,7 +227,7 @@ export const makeRender = (L: Lang) => {
         : esc(c.fix && 'none' in c.fix ? t.fixn : t.fixq)
 
   const upgradeRow = (c: Change) =>
-    `<tr><td class="v"><a href="${changeUrl(L, c.id)}">${esc(c.since)}</a></td><td>${kindTag(c)}</td><td>${fmt(condAll(c))}</td><td>${fmt(outcome(c))}</td><td>${fixCell(c)}</td></tr>`
+    `<tr><td class="v"><a href="${changeUrl(L, c.id)}">${esc(minor(c.since))}</a></td><td>${kindTag(c)}</td><td>${fmt(condAll(c))}</td><td>${fmt(outcome(c))}</td><td>${fixCell(c)}</td></tr>`
 
   const upgradeHead = `<div class="scroll"><table><thead><tr><th>${esc(t.ver)}</th><th>${esc(t.kindh)}</th><th>${esc(t.condh)}</th><th>${esc(t.ba)}</th><th>${esc(t.fixc)}</th></tr></thead><tbody>`
   const upgradeTail = '</tbody></table></div>'
@@ -266,26 +266,32 @@ export const makeRender = (L: Lang) => {
   <script>${upgradeScript}</script>`
   }
 
-  const changesPage = (xs: Change[]) => `<h1>${esc(t.chh1)}</h1>${changeTable(xs, true)}`
-
-  const homePage = (xs: Change[]) => {
-    const a = V[0]
-    const b = V.includes('1.30') ? '1.30' : V[V.length - 1]
+  const changesPage = (xs: Change[]) => {
     const data = {
-      base: versionsUrl(L, ''),
-      newer: `<p class="sub">${esc(t.newer)}</p>`,
       none: `<li class="small">${esc(t.none)}</li>`,
       items: xs.map((c) => ({
         h: `<li><a href="${changeUrl(L, c.id)}">${fmt(title(c))}</a></li>`,
         s: [title(c), c.id, c.changes?.text ?? '', c.before.output, c.after.output].join(' ').toLowerCase(),
       })),
     }
-    return `<h1>${esc(t.h1)}</h1>
-  <h2>${esc(t.up)}</h2><div class="row"><div><label for="hf">${esc(t.from)}</label><select id="hf">${opts(a)}</select></div><div><label for="ht">${esc(t.to)}</label><select id="ht">${opts(b)}</select></div><a class="btn" id="hgo" href="${upgradeUrl(L, a, b)}">${esc(t.go)}</a></div><div id="hmsg"></div>
-  <h2>${esc(t.find)}</h2><input id="q" type="search" placeholder="${esc(t.findph)}" aria-label="${esc(t.find)}"><ul class="plain" id="hits"></ul>
-  <h2>${esc(t.latest)}</h2>${changeTable(xs.slice(0, 5))}
+    return `<h1>${esc(t.chh1)}</h1>
+  <div style="margin-bottom:16px"><input id="q" type="search" placeholder="${esc(t.findph)}" aria-label="${esc(t.find)}"><ul class="plain" id="hits"></ul></div>
+  ${changeTable(xs, true)}
+  <script type="application/json" id="qdata">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>
+  <script>${searchScript}</script>`
+  }
+
+  const upgradeIndex = () => {
+    const a = V[0]
+    const b = V.includes('1.30') ? '1.30' : V[V.length - 1]
+    const data = {
+      base: versionsUrl(L, ''),
+      newer: `<p class="sub">${esc(t.newer)}</p>`,
+    }
+    return `<h1>${esc(t.up)}</h1>
+  <div class="row"><div><label for="hf">${esc(t.from)}</label><select id="hf">${opts(a)}</select></div><div><label for="ht">${esc(t.to)}</label><select id="ht">${opts(b)}</select></div><a class="btn" id="hgo" href="${upgradeUrl(L, a, b)}">${esc(t.go)}</a></div><div id="hmsg"></div>
   <script type="application/json" id="hdata">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>
-  <script>${homeScript}</script>`
+  <script>${pickScript}</script>`
   }
 
   const sitePage = () =>
@@ -296,7 +302,7 @@ export const makeRender = (L: Lang) => {
     return `<h1>${esc(name)}</h1><p>${esc(line)}</p><p class="sub">${esc(t.notready)}</p>`
   }
 
-  return { t, title, sitePage, sectionPage, changePage, homePage, upgradePage, changesPage, changeTable, kindOf, condText, rqText, beText, resText, resFull, condAll }
+  return { t, title, sitePage, sectionPage, changePage, upgradeIndex, upgradePage, changesPage, changeTable, kindOf, condText, rqText, beText, resText, resFull, condAll }
 }
 
 const upgradeScript = `{
@@ -358,7 +364,7 @@ $("uf").addEventListener("change",go);
 $("ut").addEventListener("change",go);
 }`
 
-const homeScript = `{
+const pickScript = `{
 const D=JSON.parse(document.getElementById("hdata").textContent);
 const $=id=>document.getElementById(id);
 const ok=()=>{const V=[...$("hf").options].map(o=>o.value);return V.indexOf($("hf").value)<V.indexOf($("ht").value)};
@@ -369,6 +375,11 @@ const pair=()=>{
 $("hf").addEventListener("change",pair);
 $("ht").addEventListener("change",pair);
 $("hgo").addEventListener("click",e=>{if(!ok()){e.preventDefault();$("hmsg").innerHTML=D.newer}});
+}`
+
+const searchScript = `{
+const D=JSON.parse(document.getElementById("qdata").textContent);
+const $=id=>document.getElementById(id);
 $("q").addEventListener("input",()=>{
   const q=$("q").value.trim().toLowerCase();
   if(!q){$("hits").innerHTML="";return}

@@ -14,6 +14,9 @@
   "request": {
     "type": "h2GoawayStream1"
   },
+  "commit": "b1274232db13",
+  "commitTitle": "HTTP/2: rejecting invalid stream identifiers with PROTOCOL_ERROR.",
+  "release": "1.19.3",
   "summary": {
     "en": "On a plain-text `listen ... http2` port, an HTTP/2 connection that sends a GOAWAY frame on stream 1 now gets a GOAWAY frame with `PROTOCOL_ERROR`, and a GET request sent on stream 1 after it is no longer answered. Before, that request got a HEADERS frame with `:status 200` and a DATA frame. The access log line for the request, status `200` with 2 bytes before, is no longer written.",
     "ja": "平文の `listen ... http2` のポートで、ストリーム 1 で GOAWAY フレームを送る HTTP/2 の接続は `PROTOCOL_ERROR` の GOAWAY フレームを受け取るようになり、その後にストリーム 1 で送る GET リクエストには応答が返らなくなります。以前は、このリクエストに `:status 200` の HEADERS フレームと DATA フレームが返っていました。以前はステータス `200`・2 バイトで記録されていたそのリクエストのアクセスログの行は、書かれなくなります。"

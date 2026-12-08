@@ -1,0 +1,24 @@
+{
+  "id": "smtp-invalid-split-command",
+  "since": "1.21",
+  "verified": true,
+  "test": {
+    "kind": "resp",
+    "file": "tests/smtp-invalid-split-command.toml"
+  },
+  "condition": {
+    "type": "usesWith",
+    "directive": "protocol",
+    "args": "smtp"
+  },
+  "request": {
+    "type": "smtpInvalidSplitCommand"
+  },
+  "commit": "204f944add09",
+  "commitTitle": "Mail: fixed handling of invalid SMTP commands split between reads.",
+  "release": "1.21.0",
+  "summary": {
+    "en": "When an SMTP client sends an invalid command in two packets, such as `FOO B` and then `AR`, nginx answers `500 5.5.1 Invalid command` on every version, but it used to answer the next valid command, `HELO example.com`, with the same 500. It now answers `HELO` with `250`. When the same invalid command is sent in one packet, `HELO` gets `250` on every version, and so does a `HELO` that is itself split in two packets.",
+    "ja": "SMTP のクライアントが `FOO B` と `AR` のように不正なコマンドを 2 つのパケットに分けて送ると、nginx はどのバージョンでも `500 5.5.1 Invalid command` を返しますが、これまでは次の正しいコマンド `HELO example.com` にも同じ 500 を返していました。これからは `HELO` に `250` を返します。同じ不正なコマンドを 1 つのパケットで送った場合は、どのバージョンでも `HELO` に `250` が返り、`HELO` 自体を 2 つのパケットに分けて送った場合も同じです。"
+  }
+}

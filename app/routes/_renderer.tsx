@@ -9,8 +9,7 @@ export default jsxRenderer(({ children, lang, title, other, current }) => {
   const t = strings[lang]
   const sub: Record<string, [string, string, string][]> = {
     versions: [
-      ['versions', 'versions/', t.overview],
-      ['upgrade', 'versions/1.18-to-1.30/', t.up],
+      ['upgrade', 'versions/', t.up],
       ['changes', 'versions/changes/', t.chlist],
     ],
   }

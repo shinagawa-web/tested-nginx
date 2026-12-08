@@ -42,13 +42,13 @@ export const sectionHandler = (L: Lang, key: string) => (c: Context) => {
   })
 }
 
-export const homeHandler = (L: Lang) => (c: Context) => {
+export const upgradeIndexHandler = (L: Lang) => (c: Context) => {
   const r = makeRender(L)
-  return c.render(raw(r.homePage(changes)), {
+  return c.render(raw(r.upgradeIndex()), {
     lang: L,
-    title: `${r.t.h1} | tested-nginx`,
+    title: `${r.t.up} | tested-nginx`,
     other: versionsUrl(other(L), ''),
-    current: 'versions',
+    current: 'upgrade',
   })
 }
 

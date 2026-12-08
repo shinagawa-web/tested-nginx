@@ -1,0 +1,58 @@
+id = "smtp-invalid-split-command"
+kind = "resp"
+port = 25
+lines = [{send = "FOO B", then = "AR"}, "HELO example.com"]
+shown = """
+mail {
+    auth_http http://backend:8080/auth;
+
+    server {
+        listen 25;
+        protocol smtp;
+    }
+}
+"""
+
+[cases.test]
+config = """
+events {}
+mail {
+    server_name localhost;
+    auth_http http://backend:8080/auth;
+
+    server {
+        listen 25;
+        protocol smtp;
+    }
+}
+"""
+
+[cases.unsplit]
+lines = ["FOO BAR", "HELO example.com"]
+config = """
+events {}
+mail {
+    server_name localhost;
+    auth_http http://backend:8080/auth;
+
+    server {
+        listen 25;
+        protocol smtp;
+    }
+}
+"""
+
+[cases.split-valid]
+lines = [{send = "HEL", then = "O example.com"}]
+config = """
+events {}
+mail {
+    server_name localhost;
+    auth_http http://backend:8080/auth;
+
+    server {
+        listen 25;
+        protocol smtp;
+    }
+}
+"""

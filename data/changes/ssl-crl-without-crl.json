@@ -11,6 +11,9 @@
     "directive": "ssl_crl",
     "content": "CRL"
   },
+  "commit": "61314518de74",
+  "commitTitle": "SSL: caching CRLs.",
+  "release": "1.27.2",
   "summary": {
     "en": "Configurations whose `ssl_crl` file holds a certificate but no CRL now fail to start, where nginx used to accept the file. `nginx -t` reports `cannot load CRL` with the file name and `PEM_read_bio_X509_CRL() failed`.",
     "ja": "`ssl_crl` に CRL を含まず証明書だけのファイルを指定している設定は、これまで受け付けられていましたが、起動できなくなります。`nginx -t` はファイル名とともに `cannot load CRL` と `PEM_read_bio_X509_CRL() failed` を報告します。"

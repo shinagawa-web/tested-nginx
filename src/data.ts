@@ -27,6 +27,8 @@ export type RequestCondition =
   | { type: 'h2GoawayStream1' }
   | { type: 'noProxyHeader' }
   | { type: 'resumeOtherName' }
+  | { type: 'imapQuotedAfterLiteral' }
+  | { type: 'smtpInvalidSplitCommand' }
 export type BackendCondition = { type: 'twoLengths' } | { type: 'dupHeader' } | { type: 'accelExpires' }
 export type Fix =
   | { none: true }
@@ -41,6 +43,7 @@ export type Exchange = {
   observe?: 'backend-request'
 }
 type H2Frame = { type: string; stream: number }
+type MailLine = string | { send: string; then: string }
 type ChangeFile = {
   id: string
   since: string
@@ -51,6 +54,9 @@ type ChangeFile = {
   backend?: BackendCondition
   fix?: { none: true } | { diff: string }
   changes?: { version: string; type: string; text: string }
+  commit?: string
+  commitTitle?: string
+  release?: string
   summary?: { en: string; ja: string }
 }
 export type Change = Omit<ChangeFile, 'fix'> & {
@@ -68,12 +74,14 @@ type CaseRun = {
   status_line?: string
   backend_request?: string
   frames?: string[]
+  answers?: string[]
   closed?: boolean
 }
 type TestFile = {
   kind: Kind
   shown?: string
   request?: string
+  lines?: MailLine[]
   backend?: string
   header?: string
   observe?: 'backend-request'
@@ -86,7 +94,7 @@ type TestFile = {
   h2_frames?: H2Frame[]
   cases: Record<
     string,
-    { config: string; request?: string; backend?: string; repeat?: number; protocol?: string; h2_headers?: [string, string][]; h2_frames?: H2Frame[] }
+    { config: string; request?: string; lines?: MailLine[]; backend?: string; repeat?: number; protocol?: string; h2_headers?: [string, string][]; h2_frames?: H2Frame[] }
   >
 }
 type ResultFile = Record<string, { tag: string; missing?: boolean; cases?: Record<string, CaseRun> }>
@@ -97,7 +105,7 @@ const changeFiles = import.meta.glob<ChangeFile>('/data/changes/*.json', { eager
 const resultFiles = import.meta.glob<ResultFile>('/data/results/*.json', { eager: true, import: 'default' })
 const testFiles = import.meta.glob<string>('/tests/*.toml', { eager: true, query: '?raw', import: 'default' })
 
-const minor = (v: string) => v.split('.').slice(0, 2).join('.')
+export const minor = (v: string) => v.split('.').slice(0, 2).join('.')
 
 const headerLines = (r: CaseRun, name: string) =>
   (r.raw ?? '')
@@ -147,6 +155,7 @@ const shownOf = (kind: Kind, r: CaseRun, result: Result) => {
   if (kind === 'tls') return tlsOutput(r)
   if (kind !== 'resp') return ''
   if (r.frames?.length) return r.frames.join('\n')
+  if (r.answers) return r.answers.join('\n')
   const line = r.status_line ?? (r.raw ?? '').split('\r\n')[0]
   const head = [line, ...(typeof result === 'object' ? (result.header ?? []) : [])].join('\n')
   const body = typeof result === 'object' ? result.body : undefined
@@ -180,6 +189,7 @@ const exchangeOf = (file: string, t: TestFile): Exchange => {
   const shown = t.shown ?? bad('no shown snippet')
   if (!excerptOf(tc.config, shown)) bad('the shown lines are not found in order in the config of the test case')
   const config = shown.replace(/^\n+|\s+$/g, '')
+  if (t.kind === 'resp' && (tc.lines ?? t.lines)) return { config, client: (tc.lines ?? t.lines ?? []).map((l) => (typeof l === 'string' ? l : `${l.send}<pause 0.1 s>${l.then}`)).join('\n') }
   if (t.kind === 'resp') {
     const h2 = tc.h2_headers ?? t.h2_headers
     const extra = (tc.h2_frames ?? t.h2_frames ?? []).map((f) => `HTTP/2 ${f.type} stream ${f.stream}`)
@@ -234,6 +244,14 @@ const build = (c: ChangeFile): Change => {
   if (c.changes && !patch) throw new Error(`data/changes/${c.id}.json: since must be the patch version from the CHANGES entry`)
   if (!c.changes && !/^\d+\.\d+$/.test(c.since))
     throw new Error(`data/changes/${c.id}.json: without a CHANGES entry, since must be a minor version such as 1.23`)
+  if (c.changes && c.commit) throw new Error(`data/changes/${c.id}.json: a change with a CHANGES entry must not have a commit`)
+  if (c.commit && !/^[0-9a-f]{7,40}$/.test(c.commit)) throw new Error(`data/changes/${c.id}.json: commit must be a hash in nginx/nginx`)
+  if (!c.commit !== !c.commitTitle) throw new Error(`data/changes/${c.id}.json: commit and commitTitle go together`)
+  if (c.release != null && !c.commit) throw new Error(`data/changes/${c.id}.json: release goes only with commit`)
+  if (c.release != null && !/^\d+\.\d+\.\d+$/.test(c.release))
+    throw new Error(`data/changes/${c.id}.json: release must be the first nginx release with the commit, such as 1.23.4`)
+  if (c.release != null && minor(c.release) !== c.since)
+    throw new Error(`data/changes/${c.id}.json: release ${c.release} is not in since ${c.since}`)
   const res = resultFiles[`/data/results/${c.id}.json`] ?? fail(c.id, 'no results for a verified change')
   const raw = testFiles[`/${c.test.file}`] ?? fail(c.id, `test file ${c.test.file} not found`)
   const tf = parse(raw) as unknown as TestFile
@@ -297,6 +315,6 @@ const checkSlugs = (files: Record<string, ChangeFile>) => {
 export const changes: Change[] = checkSlugs(changeFiles)
   .filter((c) => c.verified)
   .map(build)
-  .sort((a, b) => b.since.localeCompare(a.since, undefined, { numeric: true }))
+  .sort((a, b) => (b.release ?? b.since).localeCompare(a.release ?? a.since, undefined, { numeric: true }))
 
 export const findChange = (id: string) => changes.find((c) => c.id === id)
