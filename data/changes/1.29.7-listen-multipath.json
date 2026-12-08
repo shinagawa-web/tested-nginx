@@ -1,0 +1,31 @@
+{
+  "id": "1.29.7-listen-multipath",
+  "since": "1.29.7",
+  "verified": false,
+  "test": {
+    "kind": "start",
+    "file": "tests/1.29.7-listen-multipath.toml"
+  },
+  "condition": {
+    "type": "param",
+    "directive": "listen",
+    "parameter": "multipath"
+  },
+  "run": {
+    "config": "server {\n    listen 80 multipath;\n}",
+    "request": "nginx -t"
+  },
+  "before": {
+    "result": "emerg",
+    "output": "nginx: [emerg] invalid parameter \"multipath\" in /etc/nginx/nginx.conf:2\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+  },
+  "after": {
+    "result": "ok",
+    "output": "nginx: configuration file /etc/nginx/nginx.conf test is successful"
+  },
+  "changes": {
+    "version": "1.29.7",
+    "type": "Feature",
+    "text": "the \"multipath\" parameter of the \"listen\" directive."
+  }
+}
