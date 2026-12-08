@@ -15,7 +15,7 @@ http {
         listen 443 ssl;
         ssl_certificate     a.crt;
         ssl_certificate_key a.key;
-        ssl_crl             a.crt;
+        ssl_crl a.crt;
     }
 }
 """
