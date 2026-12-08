@@ -116,6 +116,7 @@ export const makeRender = (L: Lang) => {
     const b = o as RespResult
     const p: string[] = []
     if (a.status !== b.status) p.push(t.status(a.status))
+    else if (a.reason !== b.reason) p.push(t.reason(a.reason ?? ''))
     if (a.body != null && b.body != null && a.body !== b.body) p.push(t.body(vis(a.body)))
     if (a.header && JSON.stringify(a.header) !== JSON.stringify(b.header)) p.push(t.header(a.header))
     return p.join(t.list)

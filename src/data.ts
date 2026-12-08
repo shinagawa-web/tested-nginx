@@ -3,7 +3,7 @@ import versions from '../data/versions.json'
 
 export type Lang = 'en' | 'ja'
 export type Kind = 'start' | 'tls' | 'resp'
-export type RespResult = { status: number; body?: string; header?: string[] }
+export type RespResult = { status: number; reason?: string; body?: string; header?: string[] }
 export type Result = string | RespResult
 export type Condition =
   | { type: 'param'; directive: string; parameter: string }
@@ -75,8 +75,12 @@ const headerLines = (r: CaseRun, name: string) =>
 const resultOf = (kind: Kind, r: CaseRun, header?: string): Result => {
   if (kind !== 'resp') return r.result as string
   if (r.status == null) return r.result as string
+  const line = r.status_line ?? (r.raw ?? '').split('\r\n')[0]
+  const reason = line.split(' ').slice(2).join(' ').trim()
   const res: RespResult =
-    r.status >= 200 && r.status < 300 && r.body != null ? { status: r.status, body: r.body } : { status: r.status }
+    r.status >= 200 && r.status < 300 && r.body != null
+      ? { status: r.status, reason, body: r.body }
+      : { status: r.status, reason }
   return header ? { ...res, header: headerLines(r, header) } : res
 }
 
