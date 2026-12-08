@@ -42,16 +42,6 @@ export const sectionHandler = (L: Lang, key: string) => (c: Context) => {
   })
 }
 
-export const upgradeIndexHandler = (L: Lang) => (c: Context) => {
-  const r = makeRender(L)
-  return c.render(raw(r.upgradeIndex()), {
-    lang: L,
-    title: `${r.t.up} | tested-nginx`,
-    other: versionsUrl(other(L), ''),
-    current: 'upgrade',
-  })
-}
-
 const pairs = V.flatMap((a, i) => V.slice(i + 1).map((b) => `${a}-to-${b}`))
 export const versionsParams = ssgParams(() => [...pairs, ...changes.map((c) => c.id)].map((slug) => ({ slug })))
 
@@ -60,16 +50,18 @@ export const versionsHandler = (L: Lang) => (c: Context) => {
   return pairs.includes(slug) ? upgradeHandler(L, slug)(c) : changeHandler(L)(c)
 }
 
-const upgradeHandler = (L: Lang, pair: string) => (c: Context) => {
+const upgradeHandler = (L: Lang, pair: string, otherUrl?: string) => (c: Context) => {
   const [a, b] = pair.split('-to-')
   const r = makeRender(L)
   return c.render(raw(r.upgradePage(changes, a, b, versionsUrl(other(L), ''))), {
     lang: L,
     title: `${r.t.uh1(a, b)} | tested-nginx`,
-    other: upgradeUrl(other(L), a, b),
+    other: otherUrl ?? upgradeUrl(other(L), a, b),
     current: 'upgrade',
   })
 }
+
+export const upgradeIndexHandler = (L: Lang) => upgradeHandler(L, '1.18-to-1.30', versionsUrl(other(L), ''))
 
 export const changesHandler = (L: Lang) => (c: Context) => {
   const r = makeRender(L)

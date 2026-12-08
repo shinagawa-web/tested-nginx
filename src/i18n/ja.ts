@@ -22,7 +22,6 @@ export const ja: Strings = {
   plan: '計画：',
   from: '現在のバージョン',
   to: '更新後のバージョン',
-  go: '変更点を見る',
   find: '検索',
   findph: 'http2、ssl_protocols、deprecated',
   none: '見つかりませんでした。',

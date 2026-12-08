@@ -281,19 +281,6 @@ export const makeRender = (L: Lang) => {
   <script>${searchScript}</script>`
   }
 
-  const upgradeIndex = () => {
-    const a = V[0]
-    const b = V.includes('1.30') ? '1.30' : V[V.length - 1]
-    const data = {
-      base: versionsUrl(L, ''),
-      newer: `<p class="sub">${esc(t.newer)}</p>`,
-    }
-    return `<h1>${esc(t.up)}</h1>
-  <div class="row"><div><label for="hf">${esc(t.from)}</label><select id="hf">${opts(a)}</select></div><div><label for="ht">${esc(t.to)}</label><select id="ht">${opts(b)}</select></div><a class="btn" id="hgo" href="${upgradeUrl(L, a, b)}">${esc(t.go)}</a></div><div id="hmsg"></div>
-  <script type="application/json" id="hdata">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>
-  <script>${pickScript}</script>`
-  }
-
   const sitePage = () =>
     `<h1>tested-nginx</h1><ul class="plain">${t.sections.map(([key, name, line]) => `<li><a href="${url(L, `${key}/`)}">${esc(name)}</a> ${esc(line)}${key === 'versions' ? '' : ` <span class="small">${esc(t.soon)}</span>`}</li>`).join('')}</ul>`
 
@@ -302,7 +289,7 @@ export const makeRender = (L: Lang) => {
     return `<h1>${esc(name)}</h1><p>${esc(line)}</p><p class="sub">${esc(t.notready)}</p>`
   }
 
-  return { t, title, sitePage, sectionPage, changePage, upgradeIndex, upgradePage, changesPage, changeTable, kindOf, condText, rqText, beText, resText, resFull, condAll }
+  return { t, title, sitePage, sectionPage, changePage, upgradePage, changesPage, changeTable, kindOf, condText, rqText, beText, resText, resFull, condAll }
 }
 
 const upgradeScript = `{
@@ -362,19 +349,6 @@ $("uc").addEventListener("drop",async e=>{
 });
 $("uf").addEventListener("change",go);
 $("ut").addEventListener("change",go);
-}`
-
-const pickScript = `{
-const D=JSON.parse(document.getElementById("hdata").textContent);
-const $=id=>document.getElementById(id);
-const ok=()=>{const V=[...$("hf").options].map(o=>o.value);return V.indexOf($("hf").value)<V.indexOf($("ht").value)};
-const pair=()=>{
-  if(ok()){$("hgo").href=D.base+$("hf").value+"-to-"+$("ht").value+"/";$("hmsg").innerHTML=""}
-  else $("hmsg").innerHTML=D.newer;
-};
-$("hf").addEventListener("change",pair);
-$("ht").addEventListener("change",pair);
-$("hgo").addEventListener("click",e=>{if(!ok()){e.preventDefault();$("hmsg").innerHTML=D.newer}});
 }`
 
 const searchScript = `{
