@@ -1,0 +1,24 @@
+{
+  "id": "proxy-connection-dropped",
+  "since": "1.31",
+  "verified": true,
+  "test": {
+    "kind": "resp",
+    "file": "tests/proxy-connection-dropped.toml"
+  },
+  "condition": {
+    "type": "uses",
+    "directive": "proxy_pass"
+  },
+  "request": {
+    "type": "header",
+    "name": "Proxy-Connection"
+  },
+  "fix": {
+    "diff": "  location / {\n      proxy_pass http://backend:8080;\n+     proxy_set_header Proxy-Connection $http_proxy_connection;\n  }"
+  },
+  "summary": {
+    "en": "In configurations that use `proxy_pass`, a `Proxy-Connection` header sent by the client is no longer passed on to the backend, so a backend that reads it now finds no such header. Requests without `Proxy-Connection` are not affected. Adding `proxy_set_header Proxy-Connection $http_proxy_connection;` passes the header to the backend again.",
+    "ja": "`proxy_pass` を使う設定では、クライアントが送った `Proxy-Connection` ヘッダーがバックエンドに渡されなくなり、このヘッダーを読むバックエンドからは見えなくなります。`Proxy-Connection` を送らないリクエストには影響しません。`proxy_set_header Proxy-Connection $http_proxy_connection;` を加えると、再びバックエンドに渡されます。"
+  }
+}

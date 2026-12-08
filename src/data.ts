@@ -13,7 +13,11 @@ export type Condition =
   | { type: 'uses'; directive: string }
   | { type: 'fileLacks'; directive: string; content: string }
   | { type: 'any' }
-export type RequestCondition = { type: 'tls'; protocol: string } | { type: 'dupHeader' } | { type: 'ctlUri' }
+export type RequestCondition =
+  | { type: 'tls'; protocol: string }
+  | { type: 'header'; name: string }
+  | { type: 'dupHeader' }
+  | { type: 'ctlUri' }
 export type BackendCondition = { type: 'twoLengths' } | { type: 'dupHeader' } | { type: 'accelExpires' }
 export type Fix =
   | { none: true }
