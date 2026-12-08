@@ -113,6 +113,7 @@ export const ja: Strings = {
     h2GoawayStream1: 'ストリーム 1 で GOAWAY を送る HTTP/2 の接続',
     noProxyHeader: 'PROXY プロトコルのヘッダーで始まらない接続',
     resumeOtherName: '別のサーバー名で TLSv1.2 のセッションを再開しようとする接続',
+    smtpInvalidSplitCommand: '2 つのパケットに分けて送った不正な SMTP コマンドのあとの `HELO`',
     imapQuotedAfterLiteral: 'ユーザー名をリテラルで、パスワードをバックスラッシュでエスケープした引用符付き文字列で送る IMAP の `LOGIN`',
     tls: (p) => `${p} で接続するクライアント`,
     header: (n) => `\`${n}\` ヘッダーのあるリクエスト`,

@@ -123,6 +123,7 @@ export const en = {
     h2GoawayStream1: 'an HTTP/2 connection that sends GOAWAY on stream 1',
     noProxyHeader: 'a connection that does not start with a PROXY protocol header',
     resumeOtherName: 'a connection that tries to resume a TLSv1.2 session with another server name',
+    smtpInvalidSplitCommand: 'an invalid SMTP command split across two packets, then `HELO`',
     imapQuotedAfterLiteral: 'an IMAP `LOGIN` with the user name as a literal and the password as a quoted string with backslash escapes',
     tls: (p: string) => `a client connecting with ${p}`,
     header: (n: string) => `a request with a \`${n}\` header`,
