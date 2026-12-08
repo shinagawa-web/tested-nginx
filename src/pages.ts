@@ -31,6 +31,17 @@ export const siteHandler = (L: Lang) => (c: Context) => {
   })
 }
 
+export const sectionHandler = (L: Lang, key: string) => (c: Context) => {
+  const r = makeRender(L)
+  const name = r.t.sections.find(([k]) => k === key)?.[1] ?? key
+  return c.render(raw(r.sectionPage(key)), {
+    lang: L,
+    title: `${name} | tested-nginx`,
+    other: url(other(L), `${key}/`),
+    current: key,
+  })
+}
+
 export const homeHandler = (L: Lang) => (c: Context) => {
   const r = makeRender(L)
   return c.render(raw(r.homePage(changes)), {
