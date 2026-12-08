@@ -390,8 +390,14 @@ def talk(port, lines):
             answers.append(greeting.decode("latin-1").rstrip("\r\n"))
             tag = None
             for line in lines:
+                if isinstance(line, dict):
+                    s.sendall(line["send"].encode("latin-1"))
+                    time.sleep(0.1)
+                    s.sendall(line["then"].encode("latin-1") + b"\r\n")
+                    line = line["send"] + line["then"]
+                else:
+                    s.sendall(line.encode("latin-1") + b"\r\n")
                 tag = tag or line.split(" ", 1)[0]
-                s.sendall(line.encode("latin-1") + b"\r\n")
                 if re.search(r"\{\d+\+\}$", line):
                     continue
                 cont = re.search(r"\{\d+\}$", line)
@@ -404,7 +410,7 @@ def talk(port, lines):
                     answers.append(a)
                     if cont and a.startswith("+"):
                         break
-                    if a.startswith(tag + " "):
+                    if a.startswith(tag + " ") or re.match(r"\d{3} ", a):
                         tag = None
                         break
                 if closed:

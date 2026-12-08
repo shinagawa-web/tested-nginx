@@ -28,6 +28,7 @@ export type RequestCondition =
   | { type: 'noProxyHeader' }
   | { type: 'resumeOtherName' }
   | { type: 'imapQuotedAfterLiteral' }
+  | { type: 'smtpInvalidSplitCommand' }
 export type BackendCondition = { type: 'twoLengths' } | { type: 'dupHeader' } | { type: 'accelExpires' }
 export type Fix =
   | { none: true }
@@ -42,6 +43,7 @@ export type Exchange = {
   observe?: 'backend-request'
 }
 type H2Frame = { type: string; stream: number }
+type MailLine = string | { send: string; then: string }
 type ChangeFile = {
   id: string
   since: string
@@ -76,7 +78,7 @@ type TestFile = {
   kind: Kind
   shown?: string
   request?: string
-  lines?: string[]
+  lines?: MailLine[]
   backend?: string
   header?: string
   observe?: 'backend-request'
@@ -89,7 +91,7 @@ type TestFile = {
   h2_frames?: H2Frame[]
   cases: Record<
     string,
-    { config: string; request?: string; lines?: string[]; backend?: string; repeat?: number; protocol?: string; h2_headers?: [string, string][]; h2_frames?: H2Frame[] }
+    { config: string; request?: string; lines?: MailLine[]; backend?: string; repeat?: number; protocol?: string; h2_headers?: [string, string][]; h2_frames?: H2Frame[] }
   >
 }
 type ResultFile = Record<string, { tag: string; missing?: boolean; cases?: Record<string, CaseRun> }>
@@ -184,7 +186,7 @@ const exchangeOf = (file: string, t: TestFile): Exchange => {
   const shown = t.shown ?? bad('no shown snippet')
   if (!excerptOf(tc.config, shown)) bad('the shown lines are not found in order in the config of the test case')
   const config = shown.replace(/^\n+|\s+$/g, '')
-  if (t.kind === 'resp' && (tc.lines ?? t.lines)) return { config, client: (tc.lines ?? t.lines ?? []).join('\n') }
+  if (t.kind === 'resp' && (tc.lines ?? t.lines)) return { config, client: (tc.lines ?? t.lines ?? []).map((l) => (typeof l === 'string' ? l : `${l.send}<pause 0.1 s>${l.then}`)).join('\n') }
   if (t.kind === 'resp') {
     const h2 = tc.h2_headers ?? t.h2_headers
     const extra = (tc.h2_frames ?? t.h2_frames ?? []).map((f) => `HTTP/2 ${f.type} stream ${f.stream}`)
