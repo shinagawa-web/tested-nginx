@@ -1,4 +1,4 @@
-import { type Change, type Condition, type Lang, type Result, type RespResult, V } from './data'
+import { type Change, type Condition, type Lang, type Result, type RespResult, V, kindOf } from './data'
 import { en, type Strings } from './i18n/en'
 import { ja } from './i18n/ja'
 
@@ -87,13 +87,6 @@ export const makeRender = (L: Lang) => {
     return a && b ? a + t.join + b : a || b
   }
   const title = (c: Change) => `${condAll(c)}${t.col}${resText(c, c.before.result)} → ${resText(c, c.after.result)}`
-  const kindOf = (c: Change) => {
-    const b = c.before.result
-    const a = c.after.result
-    if (c.test.kind === 'start' && b === 'emerg' && a !== 'emerg') return 'added'
-    if (c.test.kind === 'start' && a === 'emerg' && b !== 'emerg') return 'removed'
-    return 'changed'
-  }
   const kindTag = (c: Change) => `<span class="k k-${kindOf(c)}">${esc(t.kinds[kindOf(c)])}</span>`
   const rg = (a: string, b: string) => t.range(a, b)
 
