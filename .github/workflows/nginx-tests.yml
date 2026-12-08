@@ -57,15 +57,25 @@ env:
     --with-stream_ssl_preread_module
     --with-mail
     --with-mail_ssl_module
+  PCRE_VERSION: "8.45"
+  PCRE_SHA256: 4dae6fdcd2bb0bb6c37b5f97c33c2be954da743985369cddac3546e3218bffb8
 
 jobs:
   versions:
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.m.outputs.matrix }}
+      regex: ${{ steps.m.outputs.regex }}
     steps:
       - id: m
-        run: echo "matrix={\"version\":[\"$OLD\",\"$NEW\"]}" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "matrix={\"version\":[\"$OLD\",\"$NEW\"]}" >> "$GITHUB_OUTPUT"
+          oldest=$(printf '%s\n' "$OLD" "$NEW" | sort -V | head -n1)
+          if [ "$(printf '%s\n' "$oldest" 1.21.5 | sort -V | head -n1)" != 1.21.5 ]; then
+            echo "regex=pcre-$PCRE_VERSION" >> "$GITHUB_OUTPUT"
+          else
+            echo "regex=pcre2-system" >> "$GITHUB_OUTPUT"
+          fi
 
   run:
     needs: versions
@@ -74,8 +84,26 @@ jobs:
     strategy:
       fail-fast: false
       matrix: ${{ fromJson(needs.versions.outputs.matrix) }}
+    env:
+      REGEX: ${{ needs.versions.outputs.regex }}
     steps:
       - uses: actions/checkout@v4
+      - name: Cache PCRE source
+        if: env.REGEX != 'pcre2-system'
+        uses: actions/cache@v4
+        with:
+          path: pcre-src
+          key: pcre-${{ env.PCRE_VERSION }}-${{ env.PCRE_SHA256 }}
+      - name: Fetch PCRE source
+        if: env.REGEX != 'pcre2-system'
+        run: |
+          mkdir -p pcre-src
+          tarball="pcre-src/pcre-$PCRE_VERSION.tar.bz2"
+          if [ ! -f "$tarball" ]; then
+            curl -fsSL --retry 3 -o "$tarball" "https://downloads.sourceforge.net/project/pcre/pcre/$PCRE_VERSION/pcre-$PCRE_VERSION.tar.bz2"
+          fi
+          echo "$PCRE_SHA256  $tarball" | sha256sum -c -
+          tar xjf "$tarball"
       - name: Install packages
         run: |
           sudo apt-get update -q
@@ -89,7 +117,15 @@ jobs:
         run: |
           curl -fsSL "https://nginx.org/download/nginx-${{ matrix.version }}.tar.gz" | tar xz
           cd "nginx-${{ matrix.version }}"
-          ./configure $CONFIGURE
+          regex_opts=""
+          if [ "$REGEX" != pcre2-system ]; then
+            regex_opts="--with-pcre=$GITHUB_WORKSPACE/pcre-$PCRE_VERSION"
+            if ./configure --help | grep -q -- --without-pcre2; then
+              regex_opts="$regex_opts --without-pcre2"
+            fi
+          fi
+          echo "regex library: $REGEX ($regex_opts)"
+          ./configure $CONFIGURE $regex_opts
           make -j4
           make install
       - name: Fetch nginx-tests
@@ -110,8 +146,8 @@ jobs:
           mkdir -p "$TAP_DIR"
           "$TEST_NGINX_BINARY" -V 2> out/nginx-V.txt
           cat out/nginx-V.txt
-          printf '{"version":"%s","tests_commit":"%s","twinx_commit":"%s","os":"%s","openssl":"%s"}\n' \
-            "${{ matrix.version }}" "$TESTS_COMMIT" "$TWINX_COMMIT" "$(. /etc/os-release; echo "$PRETTY_NAME")" "$(openssl version)" > out/meta.json
+          printf '{"version":"%s","tests_commit":"%s","twinx_commit":"%s","os":"%s","openssl":"%s","regex":"%s"}\n' \
+            "${{ matrix.version }}" "$TESTS_COMMIT" "$TWINX_COMMIT" "$(. /etc/os-release; echo "$PRETTY_NAME")" "$(openssl version)" "$REGEX" > out/meta.json
           cp unavailable.txt out/ 2>/dev/null || true
           cd nginx-tests
           prove -v -j4 --exec "$GITHUB_WORKSPACE/compare/run-one.sh" ./*.t > ../out/prove.log 2>&1 || true
