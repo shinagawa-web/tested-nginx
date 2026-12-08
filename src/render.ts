@@ -1,4 +1,4 @@
-import { type Change, type Lang, type Result, type RespResult, V } from './data'
+import { type Change, type Condition, type Lang, type Result, type RespResult, V } from './data'
 import { en, type Strings } from './i18n/en'
 import { ja } from './i18n/ja'
 
@@ -8,6 +8,32 @@ const BASE = __BASE_PATH__
 
 export const url = (L: Lang, path: string) => `${BASE}${L === 'ja' ? 'ja/' : ''}${path}`
 export const changeUrl = (L: Lang, id: string) => url(L, `changes/${id}/`)
+export const upgradeUrl = (L: Lang, a: string, b: string) => url(L, `upgrade/${a}-to-${b}/`)
+
+export const EXAMPLE_CONF =
+  'server {\n    listen 443 ssl http2;\n    server_name example.com;\n    ssl_certificate     /etc/ssl/example.crt;\n    ssl_certificate_key /etc/ssl/example.key;\n\n    location /api/ {\n        proxy_pass http://app:8000/;\n        proxy_set_header X-User $http_x_user;\n    }\n}'
+
+export function matches(k: Condition, conf: string) {
+  const listens = [...conf.matchAll(/^\s*listen\s+([^;]+);/gm)].map((m) => m[1].trim().split(/\s+/))
+  if (k.type === 'any') return true
+  if (k.type === 'param') return listens.some((a) => a.slice(1).includes(k.parameter))
+  if (k.type === 'var') return conf.includes(k.prefix)
+  if (k.type === 'absent') return listens.some((a) => a.includes('ssl')) && !new RegExp(`\\b${k.directive}\\b`).test(conf)
+  if (k.type === 'conflict') {
+    const by: Record<string, Set<string>> = {}
+    for (const a of listens) {
+      const port = a[0].split(':').pop() as string
+      const p = a
+        .slice(1)
+        .filter((x) => ['ssl', 'http2', 'quic', 'proxy_protocol'].includes(x))
+        .sort()
+        .join(' ')
+      ;(by[port] ??= new Set()).add(p)
+    }
+    return Object.values(by).some((s) => s.size > 1)
+  }
+  return false
+}
 
 const vi = (v: string) => V.indexOf(v.split('.').slice(0, 2).join('.'))
 
@@ -113,7 +139,76 @@ export const makeRender = (L: Lang) => {
   <p class="small" style="margin-top:24px">${esc(t.tfile)} <a href="${repo}/blob/main/${esc(c.test.file)}">${esc(c.test.file)}</a></p>`
   }
 
+  const opts = (sel: string) => V.map((v) => `<option${v === sel ? ' selected' : ''}>${v}</option>`).join('')
+
+  const fixCell = (c: Change) =>
+    kindOf(c) === 'added'
+      ? '–'
+      : c.fix && 'diff' in c.fix
+        ? `<a href="${changeUrl(L, c.id)}">${esc(t.fixy)}</a>`
+        : esc(c.fix && 'none' in c.fix ? t.fixn : t.fixq)
+
+  const upgradeRow = (c: Change) =>
+    `<tr><td class="v"><a href="${changeUrl(L, c.id)}">${esc(c.since)}</a></td><td>${kindTag(c)}</td><td>${fmt(condAll(c))}</td><td>${fmt(resText(c, c.before.result))} → ${fmt(resText(c, c.after.result))}</td><td>${fixCell(c)}</td></tr>`
+
+  const upgradeHead = `<div class="scroll"><table><thead><tr><th>${esc(t.ver)}</th><th>${esc(t.kindh)}</th><th>${esc(t.condh)}</th><th>${esc(t.ba)}</th><th>${esc(t.fixc)}</th></tr></thead><tbody>`
+  const upgradeTail = '</tbody></table></div>'
+  const noneHtml = `<p class="sub">${esc(t.none)}</p>`
+
+  const inRange = (xs: Change[], a: string, b: string) =>
+    xs.filter((c) => vi(c.since) > vi(a) && vi(c.since) <= vi(b)).reverse()
+
+  const upgradeResults = (all: Change[], conf: string) => {
+    const cf = conf.replace(/#.*$/gm, '')
+    const has = cf.trim() !== ''
+    const yes = has ? all.filter((c) => matches(c.condition, cf)) : all
+    const tbl = yes.length ? upgradeHead + yes.map(upgradeRow).join('') + upgradeTail : noneHtml
+    return `<p>${esc(has ? t.cnt(yes.length, all.length) : t.cnt0(all.length))}</p>${tbl}`
+  }
+
+  const upgradePage = (xs: Change[], a: string, b: string) => {
+    const all = inRange(xs, a, b)
+    const data = {
+      base: url(L, 'upgrade/'),
+      rows: all.map((c) => ({ c: c.condition, h: upgradeRow(c) })),
+      cnt: all.map((_, i) => t.cnt(i, all.length)).concat(t.cnt(all.length, all.length)),
+      cnt0: t.cnt0(all.length),
+      head: upgradeHead,
+      tail: upgradeTail,
+      none: noneHtml,
+      newer: `<p class="sub">${esc(t.newer)}</p>`,
+    }
+    return `<h1>${esc(t.uh1(a, b))}</h1>
+  <div class="row"><div><label for="uf">${esc(t.from)}</label><select id="uf">${opts(a)}</select></div><div><label for="ut">${esc(t.to)}</label><select id="ut">${opts(b)}</select></div></div>
+  <div style="margin-top:16px"><label for="uc">nginx.conf</label><p class="small">${esc(t.ta)}</p><textarea id="uc" spellcheck="false">${esc(EXAMPLE_CONF)}</textarea></div>
+  <h2>${esc(t.chs)}</h2><div id="ures">${upgradeResults(all, EXAMPLE_CONF)}</div>
+  <script type="application/json" id="udata">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>
+  <script>${upgradeScript}</script>`
+  }
+
+  const changesPage = (xs: Change[]) => `<h1>${esc(t.chh1)}</h1>${changeTable(xs, true)}`
+
   const homePage = (xs: Change[]) => `<h1>${esc(t.h1)}</h1><p class="sub">${esc(t.hsub)}</p><h2>${esc(t.latest)}</h2>${changeTable(xs)}`
 
-  return { t, title, changePage, homePage, changeTable, kindOf, condText, rqText, resText, resFull, condAll }
+  return { t, title, changePage, homePage, upgradePage, changesPage, changeTable, kindOf, condText, rqText, resText, resFull, condAll }
 }
+
+const upgradeScript = `{
+const matches=${matches.toString()};
+const D=JSON.parse(document.getElementById("udata").textContent);
+const $=id=>document.getElementById(id);
+const show=()=>{
+  const conf=$("uc").value.replace(/#.*$/gm,""),has=conf.trim()!=="";
+  const yes=has?D.rows.filter(r=>matches(r.c,conf)):D.rows;
+  $("ures").innerHTML="<p></p>"+(yes.length?D.head+yes.map(r=>r.h).join("")+D.tail:D.none);
+  $("ures").firstChild.textContent=has?D.cnt[yes.length]:D.cnt0;
+};
+const go=()=>{
+  const V=[...$("uf").options].map(o=>o.value),a=$("uf").value,b=$("ut").value;
+  if(V.indexOf(a)<V.indexOf(b))location.href=D.base+a+"-to-"+b+"/";
+  else $("ures").innerHTML=D.newer;
+};
+$("uc").addEventListener("input",show);
+$("uf").addEventListener("change",go);
+$("ut").addEventListener("change",go);
+}`
