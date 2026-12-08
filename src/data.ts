@@ -54,6 +54,8 @@ type ChangeFile = {
   backend?: BackendCondition
   fix?: { none: true } | { diff: string }
   changes?: { version: string; type: string; text: string }
+  commit?: string
+  commitTitle?: string
   summary?: { en: string; ja: string }
 }
 export type Change = Omit<ChangeFile, 'fix'> & {
@@ -241,6 +243,9 @@ const build = (c: ChangeFile): Change => {
   if (c.changes && !patch) throw new Error(`data/changes/${c.id}.json: since must be the patch version from the CHANGES entry`)
   if (!c.changes && !/^\d+\.\d+$/.test(c.since))
     throw new Error(`data/changes/${c.id}.json: without a CHANGES entry, since must be a minor version such as 1.23`)
+  if (c.changes && c.commit) throw new Error(`data/changes/${c.id}.json: a change with a CHANGES entry must not have a commit`)
+  if (c.commit && !/^[0-9a-f]{7,40}$/.test(c.commit)) throw new Error(`data/changes/${c.id}.json: commit must be a hash in nginx/nginx`)
+  if (!c.commit !== !c.commitTitle) throw new Error(`data/changes/${c.id}.json: commit and commitTitle go together`)
   const res = resultFiles[`/data/results/${c.id}.json`] ?? fail(c.id, 'no results for a verified change')
   const raw = testFiles[`/${c.test.file}`] ?? fail(c.id, `test file ${c.test.file} not found`)
   const tf = parse(raw) as unknown as TestFile

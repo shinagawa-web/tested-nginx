@@ -73,6 +73,7 @@ export const en = {
   msgsh: 'Messages nginx prints',
   log: 'nginx CHANGES',
   nolog: 'Not listed',
+  nologc: 'Not listed. Commit that made the change: ',
   mlevel: 'Level',
   mwhen: 'When',
   mafter: 'After the change',
