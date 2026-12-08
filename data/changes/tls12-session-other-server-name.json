@@ -15,6 +15,7 @@
   },
   "commit": "0373fe5d98c1",
   "commitTitle": "SNI: using the ClientHello callback.",
+  "release": "1.29.2",
   "summary": {
     "en": "When a TLSv1.2 client gets a session from one `ssl_verify_client` server and offers it with the server name of another server on the same port, nginx used to resume the session and answer 421 Misdirected Request. It now runs a full handshake with the server the client names and answers from that server. This happens with `ssl_verify_client optional` and no client certificate at all.",
     "ja": "TLSv1.2 のクライアントが `ssl_verify_client` を使うサーバーで得たセッションを、同じポートの別のサーバーのサーバー名で使おうとすると、これまではセッションが再開されて 421 Misdirected Request が返っていました。これからは指定したサーバー名のサーバーと最初からハンドシェイクをし直し、そのサーバーが応答します。`ssl_verify_client optional` でクライアント証明書をまったく送らない場合でも起こります。"

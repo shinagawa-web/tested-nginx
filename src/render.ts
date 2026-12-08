@@ -1,4 +1,4 @@
-import { type Change, type Condition, type Lang, type ObservedResult, type Result, type RespResult, V, kindOf } from './data'
+import { type Change, type Condition, type Lang, type ObservedResult, type Result, type RespResult, V, kindOf, minor } from './data'
 import { en, type Strings } from './i18n/en'
 import { ja } from './i18n/ja'
 
@@ -167,7 +167,7 @@ export const makeRender = (L: Lang) => {
 
   const changeTable = (xs: Change[], cols = false) => {
     if (!xs.length) return `<p class="sub">${esc(t.none)}</p>`
-    return `<div class="scroll"><table><thead><tr><th>${esc(t.ver)}</th><th>${esc(t.kindh)}</th><th>${esc(t.ch)}</th>${cols ? `<th>${esc(t.inlog)}</th>` : ''}</tr></thead><tbody>${xs.map((c) => `<tr><td class="v">${esc(c.since)}</td><td>${kindTag(c)}</td><td><a href="${changeUrl(L, c.id)}">${fmt(title(c))}</a></td>${cols ? `<td>${esc(c.changes ? t.yes : t.no)}</td>` : ''}</tr>`).join('')}</tbody></table></div>`
+    return `<div class="scroll"><table><thead><tr><th>${esc(t.ver)}</th><th>${esc(t.kindh)}</th><th>${esc(t.ch)}</th>${cols ? `<th>${esc(t.inlog)}</th>` : ''}</tr></thead><tbody>${xs.map((c) => `<tr><td class="v">${esc(minor(c.since))}</td><td>${kindTag(c)}</td><td><a href="${changeUrl(L, c.id)}">${fmt(title(c))}</a></td>${cols ? `<td>${esc(c.changes ? t.yes : t.no)}</td>` : ''}</tr>`).join('')}</tbody></table></div>`
   }
 
   const fixSection = (c: Change) => {
@@ -208,7 +208,7 @@ export const makeRender = (L: Lang) => {
     const start = c.test.kind === 'start'
     return `<h1>${fmt(title(c))}</h1>
   ${c.summary ? `<p>${fmt(c.summary[L])}</p>` : ''}
-  <dl class="facts"><dt>${esc(t.kindh)}</dt><dd>${kindTag(c)}</dd><dt>${esc(t.changed)}</dt><dd><code>${esc(c.since)}</code></dd><dt>${esc(t.aff)}</dt><dd>${fmt(condText(c))}</dd>${c.request ? `<dt>${esc(t.rqh)}</dt><dd>${fmt(rqText(c))}</dd>` : ''}${c.backend ? `<dt>${esc(t.beh)}</dt><dd>${fmt(beText(c))}</dd>` : ''}<dt>${esc(t.oldb)}</dt><dd><code>${esc(rg(c.before.from, c.before.to))}</code></dd><dt>${esc(t.newb)}</dt><dd><code>${esc(rg(c.after.from, c.after.to))}</code></dd></dl>
+  <dl class="facts"><dt>${esc(t.kindh)}</dt><dd>${kindTag(c)}</dd><dt>${esc(t.changed)}</dt><dd><code>${esc(c.release ?? c.since)}</code></dd><dt>${esc(t.aff)}</dt><dd>${fmt(condText(c))}</dd>${c.request ? `<dt>${esc(t.rqh)}</dt><dd>${fmt(rqText(c))}</dd>` : ''}${c.backend ? `<dt>${esc(t.beh)}</dt><dd>${fmt(beText(c))}</dd>` : ''}<dt>${esc(t.oldb)}</dt><dd><code>${esc(rg(c.before.from, c.before.to))}</code></dd><dt>${esc(t.newb)}</dt><dd><code>${esc(rg(c.after.from, c.after.to))}</code></dd></dl>
   ${start ? '' : exchangeBlock(c)}
   ${fixSection(c)}
   ${start ? exchangeBlock(c) : ''}
@@ -227,7 +227,7 @@ export const makeRender = (L: Lang) => {
         : esc(c.fix && 'none' in c.fix ? t.fixn : t.fixq)
 
   const upgradeRow = (c: Change) =>
-    `<tr><td class="v"><a href="${changeUrl(L, c.id)}">${esc(c.since)}</a></td><td>${kindTag(c)}</td><td>${fmt(condAll(c))}</td><td>${fmt(outcome(c))}</td><td>${fixCell(c)}</td></tr>`
+    `<tr><td class="v"><a href="${changeUrl(L, c.id)}">${esc(minor(c.since))}</a></td><td>${kindTag(c)}</td><td>${fmt(condAll(c))}</td><td>${fmt(outcome(c))}</td><td>${fixCell(c)}</td></tr>`
 
   const upgradeHead = `<div class="scroll"><table><thead><tr><th>${esc(t.ver)}</th><th>${esc(t.kindh)}</th><th>${esc(t.condh)}</th><th>${esc(t.ba)}</th><th>${esc(t.fixc)}</th></tr></thead><tbody>`
   const upgradeTail = '</tbody></table></div>'
