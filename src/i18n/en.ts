@@ -119,6 +119,7 @@ export const en = {
     putSpace: 'a `PUT` request to a path with an encoded space (`%20`)',
     connectAuthority: 'a `CONNECT` request to a host and port',
     h2BadPreface: 'bytes that are not the HTTP/2 client preface',
+    h2ColonName: 'an HTTP/2 request with a colon in a header name',
     noProxyHeader: 'a connection that does not start with a PROXY protocol header',
     tls: (p: string) => `a client connecting with ${p}`,
     header: (n: string) => `a request with a \`${n}\` header`,
