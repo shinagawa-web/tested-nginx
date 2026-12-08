@@ -17,3 +17,20 @@ http {
     }
 }
 """
+
+[cases.reversed]
+config = """
+events {}
+http {
+    ssl_certificate     a.crt;
+    ssl_certificate_key a.key;
+    server {
+        listen 443 ssl;
+        server_name a;
+    }
+    server {
+        listen 443 ssl http2;
+        server_name b;
+    }
+}
+"""

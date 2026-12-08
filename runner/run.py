@@ -77,20 +77,27 @@ def run_resp(image, mounts, request):
     if port is None:
         stop_server(cid)
         return {"result": "nostart", "output": err}
-    data = b""
-    try:
-        s = socket.create_connection(("127.0.0.1", port), timeout=10)
-        s.sendall(request.encode("latin-1"))
-        s.shutdown(socket.SHUT_WR)
-        while True:
-            chunk = s.recv(65536)
-            if not chunk:
-                break
-            data += chunk
-        s.close()
-    except OSError as e:
+    data, err = b"", ""
+    for _ in range(30):
+        data = b""
+        try:
+            s = socket.create_connection(("127.0.0.1", port), timeout=10)
+            s.sendall(request.encode("latin-1"))
+            s.shutdown(socket.SHUT_WR)
+            while True:
+                chunk = s.recv(65536)
+                if not chunk:
+                    break
+                data += chunk
+            s.close()
+        except OSError as e:
+            err = str(e)
+        if data:
+            break
+        time.sleep(0.5)
+    if not data:
         stop_server(cid)
-        return {"result": "error", "output": str(e), "raw": data.decode("latin-1")}
+        return {"result": "error", "output": err}
     log = stop_server(cid)
     head, _, body = data.partition(b"\r\n\r\n")
     lines = head.decode("latin-1").split("\r\n")
