@@ -6,6 +6,27 @@ import sys
 import tempfile
 import time
 import tomllib
+import uuid
+
+BACKEND = r"""
+import os, socket
+data = os.environb[b"RESPONSE"]
+s = socket.socket()
+s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+s.bind(("0.0.0.0", 8080))
+s.listen(16)
+print("ready", flush=True)
+while True:
+    c, _ = s.accept()
+    buf = b""
+    while b"\r\n\r\n" not in buf:
+        chunk = c.recv(65536)
+        if not chunk:
+            break
+        buf += chunk
+    c.sendall(data)
+    c.close()
+"""
 
 
 def sh(args, **kw):
@@ -44,8 +65,28 @@ def run_start(image, mounts):
     return {"result": classify(p.returncode, p.stderr), "exit": p.returncode, "output": p.stderr.strip()}
 
 
-def start_server(image, mounts, port):
-    p = sh(["docker", "run", "-d", "-p", f"127.0.0.1::{port}", *mounts, image], timeout=120)
+def start_backend(response):
+    net = f"tn-{uuid.uuid4().hex[:12]}"
+    sh(["docker", "network", "create", net], check=True)
+    p = sh(["docker", "run", "-d", "--network", net, "--network-alias", "backend", "-e", f"RESPONSE={response}",
+            "python:3-alpine", "python", "-c", BACKEND], timeout=600)
+    cid = p.stdout.strip()
+    for _ in range(100):
+        if "ready" in sh(["docker", "logs", cid]).stdout:
+            break
+        time.sleep(0.2)
+    return net, cid
+
+
+def stop_backend(net, cid):
+    if cid:
+        sh(["docker", "rm", "-f", cid])
+    sh(["docker", "network", "rm", net])
+
+
+def start_server(image, mounts, port, net=None):
+    extra = ["--network", net] if net else []
+    p = sh(["docker", "run", "-d", *extra, "-p", f"127.0.0.1::{port}", *mounts, image], timeout=120)
     if p.returncode != 0:
         return None, None, p.stderr.strip()
     cid = p.stdout.strip()
@@ -72,11 +113,7 @@ def stop_server(cid):
     return ""
 
 
-def run_resp(image, mounts, request):
-    cid, port, err = start_server(image, mounts, 80)
-    if port is None:
-        stop_server(cid)
-        return {"result": "nostart", "output": err}
+def fetch(port, request):
     data, err = b"", ""
     for _ in range(30):
         data = b""
@@ -95,6 +132,27 @@ def run_resp(image, mounts, request):
         if data:
             break
         time.sleep(0.5)
+    return data, err
+
+
+def run_resp(image, mounts, request, backend=None, repeat=1):
+    net, bid = start_backend(backend) if backend is not None else (None, None)
+    try:
+        return resp(image, mounts, request, net, repeat)
+    finally:
+        if net:
+            stop_backend(net, bid)
+
+
+def resp(image, mounts, request, net, repeat):
+    cid, port, err = start_server(image, mounts, 80, net)
+    if port is None:
+        stop_server(cid)
+        return {"result": "nostart", "output": err}
+    for _ in range(repeat):
+        data, err = fetch(port, request)
+        if not data:
+            break
     if not data:
         stop_server(cid)
         return {"result": "error", "output": err}
@@ -163,7 +221,8 @@ def main():
         if t["kind"] == "start":
             cases[name] = run_start(image, mounts)
         elif t["kind"] == "resp":
-            cases[name] = run_resp(image, mounts, case.get("request", t["request"]))
+            cases[name] = run_resp(image, mounts, case.get("request", t["request"]),
+                                   case.get("backend", t.get("backend")), case.get("repeat", t.get("repeat", 1)))
         elif t["kind"] == "tls":
             cases[name] = run_tls(image, mounts, case.get("protocol", t["protocol"]))
     out["cases"] = cases
