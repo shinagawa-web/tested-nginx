@@ -39,6 +39,7 @@ const vi = (v: string) => V.indexOf(v.split('.').slice(0, 2).join('.'))
 
 export const esc = (s: unknown) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string)
+export const vis = (s: string) => s.replace(/\t/g, '<TAB>')
 export const fmt = (s: string) => esc(s).replace(/`([^`]+)`/g, '<code class="nw">$1</code>')
 
 export const makeRender = (L: Lang) => {
@@ -68,14 +69,14 @@ export const makeRender = (L: Lang) => {
     const b = o as RespResult
     const p: string[] = []
     if (a.status !== b.status) p.push(t.status(a.status))
-    if (a.body != null && b.body != null && a.body !== b.body) p.push(t.body(a.body))
+    if (a.body != null && b.body != null && a.body !== b.body) p.push(t.body(vis(a.body)))
     return p.join(t.list)
   }
   const resText = (c: Change, r: Result) => resPart(c, r, r === c.before.result ? c.after.result : c.before.result)
   const resFull = (c: Change, r: Result) => {
     if (c.test.kind !== 'resp') return resText(c, r)
     const a = r as RespResult
-    return [t.status(a.status), a.body != null ? t.body(a.body) : ''].filter(Boolean).join(t.list)
+    return [t.status(a.status), a.body != null ? t.body(vis(a.body)) : ''].filter(Boolean).join(t.list)
   }
   const condAll = (c: Change) => {
     const a = c.condition.type === 'any' && c.request ? '' : condText(c)
@@ -92,14 +93,11 @@ export const makeRender = (L: Lang) => {
   }
   const kindTag = (c: Change) => `<span class="k k-${kindOf(c)}">${esc(t.kinds[kindOf(c)])}</span>`
   const rg = (a: string, b: string) => t.range(a, b)
-  const lastOld = (c: Change) => V[vi(c.since) - 1]
-  const firstNew = (c: Change) => V[vi(c.since)]
-  const last = V[V.length - 1]
 
   const messages = (c: Change) => {
     const out: { level: string; text: string; side: 'before' | 'after' }[] = []
     for (const side of ['before', 'after'] as const) {
-      const m = c[side].output.match(/\[(warn|emerg)\] (.*?)(?: in \/etc\/nginx\/nginx\.conf:\d+)?$/m)
+      const m = c[side].output.match(/^nginx: \[(warn|emerg)\] (.*?)(?: in \/etc\/nginx\/nginx\.conf:\d+)?$/m)
       if (m) out.push({ level: m[1], text: m[2], side })
     }
     return out
@@ -130,9 +128,9 @@ export const makeRender = (L: Lang) => {
     const msgs = messages(c)
     const start = c.test.kind === 'start'
     return `<h1>${fmt(title(c))}</h1>
-  <dl class="facts"><dt>${esc(t.kindh)}</dt><dd>${kindTag(c)}</dd><dt>${esc(t.changed)}</dt><dd><code>${esc(c.since)}</code></dd><dt>${esc(t.aff)}</dt><dd>${fmt(condText(c))}</dd>${c.request ? `<dt>${esc(t.rqh)}</dt><dd>${fmt(rqText(c))}</dd>` : ''}<dt>${esc(t.oldb)}</dt><dd><code>${esc(rg(V[0], lastOld(c)))}</code></dd><dt>${esc(t.newb)}</dt><dd><code>${esc(rg(firstNew(c), last))}</code></dd></dl>
-  ${start ? '' : `<h2>${esc(t.cmp)}</h2><div class="two"><div><h3>${esc(t.oldr(V[0], lastOld(c)))}</h3><p class="res">${fmt(resFull(c, c.before.result))}</p><pre>${esc(c.before.output)}</pre></div><div class="after"><h3>${esc(t.newr(firstNew(c), last))}</h3><p class="res">${fmt(resFull(c, c.after.result))}</p><pre>${esc(c.after.output)}</pre></div></div>`}
-  ${start ? '' : `<h2>${esc(t.ran)}</h2><div class="two"><div><h3>${esc(t.cfg)}</h3><pre>${esc(c.run.config)}</pre></div><div><h3>${esc(c.run.request === 'nginx -t' ? t.cmd : t.reqr)}</h3><pre>${esc(c.run.request)}</pre></div></div>`}
+  <dl class="facts"><dt>${esc(t.kindh)}</dt><dd>${kindTag(c)}</dd><dt>${esc(t.changed)}</dt><dd><code>${esc(c.since)}</code></dd><dt>${esc(t.aff)}</dt><dd>${fmt(condText(c))}</dd>${c.request ? `<dt>${esc(t.rqh)}</dt><dd>${fmt(rqText(c))}</dd>` : ''}<dt>${esc(t.oldb)}</dt><dd><code>${esc(rg(c.before.from, c.before.to))}</code></dd><dt>${esc(t.newb)}</dt><dd><code>${esc(rg(c.after.from, c.after.to))}</code></dd></dl>
+  ${start ? '' : `<h2>${esc(t.cmp)}</h2><div class="two"><div><h3>${esc(t.oldr(c.before.from, c.before.to))}</h3><p class="res">${fmt(resFull(c, c.before.result))}</p><pre>${esc(c.before.output)}</pre></div><div class="after"><h3>${esc(t.newr(c.after.from, c.after.to))}</h3><p class="res">${fmt(resFull(c, c.after.result))}</p><pre>${esc(c.after.output)}</pre></div></div>`}
+  ${start ? '' : `<h2>${esc(t.ran)}</h2><div class="two"><div><h3>${esc(t.cfg)}</h3><pre>${esc(c.run.config)}</pre></div><div><h3>${esc(c.run.request === 'nginx -t' ? t.cmd : t.reqr)}</h3><pre>${esc(vis(c.run.request.replace(/\r\n/g, '\n').replace(/\n+$/, '')))}</pre></div></div>`}
   ${fixSection(c)}
   ${msgs.length ? `<h2>${esc(t.msgsh)}</h2><ul class="plain">${msgs.map((m) => `<li><code>[${esc(m.level)}] ${esc(m.text)}</code> <span class="small">${esc(m.side === 'after' ? t.mafter : t.mbefore)}</span></li>`).join('')}</ul>` : ''}
   <h2>${esc(t.log)}</h2>${c.changes ? `<blockquote><code>${esc(c.changes.version)}</code> ${esc(c.changes.type)}: ${esc(c.changes.text)}</blockquote><p class="small" style="margin-top:6px"><a href="https://nginx.org/en/CHANGES">nginx.org/en/CHANGES</a></p>` : `<p>${esc(t.nolog)}</p>`}

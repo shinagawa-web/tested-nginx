@@ -1,7 +1,7 @@
 {
   "id": "1.25.0-listen-quic",
   "since": "1.25.0",
-  "verified": false,
+  "verified": true,
   "test": {
     "kind": "start",
     "file": "tests/1.25.0-listen-quic.toml"
@@ -10,18 +10,6 @@
     "type": "param",
     "directive": "listen",
     "parameter": "quic"
-  },
-  "run": {
-    "config": "server {\n    listen 443 quic;\n    ssl_certificate     a.crt;\n    ssl_certificate_key a.key;\n}",
-    "request": "nginx -t"
-  },
-  "before": {
-    "result": "emerg",
-    "output": "nginx: [emerg] invalid parameter \"quic\" in /etc/nginx/nginx.conf:2\nnginx: configuration file /etc/nginx/nginx.conf test failed"
-  },
-  "after": {
-    "result": "ok",
-    "output": "nginx: configuration file /etc/nginx/nginx.conf test is successful"
   },
   "changes": {
     "version": "1.25.0",
