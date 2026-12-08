@@ -1,7 +1,7 @@
 {
   "id": "1.25.1-listen-http2",
   "since": "1.25.1",
-  "verified": false,
+  "verified": true,
   "test": {
     "kind": "start",
     "file": "tests/1.25.1-listen-http2.toml"
@@ -11,25 +11,8 @@
     "directive": "listen",
     "parameter": "http2"
   },
-  "run": {
-    "config": "server {\n    listen 443 ssl http2;\n    ssl_certificate     a.crt;\n    ssl_certificate_key a.key;\n}",
-    "request": "nginx -t"
-  },
-  "before": {
-    "result": "ok",
-    "output": "nginx: configuration file /etc/nginx/nginx.conf test is successful"
-  },
-  "after": {
-    "result": "warn",
-    "output": "nginx: [warn] the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:2\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
-  },
   "fix": {
-    "diff": "  server {\n-     listen 443 ssl http2;\n+     listen 443 ssl;\n+     http2 on;\n      ssl_certificate     a.crt;\n      ssl_certificate_key a.key;\n  }",
-    "checked": {
-      "from": "1.25",
-      "to": "1.31"
-    },
-    "result": "ok"
+    "diff": "  server {\n-     listen 443 ssl http2;\n+     listen 443 ssl;\n+     http2 on;\n      ssl_certificate     a.crt;\n      ssl_certificate_key a.key;\n  }"
   },
   "changes": {
     "version": "1.25.1",

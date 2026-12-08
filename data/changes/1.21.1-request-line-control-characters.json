@@ -1,7 +1,7 @@
 {
   "id": "1.21.1-request-line-control-characters",
   "since": "1.21.1",
-  "verified": false,
+  "verified": true,
   "test": {
     "kind": "resp",
     "file": "tests/1.21.1-request-line-control-characters.toml"
@@ -11,23 +11,6 @@
   },
   "request": {
     "type": "ctlUri"
-  },
-  "run": {
-    "config": "location / {\n    return 200 \"$uri\";\n}",
-    "request": "GET /a<TAB>b HTTP/1.1\nHost: a"
-  },
-  "before": {
-    "result": {
-      "status": 200,
-      "body": "/a<TAB>b"
-    },
-    "output": "HTTP/1.1 200 OK\n\n/a\tb"
-  },
-  "after": {
-    "result": {
-      "status": 400
-    },
-    "output": "HTTP/1.1 400 Bad Request"
   },
   "fix": {
     "none": true

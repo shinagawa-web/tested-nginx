@@ -1,7 +1,7 @@
 {
   "id": "1.23.0-http-variable-duplicate-headers",
   "since": "1.23.0",
-  "verified": false,
+  "verified": true,
   "test": {
     "kind": "resp",
     "file": "tests/1.23.0-http-variable-duplicate-headers.toml"
@@ -13,34 +13,8 @@
   "request": {
     "type": "dupHeader"
   },
-  "run": {
-    "config": "location / {\n    return 200 \"$http_x_foo\";\n}",
-    "request": "GET / HTTP/1.1\nHost: a\nX-Foo: 1\nX-Foo: 2"
-  },
-  "before": {
-    "result": {
-      "status": 200,
-      "body": "1"
-    },
-    "output": "HTTP/1.1 200 OK\n\n1"
-  },
-  "after": {
-    "result": {
-      "status": 200,
-      "body": "1, 2"
-    },
-    "output": "HTTP/1.1 200 OK\n\n1, 2"
-  },
   "fix": {
-    "diff": "+ map $http_x_foo $x_foo_first {\n+     \"~^(?<first>[^,]*)\" $first;\n+ }\n  location / {\n-     return 200 \"$http_x_foo\";\n+     return 200 \"$x_foo_first\";\n  }",
-    "checked": {
-      "from": "1.23",
-      "to": "1.31"
-    },
-    "result": {
-      "status": 200,
-      "body": "1"
-    }
+    "diff": "+ map $http_x_foo $x_foo_first {\n+     \"~^(?<first>[^,]*)\" $first;\n+ }\n  location / {\n-     return 200 \"$http_x_foo\";\n+     return 200 \"$x_foo_first\";\n  }"
   },
   "changes": {
     "version": "1.23.0",
