@@ -1,0 +1,134 @@
+name: nginx-tests
+
+on:
+  workflow_dispatch:
+    inputs:
+      old:
+        description: Older nginx version
+        default: "1.22.1"
+      new:
+        description: Newer nginx version
+        default: "1.23.4"
+      tests_commit:
+        description: nginx-tests commit
+        default: "b588d2053a92475b8c2379429d531dbbbb443c43"
+  pull_request:
+    paths:
+      - "compare/**"
+      - ".github/workflows/nginx-tests.yml"
+
+permissions:
+  contents: read
+
+env:
+  OLD: ${{ inputs.old || '1.22.1' }}
+  NEW: ${{ inputs.new || '1.23.4' }}
+  TESTS_COMMIT: ${{ inputs.tests_commit || 'b588d2053a92475b8c2379429d531dbbbb443c43' }}
+  CONFIGURE: >-
+    --prefix=/home/runner/nginx
+    --with-perl_modules_path=/home/runner/nginx/perl
+    --with-cc-opt=-Wno-error
+    --with-threads
+    --with-file-aio
+    --with-http_ssl_module
+    --with-http_v2_module
+    --with-http_realip_module
+    --with-http_addition_module
+    --with-http_sub_module
+    --with-http_dav_module
+    --with-http_flv_module
+    --with-http_mp4_module
+    --with-http_gunzip_module
+    --with-http_gzip_static_module
+    --with-http_auth_request_module
+    --with-http_random_index_module
+    --with-http_secure_link_module
+    --with-http_slice_module
+    --with-http_stub_status_module
+    --with-http_degradation_module
+    --with-http_perl_module
+    --with-stream
+    --with-stream_ssl_module
+    --with-stream_realip_module
+    --with-stream_ssl_preread_module
+    --with-mail
+    --with-mail_ssl_module
+
+jobs:
+  versions:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - id: m
+        run: echo "matrix={\"version\":[\"$OLD\",\"$NEW\"]}" >> "$GITHUB_OUTPUT"
+
+  run:
+    needs: versions
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.versions.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install packages
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q build-essential libpcre2-dev zlib1g-dev libssl-dev libperl-dev
+          for p in libio-socket-ssl-perl libnet-ssleay-perl libcryptx-perl libfcgi-perl libscgi-perl \
+                   libcache-memcached-perl libcache-memcached-fast-perl libprotocol-websocket-perl \
+                   libgd-perl libio-socket-ip-perl memcached; do
+            sudo apt-get install -y -q "$p" || echo "unavailable: $p" | tee -a unavailable.txt
+          done
+      - name: Build nginx
+        run: |
+          curl -fsSL "https://nginx.org/download/nginx-${{ matrix.version }}.tar.gz" | tar xz
+          cd "nginx-${{ matrix.version }}"
+          ./configure $CONFIGURE
+          make -j4
+          make install
+      - name: Fetch nginx-tests
+        run: |
+          mkdir nginx-tests
+          curl -fsSL "https://github.com/nginx/nginx-tests/archive/$TESTS_COMMIT.tar.gz" | tar xz --strip-components=1 -C nginx-tests
+      - name: Run nginx-tests
+        env:
+          TEST_NGINX_BINARY: /home/runner/nginx/sbin/nginx
+          TAP_DIR: ${{ github.workspace }}/out/tap
+          FILE_TIMEOUT: "300"
+        run: |
+          mkdir -p "$TAP_DIR"
+          "$TEST_NGINX_BINARY" -V 2> out/nginx-V.txt
+          cat out/nginx-V.txt
+          printf '{"version":"%s","tests_commit":"%s","os":"%s","openssl":"%s"}\n' \
+            "${{ matrix.version }}" "$TESTS_COMMIT" "$(. /etc/os-release; echo "$PRETTY_NAME")" "$(openssl version)" > out/meta.json
+          cp unavailable.txt out/ 2>/dev/null || true
+          cd nginx-tests
+          prove -v -j4 --exec "$GITHUB_WORKSPACE/compare/run-one.sh" ./*.t > ../out/prove.log 2>&1 || true
+          tail -n 30 ../out/prove.log
+      - name: Parse TAP
+        run: python3 compare/parse.py out/tap out/meta.json > "out/results-${{ matrix.version }}.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nginx-tests-${{ matrix.version }}
+          path: out
+
+  diff:
+    needs: run
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: nginx-tests-*
+          path: runs
+      - run: |
+          mkdir diff
+          python3 compare/diff.py "runs/nginx-tests-$OLD/results-$OLD.json" "runs/nginx-tests-$NEW/results-$NEW.json" diff
+          head -c 900000 diff/diff.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: diff
+          path: diff
