@@ -113,14 +113,15 @@ def stop_server(cid):
     return ""
 
 
-def fetch(port, request):
+def fetch(port, request, half_close):
     data, err = b"", ""
     for _ in range(30):
         data = b""
         try:
             s = socket.create_connection(("127.0.0.1", port), timeout=10)
             s.sendall(request.encode("latin-1"))
-            s.shutdown(socket.SHUT_WR)
+            if half_close:
+                s.shutdown(socket.SHUT_WR)
             while True:
                 chunk = s.recv(65536)
                 if not chunk:
@@ -154,7 +155,7 @@ def resp(image, mounts, request, net, repeat):
         stop_server(cid)
         return {"result": "nostart", "output": err}
     for _ in range(repeat):
-        data, err = fetch(port, request)
+        data, err = fetch(port, request, net is None)
         if not data:
             break
     if not data:
