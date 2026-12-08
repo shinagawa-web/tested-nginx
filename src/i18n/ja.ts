@@ -97,6 +97,7 @@ export const ja: Strings = {
     dupHeader: '同じヘッダーが複数行あるリクエスト',
     ctlUri: 'URI に制御文字を含むリクエスト',
     tls: (p) => `${p} で接続するクライアント`,
+    header: (n) => `\`${n}\` ヘッダーのあるリクエスト`,
   },
   be: {
     twoLengths: '値の違う `Content-Length` を 2 つ送るバックエンド',

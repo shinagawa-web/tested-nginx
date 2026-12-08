@@ -106,7 +106,7 @@ export const makeRender = (L: Lang) => {
   const rqText = (c: Change) => {
     const r = c.request
     if (!r) return ''
-    return r.type === 'tls' ? t.rq.tls(r.protocol) : t.rq[r.type]
+    return r.type === 'tls' ? t.rq.tls(r.protocol) : r.type === 'header' ? t.rq.header(r.name) : t.rq[r.type]
   }
   const beText = (c: Change) => (c.backend ? t.be[c.backend.type] : '')
   const resPart = (c: Change, r: Result, o: Result) => {

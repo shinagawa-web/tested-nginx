@@ -107,6 +107,7 @@ export const en = {
     dupHeader: 'a request with the same header on several lines',
     ctlUri: 'a request with a control character in the URI',
     tls: (p: string) => `a client connecting with ${p}`,
+    header: (n: string) => `a request with a \`${n}\` header`,
   },
   be: {
     twoLengths: 'a backend that sends two different `Content-Length` values',

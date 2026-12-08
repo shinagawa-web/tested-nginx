@@ -9,7 +9,7 @@ import tomllib
 import uuid
 
 BACKEND = r"""
-import os, socket
+import os, re, socket
 data = os.environb[b"RESPONSE"]
 s = socket.socket()
 s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -24,7 +24,15 @@ while True:
         if not chunk:
             break
         buf += chunk
-    c.sendall(data)
+    out = data
+    if b"{length}" in out:
+        got = {}
+        for line in buf.split(b"\r\n\r\n")[0].split(b"\r\n")[1:]:
+            k, _, v = line.partition(b":")
+            got[k.strip().lower()] = v.strip()
+        out = re.sub(rb"\{h:([^}]+)\}", lambda m: got.get(m.group(1).lower(), b"none"), out)
+        out = out.replace(b"{length}", str(len(out.split(b"\r\n\r\n", 1)[1])).encode())
+    c.sendall(out)
     c.close()
 """
 
