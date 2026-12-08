@@ -1,7 +1,9 @@
 id = "proxy-connection-dropped"
 kind = "resp"
 request = "GET / HTTP/1.1\r\nHost: a\r\nProxy-Connection: keep-alive\r\nConnection: close\r\n\r\n"
-backend = "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Length: {length}\r\n\r\n{h:Proxy-Connection}"
+backend = "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Length: 2\r\n\r\nok"
+observe = "backend-request"
+observe_header = "Proxy-Connection"
 shown = """
 location / {
     proxy_pass http://backend:8080;

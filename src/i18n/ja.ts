@@ -64,8 +64,9 @@ export const ja: Strings = {
   exresp: '応答',
   exrespn: (n) => `${n} 回目の応答`,
   exres: '結果',
-  oldr: (a, b) => `変更前（${a}〜${b}）`,
-  newr: (a, b) => `変更後（${a}〜${b}）`,
+  exberq: 'バックエンドが受け取ったリクエスト',
+  oldr: (r) => `変更前（${r}）`,
+  newr: (r) => `変更後（${r}）`,
   tfile: 'このページの生成元のテスト：',
   msgsh: 'nginx が出力するメッセージ',
   log: 'nginx の CHANGES',
@@ -85,6 +86,10 @@ export const ja: Strings = {
   reason: (r) => (r ? `理由句 \`${r}\`` : '理由句なし'),
   body: (b) => `本文 \`${b}\``,
   header: (h) => h.map((l) => `\`${l}\``).join('、'),
+  obs: (n, a, b) => {
+    const w = (x: boolean) => (x ? 'あり' : 'なし')
+    return `\`${n}\` ${w(a)}${b == null ? '' : ` → ${w(b)}`}`
+  },
   cond: {
     param: (d, p) => `\`${d}\` に \`${p}\` パラメータを指定した設定`,
     var: (p) => `\`${p}\` で始まる変数を使う設定`,
