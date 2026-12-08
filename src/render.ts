@@ -121,7 +121,7 @@ export const makeRender = (L: Lang) => {
   const resPart = (c: Change, r: Result, o: Result) => {
     if (observed(r)) return t.obs(r.observed, r.present)
     if (c.test.kind === 'start') return t.start[r as string]
-    if (c.test.kind === 'tls') return t.tls[r as string]
+    if (c.test.kind === 'tls' && typeof r === 'string') return t.tls[r]
     if (typeof r === 'string') return `\`${r}\``
     const a = r as RespResult
     const b = o as RespResult

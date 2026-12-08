@@ -251,14 +251,15 @@ def run_resume(port, protocol, first, second, request):
     for line in out.splitlines():
         if line.startswith(("New, ", "Reused, ")):
             reused = line.split(",", 1)[0]
-    i = p.stdout.find("HTTP/")
+    text = p.stdout.replace("\r\n", "\n")
+    i = text.find("HTTP/")
     if i < 0:
         return {"result": "fail", "reused": reused, "exit": p.returncode, "output": resume_outcome(out)}
-    head, _, body = p.stdout[i:].partition("\r\n\r\n")
+    head, _, body = text[i:].partition("\n\n")
     tail = body.splitlines(keepends=True)
     while tail and tail[-1].strip() in ("closed", "DONE", "") or tail and tail[-1].startswith("read:errno="):
         tail.pop()
-    status_line = head.split("\r\n")[0]
+    status_line = head.split("\n")[0]
     parts = status_line.split(" ", 2)
     status = int(parts[1]) if len(parts) > 1 and parts[1].isdigit() else None
     return {"result": "ok", "reused": reused, "status": status, "status_line": status_line, "body": "".join(tail),
