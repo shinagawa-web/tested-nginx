@@ -122,6 +122,7 @@ export const makeRender = (L: Lang) => {
     if (observed(r)) return t.obs(r.observed, r.present)
     if (c.test.kind === 'start') return t.start[r as string]
     if (c.test.kind === 'tls') return t.tls[r as string]
+    if (r === 'closed') return t.closed
     if (typeof r === 'string') return `\`${r}\``
     const a = r as RespResult
     const b = o as RespResult
@@ -190,7 +191,7 @@ export const makeRender = (L: Lang) => {
     const part = (h: string, body: string) => `<h3>${esc(h)}</h3>${body}`
     const sent = x.request != null ? part(x.repeat ? t.exreqn(x.repeat) : t.exreq, `<pre>${esc(vis(x.request))}</pre>`) : x.client != null ? part(t.excli, `<pre>${esc(x.client)}</pre>`) : ''
     const side = (h: string, s: Change['before'], cls: string) =>
-      `<div class="${cls}"><h4>${esc(h)}</h4><pre>${esc(vis(s.shown))}</pre></div>`
+      `<div class="${cls}"><h4>${esc(h)}</h4><pre>${esc(s.result === 'closed' ? t.closed : vis(s.shown))}</pre></div>`
     const be = x.backend != null ? part(t.exbe, `<pre>${esc(vis(x.backend))}</pre>`) : ''
     const got =
       c.test.kind === 'start'
