@@ -72,6 +72,7 @@ export const ja: Strings = {
   msgsh: 'nginx が出力するメッセージ',
   log: 'nginx の CHANGES',
   nolog: '記載なし',
+  nologc: '記載なし。変更を入れたコミット：',
   mafter: '変更後',
   mbefore: '変更前',
   uh1: (a, b) => `nginx ${a} から ${b} への更新で変わること`,
