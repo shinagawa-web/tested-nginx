@@ -1,0 +1,39 @@
+id = "dav-put-location-escape"
+kind = "resp"
+request = "PUT /file%20sp HTTP/1.1\r\nHost: a\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok"
+header = "Location"
+shown = """
+location / {
+    root /tmp;
+    dav_methods PUT;
+}
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        location / {
+            root /tmp;
+            dav_methods PUT;
+        }
+    }
+}
+"""
+
+[cases.plain]
+request = "PUT /file HTTP/1.1\r\nHost: a\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok"
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        location / {
+            root /tmp;
+            dav_methods PUT;
+        }
+    }
+}
+"""
