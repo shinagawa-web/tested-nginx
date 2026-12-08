@@ -92,6 +92,7 @@ export const en = {
   start: { ok: 'Starts', warn: 'Starts with a warning', emerg: 'Does not start' } as Record<string, string>,
   tls: { ok: 'Connects', fail: 'Cannot connect' } as Record<string, string>,
   status: (s: number) => `status ${s}`,
+  reason: (r: string) => (r ? `reason phrase \`${r}\`` : 'no reason phrase'),
   body: (b: string) => `body \`${b}\``,
   header: (h: string[]) => h.map((l) => `\`${l}\``).join(', '),
   cond: {

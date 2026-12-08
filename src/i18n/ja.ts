@@ -82,6 +82,7 @@ export const ja: Strings = {
   start: { ok: '起動する', warn: '起動するが警告が出る', emerg: '起動しない' },
   tls: { ok: '接続できる', fail: '接続できない' },
   status: (s) => `ステータス ${s}`,
+  reason: (r) => (r ? `理由句 \`${r}\`` : '理由句なし'),
   body: (b) => `本文 \`${b}\``,
   header: (h) => h.map((l) => `\`${l}\``).join('、'),
   cond: {
