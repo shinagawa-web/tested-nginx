@@ -13,6 +13,8 @@
   "backend": {
     "type": "dupHeader"
   },
+  "commit": "b8815c797a3e",
+  "commitTitle": "Upstream: duplicate headers ignored or properly linked.",
   "summary": {
     "en": "When the backend sends `ETag` twice, clients now get only the first line and the second is dropped. The status stays 200 and nothing is written to the error log.",
     "ja": "バックエンドが `ETag` を 2 回送ると、クライアントには最初の 1 行だけが届き、2 行目は捨てられます。ステータスは 200 のままで、エラーログにも何も出ません。"
