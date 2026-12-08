@@ -11,6 +11,7 @@ export type Condition =
   | { type: 'absent'; directive: string; with: string }
   | { type: 'protocolRedefined' }
   | { type: 'uses'; directive: string }
+  | { type: 'usesWith'; directive: string; args: string }
   | { type: 'fileLacks'; directive: string; content: string }
   | { type: 'any' }
 export type RequestCondition =

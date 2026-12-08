@@ -20,6 +20,10 @@ export function matches(k: Condition, conf: string) {
   if (k.type === 'param') return listens.some((a) => a.slice(1).includes(k.parameter))
   if (k.type === 'var') return conf.includes(k.prefix)
   if (k.type === 'uses' || k.type === 'fileLacks') return new RegExp(`(?<=^|[;{}])\\s*${k.directive}\\s`, 'm').test(conf)
+  if (k.type === 'usesWith') {
+    const args = k.args.trim().split(/\s+/).map((a) => a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+')
+    return new RegExp(`(?<=^|[;{}])\\s*${k.directive}\\s+${args}(?=[\\s;])`, 'm').test(conf)
+  }
   if (k.type === 'absent') return listens.some((a) => a.includes('ssl')) && !new RegExp(`\\b${k.directive}\\b`).test(conf)
   if (k.type === 'protocolRedefined') {
     const key = (a: string) => {
@@ -101,9 +105,11 @@ export const makeRender = (L: Lang) => {
             ? f.protocolRedefined
             : k.type === 'uses'
               ? f.uses(k.directive)
-              : k.type === 'fileLacks'
-                ? f.fileLacks(k.directive, k.content)
-                : f.any
+              : k.type === 'usesWith'
+                ? f.usesWith(k.directive, k.args)
+                : k.type === 'fileLacks'
+                  ? f.fileLacks(k.directive, k.content)
+                  : f.any
   }
   const rqText = (c: Change) => {
     const r = c.request
