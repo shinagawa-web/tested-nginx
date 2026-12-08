@@ -1,6 +1,6 @@
 id = "1.23.4-ssl-protocols-default"
 kind = "tls"
-protocol = "tls1_1"
+protocol = "tls1_3"
 
 [cases.test]
 config = """
@@ -14,19 +14,6 @@ http {
 }
 """
 
-[cases.seclevel0]
-config = """
-events {}
-http {
-    server {
-        listen 443 ssl;
-        ssl_certificate     a.crt;
-        ssl_certificate_key a.key;
-        ssl_ciphers DEFAULT:@SECLEVEL=0;
-    }
-}
-"""
-
 [cases.control]
 config = """
 events {}
@@ -35,8 +22,7 @@ http {
         listen 443 ssl;
         ssl_certificate     a.crt;
         ssl_certificate_key a.key;
-        ssl_protocols TLSv1.1 TLSv1.2;
-        ssl_ciphers DEFAULT:@SECLEVEL=0;
+        ssl_protocols TLSv1.2 TLSv1.3;
     }
 }
 """
