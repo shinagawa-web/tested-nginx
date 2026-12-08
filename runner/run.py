@@ -117,7 +117,7 @@ def stop_server(cid):
 def fetch(port, request, half_close):
     data, err = b"", ""
     for _ in range(30):
-        data = b""
+        data, err = b"", ""
         try:
             s = socket.create_connection(("127.0.0.1", port), timeout=10)
             s.sendall(request.encode("latin-1"))
@@ -282,9 +282,11 @@ def resp(image, mounts, request, net, repeat):
         data, err = fetch_h2(port, request) if isinstance(request, bytes) else fetch(port, request, net is None)
         if not data:
             break
-    if not data:
+    if not data and err:
         return {"result": "error", "output": err, "log": stop_server(cid)}
     log = stop_server(cid)
+    if not data:
+        return {"status": None, "closed": True, "raw": "", "log": log}
     frames = None if data.startswith(b"HTTP/") else h2_frames(data)
     if frames:
         return {"status": None, "frames": frames, "raw": "\r\n".join(frames), "log": log}
