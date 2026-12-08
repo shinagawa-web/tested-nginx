@@ -1,0 +1,36 @@
+id = "1.23.4-listen-options-redefined"
+kind = "start"
+
+[cases.test]
+config = """
+events {}
+http {
+    ssl_certificate     a.crt;
+    ssl_certificate_key a.key;
+    server {
+        listen 443 ssl http2;
+        server_name a;
+    }
+    server {
+        listen 443 ssl;
+        server_name b;
+    }
+}
+"""
+
+[cases.reversed]
+config = """
+events {}
+http {
+    ssl_certificate     a.crt;
+    ssl_certificate_key a.key;
+    server {
+        listen 443 ssl;
+        server_name a;
+    }
+    server {
+        listen 443 ssl http2;
+        server_name b;
+    }
+}
+"""

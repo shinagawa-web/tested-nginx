@@ -1,0 +1,166 @@
+import json
+import os
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+import tomllib
+
+
+def sh(args, **kw):
+    return subprocess.run(args, capture_output=True, text=True, **kw)
+
+
+def make_cert(d):
+    sh(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-subj", "/CN=a",
+        "-days", "2", "-keyout", os.path.join(d, "a.key"), "-out", os.path.join(d, "a.crt")],
+       check=True)
+
+
+def write_case(config):
+    d = tempfile.mkdtemp()
+    with open(os.path.join(d, "nginx.conf"), "w") as f:
+        f.write(config.lstrip("\n"))
+    make_cert(d)
+    for name in os.listdir(d):
+        os.chmod(os.path.join(d, name), 0o644)
+    mounts = []
+    for name in ("nginx.conf", "a.crt", "a.key"):
+        mounts += ["-v", f"{os.path.join(d, name)}:/etc/nginx/{name}:ro"]
+    return mounts
+
+
+def classify(code, stderr):
+    if code != 0 or "[emerg]" in stderr:
+        return "emerg"
+    if "[warn]" in stderr:
+        return "warn"
+    return "ok"
+
+
+def run_start(image, mounts):
+    p = sh(["docker", "run", "--rm", *mounts, image, "nginx", "-t"], timeout=120)
+    return {"result": classify(p.returncode, p.stderr), "exit": p.returncode, "output": p.stderr.strip()}
+
+
+def start_server(image, mounts, port):
+    p = sh(["docker", "run", "-d", "-p", f"127.0.0.1::{port}", *mounts, image], timeout=120)
+    if p.returncode != 0:
+        return None, None, p.stderr.strip()
+    cid = p.stdout.strip()
+    hostport = None
+    for _ in range(50):
+        q = sh(["docker", "port", cid, f"{port}/tcp"])
+        if q.returncode == 0 and q.stdout.strip():
+            hostport = int(q.stdout.strip().splitlines()[0].rsplit(":", 1)[1])
+            try:
+                socket.create_connection(("127.0.0.1", hostport), timeout=1).close()
+                return cid, hostport, ""
+            except OSError:
+                pass
+        time.sleep(0.2)
+    logs = sh(["docker", "logs", cid]).stderr.strip()
+    return cid, None, logs
+
+
+def stop_server(cid):
+    if cid:
+        logs = sh(["docker", "logs", cid])
+        sh(["docker", "rm", "-f", cid])
+        return (logs.stdout + logs.stderr).strip()
+    return ""
+
+
+def run_resp(image, mounts, request):
+    cid, port, err = start_server(image, mounts, 80)
+    if port is None:
+        stop_server(cid)
+        return {"result": "nostart", "output": err}
+    data, err = b"", ""
+    for _ in range(30):
+        data = b""
+        try:
+            s = socket.create_connection(("127.0.0.1", port), timeout=10)
+            s.sendall(request.encode("latin-1"))
+            s.shutdown(socket.SHUT_WR)
+            while True:
+                chunk = s.recv(65536)
+                if not chunk:
+                    break
+                data += chunk
+            s.close()
+        except OSError as e:
+            err = str(e)
+        if data:
+            break
+        time.sleep(0.5)
+    if not data:
+        stop_server(cid)
+        return {"result": "error", "output": err}
+    log = stop_server(cid)
+    head, _, body = data.partition(b"\r\n\r\n")
+    lines = head.decode("latin-1").split("\r\n")
+    parts = lines[0].split(" ", 2)
+    status = int(parts[1]) if len(parts) > 1 and parts[1].isdigit() else None
+    return {"status": status, "body": body.decode("latin-1"), "status_line": lines[0],
+            "raw": data.decode("latin-1"), "log": log}
+
+
+def run_tls(image, mounts, protocol):
+    cid, port, err = start_server(image, mounts, 443)
+    if port is None:
+        stop_server(cid)
+        return {"result": "nostart", "output": err}
+    for _ in range(30):
+        probe = sh(["openssl", "s_client", "-tls1_2", "-connect", f"127.0.0.1:{port}"], input="", timeout=30)
+        if probe.returncode == 0:
+            break
+        time.sleep(0.5)
+    p = sh(["openssl", "s_client", f"-{protocol}", "-cipher", "DEFAULT:@SECLEVEL=0",
+            "-connect", f"127.0.0.1:{port}", "-servername", "a"],
+           input="", timeout=30)
+    log = stop_server(cid)
+    out = p.stdout + p.stderr
+    proto = ""
+    for line in out.splitlines():
+        s = line.strip()
+        if s.startswith("Protocol") and ":" in s:
+            proto = s.split(":", 1)[1].strip()
+    ok = p.returncode == 0 and proto not in ("", "NONE") and "Cipher is (NONE)" not in out
+    return {"result": "ok" if ok else "fail", "protocol": proto, "exit": p.returncode,
+            "output": out.strip()[-2000:], "log": log}
+
+
+def image_openssl(image):
+    p = sh(["docker", "run", "--rm", image, "nginx", "-V"], timeout=120)
+    return [l.strip() for l in p.stderr.splitlines() if "OpenSSL" in l]
+
+
+def main():
+    test_file, tag = sys.argv[1], sys.argv[2]
+    with open(test_file, "rb") as f:
+        t = tomllib.load(f)
+    image = f"nginx:{tag}"
+    out = {"id": t["id"], "kind": t["kind"], "tag": tag}
+    if sh(["docker", "pull", "-q", image], timeout=600).returncode != 0:
+        out["missing"] = True
+        print(json.dumps(out))
+        return
+    if t["kind"] == "tls":
+        out["openssl"] = image_openssl(image)
+    cases = {}
+    for name, case in t["cases"].items():
+        mounts = write_case(case["config"])
+        if t["kind"] == "start":
+            cases[name] = run_start(image, mounts)
+        elif t["kind"] == "resp":
+            cases[name] = run_resp(image, mounts, t["request"])
+        elif t["kind"] == "tls":
+            cases[name] = run_tls(image, mounts, t["protocol"])
+    out["cases"] = cases
+    print(json.dumps(out))
+
+
+if __name__ == "__main__":
+    main()

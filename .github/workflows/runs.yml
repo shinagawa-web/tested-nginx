@@ -1,0 +1,58 @@
+name: runs
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "tests/**"
+      - "runner/**"
+      - ".github/workflows/runs.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  tags:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.tags.outputs.matrix }}
+      missing: ${{ steps.tags.outputs.missing }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: tags
+        run: python3 runner/tags.py
+
+  run:
+    needs: tags
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.tags.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p out
+          for t in tests/*.toml; do
+            python3 runner/run.py "$t" "${{ matrix.tag }}" >> "out/${{ matrix.minor }}.jsonl"
+          done
+          cat "out/${{ matrix.minor }}.jsonl"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: run-${{ matrix.minor }}
+          path: out
+
+  merge:
+    needs: [tags, run]
+    if: always() && needs.tags.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: run-*
+          path: runs
+      - run: python3 runner/merge.py runs results '${{ needs.tags.outputs.missing }}'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: results
+          path: results
