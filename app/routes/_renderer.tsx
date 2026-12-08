@@ -24,9 +24,6 @@ export default jsxRenderer(({ children, lang, title, other, current }) => {
         <style>{raw(css)}</style>
       </head>
       <body>
-        <div class="note">
-          <div class="wrap">{t.note}</div>
-        </div>
         <header>
           <div class="wrap">
             <div class="crumb">
