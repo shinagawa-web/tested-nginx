@@ -4,7 +4,6 @@ body{margin:0;background:var(--background);color:var(--foreground);font:var(--te
 :lang(ja){word-break:auto-phrase;line-break:strict}
 a{color:var(--link);text-decoration-thickness:1px;text-underline-offset:3px}
 .wrap{max-width:56rem;margin:0 auto;padding:0 max(5vw,var(--space-6))}
-.note{background:var(--muted);font-size:var(--text-xs);color:var(--muted-foreground);padding:var(--space-2) 0}
 header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-1) var(--space-6);padding-top:var(--space-6);padding-bottom:var(--space-3)}
 .crumb{margin-right:auto;color:var(--muted-foreground);overflow-wrap:anywhere}
 .crumb a{color:var(--foreground);text-decoration:none}
