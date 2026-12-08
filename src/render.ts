@@ -223,19 +223,21 @@ export const makeRender = (L: Lang) => {
     return `<p>${esc(has ? t.cnt(yes.length, all.length) : t.cnt0(all.length))}</p>${tbl}`
   }
 
-  const upgradePage = (xs: Change[], a: string, b: string) => {
+  const upgradePage = (xs: Change[], a: string, b: string, otherBase: string) => {
     const all = inRange(xs, a, b)
     const data = {
       base: url(L, 'upgrade/'),
-      rows: all.map((c) => ({ c: c.condition, h: upgradeRow(c) })),
-      cnt: all.map((_, i) => t.cnt(i, all.length)).concat(t.cnt(all.length, all.length)),
-      cnt0: t.cnt0(all.length),
+      other: otherBase,
+      rows: [...xs].reverse().map((c) => ({ v: vi(c.since), c: c.condition, h: upgradeRow(c) })),
+      h1: t.uh1('{a}', '{b}'),
+      cnt: t.cnt('{n}', '{m}'),
+      cnt0: t.cnt0('{m}'),
       head: upgradeHead,
       tail: upgradeTail,
       none: noneHtml,
       newer: `<p class="sub">${esc(t.newer)}</p>`,
     }
-    return `<h1>${esc(t.uh1(a, b))}</h1>
+    return `<h1 id="uh">${esc(t.uh1(a, b))}</h1>
   <div class="row"><div><label for="uf">${esc(t.from)}</label><select id="uf">${opts(a)}</select></div><div><label for="ut">${esc(t.to)}</label><select id="ut">${opts(b)}</select></div></div>
   <div style="margin-top:16px"><label for="uc">nginx.conf</label><p class="small">${fmt(t.ta)}</p><textarea id="uc" spellcheck="false">${esc(EXAMPLE_CONF)}</textarea><div class="row" style="margin-top:8px"><button type="button" class="btn" id="udb">${esc(t.pickdir)}</button><input type="file" id="udf" multiple webkitdirectory hidden></div></div>
   <h2>${esc(t.chs)}</h2><div id="ures">${upgradeResults(all, EXAMPLE_CONF)}</div>
@@ -274,16 +276,27 @@ const clean=${clean.toString()};
 const resolveIncludes=${resolveIncludes.toString()};
 const D=JSON.parse(document.getElementById("udata").textContent);
 const $=id=>document.getElementById(id);
+const put=(s,o)=>Object.keys(o).reduce((x,k)=>x.split("{"+k+"}").join(o[k]),s);
 const show=()=>{
+  const V=[...$("uf").options].map(o=>o.value),a=$("uf").value,b=$("ut").value,i=V.indexOf(a),j=V.indexOf(b);
+  if(i>=j){$("ures").innerHTML=D.newer;return}
+  const all=D.rows.filter(r=>r.v>i&&r.v<=j);
   const conf=clean($("uc").value),has=conf.trim()!=="";
-  const yes=has?D.rows.filter(r=>matches(r.c,conf)):D.rows;
+  const yes=has?all.filter(r=>matches(r.c,conf)):all;
   $("ures").innerHTML="<p></p>"+(yes.length?D.head+yes.map(r=>r.h).join("")+D.tail:D.none);
-  $("ures").firstChild.textContent=has?D.cnt[yes.length]:D.cnt0;
+  $("ures").firstChild.textContent=has?put(D.cnt,{n:yes.length,m:all.length}):put(D.cnt0,{m:all.length});
 };
 const go=()=>{
   const V=[...$("uf").options].map(o=>o.value),a=$("uf").value,b=$("ut").value;
-  if(V.indexOf(a)<V.indexOf(b))location.href=D.base+a+"-to-"+b+"/";
-  else $("ures").innerHTML=D.newer;
+  if(V.indexOf(a)<V.indexOf(b)){
+    const h1=put(D.h1,{a,b}),p=a+"-to-"+b+"/";
+    $("uh").textContent=h1;
+    document.title=h1+" | tested-nginx";
+    history.replaceState(null,"",D.base+p);
+    const l=document.querySelector("a.lang");
+    if(l)l.href=D.other+p;
+  }
+  show();
 };
 $("uc").addEventListener("input",show);
 const read=(f,path)=>new Promise((ok,ng)=>{const r=new FileReader();r.onload=()=>ok({path,text:String(r.result)});r.onerror=()=>ng(r.error);r.readAsText(f)});
