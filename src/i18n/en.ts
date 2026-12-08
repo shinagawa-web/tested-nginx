@@ -1,7 +1,16 @@
 export const en = {
   note: 'Look-only mock-up. Every page would be generated from test runs. The results and the quoted CHANGES entries below have not been checked yet.',
   vers: 'Versions',
-  sections: [['versions/', 'Versions', 'How nginx behavior changes between versions']] as [string, string, string][],
+  sections: [
+    ['versions', 'Versions', 'How nginx behavior changes between versions'],
+    ['traps', 'Traps', 'Common traps, shown with results from real nginx'],
+    ['checked', 'Checked', 'Tutorials and documentation, run as written'],
+    ['incidents', 'Incidents', 'Well-known configuration incidents, reproduced'],
+    ['style', 'Style', 'A style guide for nginx configuration'],
+    ['try', 'Try', 'Try a configuration in the browser'],
+  ] as [string, string, string][],
+  soon: 'Coming later',
+  notready: 'Not ready yet.',
   up: 'Upgrade',
   chs: 'Changes',
   msgs: 'Messages',

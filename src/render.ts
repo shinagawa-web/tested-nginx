@@ -269,9 +269,14 @@ export const makeRender = (L: Lang) => {
   }
 
   const sitePage = () =>
-    `<h1>tested-nginx</h1><ul class="plain">${t.sections.map(([path, name, line]) => `<li><a href="${url(L, path)}">${esc(name)}</a> ${esc(line)}</li>`).join('')}</ul>`
+    `<h1>tested-nginx</h1><ul class="plain">${t.sections.map(([key, name, line]) => `<li><a href="${url(L, `${key}/`)}">${esc(name)}</a> ${esc(line)}${key === 'versions' ? '' : ` <span class="small">${esc(t.soon)}</span>`}</li>`).join('')}</ul>`
 
-  return { t, title, sitePage, changePage, homePage, upgradePage, changesPage, changeTable, kindOf, condText, rqText, beText, resText, resFull, condAll }
+  const sectionPage = (key: string) => {
+    const [, name, line] = t.sections.find(([k]) => k === key) ?? ['', '', '']
+    return `<h1>${esc(name)}</h1><p>${esc(line)}</p><p class="sub">${esc(t.notready)}</p>`
+  }
+
+  return { t, title, sitePage, sectionPage, changePage, homePage, upgradePage, changesPage, changeTable, kindOf, condText, rqText, beText, resText, resFull, condAll }
 }
 
 const upgradeScript = `{
