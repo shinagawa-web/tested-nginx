@@ -20,5 +20,9 @@
     "version": "1.23.0",
     "type": "Change",
     "text": "now nginx combines arbitrary header lines with identical names when sending to FastCGI, SCGI, and uwsgi backends, in the $r->header_in() method of the ngx_http_perl_module, and during lookup of the \"$http_...\", \"$sent_http_...\", \"$sent_trailer_...\", \"$upstream_http_...\", and \"$upstream_trailer_...\" variables."
+  },
+  "summary": {
+    "en": "Anything that takes a request header from `$http_...`, such as `proxy_set_header`, a `map` or the access log, gets a different value when a client sends that header on more than one line, as can happen with `X-Forwarded-For`. Requests that send the header once are not affected.",
+    "ja": "`$http_...` でリクエストヘッダーを取り出している箇所（`proxy_set_header`、`map`、アクセスログなど）では、クライアントが同じヘッダーを複数行で送ると値が変わります（`X-Forwarded-For` などで起こりえます）。ヘッダーを 1 行だけ送るリクエストには影響しません。"
   }
 }

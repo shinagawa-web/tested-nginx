@@ -163,9 +163,9 @@ def main():
         if t["kind"] == "start":
             cases[name] = run_start(image, mounts)
         elif t["kind"] == "resp":
-            cases[name] = run_resp(image, mounts, t["request"])
+            cases[name] = run_resp(image, mounts, case.get("request", t["request"]))
         elif t["kind"] == "tls":
-            cases[name] = run_tls(image, mounts, t["protocol"])
+            cases[name] = run_tls(image, mounts, case.get("protocol", t["protocol"]))
     out["cases"] = cases
     print(json.dumps(out))
 

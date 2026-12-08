@@ -16,5 +16,9 @@
     "version": "1.23.4",
     "type": "Change",
     "text": "now nginx issues a warning if protocol parameters of a listening socket are redefined."
+  },
+  "summary": {
+    "en": "Configurations where several servers listen on the same port but only some of those `listen` lines have `ssl` now make `nginx -t` print a warning, though nginx still accepts them. The order of the servers does not matter. Configurations that put `ssl` on every `listen` for that port are not affected, even when another parameter such as `backlog` is on only one of them.",
+    "ja": "同じポートで待ち受ける server が複数あり、その一部の `listen` にだけ `ssl` が付いている設定では、`nginx -t` が警告を出すようになります（設定自体は受け付けられます）。server の順序には関係ありません。そのポートのすべての `listen` に `ssl` を付けている設定には、`backlog` などほかのパラメータが一方にしかなくても影響しません。"
   }
 }

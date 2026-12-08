@@ -131,6 +131,7 @@ export const makeRender = (L: Lang) => {
     const msgs = messages(c)
     const start = c.test.kind === 'start'
     return `<h1>${fmt(title(c))}</h1>
+  ${c.summary ? `<p>${fmt(c.summary[L])}</p>` : ''}
   <dl class="facts"><dt>${esc(t.kindh)}</dt><dd>${kindTag(c)}</dd><dt>${esc(t.changed)}</dt><dd><code>${esc(c.since)}</code></dd><dt>${esc(t.aff)}</dt><dd>${fmt(condText(c))}</dd>${c.request ? `<dt>${esc(t.rqh)}</dt><dd>${fmt(rqText(c))}</dd>` : ''}<dt>${esc(t.oldb)}</dt><dd><code>${esc(rg(c.before.from, c.before.to))}</code></dd><dt>${esc(t.newb)}</dt><dd><code>${esc(rg(c.after.from, c.after.to))}</code></dd></dl>
   ${start ? '' : `<h2>${esc(t.cmp)}</h2><div class="two"><div><h3>${esc(t.oldr(c.before.from, c.before.to))}</h3><p class="res">${fmt(resFull(c, c.before.result))}</p><pre>${esc(c.before.output)}</pre></div><div class="after"><h3>${esc(t.newr(c.after.from, c.after.to))}</h3><p class="res">${fmt(resFull(c, c.after.result))}</p><pre>${esc(c.after.output)}</pre></div></div>`}
   ${start ? '' : `<h2>${esc(t.ran)}</h2><div class="two"><div><h3>${esc(t.cfg)}</h3><pre>${esc(c.run.config)}</pre></div><div><h3>${esc(c.run.request === 'nginx -t' ? t.cmd : t.reqr)}</h3><pre>${esc(vis(c.run.request.replace(/\r\n/g, '\n').replace(/\n+$/, '')))}</pre></div></div>`}

@@ -15,5 +15,9 @@
     "version": "1.25.0",
     "type": "Feature",
     "text": "experimental HTTP/3 support."
+  },
+  "summary": {
+    "en": "Anyone who keeps one configuration for several nginx versions, such as a Helm chart, an Ansible role or a Docker image, can turn on HTTP/3 with `listen ... quic` only for the newer versions. Older versions refuse the whole configuration.",
+    "ja": "Helm チャートや Ansible ロール、Docker イメージのように 1 つの設定を複数の nginx バージョンで使う場合、`listen ... quic` で HTTP/3 を有効にできるのは新しいバージョンだけです。古いバージョンでは設定全体が読み込めなくなります。"
   }
 }

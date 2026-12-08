@@ -30,3 +30,17 @@ http {
     }
 }
 """
+
+[cases.single]
+request = "GET / HTTP/1.1\r\nHost: a\r\nX-Foo: 1\r\nConnection: close\r\n\r\n"
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        location / {
+            return 200 "$http_x_foo";
+        }
+    }
+}
+"""

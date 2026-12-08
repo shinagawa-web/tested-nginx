@@ -24,6 +24,7 @@ type ChangeFile = {
   request?: RequestCondition
   fix?: { none: true } | { diff: string }
   changes?: { version: string; type: string; text: string }
+  summary?: { en: string; ja: string }
 }
 export type Change = Omit<ChangeFile, 'fix'> & {
   run: { config: string; request: string }

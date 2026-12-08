@@ -19,5 +19,9 @@
     "version": "1.21.1",
     "type": "Change",
     "text": "now nginx always returns an error if spaces or control characters are used in the request line."
+  },
+  "summary": {
+    "en": "Clients that send a URI without encoding it, such as hand-written scripts or broken bots that put a raw tab in the path, now get an error page instead of the content. Clients that percent-encode the character (`%09` for a tab) get the same response on every version.",
+    "ja": "URI をエンコードせずに送るクライアント（パスに生のタブを含める自作スクリプトや不具合のあるボットなど）は、本来のコンテンツの代わりにエラーページを受け取るようになります。文字をパーセントエンコードして送るクライアント（タブなら `%09`）は、どのバージョンでも同じ応答を受け取ります。"
   }
 }
