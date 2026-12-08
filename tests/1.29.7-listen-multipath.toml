@@ -1,5 +1,10 @@
 id = "1.29.7-listen-multipath"
 kind = "start"
+shown = """
+server {
+    listen 80 multipath;
+}
+"""
 
 [cases.test]
 config = """

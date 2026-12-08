@@ -1,5 +1,10 @@
 id = "1.25.0-listen-quic"
 kind = "start"
+shown = """
+server {
+    listen 443 quic;
+}
+"""
 
 [cases.test]
 config = """

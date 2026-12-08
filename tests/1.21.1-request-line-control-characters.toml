@@ -1,6 +1,11 @@
 id = "1.21.1-request-line-control-characters"
 kind = "resp"
 request = "GET /a\tb HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n"
+shown = """
+location / {
+    return 200 "$uri";
+}
+"""
 
 [cases.test]
 config = """

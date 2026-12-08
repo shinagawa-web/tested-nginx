@@ -1,6 +1,11 @@
 id = "1.23.0-http-variable-duplicate-headers"
 kind = "resp"
 request = "GET / HTTP/1.1\r\nHost: a\r\nX-Foo: 1\r\nX-Foo: 2\r\nConnection: close\r\n\r\n"
+shown = """
+location / {
+    return 200 "$http_x_foo";
+}
+"""
 
 [cases.test]
 config = """

@@ -1,5 +1,15 @@
 id = "1.23.4-listen-options-redefined"
 kind = "start"
+shown = """
+server {
+    listen 443 backlog=511;
+    server_name a;
+}
+server {
+    listen 443 ssl;
+    server_name b;
+}
+"""
 
 [cases.test]
 config = """

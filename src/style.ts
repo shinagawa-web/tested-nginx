@@ -33,9 +33,12 @@ td.v{white-space:nowrap;font-family:ui-monospace,Menlo,monospace;font-size:14px;
 .k{display:inline-block;font-size:12px;font-weight:600;border:1px solid currentColor;border-radius:3px;padding:0 6px;white-space:nowrap}
 .k-added{color:var(--green)}.k-changed{color:var(--orange)}.k-removed{color:var(--red)}
 .diff .add{color:var(--green);font-weight:600}.diff .del{color:var(--red)}
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.two h3{font-size:14px;margin:0 0 6px}
-.res{margin:0 0 6px;font-weight:600}
+.ex{border:1px solid var(--line);border-radius:6px;padding:4px 16px 16px;margin-top:24px}
+.ex h3{font-size:15px;margin:14px 0 6px}
+.sides{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 14px;align-items:start}
+.side{display:contents}
+.side h4{font-size:14px;font-weight:600;margin:0;padding-top:10px;white-space:nowrap}
+.side.after h4{color:var(--new)}
 blockquote{margin:0;padding:8px 12px;border-left:3px solid var(--line);color:var(--ink)}
 .small{font-size:13px;color:var(--mute)}
 label{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
@@ -49,5 +52,5 @@ details summary{cursor:pointer;color:var(--mute);margin-top:14px}
 ul.plain{margin:6px 0 0;padding-left:1.1em}
 select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--link);outline-offset:2px}
 footer{border-top:1px solid var(--line);padding:18px 0 28px;font-size:13px;color:var(--mute)}
-@media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}code.nw{white-space:normal}.facts{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.sides{grid-template-columns:minmax(0,1fr)}.side h4{padding-top:0}code.nw{white-space:normal}.facts{grid-template-columns:minmax(0,1fr)}}
 `
