@@ -1,0 +1,21 @@
+{
+  "id": "http2-proxy-protocol-invalid-header",
+  "since": "1.25",
+  "verified": true,
+  "test": {
+    "kind": "resp",
+    "file": "tests/http2-proxy-protocol-invalid-header.toml"
+  },
+  "condition": {
+    "type": "param",
+    "directive": "listen",
+    "parameter": "proxy_protocol"
+  },
+  "request": {
+    "type": "noProxyHeader"
+  },
+  "summary": {
+    "en": "On a plain-text `listen ... http2 proxy_protocol` port, a connection that starts with something other than a PROXY protocol header is now closed without nginx sending a single byte. Before, nginx answered with HTTP/2 frames that end with a GOAWAY frame with `PROTOCOL_ERROR`.",
+    "ja": "平文の `listen ... http2 proxy_protocol` のポートで、PROXY プロトコルのヘッダーで始まらない接続は、nginx が 1 バイトも送らずに閉じるようになります。以前は `PROTOCOL_ERROR` の GOAWAY フレームで終わる HTTP/2 のフレームを返していました。"
+  }
+}

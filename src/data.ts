@@ -23,6 +23,7 @@ export type RequestCondition =
   | { type: 'putSpace' }
   | { type: 'connectAuthority' }
   | { type: 'h2BadPreface' }
+  | { type: 'noProxyHeader' }
 export type BackendCondition = { type: 'twoLengths' } | { type: 'dupHeader' } | { type: 'accelExpires' }
 export type Fix =
   | { none: true }
@@ -63,6 +64,7 @@ type CaseRun = {
   status_line?: string
   backend_request?: string
   frames?: string[]
+  closed?: boolean
 }
 type TestFile = {
   kind: Kind
@@ -102,6 +104,7 @@ const resultOf = (kind: Kind, r: CaseRun, header?: string, observe?: string): Re
   if (observe) return observedOf(r, observe)
   if (kind !== 'resp') return r.result as string
   if (r.frames?.length) return r.frames[r.frames.length - 1]
+  if (r.closed) return 'closed'
   if (r.status == null) return r.result as string
   const line = r.status_line ?? (r.raw ?? '').split('\r\n')[0]
   const reason = line.split(' ').slice(2).join(' ').trim()
