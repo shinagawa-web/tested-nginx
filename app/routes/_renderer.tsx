@@ -6,7 +6,19 @@ import { css } from '../../src/style'
 
 const REPO = 'https://github.com/shinagawa-web/tested-nginx'
 
-export default jsxRenderer(({ children, lang, title, other, current }) => {
+// The client build (vite build --mode client) writes this manifest before the pages are rendered.
+const manifests = import.meta.glob<Record<string, { file: string }>>('/dist/.vite/manifest.json', { eager: true, import: 'default' })
+
+// honox's <Script> would take the base from import.meta.env.BASE_URL, which the SSG build resets to /,
+// and would load the client on every page, since every route reaches the islands through app/pages.
+const clientSrc = () => {
+  if (!import.meta.env.PROD) return '/app/client.ts'
+  const file = Object.values(manifests)[0]?.['app/client.ts']?.file
+  if (!file) throw new Error('dist/.vite/manifest.json has no app/client.ts: run vite build --mode client first')
+  return `${__BASE_PATH__}${file}`
+}
+
+export default jsxRenderer(({ children, lang, title, other, current, islands }) => {
   const t = strings[lang]
   const sub: Record<string, [string, string, string][]> = {
     versions: [
@@ -23,6 +35,7 @@ export default jsxRenderer(({ children, lang, title, other, current }) => {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>{title}</title>
         <style>{raw(css)}</style>
+        {islands && <script type="module" async src={clientSrc()} />}
       </head>
       <body>
         <header>

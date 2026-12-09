@@ -1,0 +1,24 @@
+{
+  "id": "range-many-small",
+  "since": "1.29.5",
+  "verified": true,
+  "test": {
+    "kind": "resp",
+    "file": "tests/range-many-small.toml"
+  },
+  "condition": {
+    "type": "any"
+  },
+  "request": {
+    "type": "manySmallRanges"
+  },
+  "changes": {
+    "version": "1.29.5",
+    "type": "Bugfix",
+    "text": "a response with multiple ranges might be larger than the source response."
+  },
+  "summary": {
+    "en": "A request for a static file whose `Range` header asks for many small ranges now gets `200` with the whole file instead of a `206` multipart response larger than the file. With 20 one-byte ranges of `index.html`, older versions answer `206` with `Content-Type: multipart/byteranges` and `Content-Length: 1738`; now the answer is `200` with `Content-Type: text/html` and `Content-Length: 896`, the whole file. A request with two ranges gets a `206` multipart response on every version.",
+    "ja": "静的ファイルへのリクエストで `Range` ヘッダーに小さな範囲を多数指定すると、ファイルより大きい `206` のマルチパートの応答ではなく、ファイル全体を返す `200` の応答を受け取るようになります。`index.html` の 1 バイトずつの範囲を 20 個指定すると、古いバージョンは `Content-Type: multipart/byteranges` と `Content-Length: 1738` の `206` を返し、今はファイル全体の `200`（`Content-Type: text/html`、`Content-Length: 896`）を返します。範囲を 2 個指定したリクエストは、どのバージョンでも `206` のマルチパートの応答を受け取ります。"
+  }
+}
