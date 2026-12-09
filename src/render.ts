@@ -141,6 +141,7 @@ export const makeRender = (L: Lang) => {
   }
   const beText = (c: Change) => (c.backend ? t.be[c.backend.type] : '')
   const observed = (r: Result): r is ObservedResult => typeof r === 'object' && 'observed' in r
+  const bare = (h?: string[]) => h?.map((l) => (/^content-type:/i.test(l) ? l.replace(/\s*;.*$/, '') : l))
   const resPart = (c: Change, r: Result, o: Result) => {
     if (observed(r)) return r.log ? t.logobs(r.observed, r.present) : t.obs(r.observed, r.present)
     if (c.test.kind === 'start') return t.start[r as string]
@@ -153,14 +154,14 @@ export const makeRender = (L: Lang) => {
     if (a.status !== b.status) p.push(t.status(a.status))
     else if (a.reason !== b.reason) p.push(t.reason(a.reason ?? ''))
     if (a.body != null && b.body != null && a.body !== b.body) p.push(t.body(vis(a.body)))
-    if (a.header && JSON.stringify(a.header) !== JSON.stringify(b.header)) p.push(t.header(a.header))
+    if (a.header && JSON.stringify(bare(a.header)) !== JSON.stringify(bare(b.header))) p.push(t.header(bare(a.header)))
     return p.join(t.list)
   }
   const resText = (c: Change, r: Result) => resPart(c, r, r === c.before.result ? c.after.result : c.before.result)
   const resFull = (c: Change, r: Result) => {
     if (c.test.kind !== 'resp' || observed(r) || typeof r === 'string') return resText(c, r)
     const a = r as RespResult
-    return [t.status(a.status), a.header ? t.header(a.header) : '', a.body != null ? t.body(vis(a.body)) : '']
+    return [t.status(a.status), a.header ? t.header(bare(a.header)) : '', a.body != null ? t.body(vis(a.body)) : '']
       .filter(Boolean)
       .join(t.list)
   }
