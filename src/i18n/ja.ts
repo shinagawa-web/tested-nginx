@@ -100,6 +100,7 @@ export const ja: Strings = {
     absent: (d, w) => `\`${w}\` を使い \`${d}\` を指定しない設定`,
     protocolRedefined:
       '同じポートの `listen` の一方に `backlog=` や `reuseport` などのソケットのパラメータがあり、もう一方にだけ `ssl`・`http2`・`proxy_protocol` がある設定',
+    predicateLocation: '述語 location（`location $variable`）を使う設定',
     any: 'すべての設定',
   },
   rq: {

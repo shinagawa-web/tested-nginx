@@ -110,6 +110,7 @@ export const en = {
     absent: (d: string, w: string) => `uses \`${w}\` and does not set \`${d}\``,
     protocolRedefined:
       'Configuration where one `listen` on a port has socket parameters (such as `backlog=` or `reuseport`) and another `listen` on the same port has `ssl`, `http2` or `proxy_protocol` that the first lacks',
+    predicateLocation: 'uses a predicate location (`location $variable`)',
     any: 'every configuration',
   },
   rq: {

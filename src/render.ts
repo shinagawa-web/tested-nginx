@@ -25,6 +25,7 @@ export function matches(k: Condition, conf: string) {
     return new RegExp(`(?<=^|[;{}])\\s*${k.directive}\\s+${args}(?=[\\s;])`, 'm').test(conf)
   }
   if (k.type === 'absent') return listens.some((a) => a.includes('ssl')) && !new RegExp(`\\b${k.directive}\\b`).test(conf)
+  if (k.type === 'predicateLocation') return /(?<=^|[;{}])\s*location\s+\$/m.test(conf.replace(/#.*$/gm, ''))
   if (k.type === 'protocolRedefined') {
     const key = (a: string) => {
       if (a.startsWith('unix:')) return a
@@ -103,13 +104,15 @@ export const makeRender = (L: Lang) => {
           ? f.absent(k.directive, k.with)
           : k.type === 'protocolRedefined'
             ? f.protocolRedefined
-            : k.type === 'uses'
-              ? f.uses(k.directive)
-              : k.type === 'usesWith'
-                ? f.usesWith(k.directive, k.args)
-                : k.type === 'fileLacks'
-                  ? f.fileLacks(k.directive, k.content)
-                  : f.any
+            : k.type === 'predicateLocation'
+              ? f.predicateLocation
+              : k.type === 'uses'
+                ? f.uses(k.directive)
+                : k.type === 'usesWith'
+                  ? f.usesWith(k.directive, k.args)
+                  : k.type === 'fileLacks'
+                    ? f.fileLacks(k.directive, k.content)
+                    : f.any
   }
   const rqText = (c: Change) => {
     const r = c.request
