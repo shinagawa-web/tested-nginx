@@ -35,7 +35,9 @@ export const makeRender = (L: Lang) => {
           : f.varName(k.name)
         : k.type === 'absent'
           ? f.absent(k.directive, k.with)
-          : k.type === 'protocolRedefined'
+          : k.type === 'unset'
+            ? f.unset(k.directive)
+            : k.type === 'protocolRedefined'
             ? f.protocolRedefined
             : k.type === 'predicateLocation'
               ? f.predicateLocation(k.nested)

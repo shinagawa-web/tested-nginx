@@ -87,6 +87,15 @@ describe('matches: ssl_protocols left at the default', () => {
   })
 })
 
+describe('matches: a directive left at its default', () => {
+  const k = { type: 'unset', directive: 'keepalive_requests' } as const
+  it('needs the directive not to be set', () => {
+    expect(m(k, 'server {\n    listen 80;\n}')).toBe(true)
+    expect(m(k, 'server {\n    keepalive_requests 100;\n}')).toBe(false)
+    expect(m(k, '# keepalive_requests 100;')).toBe(true)
+  })
+})
+
 describe('matches: listen options redefined on one address', () => {
   const k = { type: 'protocolRedefined' } as const
   it('flags a socket option on one listen and a protocol on another of the same address', () => {

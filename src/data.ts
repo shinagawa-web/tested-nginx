@@ -11,6 +11,7 @@ export type Condition =
   | { type: 'var'; prefix: string }
   | { type: 'var'; name: string }
   | { type: 'absent'; directive: string; with: string }
+  | { type: 'unset'; directive: string }
   | { type: 'protocolRedefined' }
   | { type: 'predicateLocation'; nested: boolean }
   | { type: 'uses'; directive: string }
@@ -64,6 +65,7 @@ export type RequestCondition =
   | { type: 'imapQuotedAfterLiteral' }
   | { type: 'smtpInvalidSplitCommand' }
   | { type: 'bodyPending' }
+  | { type: 'keepalive100' }
 export type BackendCondition =
   | { type: 'twoLengths' }
   | { type: 'dupHeader' }
