@@ -24,6 +24,7 @@ export type RequestCondition =
   | { type: 'dupHeader' }
   | { type: 'ctlUri' }
   | { type: 'chunkedExtensions' }
+  | { type: 'chunkedBareLf' }
   | { type: 'noColonHeader' }
   | { type: 'namelessCookie' }
   | { type: 'putSpace' }
