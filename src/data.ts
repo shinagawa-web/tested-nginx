@@ -14,6 +14,7 @@ export type Condition =
   | { type: 'predicateLocation' }
   | { type: 'uses'; directive: string }
   | { type: 'usesWith'; directive: string; args: string }
+  | { type: 'usesVar'; directive: string }
   | { type: 'fileLacks'; directive: string; content: string }
   | { type: 'any' }
 export type RequestCondition =

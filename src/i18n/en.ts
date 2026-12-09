@@ -107,6 +107,7 @@ export const en = {
     var: (p: string) => `uses a \`${p}\` variable`,
     uses: (d: string) => `uses \`${d}\``,
     usesWith: (d: string, a: string) => `uses \`${d} ${a}\``,
+    usesVar: (d: string) => `uses a variable in \`${d}\``,
     fileLacks: (d: string, c: string) => `\`${d}\` pointing at a file with no ${c}`,
     absent: (d: string, w: string) => `uses \`${w}\` and does not set \`${d}\``,
     protocolRedefined:

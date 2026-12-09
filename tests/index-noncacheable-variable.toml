@@ -8,6 +8,12 @@ set $args x=index;
 location / {
     index $arg_x.html;
 }
+location = /index.html {
+    return 200 "index.html";
+}
+location = /50x.html {
+    return 200 "50x.html";
+}
 """
 
 [cases.test]
@@ -21,6 +27,12 @@ http {
         set $args x=index;
         location / {
             index $arg_x.html;
+        }
+        location = /index.html {
+            return 200 "index.html";
+        }
+        location = /50x.html {
+            return 200 "50x.html";
         }
     }
 }
@@ -36,6 +48,12 @@ http {
         set $args x=index;
         location / {
             index $arg_x.html;
+        }
+        location = /index.html {
+            return 200 "index.html";
+        }
+        location = /50x.html {
+            return 200 "50x.html";
         }
     }
 }
