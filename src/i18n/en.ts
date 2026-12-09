@@ -163,6 +163,7 @@ export const en = {
     chunkedBareLf: 'a backend that answers with a chunked body whose lines end with a bare LF',
   },
   join: ', ',
+  joinBe: (a: string, r: string, b: string) => `${a ? `${a}, ` : ''}${r}, with ${b}`,
   col: ': ',
   list: ', ',
   range: (a: string, b: string) => `${a} – ${b}`,
