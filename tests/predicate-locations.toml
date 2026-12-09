@@ -1,0 +1,22 @@
+id = "predicate-locations"
+kind = "start"
+shown = """
+location / {
+    location $arg_x {
+    }
+}
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        location / {
+            location $arg_x {
+            }
+        }
+    }
+}
+"""

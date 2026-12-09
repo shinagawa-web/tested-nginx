@@ -11,6 +11,7 @@ export type Condition =
   | { type: 'var'; prefix: string }
   | { type: 'absent'; directive: string; with: string }
   | { type: 'protocolRedefined' }
+  | { type: 'predicateLocation' }
   | { type: 'uses'; directive: string }
   | { type: 'usesWith'; directive: string; args: string }
   | { type: 'fileLacks'; directive: string; content: string }
@@ -20,11 +21,13 @@ export type RequestCondition =
   | { type: 'header'; name: string }
   | { type: 'dupHeader' }
   | { type: 'ctlUri' }
+  | { type: 'noColonHeader' }
   | { type: 'putSpace' }
   | { type: 'connectAuthority' }
   | { type: 'connectPath' }
   | { type: 'h2BadPreface' }
   | { type: 'h2ColonName' }
+  | { type: 'h2SpaceName' }
   | { type: 'h2GoawayStream1' }
   | { type: 'noProxyHeader' }
   | { type: 'resumeOtherName' }
