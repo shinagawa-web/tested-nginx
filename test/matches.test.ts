@@ -170,6 +170,20 @@ describe('matches: long parameter name', () => {
   })
 })
 
+describe('matches: long location prefix', () => {
+  const k = { type: 'longLocation' } as const
+  it('finds a prefix location longer than 255 characters', () => {
+    expect(m(k, `location /${'a'.repeat(255)} { return 200; }`)).toBe(true)
+    expect(m(k, `server { location ^~ /${'a'.repeat(300)} { } }`)).toBe(true)
+    expect(m(k, `location = /${'a'.repeat(300)} { }`)).toBe(true)
+  })
+  it('ignores shorter prefixes, regex locations and comments', () => {
+    expect(m(k, `location /${'a'.repeat(254)} { }`)).toBe(false)
+    expect(m(k, `location ~ /${'a'.repeat(300)} { }`)).toBe(false)
+    expect(m(k, `# location /${'a'.repeat(300)} { }`)).toBe(false)
+  })
+})
+
 describe('matches: listen parameter inside a block', () => {
   const k = { type: 'param', directive: 'listen', parameter: 'deferred', block: 'stream' } as const
   it('finds the parameter on a listen inside the block', () => {
