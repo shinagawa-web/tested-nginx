@@ -1,0 +1,18 @@
+id = "keepalive-min-timeout"
+kind = "start"
+shown = """
+server {
+    keepalive_min_timeout 1s;
+}
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        keepalive_min_timeout 1s;
+    }
+}
+"""
