@@ -1,0 +1,29 @@
+id = "http2-timeout-directives-removed"
+kind = "start"
+shown = """
+server {
+    listen 80;
+    http2_idle_timeout 3m;
+}
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        http2_idle_timeout 3m;
+    }
+}
+"""
+
+[cases.control]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+    }
+}
+"""
