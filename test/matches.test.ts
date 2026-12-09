@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { changes } from '../src/data'
-import { clean, matches, resolveIncludes } from '../src/render'
+import { clean, matches, resolveIncludes } from '../src/match'
 
 const PLAIN = 'server {\n    listen 80;\n    location / {\n        return 200;\n    }\n}'
 
