@@ -179,6 +179,7 @@ export const ja: Strings = {
     extraData: '`Content-Length` より長いボディを送るバックエンド',
     contentRange: '`Content-Range` ヘッダー付きの `200` を返すバックエンド',
     status500: '`500` を返すバックエンド',
+    expiresCacheControl: '過去の `Expires` の後に `Cache-Control: max-age` を送るバックエンド',
   },
   join: 'に、',
   joinBe: (a: string, r: string, b: string) => `${a ? `${a}と、` : ''}${b}に、${r}`,

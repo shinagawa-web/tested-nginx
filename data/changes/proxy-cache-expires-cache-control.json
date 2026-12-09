@@ -1,0 +1,25 @@
+{
+  "id": "proxy-cache-expires-cache-control",
+  "since": "1.23.0",
+  "verified": true,
+  "test": {
+    "kind": "resp",
+    "file": "tests/proxy-cache-expires-cache-control.toml"
+  },
+  "condition": {
+    "type": "uses",
+    "directive": "proxy_cache"
+  },
+  "backend": {
+    "type": "expiresCacheControl"
+  },
+  "changes": {
+    "version": "1.23.0",
+    "type": "Bugfix",
+    "text": "nginx did not cache the response if the \"Expires\" response header line disabled caching, but following \"Cache-Control\" header line enabled caching."
+  },
+  "summary": {
+    "en": "When the backend sends an `Expires` date in the past followed by `Cache-Control: max-age=60`, nginx now caches the response and answers the repeat request from the cache (`X-Cache: HIT`). Before, the past `Expires` kept the response out of the cache, so the repeat request went to the backend again (`MISS`). With only `Cache-Control: max-age=60` the repeat request is a `HIT` on every tested version.",
+    "ja": "バックエンドが過去の日付の `Expires` の後に `Cache-Control: max-age=60` を送るとき、その応答がキャッシュされ、同じリクエストの 2 回目にはキャッシュから応答する (`X-Cache: HIT`) ようになります。これまでは過去の `Expires` によってキャッシュされず、2 回目もバックエンドに送られていました (`MISS`)。`Cache-Control: max-age=60` だけの場合は、テストしたすべてのバージョンで 2 回目が `HIT` になります。"
+  }
+}
