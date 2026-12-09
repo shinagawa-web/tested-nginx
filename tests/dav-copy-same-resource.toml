@@ -1,0 +1,41 @@
+id = "dav-copy-same-resource"
+kind = "resp"
+request = "COPY /index.html HTTP/1.1\r\nHost: a\r\nDestination: http://a/index.html\r\nConnection: close\r\n\r\n"
+then = "GET /index.html HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n"
+shown = """
+location / {
+    root /usr/share/nginx/html;
+    dav_methods COPY;
+}
+"""
+
+[cases.test]
+config = """
+user root;
+events {}
+http {
+    server {
+        listen 80;
+        location / {
+            root /usr/share/nginx/html;
+            dav_methods COPY;
+        }
+    }
+}
+"""
+
+[cases.plain]
+request = "COPY /index.html HTTP/1.1\r\nHost: a\r\nDestination: http://a/copy.html\r\nConnection: close\r\n\r\n"
+config = """
+user root;
+events {}
+http {
+    server {
+        listen 80;
+        location / {
+            root /usr/share/nginx/html;
+            dav_methods COPY;
+        }
+    }
+}
+"""

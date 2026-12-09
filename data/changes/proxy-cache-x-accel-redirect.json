@@ -1,0 +1,26 @@
+{
+  "id": "proxy-cache-x-accel-redirect",
+  "since": "1.30.6",
+  "verified": true,
+  "test": {
+    "kind": "resp",
+    "file": "tests/proxy-cache-x-accel-redirect.toml"
+  },
+  "condition": {
+    "type": "usesWith",
+    "directive": "proxy_ignore_headers",
+    "args": "X-Accel-Redirect"
+  },
+  "backend": {
+    "type": "accelRedirect"
+  },
+  "changes": {
+    "version": "1.30.6",
+    "type": "Bugfix",
+    "text": "a segmentation fault might occur in a worker process or \"request count is zero\" alerts might appear in logs if the \"X-Accel-Redirect\" header line was cached and the cached response was then served to a client."
+  },
+  "summary": {
+    "en": "When a response with `X-Accel-Redirect` is cached by a location with `proxy_ignore_headers X-Accel-Redirect` and later served from the cache by a location that handles `X-Accel-Redirect`, nginx no longer logs `[alert] http request count is zero while closing request`. The client gets the same answer on every version: the redirect is followed and the response is `200`.",
+    "ja": "`proxy_ignore_headers X-Accel-Redirect` を使うロケーションでキャッシュされた `X-Accel-Redirect` 付きの応答を、`X-Accel-Redirect` を処理するロケーションがキャッシュから返すとき、エラーログに `[alert] http request count is zero while closing request` が出なくなります。クライアントが受け取る応答はどのバージョンでも同じで、リダイレクト先の `200` です。"
+  }
+}

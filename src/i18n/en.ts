@@ -60,13 +60,18 @@ export const en = {
   exresp: 'Response',
   exrespn: (n: number) => `Response to the ${['second', 'third', 'fourth', 'fifth'][n - 2] ?? `${n}th`} request`,
   exres: 'Result',
+  exthen: 'Then sent',
+  exthenresp: 'Response to it (status line and Content-Length)',
   exberq: 'Request the backend received',
+  exlog: 'Error log',
+  exlognone: '(no lines)',
   oldr: (r: string) => `Old behavior (${r})`,
   newr: (r: string) => `New behavior (${r})`,
   shownAt: (r: string, v: string) => `${r}, shown: ${v}`,
   upto: (v: string) => `Up to ${v}`,
   fromv: (v: string) => `From ${v}`,
   tfile: 'The test this page is built from:',
+  steps: 'Other changes to the same behavior',
   msgsh: 'Messages nginx prints',
   log: 'nginx CHANGES',
   nolog: 'Not listed',
@@ -95,30 +100,53 @@ export const en = {
   closed: 'no answer (connection closed)',
   status: (s: number) => `status ${s}`,
   reason: (r: string) => (r ? `reason phrase \`${r}\`` : 'no reason phrase'),
-  body: (b: string) => `body \`${b}\``,
+  body: (b: string) => (b === '' ? 'empty body' : `body \`${b}\``),
   header: (h: string[]) => h.map((l) => `\`${l}\``).join(', '),
   obs: (n: string, a: boolean, b?: boolean) => {
     const w = (x: boolean) => (x ? 'present' : 'absent')
     return `\`${n}\` ${w(a)}${b == null ? '' : ` → ${w(b)}`}`
   },
+  logobs: (l: string, a: boolean, b?: boolean) =>
+    b == null
+      ? a
+        ? `error log shows \`${l}\``
+        : `no \`${l}\` in the error log`
+      : `error log shows \`${l}\` → ${b ? 'still shown' : 'no such line'}`,
   cond: {
     param: (d: string, p: string) => `\`${d}\` has the \`${p}\` parameter`,
     var: (p: string) => `uses a \`${p}\` variable`,
-    uses: (d: string) => `uses \`${d}\``,
+    varName: (n: string) => `uses the \`${n}\` variable`,
+    uses: (ds: string[]) => {
+      const q = ds.map((d) => `\`${d}\``)
+      return `uses ${q.length < 2 ? q[0] : `${q.slice(0, -1).join(', ')} or ${q[q.length - 1]}`}`
+    },
     usesWith: (d: string, a: string) => `uses \`${d} ${a}\``,
+    usesVar: (d: string) => `uses a variable in \`${d}\``,
     fileLacks: (d: string, c: string) => `\`${d}\` pointing at a file with no ${c}`,
     absent: (d: string, w: string) => `uses \`${w}\` and does not set \`${d}\``,
     protocolRedefined:
       'Configuration where one `listen` on a port has socket parameters (such as `backlog=` or `reuseport`) and another `listen` on the same port has `ssl`, `http2` or `proxy_protocol` that the first lacks',
+    predicateLocation: (nested: boolean) =>
+      `uses a predicate location (\`location $variable\`) ${nested ? 'inside a `location`' : 'directly in `server`'}`,
     any: 'every configuration',
   },
   rq: {
     dupHeader: 'a request with the same header on several lines',
     ctlUri: 'a request with a control character in the URI',
+    chunkedExtensions: 'a chunked request body of many one-byte chunks, each with a long chunk extension',
+    chunkedBareLf: 'a chunked request body whose lines end with a bare LF',
+    noColonHeader: 'a request with a header line without a colon',
+    namelessCookie: 'a request with a cookie without a name (`Cookie: a; a=1`)',
     putSpace: 'a `PUT` request to a path with an encoded space (`%20`)',
+    copyOutsideAlias: 'a `COPY` request whose `Destination` is outside the `alias` location',
+    copySameResource: 'a `COPY` request whose `Destination` is the source itself',
     connectAuthority: 'a `CONNECT` request to a host and port',
+    connectPath: 'a `CONNECT` request to a path',
     h2BadPreface: 'bytes that are not the HTTP/2 client preface',
     h2ColonName: 'an HTTP/2 request with a colon in a header name',
+    h2SpaceName: 'an HTTP/2 request with a space in a header name',
+    h2Connection: 'an HTTP/2 request with a `Connection` header',
+    h2PseudoAfterHeader: 'an HTTP/2 request with a pseudo-header after a regular header',
     h2GoawayStream1: 'an HTTP/2 connection that sends GOAWAY on stream 1',
     noProxyHeader: 'a connection that does not start with a PROXY protocol header',
     resumeOtherName: 'a connection that tries to resume a TLSv1.2 session with another server name',
@@ -131,6 +159,7 @@ export const en = {
     twoLengths: 'a backend that sends two different `Content-Length` values',
     dupHeader: 'a backend that sends the same header twice',
     accelExpires: 'a backend that sends `X-Accel-Expires` together with `Expires` and `Cache-Control`',
+    accelRedirect: 'a backend that sends `X-Accel-Redirect`',
   },
   join: ', ',
   col: ': ',

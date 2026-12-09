@@ -1,0 +1,40 @@
+id = "dav-copy-alias-destination"
+kind = "resp"
+request = "COPY /files/index.html HTTP/1.1\r\nHost: a\r\nDestination: http://a/other/copy.html\r\nConnection: close\r\n\r\n"
+shown = """
+location /files/ {
+    alias /usr/share/nginx/html/;
+    dav_methods COPY;
+}
+"""
+
+[cases.test]
+config = """
+user root;
+events {}
+http {
+    server {
+        listen 80;
+        location /files/ {
+            alias /usr/share/nginx/html/;
+            dav_methods COPY;
+        }
+    }
+}
+"""
+
+[cases.plain]
+request = "COPY /files/index.html HTTP/1.1\r\nHost: a\r\nDestination: http://a/files/copy.html\r\nConnection: close\r\n\r\n"
+config = """
+user root;
+events {}
+http {
+    server {
+        listen 80;
+        location /files/ {
+            alias /usr/share/nginx/html/;
+            dav_methods COPY;
+        }
+    }
+}
+"""

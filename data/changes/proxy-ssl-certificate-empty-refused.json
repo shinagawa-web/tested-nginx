@@ -1,0 +1,21 @@
+{
+  "id": "proxy-ssl-certificate-empty-refused",
+  "since": "1.21",
+  "verified": true,
+  "test": {
+    "kind": "start",
+    "file": "tests/proxy-ssl-certificate-empty.toml"
+  },
+  "condition": {
+    "type": "usesWith",
+    "directive": "proxy_ssl_certificate",
+    "args": "\"\""
+  },
+  "commit": "c7de65228f79",
+  "commitTitle": "Upstream: variables support in certificates.",
+  "release": "1.21.0",
+  "summary": {
+    "en": "Configurations that set `proxy_ssl_certificate \"\"` in a location that proxies to an `https://` backend, to cancel a certificate inherited from the server level, now fail to start, where nginx used to accept them. `nginx -t` reports `cannot load certificate` with the configuration directory as the file name and `PEM_read_bio_X509_AUX() failed`.",
+    "ja": "`https://` のバックエンドへプロキシする location で、server レベルから継承した証明書を取り消すために `proxy_ssl_certificate \"\"` を指定している設定は、これまで受け付けられていましたが、起動できなくなります。`nginx -t` は設定ディレクトリをファイル名として `cannot load certificate` と `PEM_read_bio_X509_AUX() failed` を報告します。"
+  }
+}

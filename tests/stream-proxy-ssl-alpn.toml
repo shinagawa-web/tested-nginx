@@ -1,0 +1,25 @@
+id = "stream-proxy-ssl-alpn"
+kind = "start"
+shown = """
+stream {
+    server {
+        listen 12345;
+        proxy_pass 127.0.0.1:1;
+        proxy_ssl on;
+        proxy_ssl_alpn h2;
+    }
+}
+"""
+
+[cases.test]
+config = """
+events {}
+stream {
+    server {
+        listen 12345;
+        proxy_pass 127.0.0.1:1;
+        proxy_ssl on;
+        proxy_ssl_alpn h2;
+    }
+}
+"""

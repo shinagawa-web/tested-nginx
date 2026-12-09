@@ -1,0 +1,25 @@
+{
+  "id": "split-clients-sum-100",
+  "since": "1.31.2",
+  "verified": true,
+  "test": {
+    "kind": "resp",
+    "file": "tests/split-clients-sum-100.toml"
+  },
+  "condition": {
+    "type": "uses",
+    "directive": "split_clients"
+  },
+  "fix": {
+    "none": true
+  },
+  "changes": {
+    "version": "1.31.2",
+    "type": "Bugfix",
+    "text": "a variable defined by the \"split_clients\" directive might be empty if all percentages were specified explicitly and summed up to 100%."
+  },
+  "summary": {
+    "en": "In a `split_clients` block whose percentages are all explicit and add up to 100%, as in `50% a; 50% b;`, a key whose hash lands at the very top of the range, such as `1543055800`, now gets the last value (`b`) where the variable used to be empty. Keys whose hash falls inside a range, such as `a`, get the same value on every version.",
+    "ja": "`50% a; 50% b;` のようにすべての割合を明示して合計が 100% になる `split_clients` ブロックでは、`1543055800` のようにハッシュが範囲の一番上に当たるキーで、これまで空だった変数が最後の値（`b`）になります。`a` のようにハッシュが範囲の中に入るキーは、どのバージョンでも同じ値になります。"
+  }
+}

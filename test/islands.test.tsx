@@ -112,7 +112,11 @@ describe('upgrade form island', () => {
     const conf = $<HTMLTextAreaElement>('uc').value
     expect(conf.indexOf('# configuration file nginx/nginx.conf:')).toBe(0)
     expect(conf).toContain('proxy_pass http://app;')
-    const proxied = changes.find((c) => c.condition.type === 'uses' && c.condition.directive === 'proxy_pass')
+    const proxied = changes.find(
+      (c) =>
+        c.condition.type === 'uses' &&
+        ('directive' in c.condition ? c.condition.directive === 'proxy_pass' : c.condition.directives.includes('proxy_pass')),
+    )
     expect(proxied).toBeDefined()
     expect(links($('ures'))).toContain(changeUrl('en', proxied?.id ?? ''))
   })

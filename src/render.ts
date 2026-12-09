@@ -1,4 +1,4 @@
-import { type Change, type Lang, type ObservedResult, type Result, type RespResult, V, kindOf, minor, patchOf } from './data'
+import { type Change, type Lang, type ObservedResult, type Result, type RespResult, V, findChange, kindOf, minor, patchOf } from './data'
 import { en, type Strings } from './i18n/en'
 import { ja } from './i18n/ja'
 import type { SearchProps, UpgradeProps } from './upgrade'
@@ -30,18 +30,24 @@ export const makeRender = (L: Lang) => {
     return k.type === 'param'
       ? f.param(k.directive, k.parameter)
       : k.type === 'var'
-        ? f.var(k.prefix)
+        ? 'prefix' in k
+          ? f.var(k.prefix)
+          : f.varName(k.name)
         : k.type === 'absent'
           ? f.absent(k.directive, k.with)
           : k.type === 'protocolRedefined'
             ? f.protocolRedefined
-            : k.type === 'uses'
-              ? f.uses(k.directive)
-              : k.type === 'usesWith'
-                ? f.usesWith(k.directive, k.args)
-                : k.type === 'fileLacks'
-                  ? f.fileLacks(k.directive, k.content)
-                  : f.any
+            : k.type === 'predicateLocation'
+              ? f.predicateLocation(k.nested)
+              : k.type === 'uses'
+                ? f.uses('directives' in k ? k.directives : [k.directive])
+                : k.type === 'usesWith'
+                  ? f.usesWith(k.directive, k.args)
+                  : k.type === 'usesVar'
+                    ? f.usesVar(k.directive)
+                    : k.type === 'fileLacks'
+                      ? f.fileLacks(k.directive, k.content)
+                      : f.any
   }
   const rqText = (c: Change) => {
     const r = c.request
@@ -51,7 +57,7 @@ export const makeRender = (L: Lang) => {
   const beText = (c: Change) => (c.backend ? t.be[c.backend.type] : '')
   const observed = (r: Result): r is ObservedResult => typeof r === 'object' && 'observed' in r
   const resPart = (c: Change, r: Result, o: Result) => {
-    if (observed(r)) return t.obs(r.observed, r.present)
+    if (observed(r)) return r.log ? t.logobs(r.observed, r.present) : t.obs(r.observed, r.present)
     if (c.test.kind === 'start') return t.start[r as string]
     if (c.test.kind === 'tls' && typeof r === 'string') return t.tls[r]
     if (r === 'closed') return t.closed
@@ -78,7 +84,7 @@ export const makeRender = (L: Lang) => {
   const outcome = (c: Change) => {
     const b = c.before.result
     const a = c.after.result
-    if (observed(b) && observed(a)) return t.obs(b.observed, b.present, a.present)
+    if (observed(b) && observed(a)) return b.log ? t.logobs(b.observed, b.present, a.present) : t.obs(b.observed, b.present, a.present)
     return `${resText(c, b)} → ${resText(c, a)}`
   }
   const title = (c: Change) => `${condAll(c)}${t.col}${outcome(c)}`
@@ -125,25 +131,41 @@ export const makeRender = (L: Lang) => {
         : x.client != null
           ? part(t.excli, `<pre>${esc(x.client)}</pre>`)
           : ''
-    const side = (h: string, s: Change['before'], cls: string) =>
-      `<div class="${cls}"><h4>${esc(h)}</h4><pre>${esc(s.result === 'closed' ? t.closed : vis(s.shown))}</pre></div>`
+    const side = (h: string, s: Change['before'], cls: string, text = s.result === 'closed' ? t.closed : vis(s.shown)) =>
+      `<div class="${cls}"><h4>${esc(h)}</h4><pre>${esc(text)}</pre>${s.log ? `<h4>${esc(t.exlog)}</h4><pre>${esc(s.log.length ? s.log.join('\n') : t.exlognone)}</pre>` : ''}</div>`
     const be = x.backend != null ? part(t.exbe, `<pre>${esc(vis(x.backend))}</pre>`) : ''
     const got =
       c.test.kind === 'start'
         ? ''
         : part(
-            x.observe ? t.exberq : c.test.kind === 'tls' ? t.exres : x.repeat ? t.exrespn(x.repeat) : t.exresp,
+            x.observe === 'backend-request' ? t.exberq : c.test.kind === 'tls' ? t.exres : x.repeat ? t.exrespn(x.repeat) : t.exresp,
             `<div class="sides">${side(t.oldr(shownRange(c.before)), c.before, 'side')}${side(t.newr(shownRange(c.after)), c.after, 'side after')}</div>`,
           )
-    return `<section class="ex">${part(t.excfg, `<pre>${esc(x.config)}</pre>`)}${sent}${be}${got}</section>`
+    const then =
+      x.then != null
+        ? part(t.exthen, `<pre>${esc(vis(x.then))}</pre>`) +
+          part(
+            t.exthenresp,
+            `<div class="sides">${side(t.oldr(shownRange(c.before)), c.before, 'side', c.before.then ?? '')}${side(t.newr(shownRange(c.after)), c.after, 'side after', c.after.then ?? '')}</div>`,
+          )
+        : ''
+    return `<section class="ex">${part(t.excfg, `<pre>${esc(x.config)}</pre>`)}${sent}${be}${got}${then}</section>`
   }
+
+  const steps = (c: Change) =>
+    c.steps.length
+      ? `<dt>${esc(t.steps)}</dt><dd>${c.steps
+          .flatMap((id) => findChange(id) ?? [])
+          .map((o) => `<a href="${changeUrl(L, o.id)}"><code>${esc(o.release ?? o.since)}</code> ${fmt(outcome(o))}</a>`)
+          .join('<br>')}</dd>`
+      : ''
 
   const changePage = (c: Change, repo: string) => {
     const msgs = messages(c)
     const start = c.test.kind === 'start'
     return `<h1>${fmt(title(c))}</h1>
   ${c.summary ? `<p>${fmt(c.summary[L])}</p>` : ''}
-  <dl class="facts"><dt>${esc(t.kindh)}</dt><dd>${kindTag(c)}</dd><dt>${esc(t.changed)}</dt><dd><code>${esc(c.release ?? c.since)}</code></dd><dt>${esc(t.aff)}</dt><dd>${fmt(condText(c))}</dd>${c.request ? `<dt>${esc(t.rqh)}</dt><dd>${fmt(rqText(c))}</dd>` : ''}${c.backend ? `<dt>${esc(t.beh)}</dt><dd>${fmt(beText(c))}</dd>` : ''}<dt>${esc(t.oldb)}</dt><dd><code>${esc(rg(c.before.from, c.before.to))}</code></dd><dt>${esc(t.newb)}</dt><dd><code>${esc(rg(c.after.from, c.after.to))}</code></dd></dl>
+  <dl class="facts"><dt>${esc(t.kindh)}</dt><dd>${kindTag(c)}</dd><dt>${esc(t.changed)}</dt><dd><code>${esc(c.release ?? c.since)}</code></dd><dt>${esc(t.aff)}</dt><dd>${fmt(condText(c))}</dd>${c.request ? `<dt>${esc(t.rqh)}</dt><dd>${fmt(rqText(c))}</dd>` : ''}${c.backend ? `<dt>${esc(t.beh)}</dt><dd>${fmt(beText(c))}</dd>` : ''}<dt>${esc(t.oldb)}</dt><dd><code>${esc(rg(c.before.from, c.before.to))}</code></dd><dt>${esc(t.newb)}</dt><dd><code>${esc(rg(c.after.from, c.after.to))}</code></dd>${steps(c)}</dl>
   ${start ? '' : exchangeBlock(c)}
   ${fixSection(c)}
   ${start ? exchangeBlock(c) : ''}
