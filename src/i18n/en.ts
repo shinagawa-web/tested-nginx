@@ -190,6 +190,7 @@ export const en = {
     xmlExternalEntity: 'a backend that sends XML with an external entity that refers to a local file',
     extraData: 'a backend that sends more body than its `Content-Length`',
     contentRange: 'a backend that answers `200` with a `Content-Range` header',
+    status500: 'a backend that answers `500`',
   },
   join: ', ',
   joinBe: (a: string, r: string, b: string) => `${a ? `${a}, ` : ''}${r}, with ${b}`,
