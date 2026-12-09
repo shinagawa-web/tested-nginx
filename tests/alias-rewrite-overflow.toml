@@ -4,7 +4,7 @@ request = "GET /foo/1 HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n"
 shown = """
 location /foo/ {
     alias /bar/;
-    rewrite ^/foo/.*$ /x;
+    rewrite ^/foo/.*$ /xxxxxxxxxx;
     return 200 $request_filename;
 }
 """
@@ -17,7 +17,7 @@ http {
         listen 80;
         location /foo/ {
             alias /bar/;
-            rewrite ^/foo/.*$ /x;
+            rewrite ^/foo/.*$ /xxxxxxxxxx;
             return 200 $request_filename;
         }
     }
