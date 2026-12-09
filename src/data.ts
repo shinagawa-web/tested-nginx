@@ -71,6 +71,7 @@ export type BackendCondition =
   | { type: 'chunkedBareLf' }
   | { type: 'readsBody' }
   | { type: 'xmlExternalEntity' }
+  | { type: 'extraData' }
 export type Fix = { none: true } | { diff: string; checked: { from: string; to: string }; result: Result }
 export type Side = {
   result: Result

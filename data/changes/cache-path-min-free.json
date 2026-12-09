@@ -1,0 +1,19 @@
+{
+  "id": "cache-path-min-free",
+  "since": "1.19.1",
+  "verified": true,
+  "test": {
+    "kind": "start",
+    "file": "tests/cache-path-min-free.toml"
+  },
+  "condition": {
+    "type": "param",
+    "directive": "proxy_cache_path",
+    "parameter": "min_free="
+  },
+  "changes": {
+    "version": "1.19.1",
+    "type": "Feature",
+    "text": "the \"min_free\" parameter of the \"proxy_cache_path\", \"fastcgi_cache_path\", \"scgi_cache_path\", and \"uwsgi_cache_path\" directives."
+  }
+}

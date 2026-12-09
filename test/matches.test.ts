@@ -182,6 +182,17 @@ describe('matches: listen parameter inside a block', () => {
   })
 })
 
+describe('matches: parameter with a value', () => {
+  const k = { type: 'param', directive: 'proxy_cache_path', parameter: 'min_free=' } as const
+  it('finds the parameter with any value', () => {
+    expect(m(k, 'proxy_cache_path /tmp/c keys_zone=a:1m min_free=1m;')).toBe(true)
+  })
+  it('ignores other parameters and other directives', () => {
+    expect(m(k, 'proxy_cache_path /tmp/c keys_zone=a:1m max_size=1m;')).toBe(false)
+    expect(m(k, 'fastcgi_cache_path /tmp/c keys_zone=a:1m min_free=1m;')).toBe(false)
+  })
+})
+
 describe('matches: directive inside a block', () => {
   const k = { type: 'inBlock', directive: 'resolver', block: 'upstream' } as const
   it('finds the directive inside the block', () => {
