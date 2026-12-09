@@ -338,10 +338,10 @@ def expand(request):
     return "".join(p if isinstance(p, str) else p["text"] * p["times"] for p in request)
 
 
-def run_resp(image, mounts, request, backend=None, repeat=1):
+def run_resp(image, mounts, request, backend=None, repeat=1, then=None):
     net, bid = start_backend(backend) if backend is not None else (None, None)
     try:
-        out = resp(image, mounts, request, net, repeat)
+        out = resp(image, mounts, request, net, repeat, then)
         if bid:
             got = [l[len("request "):] for l in sh(["docker", "logs", bid]).stdout.splitlines() if l.startswith("request ")]
             if got:
@@ -355,7 +355,15 @@ def run_resp(image, mounts, request, backend=None, repeat=1):
             stop_backend(net, bid)
 
 
-def resp(image, mounts, request, net, repeat):
+def parse_http(data):
+    head, _, body = data.partition(b"\r\n\r\n")
+    lines = head.decode("latin-1").split("\r\n")
+    parts = lines[0].split(" ", 2)
+    status = int(parts[1]) if len(parts) > 1 and parts[1].isdigit() else None
+    return {"status": status, "body": body.decode("latin-1"), "status_line": lines[0], "raw": data.decode("latin-1")}
+
+
+def resp(image, mounts, request, net, repeat, then=None):
     cid, port, err = start_server(image, mounts, 80, net)
     if port is None:
         stop_server(cid)
@@ -366,7 +374,17 @@ def resp(image, mounts, request, net, repeat):
             break
     if not data and err:
         return {"result": "error", "output": err, "log": stop_server(cid)}
-    log = stop_server(cid)
+    after = None
+    if then is not None:
+        tdata, terr = fetch(port, then, net is None)
+        after = parse_http(tdata) if tdata.startswith(b"HTTP/") else {"status": None, "raw": tdata.decode("latin-1"), "error": terr}
+    out = resp_out(data, stop_server(cid))
+    if after is not None:
+        out["then"] = after
+    return out
+
+
+def resp_out(data, log):
     if not data:
         return {"status": None, "closed": True, "raw": "", "log": log}
     frames = None if data.startswith(b"HTTP/") else h2_frames(data)
@@ -374,12 +392,7 @@ def resp(image, mounts, request, net, repeat):
         return {"status": None, "frames": frames, "raw": "\r\n".join(frames), "log": log}
     if not data.startswith(b"HTTP/") and not is_text(data):
         return {"status": None, "raw": data.hex(), "log": log}
-    head, _, body = data.partition(b"\r\n\r\n")
-    lines = head.decode("latin-1").split("\r\n")
-    parts = lines[0].split(" ", 2)
-    status = int(parts[1]) if len(parts) > 1 and parts[1].isdigit() else None
-    return {"status": status, "body": body.decode("latin-1"), "status_line": lines[0],
-            "raw": data.decode("latin-1"), "log": log}
+    return {**parse_http(data), "log": log}
 
 
 def talk(port, lines):
@@ -560,7 +573,8 @@ def main():
             h2 = case.get("h2_headers", t.get("h2_headers"))
             request = h2_request(h2, case.get("h2_frames", t.get("h2_frames", []))) if h2 else case.get("request", t["request"])
             cases[name] = run_resp(image, mounts, expand(request),
-                                   case.get("backend", t.get("backend")), case.get("repeat", t.get("repeat", 1)))
+                                   case.get("backend", t.get("backend")), case.get("repeat", t.get("repeat", 1)),
+                                   case.get("then", t.get("then")))
         elif t["kind"] == "tls":
             cases[name] = run_tls(image, mounts, case.get("protocol", t["protocol"]), t.get("resume_from"),
                                   t.get("servername"), t.get("request"))
