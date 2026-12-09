@@ -183,6 +183,8 @@ export const en = {
     bodyPending: 'a request whose body arrives after the headers',
     slashRedirectSpace: 'a request for a path with an encoded space (`%20`) that nginx redirects to add a trailing slash',
     keepalive100: '100 requests sent one after another on one keepalive connection',
+    longUri: 'a request with a long URI',
+    longArg: 'a request with a long argument',
     tls: (p: string) => `a client connecting with ${p}`,
     header: (n: string) => `a request with a \`${n}\` header`,
   },

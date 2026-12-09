@@ -76,6 +76,8 @@ export type RequestCondition =
   | { type: 'bodyPending' }
   | { type: 'slashRedirectSpace' }
   | { type: 'keepalive100' }
+  | { type: 'longUri' }
+  | { type: 'longArg' }
 export type BackendCondition =
   | { type: 'twoLengths' }
   | { type: 'dupHeader' }
