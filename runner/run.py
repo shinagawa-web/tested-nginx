@@ -602,9 +602,10 @@ def resume_outcome(out):
 def run_resume(port, protocol, first, second, request):
     with tempfile.TemporaryDirectory() as d:
         sess = os.path.join(d, "sess.pem")
+        wait = ["-ign_eof"] if protocol == "tls1_3" else []
         sh(
-            ["openssl", "s_client", f"-{protocol}", "-connect", f"127.0.0.1:{port}", "-servername", first, "-sess_out", sess, "-ign_eof"],
-            input=request,
+            ["openssl", "s_client", f"-{protocol}", "-connect", f"127.0.0.1:{port}", "-servername", first, "-sess_out", sess, *wait],
+            input=request if wait else "",
             timeout=30,
         )
         p = sh(

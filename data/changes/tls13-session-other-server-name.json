@@ -1,0 +1,25 @@
+{
+  "id": "tls13-session-other-server-name",
+  "since": "1.26.3",
+  "verified": true,
+  "test": {
+    "kind": "tls",
+    "file": "tests/tls13-session-other-server-name.toml"
+  },
+  "condition": {
+    "type": "uses",
+    "directive": "ssl_verify_client"
+  },
+  "request": {
+    "type": "resumeTls13OtherName"
+  },
+  "changes": {
+    "version": "1.26.3",
+    "type": "Security",
+    "text": "insufficient check in virtual servers handling with TLSv1.3 SNI allowed to reuse SSL sessions in a different virtual server, to bypass client SSL certificates verification (CVE-2025-23419)."
+  },
+  "summary": {
+    "en": "When a TLSv1.3 client gets a session from one `ssl_verify_client` server and offers it with the server name of another server on the same port, nginx used to resume the session and answer from the other server with 200. It now rejects the handshake with an access denied alert. From 1.29 nginx instead runs a full handshake with the server the client names and answers 200 without resuming.",
+    "ja": "TLSv1.3 のクライアントが `ssl_verify_client` を使うサーバーで得たセッションを、同じポートの別のサーバーのサーバー名で使おうとすると、これまではセッションが再開されて別のサーバーが 200 で応答していました。これからはハンドシェイクが access denied のアラートで拒否されます。1.29 からは、セッションを再開せずに指定したサーバー名のサーバーと最初からハンドシェイクをし直し、200 で応答します。"
+  }
+}

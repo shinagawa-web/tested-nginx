@@ -335,7 +335,9 @@ const exchangeOf = (file: string, t: TestFile): Exchange => {
       return {
         config,
         client: [
-          `printf '${rq}' | openssl s_client -${p} -connect 127.0.0.1:443 -servername ${t.resume_from} -sess_out sess.pem -ign_eof`,
+          p === 'tls1_3'
+            ? `printf '${rq}' | openssl s_client -${p} -connect 127.0.0.1:443 -servername ${t.resume_from} -sess_out sess.pem -ign_eof`
+            : `openssl s_client -${p} -connect 127.0.0.1:443 -servername ${t.resume_from} -sess_out sess.pem < /dev/null`,
           `printf '${rq}' | openssl s_client -${p} -connect 127.0.0.1:443 -servername ${t.servername ?? bad('no servername')} -sess_in sess.pem -ign_eof`,
         ].join('\n'),
       }
