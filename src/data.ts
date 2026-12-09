@@ -11,7 +11,7 @@ export type Condition =
   | { type: 'var'; prefix: string }
   | { type: 'absent'; directive: string; with: string }
   | { type: 'protocolRedefined' }
-  | { type: 'predicateLocation' }
+  | { type: 'predicateLocation'; nested: boolean }
   | { type: 'uses'; directive: string }
   | { type: 'usesWith'; directive: string; args: string }
   | { type: 'fileLacks'; directive: string; content: string }

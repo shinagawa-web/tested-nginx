@@ -7,7 +7,8 @@
     "file": "tests/predicate-locations.toml"
   },
   "condition": {
-    "type": "predicateLocation"
+    "type": "predicateLocation",
+    "nested": true
   },
   "changes": {
     "version": "1.31.5",

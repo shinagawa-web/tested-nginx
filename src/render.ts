@@ -25,7 +25,17 @@ export function matches(k: Condition, conf: string) {
     return new RegExp(`(?<=^|[;{}])\\s*${k.directive}\\s+${args}(?=[\\s;])`, 'm').test(conf)
   }
   if (k.type === 'absent') return listens.some((a) => a.includes('ssl')) && !new RegExp(`\\b${k.directive}\\b`).test(conf)
-  if (k.type === 'predicateLocation') return /(?<=^|[;{}])\s*location\s+\$/m.test(conf.replace(/#.*$/gm, ''))
+  if (k.type === 'predicateLocation') {
+    const stack: string[] = []
+    for (const m of conf.replace(/#.*$/gm, '').matchAll(/([^;{}]*)([;{}])/g)) {
+      const stmt = m[1].trim()
+      if (m[2] === '{') {
+        if (/^location\s+\$/.test(stmt) && stack.includes('location') === k.nested) return true
+        stack.push(stmt.split(/\s+/)[0])
+      } else if (m[2] === '}') stack.pop()
+    }
+    return false
+  }
   if (k.type === 'protocolRedefined') {
     const key = (a: string) => {
       if (a.startsWith('unix:')) return a
@@ -105,7 +115,7 @@ export const makeRender = (L: Lang) => {
           : k.type === 'protocolRedefined'
             ? f.protocolRedefined
             : k.type === 'predicateLocation'
-              ? f.predicateLocation
+              ? f.predicateLocation(k.nested)
               : k.type === 'uses'
                 ? f.uses(k.directive)
                 : k.type === 'usesWith'

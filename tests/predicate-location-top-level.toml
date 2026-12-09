@@ -5,7 +5,6 @@ shown = """
 location $arg_x {
     return 200 "predicate";
 }
-
 location / {
     return 200 "prefix";
 }
