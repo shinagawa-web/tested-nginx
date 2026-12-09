@@ -1,3 +1,4 @@
+import datetime
 import json
 import os
 import re
@@ -534,7 +535,8 @@ def main():
     with open(test_file, "rb") as f:
         t = tomllib.load(f)
     image = f"nginx:{tag}"
-    out = {"id": t["id"], "kind": t["kind"], "tag": tag}
+    ran = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+    out = {"id": t["id"], "kind": t["kind"], "tag": tag, "ran": ran}
     if sh(["docker", "pull", "-q", image], timeout=600).returncode != 0:
         out["missing"] = True
         print(json.dumps(out))

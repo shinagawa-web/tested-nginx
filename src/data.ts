@@ -104,7 +104,7 @@ type TestFile = {
     }
   >
 }
-type ResultFile = Record<string, { tag: string; missing?: boolean; cases?: Record<string, CaseRun> }>
+type ResultFile = Record<string, { tag: string; ran: string; missing?: boolean; cases?: Record<string, CaseRun> }>
 
 export const V: string[] = versions
 
@@ -113,6 +113,32 @@ const resultFiles = import.meta.glob<ResultFile>('/data/results/*.json', { eager
 const testFiles = import.meta.glob<string>('/tests/*.toml', { eager: true, query: '?raw', import: 'default' })
 
 export const minor = (v: string) => v.split('.').slice(0, 2).join('.')
+
+const byVersion = (a: string, b: string) => a.localeCompare(b, undefined, { numeric: true })
+
+const runEntries = Object.values(resultFiles).flatMap((f) => Object.entries(f))
+
+export const patchOf: Record<string, string> = Object.fromEntries(
+  V.map((m) => {
+    const tags = runEntries.filter(([k, e]) => k === m && !e.missing).map(([, e]) => e.tag)
+    const tag = tags.sort(byVersion).pop()
+    if (!tag) throw new Error(`data/results: no run recorded for ${m}`)
+    return [m, tag]
+  }),
+)
+
+export const updated: string = Object.entries(resultFiles)
+  .flatMap(([path, f]) =>
+    Object.entries(f).map(([m, e]) => {
+      if (typeof e.ran !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(e.ran))
+        throw new Error(`${path.slice(1)}: ${m} needs ran, the run date as YYYY-MM-DD`)
+      return e.ran
+    }),
+  )
+  .sort()
+  .pop() ?? (() => {
+  throw new Error('data/results: no run recorded')
+})()
 
 const headerLines = (r: CaseRun, name: string) =>
   (r.raw ?? '')
