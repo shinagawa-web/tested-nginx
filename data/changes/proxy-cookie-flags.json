@@ -1,0 +1,18 @@
+{
+  "id": "proxy-cookie-flags",
+  "since": "1.19.3",
+  "verified": true,
+  "test": {
+    "kind": "start",
+    "file": "tests/proxy-cookie-flags.toml"
+  },
+  "condition": {
+    "type": "uses",
+    "directive": "proxy_cookie_flags"
+  },
+  "changes": {
+    "version": "1.19.3",
+    "type": "Feature",
+    "text": "the \"proxy_cookie_flags\" directive."
+  }
+}
