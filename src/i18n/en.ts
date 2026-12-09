@@ -130,6 +130,7 @@ export const en = {
     dupHeader: 'a request with the same header on several lines',
     ctlUri: 'a request with a control character in the URI',
     chunkedExtensions: 'a chunked request body of many one-byte chunks, each with a long chunk extension',
+    chunkedBareLf: 'a chunked request body whose lines end with a bare LF',
     noColonHeader: 'a request with a header line without a colon',
     namelessCookie: 'a request with a cookie without a name (`Cookie: a; a=1`)',
     putSpace: 'a `PUT` request to a path with an encoded space (`%20`)',

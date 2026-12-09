@@ -1,0 +1,27 @@
+{
+  "id": "chunked-bare-lf",
+  "since": "1.29.4",
+  "verified": true,
+  "test": {
+    "kind": "resp",
+    "file": "tests/chunked-bare-lf.toml"
+  },
+  "condition": {
+    "type": "any"
+  },
+  "request": {
+    "type": "chunkedBareLf"
+  },
+  "fix": {
+    "none": true
+  },
+  "changes": {
+    "version": "1.29.4",
+    "type": "Change",
+    "text": "now a single LF used as a line terminator in a chunked request or response body is considered an error."
+  },
+  "summary": {
+    "en": "Clients that send a chunked request body whose chunk-size lines, chunk data and last chunk end with a bare LF instead of CRLF now get a 400 Bad Request error page where a location that reads the body (here `proxy_pass`) used to answer. Clients that send the same body with CRLF line endings get the same response on every version.",
+    "ja": "チャンクサイズの行、チャンクのデータ、最後のチャンクの行末を CRLF ではなく LF だけで終える chunked のリクエストボディを送るクライアントは、ボディを読むロケーション（ここでは `proxy_pass`）がこれまで返していた応答の代わりに、400 Bad Request のエラーページを受け取るようになります。同じボディを CRLF の行末で送るクライアントは、どのバージョンでも同じ応答を受け取ります。"
+  }
+}
