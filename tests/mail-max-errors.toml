@@ -1,0 +1,40 @@
+id = "mail-max-errors"
+kind = "start"
+shown = """
+mail {
+    auth_http http://127.0.0.1:8080/auth;
+
+    server {
+        listen 143;
+        protocol imap;
+        max_errors 3;
+    }
+}
+"""
+
+[cases.test]
+config = """
+events {}
+mail {
+    auth_http http://127.0.0.1:8080/auth;
+
+    server {
+        listen 143;
+        protocol imap;
+        max_errors 3;
+    }
+}
+"""
+
+[cases.control]
+config = """
+events {}
+mail {
+    auth_http http://127.0.0.1:8080/auth;
+
+    server {
+        listen 143;
+        protocol imap;
+    }
+}
+"""
