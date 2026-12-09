@@ -20,6 +20,7 @@ export type Condition =
   | { type: 'fileLacks'; directive: string; content: string }
   | { type: 'proxyPassUri' }
   | { type: 'includeWildcard'; directive: string }
+  | { type: 'longParamName'; directive: string }
   | { type: 'together'; all: Part[] }
   | { type: 'any' }
 export type Part = { type: 'uses'; directive: string } | { type: 'usesWith'; directive: string; args: string } | { type: 'proxyPassUri' }
@@ -128,6 +129,7 @@ type TestFile = {
   request?: RequestParts
   lines?: MailLine[]
   backend?: string
+  backend_protocol?: 'fastcgi'
   header?: string
   observe?: 'backend-request' | 'error-log'
   observe_header?: string

@@ -31,6 +31,69 @@ while True:
     c.close()
 """
 
+FASTCGI_BACKEND = r"""
+import json, os, socket, struct
+data = os.environb[b"RESPONSE"]
+s = socket.socket()
+s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+s.bind(("0.0.0.0", 8080))
+s.listen(16)
+print("ready", flush=True)
+def recv(c, n):
+    buf = b""
+    while len(buf) < n:
+        chunk = c.recv(n - len(buf))
+        if not chunk:
+            return None
+        buf += chunk
+    return buf
+def length(p, i):
+    if p[i] < 128:
+        return p[i], i + 1
+    if i + 4 > len(p):
+        raise ValueError
+    return struct.unpack(">I", p[i : i + 4])[0] & 0x7FFFFFFF, i + 4
+def params(p):
+    out, i = [], 0
+    while i < len(p):
+        n, i = length(p, i)
+        v, i = length(p, i)
+        if i + n + v > len(p):
+            raise ValueError
+        out.append([len(p[i : i + n]), p[i : i + n].decode("latin-1")])
+        i += n + v
+    return out
+while True:
+    c, _ = s.accept()
+    p, rid = b"", 1
+    while True:
+        h = recv(c, 8)
+        if h is None:
+            break
+        _, kind, rid, n, pad = struct.unpack(">BBHHBx", h)
+        body = recv(c, n + pad)
+        if body is None:
+            break
+        if kind == 4 and n:
+            p += body[:n]
+        if kind == 5 and not n:
+            break
+    try:
+        names = params(p)
+    except ValueError:
+        print("request " + json.dumps("malformed FastCGI parameters"), flush=True)
+        c.close()
+        continue
+    print("request " + json.dumps("\n".join(f"{n} bytes: {k}" for n, k in names)), flush=True)
+    out = data
+    while out:
+        part, out = out[:65535], out[65535:]
+        c.sendall(struct.pack(">BBHHBx", 1, 6, rid, len(part), 0) + part)
+    c.sendall(struct.pack(">BBHHBx", 1, 6, rid, 0, 0))
+    c.sendall(struct.pack(">BBHHBx", 1, 3, rid, 8, 0) + bytes(8))
+    c.close()
+"""
+
 MAIL_BACKEND = r"""
 import json, re, socket, threading
 from urllib.parse import unquote
@@ -446,8 +509,8 @@ def expand(request):
     return "".join(p if isinstance(p, str) else p["text"] * p["times"] for p in request)
 
 
-def run_resp(image, mounts, request, backend=None, repeat=1, then=None, names=()):
-    net, bid = start_backend(backend) if backend is not None else (None, None)
+def run_resp(image, mounts, request, backend=None, repeat=1, then=None, names=(), script=BACKEND):
+    net, bid = start_backend(backend, script) if backend is not None else (None, None)
     try:
         out = resp(image, mounts, request, net, repeat, then, names)
         if bid:
@@ -715,6 +778,7 @@ def main():
                 case.get("repeat", t.get("repeat", 1)),
                 case.get("then", t.get("then")),
                 case.get("h2_names", t.get("h2_names", ())),
+                FASTCGI_BACKEND if t.get("backend_protocol") == "fastcgi" else BACKEND,
             )
         elif t["kind"] == "tls":
             cases[name] = run_tls(
