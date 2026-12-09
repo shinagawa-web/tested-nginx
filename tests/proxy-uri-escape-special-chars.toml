@@ -1,0 +1,46 @@
+id = "proxy-uri-escape-special-chars"
+kind = "resp"
+request = "GET /a/%7B%7C%7D HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n"
+shown = """
+location /a/ {
+    proxy_pass http://127.0.0.1:8081/b/;
+}
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        location /a/ {
+            proxy_pass http://127.0.0.1:8081/b/;
+        }
+    }
+    server {
+        listen 8081;
+        location / {
+            return 200 "$request_uri";
+        }
+    }
+}
+"""
+
+[cases.no_uri]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        location /a/ {
+            proxy_pass http://127.0.0.1:8081;
+        }
+    }
+    server {
+        listen 8081;
+        location / {
+            return 200 "$request_uri";
+        }
+    }
+}
+"""

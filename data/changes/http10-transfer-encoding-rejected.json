@@ -1,0 +1,24 @@
+{
+  "id": "http10-transfer-encoding-rejected",
+  "since": "1.21.2",
+  "verified": true,
+  "test": {
+    "kind": "resp",
+    "file": "tests/http10-transfer-encoding-rejected.toml"
+  },
+  "condition": {
+    "type": "any"
+  },
+  "request": {
+    "type": "http10Chunked"
+  },
+  "changes": {
+    "version": "1.21.2",
+    "type": "Change",
+    "text": "now nginx rejects HTTP/1.0 requests with the \"Transfer-Encoding\" header line."
+  },
+  "summary": {
+    "en": "Clients that send an HTTP/1.0 request with `Transfer-Encoding: chunked` now get a `400` response instead of the usual response. Clients that send the same request as HTTP/1.1 get the same response on every version.",
+    "ja": "HTTP/1.0 のリクエストに `Transfer-Encoding: chunked` を付けて送るクライアントは、本来の応答の代わりに `400` の応答を受け取るようになります。同じリクエストを HTTP/1.1 で送るクライアントは、どのバージョンでも同じ応答を受け取ります。"
+  }
+}

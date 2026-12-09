@@ -128,6 +128,7 @@ export const ja: Strings = {
     chunkedBareLf: '行末が LF だけの chunked のリクエストボディ',
     noColonHeader: 'コロンのないヘッダー行を含むリクエスト',
     lengthAndChunked: '`Content-Length` と `Transfer-Encoding: chunked` の両方を含むリクエスト',
+    http10Chunked: '`Transfer-Encoding: chunked` を含む HTTP/1.0 のリクエスト',
     spaceHeaderName: 'ヘッダー名に空白を含むリクエスト',
     spaceHost: '`Host` に空白を含むリクエスト',
     gzipRange: '`.gz` のファイルがあるファイルへの `Accept-Encoding: gzip` 付きの `Range` のリクエスト',
