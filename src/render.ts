@@ -17,7 +17,8 @@ export const EXAMPLE_CONF =
 export function matches(k: Condition, conf: string) {
   const listens = [...conf.replace(/#.*$/gm, '').matchAll(/(?<=^|[;{}])\s*listen\s+([^;{}]+);/gm)].map((m) => m[1].trim().split(/\s+/))
   if (k.type === 'any') return true
-  if (k.type === 'param') return listens.some((a) => a.slice(1).includes(k.parameter))
+  if (k.type === 'param')
+    return [...conf.replace(/#.*$/gm, '').matchAll(new RegExp(`(?<=^|[;{}])\\s*${k.directive}\\s+([^;{}]+);`, 'gm'))].some((m) => m[1].trim().split(/\s+/).slice(1).includes(k.parameter))
   if (k.type === 'var') {
     if ('prefix' in k) return conf.includes(k.prefix)
     const n = k.name.slice(1)
