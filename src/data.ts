@@ -43,7 +43,7 @@ export type RequestCondition =
   | { type: 'resumeOtherName' }
   | { type: 'imapQuotedAfterLiteral' }
   | { type: 'smtpInvalidSplitCommand' }
-export type BackendCondition = { type: 'twoLengths' } | { type: 'dupHeader' } | { type: 'accelExpires' } | { type: 'accelRedirect' }
+export type BackendCondition = { type: 'twoLengths' } | { type: 'dupHeader' } | { type: 'accelExpires' } | { type: 'accelRedirect' } | { type: 'chunkedBareLf' }
 export type Fix =
   | { none: true }
   | { diff: string; checked: { from: string; to: string }; result: Result }

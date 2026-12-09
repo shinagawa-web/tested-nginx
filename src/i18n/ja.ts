@@ -144,6 +144,7 @@ export const ja: Strings = {
     dupHeader: '同じヘッダーを 2 回送るバックエンド',
     accelExpires: '`X-Accel-Expires` と `Expires`・`Cache-Control` を一緒に送るバックエンド',
     accelRedirect: '`X-Accel-Redirect` を送るバックエンド',
+    chunkedBareLf: '行末が LF だけの chunked で応答するバックエンド',
   },
   join: 'に、',
   col: '：',

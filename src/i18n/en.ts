@@ -156,6 +156,7 @@ export const en = {
     dupHeader: 'a backend that sends the same header twice',
     accelExpires: 'a backend that sends `X-Accel-Expires` together with `Expires` and `Cache-Control`',
     accelRedirect: 'a backend that sends `X-Accel-Redirect`',
+    chunkedBareLf: 'a backend that answers with a chunked body whose lines end with a bare LF',
   },
   join: ', ',
   col: ': ',
