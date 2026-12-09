@@ -1,0 +1,485 @@
+[
+  {
+    "cves": [
+      "CVE-2021-23017"
+    ],
+    "advisory": "1-byte memory overwrite in resolver",
+    "mainline": "1.21.0",
+    "stable": [
+      "1.20.1"
+    ],
+    "text": "1-byte memory overwrite might occur during DNS server response processing if the \"resolver\" directive was used, allowing an attacker who is able to forge UDP packets from the DNS server to cause worker process crash or, potentially, arbitrary code execution."
+  },
+  {
+    "cves": [
+      "CVE-2022-41741",
+      "CVE-2022-41742"
+    ],
+    "advisory": "Memory corruption in the ngx_http_mp4_module",
+    "mainline": "1.23.2",
+    "stable": [
+      "1.22.1"
+    ],
+    "text": "processing of a specially crafted mp4 file by the ngx_http_mp4_module might cause a worker process crash, worker process memory disclosure, or might have potential other impact."
+  },
+  {
+    "cves": [
+      "CVE-2024-24989",
+      "CVE-2024-24990"
+    ],
+    "advisory": "NULL pointer dereference in HTTP/3",
+    "mainline": "1.25.4",
+    "stable": [],
+    "text": "when using HTTP/3 a segmentation fault might occur in a worker process while processing a specially crafted QUIC session."
+  },
+  {
+    "cves": [
+      "CVE-2024-32760",
+      "CVE-2024-31079",
+      "CVE-2024-35200",
+      "CVE-2024-34161"
+    ],
+    "advisory": "Buffer overwrite in HTTP/3",
+    "mainline": "1.27.0",
+    "stable": [
+      "1.26.1"
+    ],
+    "text": "when using HTTP/3, processing of a specially crafted QUIC session might cause a worker process crash, worker process memory disclosure on systems with MTU larger than 4096 bytes, or might have potential other impact."
+  },
+  {
+    "cves": [
+      "CVE-2024-7347"
+    ],
+    "advisory": "Buffer overread in the ngx_http_mp4_module",
+    "mainline": "1.27.1",
+    "stable": [
+      "1.26.2"
+    ],
+    "text": "processing of a specially crafted mp4 file by the ngx_http_mp4_module might cause a worker process crash."
+  },
+  {
+    "cves": [
+      "CVE-2025-23419"
+    ],
+    "advisory": "SSL session reuse vulnerability",
+    "mainline": "1.27.4",
+    "stable": [
+      "1.26.3"
+    ],
+    "text": "insufficient check in virtual servers handling with TLSv1.3 SNI allowed to reuse SSL sessions in a different virtual server, to bypass client SSL certificates verification."
+  },
+  {
+    "cves": [
+      "CVE-2025-53859"
+    ],
+    "advisory": "Buffer overread in the ngx_mail_smtp_module",
+    "mainline": "1.29.1",
+    "stable": [
+      "1.28.1"
+    ],
+    "text": "processing of a specially crafted login/password when using the \"none\" authentication method in the ngx_mail_smtp_module might cause worker process memory disclosure to the authentication server."
+  },
+  {
+    "cves": [
+      "CVE-2026-1642"
+    ],
+    "advisory": "SSL upstream injection",
+    "mainline": "1.29.5",
+    "stable": [
+      "1.28.2"
+    ],
+    "text": "an attacker might inject plain text data in the response from an SSL backend."
+  },
+  {
+    "cves": [
+      "CVE-2026-27651"
+    ],
+    "advisory": "NULL pointer dereference while using CRAM-MD5 or APOP",
+    "mainline": "1.29.7",
+    "stable": [
+      "1.28.3"
+    ],
+    "text": "a segmentation fault might occur in a worker process if the CRAM-MD5 or APOP authentication methods were used and authentication retry was enabled."
+  },
+  {
+    "cves": [
+      "CVE-2026-27654"
+    ],
+    "advisory": "Buffer overflow in ngx_http_dav_module",
+    "mainline": "1.29.7",
+    "stable": [
+      "1.28.3"
+    ],
+    "text": "a buffer overflow might occur while handling a COPY or MOVE request in a location with \"alias\", allowing an attacker to modify the source or destination path outside of the document root."
+  },
+  {
+    "cves": [
+      "CVE-2026-27784"
+    ],
+    "advisory": "Buffer overflow in the ngx_http_mp4_module",
+    "mainline": "1.29.7",
+    "stable": [
+      "1.28.3"
+    ],
+    "text": "processing of a specially crafted mp4 file by the ngx_http_mp4_module on 32-bit platforms might cause a worker process crash, or might have potential other impact."
+  },
+  {
+    "cves": [
+      "CVE-2026-28753"
+    ],
+    "advisory": "Injection in auth_http and XCLIENT",
+    "mainline": "1.29.7",
+    "stable": [
+      "1.28.3"
+    ],
+    "text": "an attacker might use PTR DNS records to inject data in auth_http requests, as well as in the XCLIENT command in the backend SMTP connection."
+  },
+  {
+    "cves": [
+      "CVE-2026-28755"
+    ],
+    "advisory": "OCSP result bypass in stream",
+    "mainline": "1.29.7",
+    "stable": [
+      "1.28.3"
+    ],
+    "text": "SSL handshake might succeed despite OCSP rejecting a client certificate in the stream module."
+  },
+  {
+    "cves": [
+      "CVE-2026-32647"
+    ],
+    "advisory": "Buffer overflow in the ngx_http_mp4_module",
+    "mainline": "1.29.7",
+    "stable": [
+      "1.28.3"
+    ],
+    "text": "processing of a specially crafted mp4 file by the ngx_http_mp4_module might cause a worker process crash, or might have potential other impact."
+  },
+  {
+    "cves": [
+      "CVE-2026-40460"
+    ],
+    "advisory": "HTTP/3 address spoofing",
+    "mainline": "1.31.0",
+    "stable": [
+      "1.30.1"
+    ],
+    "text": "when using HTTP/3, processing of connection migration might cause new QUIC streams to receive a new client address before validation, allowing an attacker to cause address spoofing."
+  },
+  {
+    "cves": [
+      "CVE-2026-40701"
+    ],
+    "advisory": "resolver use-after-free in OCSP",
+    "mainline": "1.31.0",
+    "stable": [
+      "1.30.1"
+    ],
+    "text": "use-after-free might occur during DNS server response processing if the \"ssl_ocsp\" directive was used, allowing an attacker to cause worker process memory corruption or segmentation fault in a worker process."
+  },
+  {
+    "cves": [
+      "CVE-2026-42926"
+    ],
+    "advisory": "HTTP/2 request injection in the ngx_http_proxy_module",
+    "mainline": "1.31.0",
+    "stable": [
+      "1.30.1"
+    ],
+    "text": "when using the \"proxy_set_body\" directive, an attacker might inject data in the proxied request to an HTTP/2 backend."
+  },
+  {
+    "cves": [
+      "CVE-2026-42934"
+    ],
+    "advisory": "Buffer overread in the ngx_http_charset_module",
+    "mainline": "1.31.0",
+    "stable": [
+      "1.30.1"
+    ],
+    "text": "a heap memory buffer overread might occur in a worker process while handling a specially sent response with decoding from UTF-8 via the \"charset_map\" directive, allowing an attacker to cause a limited disclosure of worker proccess memory or segmentation fault in a worker process."
+  },
+  {
+    "cves": [
+      "CVE-2026-42945"
+    ],
+    "advisory": "Buffer overflow in the ngx_http_rewrite_module",
+    "mainline": "1.31.0",
+    "stable": [
+      "1.30.1"
+    ],
+    "text": "a heap memory buffer overflow might occur in a worker process while handling a specially crafted request by ngx_http_rewrite_module, potentially resulting in arbitrary code execution."
+  },
+  {
+    "cves": [
+      "CVE-2026-42946"
+    ],
+    "advisory": "Buffer overread in the ngx_http_scgi_module and ngx_http_uwsgi_module",
+    "mainline": "1.31.0",
+    "stable": [
+      "1.30.1"
+    ],
+    "text": "a heap memory buffer overread might occur in a worker process while handling a specially crafted response by ngx_http_scgi_module or ngx_http_uwsgi_module, allowing an attacker to cause a disclosure of worker process memory or segmentation fault in a worker process."
+  },
+  {
+    "cves": [
+      "CVE-2026-9256"
+    ],
+    "advisory": "Buffer overflow in the ngx_http_rewrite_module",
+    "mainline": "1.31.1",
+    "stable": [
+      "1.30.2"
+    ],
+    "text": "a heap memory buffer overflow might occur in a worker process when using a configuration with overlapping captures in ngx_http_rewrite_module, potentially resulting in arbitrary code execution."
+  },
+  {
+    "cves": [
+      "CVE-2026-42055"
+    ],
+    "advisory": "Buffer overflow in the ngx_http_proxy_v2_module and ngx_http_grpc_module",
+    "mainline": "1.31.2",
+    "stable": [
+      "1.30.3"
+    ],
+    "text": "a heap memory buffer overflow might occur in a worker process when using a configuration with \"ignore_invalid_headers off;\" and \"large_client_header_buffers\" with large configured values when proxying a specially crafted request to HTTP/2 or gRPC backend, allowing an attacker to cause worker process memory corruption or segmentation fault in a worker process."
+  },
+  {
+    "cves": [
+      "CVE-2026-42530"
+    ],
+    "advisory": "Use-after-free in HTTP/3",
+    "mainline": "1.31.2",
+    "stable": [],
+    "text": "use-after-free might occur when using HTTP/3 and processing a specially crafted QUIC session, allowing an attacker to cause worker process memory corruption or segmentation fault in a worker process."
+  },
+  {
+    "cves": [
+      "CVE-2026-48142"
+    ],
+    "advisory": "Buffer overread in the ngx_http_charset_module",
+    "mainline": "1.31.2",
+    "stable": [
+      "1.30.3"
+    ],
+    "text": "a heap memory buffer overread might occur in a worker process while handling a specially sent response with decoding from UTF-8 via the \"charset_map\" directive, allowing an attacker to cause a limited disclosure of worker proccess memory or segmentation fault in a worker process."
+  },
+  {
+    "cves": [
+      "CVE-2026-42533"
+    ],
+    "advisory": "Buffer overflow when using map and regex",
+    "mainline": "1.31.3",
+    "stable": [
+      "1.30.4"
+    ],
+    "text": "heap buffer overflow might occur in a worker process when using the map directive with regex matching if the map variable was included in a string expression after a capture affected by this map; a similar issue might happen when using a non-cacheable variable in a string expression."
+  },
+  {
+    "cves": [
+      "CVE-2026-56434"
+    ],
+    "advisory": "Use-after-free when using ngx_http_ssi_module",
+    "mainline": "1.31.3",
+    "stable": [
+      "1.30.4"
+    ],
+    "text": "use-after-free might occur when processing a specially crafted proxied backend response with the ngx_http_ssi_filter_module."
+  },
+  {
+    "cves": [
+      "CVE-2026-60005"
+    ],
+    "advisory": "Memory disclosure when using ngx_http_slice_module",
+    "mainline": "1.31.3",
+    "stable": [
+      "1.30.4"
+    ],
+    "text": "uninitialized memory access might occur when using unnamed regex captures with the \"slice\" directive or background cache update, which could result in worker process memory disclosure or worker process termination."
+  },
+  {
+    "cves": [
+      "CVE-2026-90439"
+    ],
+    "advisory": "Buffer overflow when using ngx_http_v3_module",
+    "mainline": "1.31.6",
+    "stable": [
+      "1.30.5"
+    ],
+    "text": "a heap memory buffer overflow might occur in a worker process under certain configurations when using HTTP/3 with OpenSSL 3.5.0 and earlier."
+  },
+  {
+    "cves": [
+      "CVE-2026-15176"
+    ],
+    "advisory": "Buffer overflow when using alias with rewrite",
+    "mainline": "1.31.7",
+    "stable": [
+      "1.30.6"
+    ],
+    "text": "a buffer overflow might occur in a worker process when using the \"alias\" directive if the request URI was changed by the \"rewrite\" directive and was then mapped to a file path."
+  },
+  {
+    "cves": [
+      "CVE-2026-93479"
+    ],
+    "advisory": "Buffer overflow in script evaluation",
+    "mainline": "1.31.7",
+    "stable": [
+      "1.30.6"
+    ],
+    "text": "a buffer overflow might occur in a worker process while evaluating string expressions with variables, which affected the document root calculation and request logging in the http and stream modules."
+  },
+  {
+    "cves": [
+      "CVE-2026-95101"
+    ],
+    "advisory": "Request body injection in HTTP/3",
+    "mainline": "1.31.7",
+    "stable": [
+      "1.30.6"
+    ],
+    "text": "when using HTTP/3 a part of an unknown frame might be treated as the request body, which might result in bypassing the \"client_max_body_size\" limit or injecting data in the proxied request."
+  },
+  {
+    "cves": [
+      "CVE-2026-97205"
+    ],
+    "advisory": "Use-after-free when using asynchronous file I/O (AIO)",
+    "mainline": "1.31.7",
+    "stable": [
+      "1.30.6"
+    ],
+    "text": "when using asynchronous file I/O (AIO), use-after-free might occur in certain configurations if the SSI page has \"include virtual\" commands."
+  },
+  {
+    "cves": [
+      "CVE-2026-97629"
+    ],
+    "advisory": "Session forgery when using TLS session tickets",
+    "mainline": "1.31.7",
+    "stable": [
+      "1.30.6"
+    ],
+    "text": "when using TLS session ticket key rotation, one of the keys was left uninitialized, which might allow to forge a session."
+  },
+  {
+    "cves": [
+      "CVE-2026-113425"
+    ],
+    "advisory": "Use-after-free in mail proxy module",
+    "mainline": "1.31.9",
+    "stable": [
+      "1.30.7"
+    ],
+    "text": "use-after-free might occur in a worker process in the mail proxy server."
+  },
+  {
+    "cves": [
+      "CVE-2026-118899"
+    ],
+    "advisory": "Infinite loop while reading client request body over TLS 1.3",
+    "mainline": "1.31.9",
+    "stable": [
+      "1.30.7"
+    ],
+    "text": "worker processes might get caught in an endless loop while reading the request body over SSL."
+  },
+  {
+    "cves": [
+      "CVE-2026-120967"
+    ],
+    "advisory": "SNI bypass when using client certificate validation in stream",
+    "mainline": "1.31.9",
+    "stable": [
+      "1.30.7"
+    ],
+    "text": "in the stream module, an attacker who is able to complete the SSL handshake synchronously might cause client SSL certificates to be verified using the configuration of the default server rather than the virtual server selected by SNI."
+  },
+  {
+    "cves": [
+      "CVE-2026-120993"
+    ],
+    "advisory": "NULL pointer dereference when using PROXY protocol version 2",
+    "mainline": "1.31.9",
+    "stable": [],
+    "text": "a segmentation fault might occur in a worker process when using PROXY protocol version 2 with dynamic SSL certificate loading."
+  },
+  {
+    "cves": [
+      "CVE-2026-121810"
+    ],
+    "advisory": "Use-after-free in HTTP/3",
+    "mainline": "1.31.9",
+    "stable": [
+      "1.30.7"
+    ],
+    "text": "use-after-free might occur in a worker process when using HTTP/3 if worker_connections were not enough."
+  },
+  {
+    "cves": [
+      "CVE-2026-123007"
+    ],
+    "advisory": "Memory corruption in HTTP/2 flow control",
+    "mainline": "1.31.9",
+    "stable": [
+      "1.30.7"
+    ],
+    "text": "a flow control window overflow in HTTP/2 might allow an attacker to cause a segmentation fault in a worker process, or might have potential other impact."
+  },
+  {
+    "cves": [
+      "CVE-2026-123633"
+    ],
+    "advisory": "Use-after-free in HTTP/2",
+    "mainline": "1.31.9",
+    "stable": [
+      "1.30.7"
+    ],
+    "text": "use-after-free might occur in a worker process when using HTTP/2 if worker_connections were not enough."
+  },
+  {
+    "cves": [
+      "CVE-2026-123634"
+    ],
+    "advisory": "Use-after-free during response processing in resolver",
+    "mainline": "1.31.9",
+    "stable": [
+      "1.30.7"
+    ],
+    "text": "use-after-free condition might occur if the \"resolver\" directive was used and the same name was simultaneously resolved in subrequests, allowing an attacker who is able to trigger name resolution to cause segmentation fault in a worker process, or might have potential other impact."
+  },
+  {
+    "cves": [
+      "CVE-2026-123640"
+    ],
+    "advisory": "Insufficient validation in stream ssl_preread module",
+    "mainline": "1.31.9",
+    "stable": [
+      "1.30.7"
+    ],
+    "text": "the ngx_stream_ssl_preread_module might interpret malformed ClientHello messages differently than other TLS implementations, which might result in bypassing security restrictions."
+  },
+  {
+    "cves": [
+      "CVE-2026-125283"
+    ],
+    "advisory": "Buffer overflow when using alias with try_files",
+    "mainline": "1.31.9",
+    "stable": [
+      "1.30.7"
+    ],
+    "text": "a buffer overflow might occur in a worker process when using the \"try_files\" and \"alias\" directives in certain configurations."
+  },
+  {
+    "cves": [
+      "CVE-2026-132779"
+    ],
+    "advisory": "Excessive CPU usage in TLS 1.3 with ssl_early_data",
+    "mainline": "1.31.10",
+    "stable": [
+      "1.30.8"
+    ],
+    "text": "when using the \"ssl_early_data\" directive a client might cause excessive CPU usage."
+  }
+]

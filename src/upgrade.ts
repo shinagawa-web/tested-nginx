@@ -30,7 +30,11 @@ export type UpgradeText = {
   condh: string
   none: string
   newer: string
+  sech: string
+  secnote: string
 }
+
+export type SecurityRow = { has: number[]; html: string }
 
 export type UpgradeProps = {
   versions: { v: string; label: string }[]
@@ -39,6 +43,7 @@ export type UpgradeProps = {
   conf: string
   /** Oldest first. */
   rows: UpgradeRow[]
+  sec: SecurityRow[]
   /** The upgrade pages' URL prefix in this language and in the other one. */
   base: string
   other: string
@@ -65,6 +70,13 @@ export const upgradeResult = (p: Pick<UpgradeProps, 'versions' | 'rows' | 't'>, 
   const rows = has ? all.filter((r) => matches(r.condition, cf)) : all
   const count = has ? fill(p.t.cnt, { n: rows.length, m: all.length }) : fill(p.t.cnt0, { m: all.length })
   return { newer: false, rows, count }
+}
+
+export const securityRows = (p: Pick<UpgradeProps, 'versions' | 'sec'>, from: string, to: string) => {
+  const i = p.versions.findIndex((x) => x.v === from)
+  const j = p.versions.findIndex((x) => x.v === to)
+  if (i >= j) return []
+  return p.sec.filter((s) => !s.has.includes(i) && s.has.includes(j))
 }
 
 export const search = (items: SearchItem[], q: string) => {
