@@ -33,7 +33,7 @@ export function matches(k: Condition | Part, conf: string): boolean {
     return new RegExp(`\\$(?:${n}(?![A-Za-z0-9_])|\\{${n}\\})`).test(conf)
   }
   if (k.type === 'uses' && 'directives' in k) return k.directives.some((d) => new RegExp(`(?<=^|[;{}])\\s*${d}\\s`, 'm').test(conf))
-  if (k.type === 'uses' || k.type === 'fileLacks' || k.type === 'fileHas')
+  if (k.type === 'uses' || k.type === 'fileLacks' || k.type === 'fileHas' || k.type === 'missingDir')
     return new RegExp(`(?<=^|[;{}])\\s*${k.directive}\\s`, 'm').test(conf)
   if (k.type === 'usesWith') {
     // These directives take a list in any order, so the arguments may be anywhere in it.
@@ -61,6 +61,16 @@ export function matches(k: Condition | Part, conf: string): boolean {
   if (k.type === 'longLocation')
     return [...conf.replace(/#.*$/gm, '').matchAll(/(?<=^|[;{}])\s*location\s+(?:(?:=|\^~)\s+)?([^\s{;~=^][^\s{;]*)\s*\{/gm)].some(
       (m) => m[1].replace(/^["']|["']$/g, '').length > 255,
+    )
+  if (k.type === 'rewriteCaptures')
+    return [
+      ...conf
+        .replace(/#.*$/gm, '')
+        .matchAll(/(?<=^|[;{}])\s*rewrite\s+(?:"[^"]*"|'[^']*'|[^\s;{}]+)\s+("[^"]*"|'[^']*'|(?:\$\{\w+\}|[^\s;{}])+)/gm),
+    ].some((m) => new Set([...m[1].matchAll(/\$(?:\{(\d)\}|(\d))/g)].map((c) => c[1] ?? c[2])).size > 1)
+  if (k.type === 'mapRegex')
+    return [...conf.replace(/#.*$/gm, '').matchAll(/(?<=^|[;{}])\s*map\s[^;{}]*\{([^{}]*)\}/gm)].some((m) =>
+      m[1].split(';').some((s) => /^["']?~/.test(s.trim())),
     )
   if (k.type === 'inBlock') {
     const stack: string[] = []

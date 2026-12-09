@@ -7,8 +7,7 @@
     "file": "tests/rewrite-overlapping-captures.toml"
   },
   "condition": {
-    "type": "uses",
-    "directive": "rewrite"
+    "type": "rewriteCaptures"
   },
   "request": {
     "type": "longUri"

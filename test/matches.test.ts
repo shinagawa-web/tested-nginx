@@ -269,3 +269,66 @@ describe('matches: stream server with no handler', () => {
     expect(m(k, 'http { server { listen 80; } }')).toBe(false)
   })
 })
+
+describe('matches: rewrite with two or more captures', () => {
+  const k = { type: 'rewriteCaptures' } as const
+  it('finds a replacement with two different captures', () => {
+    expect(m(k, 'location / { rewrite ^/((.*))$ http://127.0.0.1:8080/$1$2 redirect; }')).toBe(true)
+    expect(m(k, 'rewrite "^/(a) (b)$" /${1}x${2};')).toBe(true)
+  })
+  it('ignores one capture, captures only in the regex, other directives and comments', () => {
+    expect(m(k, 'rewrite ^/(.*)$ /$1 last;')).toBe(false)
+    expect(m(k, 'rewrite ^/(.*)$ /$1$1 last;')).toBe(false)
+    expect(m(k, 'rewrite ^/(a)(b)$ /x$args;')).toBe(false)
+    expect(m(k, 'return 302 /$1$2;')).toBe(false)
+    expect(m(k, '# rewrite ^/((.*))$ /$1$2;')).toBe(false)
+  })
+})
+
+describe('matches: map with a regex key', () => {
+  const k = { type: 'mapRegex' } as const
+  it('finds a map entry whose key starts with ~', () => {
+    expect(m(k, 'map $arg_m $m {\n    ~^(.+)$ M;\n    default D;\n}')).toBe(true)
+    expect(m(k, 'map $uri $m { default D; "~*^/a" A; }')).toBe(true)
+  })
+  it('ignores maps of plain keys, other blocks and comments', () => {
+    expect(m(k, 'map $uri $m { default D; /a A; }')).toBe(false)
+    expect(m(k, 'geo $g { default 0; 10.0.0.0/8 1; }\nlocation ~ ^/a { return 200; }')).toBe(false)
+    expect(m(k, 'map $uri $m { default D;\n# ~^/a A;\n}')).toBe(false)
+  })
+})
+
+describe('matches: working_directory naming a missing directory', () => {
+  const k = { type: 'missingDir', directive: 'working_directory' } as const
+  it('finds working_directory with any value', () => {
+    expect(m(k, 'working_directory /nonexistent;')).toBe(true)
+    expect(m(k, 'working_directory /var/lib/nginx;')).toBe(true)
+  })
+  it('ignores configs without it', () => {
+    expect(m(k, 'worker_processes 1;')).toBe(false)
+  })
+})
+
+describe('matches: intercepted 401', () => {
+  const k: Parameters<typeof matches>[0] = {
+    type: 'together',
+    all: [
+      { type: 'usesWith', directive: 'proxy_intercept_errors', args: 'on' },
+      { type: 'usesWith', directive: 'error_page', args: '401' },
+    ],
+  }
+  it('needs proxy_intercept_errors on and error_page 401 in the same location', () => {
+    expect(m(k, 'location / { proxy_pass http://b; proxy_intercept_errors on; error_page 401 /denied; }')).toBe(true)
+    expect(m(k, 'location / { proxy_pass http://b; proxy_intercept_errors on; error_page 404 /nf; }')).toBe(false)
+    expect(m(k, 'location / { proxy_pass http://b; proxy_intercept_errors on; }')).toBe(false)
+  })
+})
+
+describe('matches: proxy_pass without proxy_http_version', () => {
+  const k = { type: 'usesWithout', directives: ['proxy_pass'], without: 'proxy_http_version' } as const
+  it('flags proxy_pass only when proxy_http_version is not set', () => {
+    expect(m(k, 'location / { proxy_pass http://b; }')).toBe(true)
+    expect(m(k, 'location / { proxy_pass http://b; proxy_http_version 1.1; }')).toBe(false)
+    expect(m(k, 'location / { proxy_pass http://b; # proxy_http_version 1.1;\n}')).toBe(true)
+  })
+})
