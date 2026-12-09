@@ -1,0 +1,18 @@
+{
+  "id": "stream-proxy-ssl-alpn",
+  "since": "1.31.0",
+  "verified": true,
+  "test": {
+    "kind": "start",
+    "file": "tests/stream-proxy-ssl-alpn.toml"
+  },
+  "condition": {
+    "type": "uses",
+    "directive": "proxy_ssl_alpn"
+  },
+  "changes": {
+    "version": "1.31.0",
+    "type": "Feature",
+    "text": "the \"proxy_ssl_alpn\" directive in the stream module."
+  }
+}
