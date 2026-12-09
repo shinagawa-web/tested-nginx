@@ -94,6 +94,8 @@ export const en = {
   start: { ok: 'Starts', warn: 'Starts with a warning', emerg: 'Does not start' } as Record<string, string>,
   tls: { ok: 'Connects', fail: 'Cannot connect' } as Record<string, string>,
   closed: 'no answer (connection closed)',
+  answered: (n: number) =>
+    n === 3 ? 'all three answered' : n === 1 ? 'only the first command answered' : `only the first ${n} commands answered`,
   status: (s: number) => `status ${s}`,
   reason: (r: string) => (r ? `reason phrase \`${r}\`` : 'no reason phrase'),
   body: (b: string) => (b === '' ? 'empty body' : `body \`${b}\``),
