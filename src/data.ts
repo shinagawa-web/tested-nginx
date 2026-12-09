@@ -48,18 +48,22 @@ export type RequestCondition =
   | { type: 'h2PseudoAfterHeader' }
   | { type: 'h2GoawayStream1' }
   | { type: 'h2Get' }
+  | { type: 'h2HostEqualAuthority' }
   | { type: 'noProxyHeader' }
   | { type: 'resumeOtherName' }
   | { type: 'tls12OtherServer' }
   | { type: 'imapQuotedAfterLiteral' }
   | { type: 'smtpInvalidSplitCommand' }
+  | { type: 'bodyPending' }
 export type BackendCondition =
   | { type: 'twoLengths' }
   | { type: 'dupHeader' }
   | { type: 'accelExpires' }
   | { type: 'accelRedirect' }
   | { type: 'upgradeHeader' }
+  | { type: 'hugeMaxAge' }
   | { type: 'chunkedBareLf' }
+  | { type: 'readsBody' }
 export type Fix = { none: true } | { diff: string; checked: { from: string; to: string }; result: Result }
 export type Side = {
   result: Result
