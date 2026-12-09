@@ -133,6 +133,7 @@ export const en = {
     h2BadPreface: 'bytes that are not the HTTP/2 client preface',
     h2ColonName: 'an HTTP/2 request with a colon in a header name',
     h2SpaceName: 'an HTTP/2 request with a space in a header name',
+    h2Connection: 'an HTTP/2 request with a `Connection` header',
     h2GoawayStream1: 'an HTTP/2 connection that sends GOAWAY on stream 1',
     noProxyHeader: 'a connection that does not start with a PROXY protocol header',
     resumeOtherName: 'a connection that tries to resume a TLSv1.2 session with another server name',
