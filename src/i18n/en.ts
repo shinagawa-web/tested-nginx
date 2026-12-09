@@ -125,6 +125,7 @@ export const en = {
     namelessCookie: 'a request with a cookie without a name (`Cookie: a; a=1`)',
     putSpace: 'a `PUT` request to a path with an encoded space (`%20`)',
     copyOutsideAlias: 'a `COPY` request whose `Destination` is outside the `alias` location',
+    copySameResource: 'a `COPY` request whose `Destination` is the source itself',
     connectAuthority: 'a `CONNECT` request to a host and port',
     connectPath: 'a `CONNECT` request to a path',
     h2BadPreface: 'bytes that are not the HTTP/2 client preface',
