@@ -133,6 +133,7 @@ export const en = {
     chunkedBareLf: 'a chunked request body whose lines end with a bare LF',
     noColonHeader: 'a request with a header line without a colon',
     namelessCookie: 'a request with a cookie without a name (`Cookie: a; a=1`)',
+    commaCookie: 'a request with a comma in a cookie value (`Cookie: a=1,b=2`)',
     putSpace: 'a `PUT` request to a path with an encoded space (`%20`)',
     copyOutsideAlias: 'a `COPY` request whose `Destination` is outside the `alias` location',
     copySameResource: 'a `COPY` request whose `Destination` is the source itself',

@@ -28,6 +28,7 @@ export type RequestCondition =
   | { type: 'chunkedBareLf' }
   | { type: 'noColonHeader' }
   | { type: 'namelessCookie' }
+  | { type: 'commaCookie' }
   | { type: 'putSpace' }
   | { type: 'copyOutsideAlias' }
   | { type: 'copySameResource' }
