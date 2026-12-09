@@ -1,0 +1,30 @@
+{
+  "id": "proxy-try-files-uri",
+  "since": "1.28.1",
+  "verified": true,
+  "test": {
+    "kind": "resp",
+    "file": "tests/proxy-try-files-uri.toml"
+  },
+  "condition": {
+    "type": "together",
+    "all": [
+      {
+        "type": "uses",
+        "directive": "try_files"
+      },
+      {
+        "type": "proxyPassUri"
+      }
+    ]
+  },
+  "changes": {
+    "version": "1.28.1",
+    "type": "Bugfix",
+    "text": "a segmentation fault might occur in a worker process if the \"try_files\" directive and \"proxy_pass\" with a URI were used."
+  },
+  "summary": {
+    "en": "In a location with `try_files` and `proxy_pass` with a URI, a request for which `try_files` picks a file whose URI is shorter than the location prefix (here `/50x.html` in `location /upgrades/`) is now passed to the backend as `/`, and the client gets the backend's response. Before, the worker process crashed: the connection was closed with no answer and the error log showed `[alert] worker process N exited on signal 11`.",
+    "ja": "`try_files` と URI 付きの `proxy_pass` があるロケーションで、`try_files` が選んだファイルの URI がロケーションのプレフィックスより短いリクエスト（ここでは `location /upgrades/` の `/50x.html`）は、バックエンドに `/` として渡され、クライアントはバックエンドの応答を受け取るようになります。以前はワーカープロセスがクラッシュし、接続は応答なしで閉じられ、エラーログに `[alert] worker process N exited on signal 11` が出ていました。"
+  }
+}

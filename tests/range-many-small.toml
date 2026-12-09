@@ -1,0 +1,38 @@
+id = "range-many-small"
+kind = "resp"
+request = "HEAD /index.html HTTP/1.1\r\nHost: a\r\nRange: bytes=0-0,2-2,4-4,6-6,8-8,10-10,12-12,14-14,16-16,18-18,20-20,22-22,24-24,26-26,28-28,30-30,32-32,34-34,36-36,38-38\r\nConnection: close\r\n\r\n"
+header = "Content-Type"
+shown = """
+location / {
+    root /usr/share/nginx/html;
+}
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    include /etc/nginx/mime.types;
+    server {
+        listen 80;
+        location / {
+            root /usr/share/nginx/html;
+        }
+    }
+}
+"""
+
+[cases.two]
+request = "HEAD /index.html HTTP/1.1\r\nHost: a\r\nRange: bytes=0-0,2-2\r\nConnection: close\r\n\r\n"
+config = """
+events {}
+http {
+    include /etc/nginx/mime.types;
+    server {
+        listen 80;
+        location / {
+            root /usr/share/nginx/html;
+        }
+    }
+}
+"""
