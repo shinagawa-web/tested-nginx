@@ -24,5 +24,9 @@
   "summary": {
     "en": "Sites whose backend answers with a chunked body whose chunk-size lines, chunk data and last chunk end with a bare LF instead of CRLF now have the connection closed with no response at all, where the client used to get the backend's 200 response. The error log has `upstream sent invalid chunked response while reading upstream`. A backend that sends the same body with CRLF line endings gets the same response to the client on every version.",
     "ja": "チャンクサイズの行、チャンクのデータ、最後のチャンクの行末を CRLF ではなく LF だけで終える chunked のボディで応答するバックエンドのサイトでは、これまでクライアントに届いていたバックエンドの 200 の応答の代わりに、何も返さずに接続が閉じられるようになります。エラーログには `upstream sent invalid chunked response while reading upstream` が出ます。同じボディを CRLF の行末で送るバックエンドでは、どのバージョンでもクライアントに同じ応答が届きます。"
+  },
+  "title": {
+    "en": "When the backend sends a chunked body whose lines end with a bare LF, nginx now closes the connection without a response",
+    "ja": "バックエンドが行末を LF だけにした chunked の応答を返すと、何も返さず接続を閉じるようになった"
   }
 }

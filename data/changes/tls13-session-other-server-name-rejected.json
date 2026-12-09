@@ -21,5 +21,9 @@
   "summary": {
     "en": "When a TLSv1.3 client gets a session from a server without `ssl_verify_client` and offers it with the server name of an `ssl_verify_client on` server on the same port, nginx used to resume the session and answer the request, although the client sent no certificate. It now rejects the handshake with a `tlsv1 alert access denied` alert (SSL alert number 49). This is the fix for CVE-2025-23419.",
     "ja": "TLSv1.3 のクライアントが `ssl_verify_client` を使わないサーバーで得たセッションを、同じポートの `ssl_verify_client on` のサーバーのサーバー名で使おうとすると、これまではクライアント証明書を送っていないのにセッションが再開され、リクエストに応答が返っていました。これからはハンドシェイクが `tlsv1 alert access denied` アラート（SSL alert number 49）で拒否されます。CVE-2025-23419 の修正です。"
+  },
+  "title": {
+    "en": "A TLSv1.3 session from another server name, offered to an `ssl_verify_client on` server, is now rejected in the handshake instead of being resumed",
+    "ja": "TLSv1.3 で別名のセッションを `ssl_verify_client` のサーバーで再開すると、断るようになった"
   }
 }

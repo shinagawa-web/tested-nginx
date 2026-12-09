@@ -14,5 +14,9 @@
     "version": "1.21.4",
     "type": "Feature",
     "text": "the \"proxy_half_close\" directive in the stream module."
+  },
+  "title": {
+    "en": "`proxy_half_close` can now be used in `stream`",
+    "ja": "`stream` で `proxy_half_close` が使えるようになった"
   }
 }

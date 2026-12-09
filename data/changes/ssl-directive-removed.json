@@ -18,5 +18,9 @@
   "summary": {
     "en": "Configurations that turn on TLS with `ssl on;` used to start with a deprecation warning and now fail to start: `nginx -t` reports `unknown directive \"ssl\"`. `listen ... ssl` starts on every tested version.",
     "ja": "`ssl on;` で TLS を有効にしている設定は、これまで非推奨の警告付きで起動していましたが、起動できなくなります。`nginx -t` は `unknown directive \"ssl\"` を報告します。`listen ... ssl` はテストしたすべてのバージョンで起動します。"
+  },
+  "title": {
+    "en": "Configurations with `ssl on;` no longer start",
+    "ja": "`ssl on;` を書いた設定が、起動しなくなった"
   }
 }

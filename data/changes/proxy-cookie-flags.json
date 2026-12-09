@@ -14,5 +14,9 @@
     "version": "1.19.3",
     "type": "Feature",
     "text": "the \"proxy_cookie_flags\" directive."
+  },
+  "title": {
+    "en": "`proxy_cookie_flags` can now be used",
+    "ja": "`proxy_cookie_flags` が使えるようになった"
   }
 }

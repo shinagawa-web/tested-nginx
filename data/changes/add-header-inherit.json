@@ -14,5 +14,9 @@
     "version": "1.29.3",
     "type": "Feature",
     "text": "the \"add_header_inherit\" and \"add_trailer_inherit\" directives."
+  },
+  "title": {
+    "en": "`add_header_inherit` and `add_trailer_inherit` can now be used",
+    "ja": "`add_header_inherit` と `add_trailer_inherit` が使えるようになった"
   }
 }

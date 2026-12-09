@@ -15,5 +15,9 @@
     "version": "1.27.2",
     "type": "Feature",
     "text": "client certificate validation with OCSP in the stream module."
+  },
+  "title": {
+    "en": "`ssl_ocsp` can now be used in `stream`",
+    "ja": "`stream` で `ssl_ocsp` が使えるようになった"
   }
 }

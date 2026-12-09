@@ -16,5 +16,9 @@
   "summary": {
     "en": "When a `rewrite` redirect copies part of the request URI into the `Location` header, a `\"` that the client sent as `%22` now stays `%22` instead of coming back as a raw `\"`. In the query string part `\\` and `|` are escaped as well (`%5C%7C`), and a `permanent` redirect to a local path changes the same way. Requests whose URI has none of these characters, such as `/rd/ab`, get the same `Location` on every version.",
     "ja": "`rewrite` のリダイレクトでリクエスト URI の一部を `Location` ヘッダーに入れている設定では、クライアントが `%22` として送った `\"` が、`\"` のまま返されていたのが `%22` のまま返されるようになります。クエリ文字列の部分では `\\` と `|` も `%5C%7C` とエスケープされ、ローカルのパスへの `permanent` のリダイレクトも同じように変わります。`/rd/ab` のようにこれらの文字を含まない URI のリクエストには、どのバージョンでも同じ `Location` が返ります。"
+  },
+  "title": {
+    "en": "`rewrite` redirects now keep a `\"` that the client sent as `%22` encoded in `Location`",
+    "ja": "`rewrite` のリダイレクトで、`%22` で来た `\"` を `Location` に `%22` のまま返すようになった"
   }
 }

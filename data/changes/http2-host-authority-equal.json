@@ -20,5 +20,9 @@
   "summary": {
     "en": "On a `listen ... http2` port, an HTTP/2 request that carries both `:authority: a` and `host: a` now gets the usual `200` response. Before, nginx rejected it with `:status 400`.",
     "ja": "`listen ... http2` のポートで、`:authority: a` と `host: a` の両方を含む HTTP/2 のリクエストは、本来の `200` の応答を受け取るようになります。これまでは nginx が `:status 400` で拒否していました。"
+  },
+  "title": {
+    "en": "HTTP/2 requests with a `host` header equal to `:authority` now get the normal response instead of 400",
+    "ja": "HTTP/2 で `:authority` と同じ値の `host` を送ると、400 でなく普通に応答するようになった"
   }
 }

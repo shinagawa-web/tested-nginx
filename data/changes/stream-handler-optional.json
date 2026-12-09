@@ -13,5 +13,9 @@
     "version": "1.27.1",
     "type": "Change",
     "text": "now the stream module handler is not mandatory."
+  },
+  "title": {
+    "en": "A `stream` `server` without a handler such as `proxy_pass` or `return` now starts",
+    "ja": "`stream` の `server` に `proxy_pass` や `return` がなくても、起動するようになった"
   }
 }

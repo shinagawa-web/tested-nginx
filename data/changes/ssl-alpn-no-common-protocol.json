@@ -22,5 +22,9 @@
   "summary": {
     "en": "When a TLS client offers only an ALPN protocol that nginx does not support (`openssl s_client -alpn foo`), nginx now ends the handshake with the `no_application_protocol` alert (SSL alert number 120). Before, the handshake completed. A client that offers `http/1.1` completes the handshake on every tested version. Tested with TLSv1.2 on an HTTP server without `http2`.",
     "ja": "TLS のクライアントが nginx の対応していない ALPN のプロトコルだけを示すとき（`openssl s_client -alpn foo`）、nginx はハンドシェイクを `no_application_protocol` のアラート（SSL alert number 120）で終えるようになります。以前はハンドシェイクが完了していました。`http/1.1` を示すクライアントは、テストしたすべてのバージョンでハンドシェイクが完了します。試したのは `http2` のない HTTP のサーバーへの TLSv1.2 の接続です。"
+  },
+  "title": {
+    "en": "TLS clients that offer only ALPN protocols nginx does not support are now rejected in the handshake",
+    "ja": "ALPN で対応しないプロトコルだけを示す TLS クライアントを、ハンドシェイクで断るようになった"
   }
 }
