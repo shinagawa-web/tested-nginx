@@ -96,6 +96,9 @@ export const en = {
   closed: 'no answer (connection closed)',
   answered: (n: number) =>
     n === 3 ? 'all three answered' : n === 1 ? 'only the first command answered' : `only the first ${n} commands answered`,
+  answeredClosed: (n: number) =>
+    `${n === 1 ? 'only the first command answered' : `only the first ${n} commands answered`}, then the connection closed`,
+  noopsAnswered: 'all ten `NOOP` commands answered',
   status: (s: number) => `status ${s}`,
   reason: (r: string) => (r ? `reason phrase \`${r}\`` : 'no reason phrase'),
   body: (b: string) => (b === '' ? 'empty body' : `body \`${b}\``),
@@ -109,7 +112,9 @@ export const en = {
       ? a
         ? `error log shows \`${l}\``
         : `no \`${l}\` in the error log`
-      : `error log shows \`${l}\` → ${b ? 'still shown' : 'no such line'}`,
+      : a
+        ? `error log shows \`${l}\` → ${b ? 'still shown' : 'no such line'}`
+        : `no \`${l}\` in the error log → ${b ? 'shown' : 'still no such line'}`,
   cond: {
     param: (d: string, p: string, b?: string) => `\`${d}\` has the \`${p}\` parameter${b ? ` inside \`${b}\`` : ''}`,
     var: (p: string) => `uses a \`${p}\` variable`,
@@ -187,6 +192,8 @@ export const en = {
     longArg: 'a request with a long argument',
     alpnUnknown: 'a TLS client whose ALPN list has only a protocol nginx does not support (`foo`)',
     h2BodyNoLength: 'an HTTP/2 request with a body and no `content-length` header',
+    headRequest: 'a `HEAD` request',
+    smtpPipelinedOverBuffer: 'SMTP commands sent in one write longer than `smtp_client_buffer`',
     tls: (p: string) => `a client connecting with ${p}`,
     header: (n: string) => `a request with a \`${n}\` header`,
   },
@@ -206,6 +213,7 @@ export const en = {
     expiresCacheControl: 'a backend that sends a past `Expires` and then `Cache-Control: max-age`',
     authWait: 'an `auth_http` server that answers `Auth-Status: WAIT`',
     statusEmptyReason: 'a FastCGI backend that sends `Status: 404 ` with an empty reason phrase',
+    shortBody: 'a FastCGI backend whose body is shorter than its `Content-Length`',
   },
   join: ', ',
   joinBe: (a: string, r: string, b: string) => `${a ? `${a}, ` : ''}${r}, with ${b}`,

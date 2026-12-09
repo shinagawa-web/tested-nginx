@@ -1,0 +1,65 @@
+id = "xslt-head-return"
+kind = "resp"
+request = "HEAD / HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n"
+shown = """
+location / {
+    default_type text/xml;
+    xslt_stylesheet /etc/nginx/t.xsl;
+    return 200 "<r>x</r>";
+}
+"""
+
+[files]
+"t.xsl" = """
+<xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+<xsl:output method="text"/>
+<xsl:template match="/">[<xsl:value-of select="r"/>]</xsl:template>
+</xsl:stylesheet>
+"""
+
+[cases.test]
+config = """
+load_module modules/ngx_http_xslt_filter_module.so;
+events {}
+http {
+    server {
+        listen 80;
+        location / {
+            default_type text/xml;
+            xslt_stylesheet /etc/nginx/t.xsl;
+            return 200 "<r>x</r>";
+        }
+    }
+}
+"""
+
+[cases.get]
+request = "GET / HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n"
+config = """
+load_module modules/ngx_http_xslt_filter_module.so;
+events {}
+http {
+    server {
+        listen 80;
+        location / {
+            default_type text/xml;
+            xslt_stylesheet /etc/nginx/t.xsl;
+            return 200 "<r>x</r>";
+        }
+    }
+}
+"""
+
+[cases.no-xslt]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        location / {
+            default_type text/xml;
+            return 200 "<r>x</r>";
+        }
+    }
+}
+"""
