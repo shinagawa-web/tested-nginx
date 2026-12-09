@@ -51,6 +51,7 @@ export type RequestCondition =
   | { type: 'h2HostEqualAuthority' }
   | { type: 'noProxyHeader' }
   | { type: 'resumeOtherName' }
+  | { type: 'resumeOtherNameTls13' }
   | { type: 'tls12OtherServer' }
   | { type: 'imapQuotedAfterLiteral' }
   | { type: 'smtpInvalidSplitCommand' }
@@ -139,6 +140,7 @@ type TestFile = {
   then?: string
   protocol?: string
   resume_from?: string
+  first_request?: string
   servername?: string
   h2_headers?: [string, string][]
   h2_frames?: H2Frame[]
@@ -334,10 +336,13 @@ const exchangeOf = (file: string, t: TestFile): Exchange => {
     const p = tc.protocol ?? t.protocol ?? bad('no protocol')
     if (t.resume_from) {
       const rq = (typeof t.request === 'string' ? t.request : bad('no request')).replace(/\r\n/g, '\\r\\n')
+      const fq = t.first_request?.replace(/\r\n/g, '\\r\\n')
       return {
         config,
         client: [
-          `openssl s_client -${p} -connect 127.0.0.1:443 -servername ${t.resume_from} -sess_out sess.pem < /dev/null`,
+          fq != null
+            ? `printf '${fq}' | openssl s_client -${p} -connect 127.0.0.1:443 -servername ${t.resume_from} -sess_out sess.pem -ign_eof`
+            : `openssl s_client -${p} -connect 127.0.0.1:443 -servername ${t.resume_from} -sess_out sess.pem < /dev/null`,
           `printf '${rq}' | openssl s_client -${p} -connect 127.0.0.1:443 -servername ${t.servername ?? bad('no servername')} -sess_in sess.pem -ign_eof`,
         ].join('\n'),
       }

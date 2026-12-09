@@ -666,12 +666,13 @@ def resume_outcome(out):
     return "\n".join(keep)
 
 
-def run_resume(port, protocol, first, second, request):
+def run_resume(port, protocol, first, second, request, first_request=None):
     with tempfile.TemporaryDirectory() as d:
         sess = os.path.join(d, "sess.pem")
         sh(
-            ["openssl", "s_client", f"-{protocol}", "-connect", f"127.0.0.1:{port}", "-servername", first, "-sess_out", sess],
-            input="",
+            ["openssl", "s_client", f"-{protocol}", "-connect", f"127.0.0.1:{port}", "-servername", first, "-sess_out", sess]
+            + (["-ign_eof"] if first_request else []),
+            input=first_request or "",
             timeout=30,
         )
         p = sh(
@@ -706,7 +707,7 @@ def run_resume(port, protocol, first, second, request):
     }
 
 
-def run_tls(image, mounts, protocol, resume_from=None, servername=None, request=None):
+def run_tls(image, mounts, protocol, resume_from=None, servername=None, request=None, first_request=None):
     cid, port, err = start_server(image, mounts, 443)
     if port is None:
         stop_server(cid)
@@ -717,7 +718,7 @@ def run_tls(image, mounts, protocol, resume_from=None, servername=None, request=
             break
         time.sleep(0.5)
     if resume_from:
-        out = run_resume(port, protocol, resume_from, servername, request)
+        out = run_resume(port, protocol, resume_from, servername, request, first_request)
         out["log"] = stop_server(cid)
         return out
     p = sh(
@@ -792,6 +793,7 @@ def main():
                 t.get("resume_from"),
                 case.get("servername", t.get("servername")),
                 t.get("request"),
+                t.get("first_request"),
             )
     out["cases"] = cases
     print(json.dumps(out))
