@@ -1,0 +1,68 @@
+id = "proxy-http11-default"
+kind = "resp"
+request = "GET / HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n"
+backend = "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Length: 2\r\n\r\nok"
+observe = "backend-request"
+observe_header = "Connection"
+shown = """
+location / {
+    proxy_pass http://backend:8080;
+}
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        location / {
+            proxy_pass http://backend:8080;
+        }
+    }
+}
+"""
+
+[cases.fix]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        location / {
+            proxy_pass http://backend:8080;
+            proxy_http_version 1.0;
+            proxy_set_header Connection close;
+        }
+    }
+}
+"""
+
+[cases.http10]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        location / {
+            proxy_pass http://backend:8080;
+            proxy_http_version 1.0;
+        }
+    }
+}
+"""
+
+[cases.control]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        location / {
+            proxy_pass http://backend:8080;
+            proxy_http_version 1.1;
+            proxy_set_header Connection "";
+        }
+    }
+}
+"""

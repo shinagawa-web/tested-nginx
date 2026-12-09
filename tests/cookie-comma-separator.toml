@@ -1,0 +1,35 @@
+id = "cookie-comma-separator"
+kind = "resp"
+request = "GET / HTTP/1.1\r\nHost: a\r\nCookie: a=1,b=2\r\nConnection: close\r\n\r\n"
+shown = """
+location / {
+    return 200 "$cookie_b";
+}
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        location / {
+            return 200 "$cookie_b";
+        }
+    }
+}
+"""
+
+[cases.semicolon]
+request = "GET / HTTP/1.1\r\nHost: a\r\nCookie: a=1; b=2\r\nConnection: close\r\n\r\n"
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        location / {
+            return 200 "$cookie_b";
+        }
+    }
+}
+"""

@@ -14,6 +14,7 @@ export type Condition =
   | { type: 'protocolRedefined' }
   | { type: 'predicateLocation'; nested: boolean }
   | { type: 'uses'; directive: string }
+  | { type: 'uses'; directives: string[] }
   | { type: 'usesWith'; directive: string; args: string }
   | { type: 'usesVar'; directive: string }
   | { type: 'fileLacks'; directive: string; content: string }
@@ -24,8 +25,10 @@ export type RequestCondition =
   | { type: 'dupHeader' }
   | { type: 'ctlUri' }
   | { type: 'chunkedExtensions' }
+  | { type: 'chunkedBareLf' }
   | { type: 'noColonHeader' }
   | { type: 'namelessCookie' }
+  | { type: 'commaCookie' }
   | { type: 'putSpace' }
   | { type: 'copyOutsideAlias' }
   | { type: 'copySameResource' }
@@ -37,11 +40,12 @@ export type RequestCondition =
   | { type: 'h2Connection' }
   | { type: 'h2PseudoAfterHeader' }
   | { type: 'h2GoawayStream1' }
+  | { type: 'h2Get' }
   | { type: 'noProxyHeader' }
   | { type: 'resumeOtherName' }
   | { type: 'imapQuotedAfterLiteral' }
   | { type: 'smtpInvalidSplitCommand' }
-export type BackendCondition = { type: 'twoLengths' } | { type: 'dupHeader' } | { type: 'accelExpires' } | { type: 'accelRedirect' }
+export type BackendCondition = { type: 'twoLengths' } | { type: 'dupHeader' } | { type: 'accelExpires' } | { type: 'accelRedirect' } | { type: 'upgradeHeader' }
 export type Fix =
   | { none: true }
   | { diff: string; checked: { from: string; to: string }; result: Result }
@@ -314,8 +318,24 @@ export const kindOf = (c: { test: { kind: Kind }; before: Side; after: Side }): 
   return 'changed'
 }
 
+const checkUses = (c: ChangeFile) => {
+  const k = c.condition as { type: string; directive?: unknown; directives?: unknown }
+  if (k.type !== 'uses') return
+  const at = `data/changes/${c.id}.json`
+  if ('directive' in k && 'directives' in k) throw new Error(`${at}: a uses condition takes directive or directives, not both`)
+  if (!('directives' in k)) {
+    if (typeof k.directive !== 'string' || k.directive === '') throw new Error(`${at}: a uses condition needs directive or directives`)
+    return
+  }
+  const ds = k.directives
+  if (!Array.isArray(ds) || ds.length === 0 || ds.some((d) => typeof d !== 'string' || d === ''))
+    throw new Error(`${at}: directives must be a non-empty list of directive names`)
+  if (new Set(ds).size !== ds.length) throw new Error(`${at}: directives must not repeat a directive`)
+}
+
 const build = (c: ChangeFile, group: ChangeFile[]): Change => {
   const patch = /^\d+\.\d+\.\d+$/.test(c.since)
+  checkUses(c)
   if (c.changes && !patch) throw new Error(`data/changes/${c.id}.json: since must be the patch version from the CHANGES entry`)
   if (!c.changes && !/^\d+\.\d+$/.test(c.since))
     throw new Error(`data/changes/${c.id}.json: without a CHANGES entry, since must be a minor version such as 1.23`)

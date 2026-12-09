@@ -23,6 +23,7 @@ export function matches(k: Condition, conf: string) {
     const n = k.name.slice(1)
     return new RegExp(`\\$(?:${n}(?![A-Za-z0-9_])|\\{${n}\\})`).test(conf)
   }
+  if (k.type === 'uses' && 'directives' in k) return k.directives.some((d) => new RegExp(`(?<=^|[;{}])\\s*${d}\\s`, 'm').test(conf))
   if (k.type === 'uses' || k.type === 'fileLacks') return new RegExp(`(?<=^|[;{}])\\s*${k.directive}\\s`, 'm').test(conf)
   if (k.type === 'usesWith') {
     const args = k.args.trim().split(/\s+/).map((a) => a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+')
@@ -124,7 +125,7 @@ export const makeRender = (L: Lang) => {
             : k.type === 'predicateLocation'
               ? f.predicateLocation(k.nested)
               : k.type === 'uses'
-                ? f.uses(k.directive)
+                ? f.uses('directives' in k ? k.directives : [k.directive])
                 : k.type === 'usesWith'
                   ? f.usesWith(k.directive, k.args)
                   : k.type === 'usesVar'

@@ -112,7 +112,10 @@ export const en = {
     param: (d: string, p: string) => `\`${d}\` has the \`${p}\` parameter`,
     var: (p: string) => `uses a \`${p}\` variable`,
     varName: (n: string) => `uses the \`${n}\` variable`,
-    uses: (d: string) => `uses \`${d}\``,
+    uses: (ds: string[]) => {
+      const q = ds.map((d) => `\`${d}\``)
+      return `uses ${q.length < 2 ? q[0] : `${q.slice(0, -1).join(', ')} or ${q[q.length - 1]}`}`
+    },
     usesWith: (d: string, a: string) => `uses \`${d} ${a}\``,
     usesVar: (d: string) => `uses a variable in \`${d}\``,
     fileLacks: (d: string, c: string) => `\`${d}\` pointing at a file with no ${c}`,
@@ -127,8 +130,10 @@ export const en = {
     dupHeader: 'a request with the same header on several lines',
     ctlUri: 'a request with a control character in the URI',
     chunkedExtensions: 'a chunked request body of many one-byte chunks, each with a long chunk extension',
+    chunkedBareLf: 'a chunked request body whose lines end with a bare LF',
     noColonHeader: 'a request with a header line without a colon',
     namelessCookie: 'a request with a cookie without a name (`Cookie: a; a=1`)',
+    commaCookie: 'a request with a comma in a cookie value (`Cookie: a=1,b=2`)',
     putSpace: 'a `PUT` request to a path with an encoded space (`%20`)',
     copyOutsideAlias: 'a `COPY` request whose `Destination` is outside the `alias` location',
     copySameResource: 'a `COPY` request whose `Destination` is the source itself',
@@ -140,6 +145,7 @@ export const en = {
     h2Connection: 'an HTTP/2 request with a `Connection` header',
     h2PseudoAfterHeader: 'an HTTP/2 request with a pseudo-header after a regular header',
     h2GoawayStream1: 'an HTTP/2 connection that sends GOAWAY on stream 1',
+    h2Get: 'an HTTP/2 `GET` request',
     noProxyHeader: 'a connection that does not start with a PROXY protocol header',
     resumeOtherName: 'a connection that tries to resume a TLSv1.2 session with another server name',
     smtpInvalidSplitCommand: 'an invalid SMTP command split across two packets, then `HELO`',
@@ -152,6 +158,7 @@ export const en = {
     dupHeader: 'a backend that sends the same header twice',
     accelExpires: 'a backend that sends `X-Accel-Expires` together with `Expires` and `Cache-Control`',
     accelRedirect: 'a backend that sends `X-Accel-Redirect`',
+    upgradeHeader: 'a backend that sends an `Upgrade: websocket` header',
   },
   join: ', ',
   col: ': ',
