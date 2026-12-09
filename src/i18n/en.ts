@@ -160,6 +160,7 @@ export const en = {
     accelExpires: 'a backend that sends `X-Accel-Expires` together with `Expires` and `Cache-Control`',
     accelRedirect: 'a backend that sends `X-Accel-Redirect`',
     upgradeHeader: 'a backend that sends an `Upgrade: websocket` header',
+    chunkedBareLf: 'a backend that answers with a chunked body whose lines end with a bare LF',
   },
   join: ', ',
   col: ': ',

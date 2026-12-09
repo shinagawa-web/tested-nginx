@@ -148,6 +148,7 @@ export const ja: Strings = {
     accelExpires: '`X-Accel-Expires` と `Expires`・`Cache-Control` を一緒に送るバックエンド',
     accelRedirect: '`X-Accel-Redirect` を送るバックエンド',
     upgradeHeader: '`Upgrade: websocket` ヘッダーを送るバックエンド',
+    chunkedBareLf: '行末が LF だけの chunked で応答するバックエンド',
   },
   join: 'に、',
   col: '：',

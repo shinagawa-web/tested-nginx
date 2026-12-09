@@ -46,7 +46,7 @@ export type RequestCondition =
   | { type: 'resumeOtherName' }
   | { type: 'imapQuotedAfterLiteral' }
   | { type: 'smtpInvalidSplitCommand' }
-export type BackendCondition = { type: 'twoLengths' } | { type: 'dupHeader' } | { type: 'accelExpires' } | { type: 'accelRedirect' } | { type: 'upgradeHeader' }
+export type BackendCondition = { type: 'twoLengths' } | { type: 'dupHeader' } | { type: 'accelExpires' } | { type: 'accelRedirect' } | { type: 'upgradeHeader' } | { type: 'chunkedBareLf' }
 export type Fix =
   | { none: true }
   | { diff: string; checked: { from: string; to: string }; result: Result }
