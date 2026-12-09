@@ -1,0 +1,22 @@
+id = "early-hints"
+kind = "start"
+shown = """
+location / {
+    early_hints $http2;
+    proxy_pass http://127.0.0.1:8080;
+}
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        location / {
+            early_hints $http2;
+            proxy_pass http://127.0.0.1:8080;
+        }
+    }
+}
+"""

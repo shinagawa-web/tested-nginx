@@ -30,6 +30,7 @@ export type RequestCondition =
   | { type: 'chunkedExtensions' }
   | { type: 'chunkedBareLf' }
   | { type: 'noColonHeader' }
+  | { type: 'manySmallRanges' }
   | { type: 'hostAt' }
   | { type: 'namelessCookie' }
   | { type: 'commaCookie' }
