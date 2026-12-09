@@ -2,7 +2,6 @@ id = "ssl-certificate-cache"
 kind = "start"
 shown = """
 ssl_object_cache_inheritable off;
-
 http {
     ssl_certificate_cache max=16;
     proxy_ssl_certificate_cache max=16;

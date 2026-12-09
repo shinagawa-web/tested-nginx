@@ -141,7 +141,6 @@ export const ja: Strings = {
     noProxyHeader: 'PROXY プロトコルのヘッダーで始まらない接続',
     tls12OtherServer: 'デフォルト以外のサーバーをサーバー名で指定して TLSv1.2 で接続するクライアント',
     resumeOtherName: '別のサーバー名で TLSv1.2 のセッションを再開しようとする接続',
-    resumeTls13OtherName: '別のサーバー名で TLSv1.3 のセッションを再開しようとする接続',
     smtpInvalidSplitCommand: '2 つのパケットに分けて送った不正な SMTP コマンドのあとの `HELO`',
     imapQuotedAfterLiteral: 'ユーザー名をリテラルで、パスワードをバックスラッシュでエスケープした引用符付き文字列で送る IMAP の `LOGIN`',
     bodyPending: 'ヘッダーを読んだ時点でボディがまだ届いていないリクエスト',
