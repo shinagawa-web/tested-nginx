@@ -82,6 +82,8 @@ export type RequestCondition =
   | { type: 'longArg' }
   | { type: 'alpnUnknown' }
   | { type: 'h2BodyNoLength' }
+  | { type: 'headRequest' }
+  | { type: 'smtpPipelinedOverBuffer' }
 export type BackendCondition =
   | { type: 'twoLengths' }
   | { type: 'dupHeader' }
@@ -98,6 +100,7 @@ export type BackendCondition =
   | { type: 'expiresCacheControl' }
   | { type: 'authWait' }
   | { type: 'statusEmptyReason' }
+  | { type: 'shortBody' }
 export type Fix = { none: true } | { diff: string; checked: { from: string; to: string }; result: Result }
 export type Side = {
   result: Result
@@ -155,6 +158,7 @@ type CaseRun = {
   error_log?: string[]
   frames?: string[]
   answers?: string[]
+  closed_after?: boolean
   closed?: boolean
   then?: { raw?: string }
 }
@@ -261,6 +265,7 @@ const resultOf = (kind: Kind, r: CaseRun, header?: string, observe?: string, log
   if (kind !== 'resp' && r.status == null) return r.result as string
   if (r.frames?.length) return r.frames.filter((f) => !f.startsWith('HTTP/2 DATA')).pop() ?? r.frames[r.frames.length - 1]
   if (r.closed) return 'closed'
+  if (r.answers && r.closed_after) return `closed after ${r.answers.length - 1}`
   if (r.status == null) return r.result as string
   const line = r.status_line ?? (r.raw ?? '').split('\r\n')[0]
   const reason = line.split(' ').slice(2).join(' ').trim()

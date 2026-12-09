@@ -139,6 +139,10 @@ export const makeRender = (L: Lang) => {
       const n = (r: string) => Number(r.match(/^a(\d+) /)?.[1])
       return `${t.answered(n(b))} → ${t.answered(n(a))}`
     }
+    if (c.request?.type === 'smtpPipelinedOverBuffer' && typeof b === 'string' && typeof a === 'string') {
+      const n = (r: string) => Number(r.match(/^closed after (\d+)$/)?.[1])
+      return `${t.answeredClosed(n(b))} → ${t.noopsAnswered}`
+    }
     return `${resText(c, b)} → ${resText(c, a)}`
   }
   const title = (c: Change) => `${condAll(c)}${t.col}${outcome(c)}`

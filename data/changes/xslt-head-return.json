@@ -1,0 +1,34 @@
+{
+  "id": "xslt-head-return",
+  "since": "1.19.7",
+  "verified": true,
+  "test": {
+    "kind": "resp",
+    "file": "tests/xslt-head-return.toml"
+  },
+  "condition": {
+    "type": "together",
+    "all": [
+      {
+        "type": "uses",
+        "directive": "xslt_stylesheet"
+      },
+      {
+        "type": "uses",
+        "directive": "return"
+      }
+    ]
+  },
+  "request": {
+    "type": "headRequest"
+  },
+  "changes": {
+    "version": "1.19.7",
+    "type": "Bugfix",
+    "text": "HEAD requests were handled incorrectly if the \"return\" directive was used with the \"image_filter\" or \"xslt_stylesheet\" directives."
+  },
+  "summary": {
+    "en": "When a `HEAD` request goes to a location that uses `xslt_stylesheet` and `return 200`, nginx now answers `200` with the headers of the transformed response (`Content-Length: 3`). Before, it closed the connection without sending anything. A `GET` to the same location, and a `HEAD` without `xslt_stylesheet`, are answered on every version. Only `xslt_stylesheet` was tested, not `image_filter`.",
+    "ja": "`xslt_stylesheet` と `return 200` を使う location に `HEAD` リクエストが来ると、nginx は変換後のレスポンスのヘッダー（`Content-Length: 3`）を付けて `200` で応答するようになります。以前は何も送らずに接続を閉じていました。同じ location への `GET` と、`xslt_stylesheet` のない場合の `HEAD` には、どのバージョンでも応答します。試したのは `xslt_stylesheet` だけで、`image_filter` は試していません。"
+  }
+}

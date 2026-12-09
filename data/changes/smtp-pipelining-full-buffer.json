@@ -1,0 +1,26 @@
+{
+  "id": "smtp-pipelining-full-buffer",
+  "since": "1.21.0",
+  "verified": true,
+  "test": {
+    "kind": "resp",
+    "file": "tests/smtp-pipelining-full-buffer.toml"
+  },
+  "condition": {
+    "type": "usesWith",
+    "directive": "protocol",
+    "args": "smtp"
+  },
+  "request": {
+    "type": "smtpPipelinedOverBuffer"
+  },
+  "changes": {
+    "version": "1.21.0",
+    "type": "Bugfix",
+    "text": "connections with clients in the mail proxy module might be closed unexpectedly when using SMTP pipelining."
+  },
+  "summary": {
+    "en": "With `smtp_client_buffer 60;`, an SMTP client sends ten `NOOP` commands and `QUIT` in one 66-byte write before logging in. nginx used to answer only the first `NOOP` and then close the connection. It now answers all ten `NOOP` commands; `QUIT` got no answer in the run. With the default `smtp_client_buffer`, the same write is answered in full, ending with `221 2.0.0 Bye`, on every version.",
+    "ja": "`smtp_client_buffer 60;` の設定で、SMTP のクライアントがログイン前に 10 個の `NOOP` と `QUIT` を 66 バイトの 1 回の書き込みでまとめて送ると、これまでは最初の `NOOP` にだけ答えて接続を閉じていました。これからは 10 個の `NOOP` すべてに答えます。実行では `QUIT` には答えが返りませんでした。`smtp_client_buffer` が既定値の場合は、どのバージョンでも同じ書き込みにすべて答え、最後に `221 2.0.0 Bye` を返します。"
+  }
+}
