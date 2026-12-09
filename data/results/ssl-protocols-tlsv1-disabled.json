@@ -1,6 +1,7 @@
 {
   "1.18": {
     "tag": "1.18.0",
+    "ran": "2026-12-08",
     "openssl": [
       "built with OpenSSL 1.1.1d  10 Sep 2019"
     ],
@@ -30,6 +31,7 @@
   },
   "1.19": {
     "tag": "1.19.10",
+    "ran": "2026-12-08",
     "openssl": [
       "built with OpenSSL 1.1.1d  10 Sep 2019"
     ],
@@ -59,6 +61,7 @@
   },
   "1.20": {
     "tag": "1.20.2",
+    "ran": "2026-12-08",
     "openssl": [
       "built with OpenSSL 1.1.1k  25 Mar 2021 (running with OpenSSL 1.1.1n  15 Mar 2022)"
     ],
@@ -88,6 +91,7 @@
   },
   "1.21": {
     "tag": "1.21.6",
+    "ran": "2026-12-08",
     "openssl": [
       "built with OpenSSL 1.1.1k  25 Mar 2021 (running with OpenSSL 1.1.1n  15 Mar 2022)"
     ],
@@ -117,6 +121,7 @@
   },
   "1.22": {
     "tag": "1.22.1",
+    "ran": "2026-12-08",
     "openssl": [
       "built with OpenSSL 1.1.1n  15 Mar 2022"
     ],
@@ -146,6 +151,7 @@
   },
   "1.23": {
     "tag": "1.23.4",
+    "ran": "2026-12-08",
     "openssl": [
       "built with OpenSSL 1.1.1n  15 Mar 2022"
     ],
@@ -175,6 +181,7 @@
   },
   "1.24": {
     "tag": "1.24.0",
+    "ran": "2026-12-08",
     "openssl": [
       "built with OpenSSL 1.1.1n  15 Mar 2022 (running with OpenSSL 1.1.1w  11 Sep 2023)"
     ],
@@ -204,6 +211,7 @@
   },
   "1.25": {
     "tag": "1.25.5",
+    "ran": "2026-12-08",
     "openssl": [
       "built with OpenSSL 3.0.9 30 May 2023 (running with OpenSSL 3.0.11 19 Sep 2023)"
     ],
@@ -233,6 +241,7 @@
   },
   "1.26": {
     "tag": "1.26.3",
+    "ran": "2026-12-08",
     "openssl": [
       "built with OpenSSL 3.0.11 19 Sep 2023 (running with OpenSSL 3.0.15 3 Sep 2024)"
     ],
@@ -262,6 +271,7 @@
   },
   "1.27": {
     "tag": "1.27.5",
+    "ran": "2026-12-08",
     "openssl": [
       "built with OpenSSL 3.0.15 3 Sep 2024 (running with OpenSSL 3.0.16 11 Feb 2025)"
     ],
@@ -291,6 +301,7 @@
   },
   "1.28": {
     "tag": "1.28.3",
+    "ran": "2026-12-08",
     "openssl": [
       "built with OpenSSL 3.5.5 27 Jan 2026"
     ],
@@ -320,6 +331,7 @@
   },
   "1.29": {
     "tag": "1.29.8",
+    "ran": "2026-12-08",
     "openssl": [
       "built with OpenSSL 3.5.5 27 Jan 2026"
     ],
@@ -349,6 +361,7 @@
   },
   "1.30": {
     "tag": "1.30.8",
+    "ran": "2026-12-08",
     "openssl": [
       "built with OpenSSL 3.5.7 9 Jun 2026 (running with OpenSSL 3.5.9 29 Sep 2026)"
     ],
@@ -378,6 +391,7 @@
   },
   "1.31": {
     "tag": "1.31.10",
+    "ran": "2026-12-08",
     "openssl": [
       "built with OpenSSL 3.5.7 9 Jun 2026 (running with OpenSSL 3.5.9 29 Sep 2026)"
     ],
