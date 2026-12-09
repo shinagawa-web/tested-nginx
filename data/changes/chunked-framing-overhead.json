@@ -21,11 +21,11 @@
     "text": "now a request is rejected if the chunked request body contains too much framing overhead."
   },
   "summary": {
-    "en": "Clients that send a chunked request body with far more framing than content, such as one that splits the content into one-byte pieces and puts a long add-on on each piece's marker, now get a 400 Bad Request error page where a location that reads the body (here `proxy_pass`) used to answer. Clients that split the content into one-byte pieces the same way but without the add-ons get the same response on every version. Ordinary browsers and HTTP clients do not send bodies like this, so in most cases nothing changes.",
-    "ja": "中身を 1 バイトずつに分け、それぞれの区切りに長い付け足しを付けるなど、中身より区切りの情報がずっと多い chunked のリクエストボディを送るクライアントは、ボディを読むロケーション（ここでは `proxy_pass`）がこれまで返していた応答の代わりに、400 Bad Request のエラーページを受け取るようになります。付け足しを付けずに同じく 1 バイトずつに分けて送るクライアントは、どのバージョンでも同じ応答を受け取ります。ふつうのブラウザや HTTP クライアントはこう送らないので、多くの場合は影響しません。"
+    "en": "Clients that send a chunked request body that splits the content into one-byte pieces and puts a 64-character add-on on each piece's marker now get a 400 Bad Request error page where a location that reads the body (here `proxy_pass`) used to answer. Clients that split the content into one-byte pieces the same way but without the add-ons get the same response on every version. Ordinary browsers and HTTP clients do not send bodies like this, so in most cases nothing changes.",
+    "ja": "中身を 1 バイトずつに分け、それぞれの区切りに 64 文字の付け足しを付けた chunked のリクエストボディを送るクライアントは、ボディを読むロケーション（ここでは `proxy_pass`）がこれまで返していた応答の代わりに、400 Bad Request のエラーページを受け取るようになります。付け足しを付けずに同じく 1 バイトずつに分けて送るクライアントは、どのバージョンでも同じ応答を受け取ります。ふつうのブラウザや HTTP クライアントはこう送らないので、多くの場合は影響しません。"
   },
   "title": {
-    "en": "A chunked body with far more framing than content is now rejected with 400",
-    "ja": "中身より区切りの情報がずっと多い chunked のボディを、400 で断るようになった"
+    "en": "A chunked body with a long add-on on every chunk marker is now rejected with 400",
+    "ja": "区切りごとに長い付け足しを付けた chunked のボディを、400 で断るようになった"
   }
 }
