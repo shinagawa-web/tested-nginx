@@ -1,0 +1,310 @@
+{
+  "1.18": {
+    "tag": "1.18.0",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "status": 200,
+        "body": "ok",
+        "status_line": "HTTP/1.1 200 OK",
+        "raw": "HTTP/1.1 200 OK\r\nServer: nginx/1.18.0\r\nDate: Wed, 09 Dec 2026 01:31:20 GMT\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [09/Dec/2026:01:31:20 +0000] \"GET / HTTP/1.1\" 200 2 \"-\" \"-\"",
+        "backend_request": "GET / HTTP/1.1\r\nConnection: close"
+      },
+      "plain": {
+        "status": 200,
+        "body": "ok",
+        "status_line": "HTTP/1.1 200 OK",
+        "raw": "HTTP/1.1 200 OK\r\nServer: nginx/1.18.0\r\nDate: Wed, 09 Dec 2026 01:31:21 GMT\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [09/Dec/2026:01:31:21 +0000] \"GET / HTTP/1.1\" 200 2 \"-\" \"-\"",
+        "backend_request": "GET / HTTP/1.1\r\nHost: backend:8080\r\nConnection: close"
+      }
+    }
+  },
+  "1.19": {
+    "tag": "1.19.10",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "status": 200,
+        "body": "ok",
+        "status_line": "HTTP/1.1 200 OK",
+        "raw": "HTTP/1.1 200 OK\r\nServer: nginx/1.19.10\r\nDate: Wed, 09 Dec 2026 01:31:24 GMT\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [09/Dec/2026:01:31:24 +0000] \"GET / HTTP/1.1\" 200 2 \"-\" \"-\"",
+        "backend_request": "GET / HTTP/1.1\r\nConnection: close"
+      },
+      "plain": {
+        "status": 200,
+        "body": "ok",
+        "status_line": "HTTP/1.1 200 OK",
+        "raw": "HTTP/1.1 200 OK\r\nServer: nginx/1.19.10\r\nDate: Wed, 09 Dec 2026 01:31:26 GMT\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [09/Dec/2026:01:31:26 +0000] \"GET / HTTP/1.1\" 200 2 \"-\" \"-\"",
+        "backend_request": "GET / HTTP/1.1\r\nHost: backend:8080\r\nConnection: close"
+      }
+    }
+  },
+  "1.20": {
+    "tag": "1.20.2",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "status": 200,
+        "body": "ok",
+        "status_line": "HTTP/1.1 200 OK",
+        "raw": "HTTP/1.1 200 OK\r\nServer: nginx/1.20.2\r\nDate: Wed, 09 Dec 2026 01:31:20 GMT\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [09/Dec/2026:01:31:20 +0000] \"GET / HTTP/1.1\" 200 2 \"-\" \"-\"",
+        "backend_request": "GET / HTTP/1.1\r\nConnection: close"
+      },
+      "plain": {
+        "status": 200,
+        "body": "ok",
+        "status_line": "HTTP/1.1 200 OK",
+        "raw": "HTTP/1.1 200 OK\r\nServer: nginx/1.20.2\r\nDate: Wed, 09 Dec 2026 01:31:21 GMT\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [09/Dec/2026:01:31:21 +0000] \"GET / HTTP/1.1\" 200 2 \"-\" \"-\"",
+        "backend_request": "GET / HTTP/1.1\r\nHost: backend:8080\r\nConnection: close"
+      }
+    }
+  },
+  "1.21": {
+    "tag": "1.21.6",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "status": 200,
+        "body": "ok",
+        "status_line": "HTTP/1.1 200 OK",
+        "raw": "HTTP/1.1 200 OK\r\nServer: nginx/1.21.6\r\nDate: Wed, 09 Dec 2026 01:31:21 GMT\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [09/Dec/2026:01:31:21 +0000] \"GET / HTTP/1.1\" 200 2 \"-\" \"-\"",
+        "backend_request": "GET / HTTP/1.1\r\nConnection: close"
+      },
+      "plain": {
+        "status": 200,
+        "body": "ok",
+        "status_line": "HTTP/1.1 200 OK",
+        "raw": "HTTP/1.1 200 OK\r\nServer: nginx/1.21.6\r\nDate: Wed, 09 Dec 2026 01:31:23 GMT\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [09/Dec/2026:01:31:23 +0000] \"GET / HTTP/1.1\" 200 2 \"-\" \"-\"",
+        "backend_request": "GET / HTTP/1.1\r\nHost: backend:8080\r\nConnection: close"
+      }
+    }
+  },
+  "1.22": {
+    "tag": "1.22.1",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "status": 200,
+        "body": "ok",
+        "status_line": "HTTP/1.1 200 OK",
+        "raw": "HTTP/1.1 200 OK\r\nServer: nginx/1.22.1\r\nDate: Wed, 09 Dec 2026 01:31:22 GMT\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [09/Dec/2026:01:31:22 +0000] \"GET / HTTP/1.1\" 200 2 \"-\" \"-\"",
+        "backend_request": "GET / HTTP/1.1\r\nConnection: close"
+      },
+      "plain": {
+        "status": 200,
+        "body": "ok",
+        "status_line": "HTTP/1.1 200 OK",
+        "raw": "HTTP/1.1 200 OK\r\nServer: nginx/1.22.1\r\nDate: Wed, 09 Dec 2026 01:31:24 GMT\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [09/Dec/2026:01:31:24 +0000] \"GET / HTTP/1.1\" 200 2 \"-\" \"-\"",
+        "backend_request": "GET / HTTP/1.1\r\nHost: backend:8080\r\nConnection: close"
+      }
+    }
+  },
+  "1.23": {
+    "tag": "1.23.4",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "status": 200,
+        "body": "ok",
+        "status_line": "HTTP/1.1 200 OK",
+        "raw": "HTTP/1.1 200 OK\r\nServer: nginx/1.23.4\r\nDate: Wed, 09 Dec 2026 01:31:18 GMT\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [09/Dec/2026:01:31:18 +0000] \"GET / HTTP/1.1\" 200 2 \"-\" \"-\"",
+        "backend_request": "GET / HTTP/1.1\r\nConnection: close"
+      },
+      "plain": {
+        "status": 200,
+        "body": "ok",
+        "status_line": "HTTP/1.1 200 OK",
+        "raw": "HTTP/1.1 200 OK\r\nServer: nginx/1.23.4\r\nDate: Wed, 09 Dec 2026 01:31:19 GMT\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [09/Dec/2026:01:31:19 +0000] \"GET / HTTP/1.1\" 200 2 \"-\" \"-\"",
+        "backend_request": "GET / HTTP/1.1\r\nHost: backend:8080\r\nConnection: close"
+      }
+    }
+  },
+  "1.24": {
+    "tag": "1.24.0",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "status": 200,
+        "body": "ok",
+        "status_line": "HTTP/1.1 200 OK",
+        "raw": "HTTP/1.1 200 OK\r\nServer: nginx/1.24.0\r\nDate: Wed, 09 Dec 2026 01:31:21 GMT\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [09/Dec/2026:01:31:21 +0000] \"GET / HTTP/1.1\" 200 2 \"-\" \"-\"",
+        "backend_request": "GET / HTTP/1.1\r\nConnection: close"
+      },
+      "plain": {
+        "status": 200,
+        "body": "ok",
+        "status_line": "HTTP/1.1 200 OK",
+        "raw": "HTTP/1.1 200 OK\r\nServer: nginx/1.24.0\r\nDate: Wed, 09 Dec 2026 01:31:22 GMT\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [09/Dec/2026:01:31:22 +0000] \"GET / HTTP/1.1\" 200 2 \"-\" \"-\"",
+        "backend_request": "GET / HTTP/1.1\r\nHost: backend:8080\r\nConnection: close"
+      }
+    }
+  },
+  "1.25": {
+    "tag": "1.25.5",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "status": 200,
+        "body": "ok",
+        "status_line": "HTTP/1.1 200 OK",
+        "raw": "HTTP/1.1 200 OK\r\nServer: nginx/1.25.5\r\nDate: Wed, 09 Dec 2026 01:31:21 GMT\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [09/Dec/2026:01:31:21 +0000] \"GET / HTTP/1.1\" 200 2 \"-\" \"-\"",
+        "backend_request": "GET / HTTP/1.1\r\nConnection: close"
+      },
+      "plain": {
+        "status": 200,
+        "body": "ok",
+        "status_line": "HTTP/1.1 200 OK",
+        "raw": "HTTP/1.1 200 OK\r\nServer: nginx/1.25.5\r\nDate: Wed, 09 Dec 2026 01:31:23 GMT\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [09/Dec/2026:01:31:23 +0000] \"GET / HTTP/1.1\" 200 2 \"-\" \"-\"",
+        "backend_request": "GET / HTTP/1.1\r\nHost: backend:8080\r\nConnection: close"
+      }
+    }
+  },
+  "1.26": {
+    "tag": "1.26.3",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "status": 200,
+        "body": "ok",
+        "status_line": "HTTP/1.1 200 OK",
+        "raw": "HTTP/1.1 200 OK\r\nServer: nginx/1.26.3\r\nDate: Wed, 09 Dec 2026 01:31:23 GMT\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [09/Dec/2026:01:31:23 +0000] \"GET / HTTP/1.1\" 200 2 \"-\" \"-\"",
+        "backend_request": "GET / HTTP/1.1\r\nConnection: close"
+      },
+      "plain": {
+        "status": 200,
+        "body": "ok",
+        "status_line": "HTTP/1.1 200 OK",
+        "raw": "HTTP/1.1 200 OK\r\nServer: nginx/1.26.3\r\nDate: Wed, 09 Dec 2026 01:31:25 GMT\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [09/Dec/2026:01:31:25 +0000] \"GET / HTTP/1.1\" 200 2 \"-\" \"-\"",
+        "backend_request": "GET / HTTP/1.1\r\nHost: backend:8080\r\nConnection: close"
+      }
+    }
+  },
+  "1.27": {
+    "tag": "1.27.5",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "status": 200,
+        "body": "ok",
+        "status_line": "HTTP/1.1 200 OK",
+        "raw": "HTTP/1.1 200 OK\r\nServer: nginx/1.27.5\r\nDate: Wed, 09 Dec 2026 01:31:19 GMT\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [09/Dec/2026:01:31:19 +0000] \"GET / HTTP/1.1\" 200 2 \"-\" \"-\"",
+        "backend_request": "GET / HTTP/1.1\r\nConnection: close"
+      },
+      "plain": {
+        "status": 200,
+        "body": "ok",
+        "status_line": "HTTP/1.1 200 OK",
+        "raw": "HTTP/1.1 200 OK\r\nServer: nginx/1.27.5\r\nDate: Wed, 09 Dec 2026 01:31:21 GMT\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [09/Dec/2026:01:31:21 +0000] \"GET / HTTP/1.1\" 200 2 \"-\" \"-\"",
+        "backend_request": "GET / HTTP/1.1\r\nHost: backend:8080\r\nConnection: close"
+      }
+    }
+  },
+  "1.28": {
+    "tag": "1.28.3",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "status": 200,
+        "body": "ok",
+        "status_line": "HTTP/1.1 200 OK",
+        "raw": "HTTP/1.1 200 OK\r\nServer: nginx/1.28.3\r\nDate: Wed, 09 Dec 2026 01:31:22 GMT\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [09/Dec/2026:01:31:22 +0000] \"GET / HTTP/1.1\" 200 2 \"-\" \"-\"",
+        "backend_request": "GET / HTTP/1.1\r\nConnection: close"
+      },
+      "plain": {
+        "status": 200,
+        "body": "ok",
+        "status_line": "HTTP/1.1 200 OK",
+        "raw": "HTTP/1.1 200 OK\r\nServer: nginx/1.28.3\r\nDate: Wed, 09 Dec 2026 01:31:24 GMT\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [09/Dec/2026:01:31:24 +0000] \"GET / HTTP/1.1\" 200 2 \"-\" \"-\"",
+        "backend_request": "GET / HTTP/1.1\r\nHost: backend:8080\r\nConnection: close"
+      }
+    }
+  },
+  "1.29": {
+    "tag": "1.29.8",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "status": 200,
+        "body": "ok",
+        "status_line": "HTTP/1.1 200 OK",
+        "raw": "HTTP/1.1 200 OK\r\nServer: nginx/1.29.8\r\nDate: Wed, 09 Dec 2026 01:31:22 GMT\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [09/Dec/2026:01:31:22 +0000] \"GET / HTTP/1.1\" 200 2 \"-\" \"-\"",
+        "backend_request": "GET / HTTP/1.1"
+      },
+      "plain": {
+        "status": 200,
+        "body": "ok",
+        "status_line": "HTTP/1.1 200 OK",
+        "raw": "HTTP/1.1 200 OK\r\nServer: nginx/1.29.8\r\nDate: Wed, 09 Dec 2026 01:31:23 GMT\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [09/Dec/2026:01:31:23 +0000] \"GET / HTTP/1.1\" 200 2 \"-\" \"-\"",
+        "backend_request": "GET / HTTP/1.1\r\nHost: backend:8080"
+      }
+    }
+  },
+  "1.30": {
+    "tag": "1.30.8",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "status": 200,
+        "body": "ok",
+        "status_line": "HTTP/1.1 200 OK",
+        "raw": "HTTP/1.1 200 OK\r\nServer: nginx/1.30.8\r\nDate: Wed, 09 Dec 2026 01:31:24 GMT\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [09/Dec/2026:01:31:24 +0000] \"GET / HTTP/1.1\" 200 2 \"-\" \"-\"",
+        "backend_request": "GET / HTTP/1.1"
+      },
+      "plain": {
+        "status": 200,
+        "body": "ok",
+        "status_line": "HTTP/1.1 200 OK",
+        "raw": "HTTP/1.1 200 OK\r\nServer: nginx/1.30.8\r\nDate: Wed, 09 Dec 2026 01:31:26 GMT\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [09/Dec/2026:01:31:26 +0000] \"GET / HTTP/1.1\" 200 2 \"-\" \"-\"",
+        "backend_request": "GET / HTTP/1.1\r\nHost: backend:8080"
+      }
+    }
+  },
+  "1.31": {
+    "tag": "1.31.10",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "status": 200,
+        "body": "ok",
+        "status_line": "HTTP/1.1 200 OK",
+        "raw": "HTTP/1.1 200 OK\r\nServer: nginx/1.31.10\r\nDate: Wed, 09 Dec 2026 01:31:20 GMT\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [09/Dec/2026:01:31:20 +0000] \"GET / HTTP/1.1\" 200 2 \"-\" \"-\"",
+        "backend_request": "GET / HTTP/1.1\r\nHost: backend:8080"
+      },
+      "plain": {
+        "status": 200,
+        "body": "ok",
+        "status_line": "HTTP/1.1 200 OK",
+        "raw": "HTTP/1.1 200 OK\r\nServer: nginx/1.31.10\r\nDate: Wed, 09 Dec 2026 01:31:21 GMT\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [09/Dec/2026:01:31:21 +0000] \"GET / HTTP/1.1\" 200 2 \"-\" \"-\"",
+        "backend_request": "GET / HTTP/1.1\r\nHost: backend:8080"
+      }
+    }
+  }
+}
