@@ -227,9 +227,9 @@ export const makeRender = (L: Lang) => {
         : esc(c.fix && 'none' in c.fix ? t.fixn : t.fixq)
 
   const upgradeRow = (c: Change) =>
-    `<tr><td class="v"><a href="${changeUrl(L, c.id)}">${esc(minor(c.since))}</a></td><td>${kindTag(c)}</td><td>${fmt(condAll(c))}</td><td>${fmt(outcome(c))}</td><td>${fixCell(c)}</td></tr>`
+    `<tr><td class="v">${esc(minor(c.since))}</td><td>${kindTag(c)}</td><td><a href="${changeUrl(L, c.id)}">${fmt(condAll(c))}</a></td><td>${fixCell(c)}</td></tr>`
 
-  const upgradeHead = `<div class="scroll"><table><thead><tr><th>${esc(t.ver)}</th><th>${esc(t.kindh)}</th><th>${esc(t.condh)}</th><th>${esc(t.ba)}</th><th>${esc(t.fixc)}</th></tr></thead><tbody>`
+  const upgradeHead = `<div class="scroll"><table><thead><tr><th>${esc(t.ver)}</th><th>${esc(t.kindh)}</th><th>${esc(t.condh)}</th><th>${esc(t.fixc)}</th></tr></thead><tbody>`
   const upgradeTail = '</tbody></table></div>'
   const noneHtml = `<p class="sub">${esc(t.none)}</p>`
 
