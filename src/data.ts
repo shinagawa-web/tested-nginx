@@ -20,6 +20,7 @@ export type RequestCondition =
   | { type: 'header'; name: string }
   | { type: 'dupHeader' }
   | { type: 'ctlUri' }
+  | { type: 'noColonHeader' }
   | { type: 'putSpace' }
   | { type: 'connectAuthority' }
   | { type: 'connectPath' }

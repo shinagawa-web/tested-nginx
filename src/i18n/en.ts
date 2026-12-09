@@ -116,6 +116,7 @@ export const en = {
   rq: {
     dupHeader: 'a request with the same header on several lines',
     ctlUri: 'a request with a control character in the URI',
+    noColonHeader: 'a request with a header line without a colon',
     putSpace: 'a `PUT` request to a path with an encoded space (`%20`)',
     connectAuthority: 'a `CONNECT` request to a host and port',
     connectPath: 'a `CONNECT` request to a path',
