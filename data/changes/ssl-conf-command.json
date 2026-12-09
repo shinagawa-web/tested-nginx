@@ -1,0 +1,23 @@
+{
+  "id": "ssl-conf-command",
+  "since": "1.19.4",
+  "verified": true,
+  "test": {
+    "kind": "start",
+    "file": "tests/ssl-conf-command.toml"
+  },
+  "condition": {
+    "type": "uses",
+    "directives": [
+      "ssl_conf_command",
+      "proxy_ssl_conf_command",
+      "grpc_ssl_conf_command",
+      "uwsgi_ssl_conf_command"
+    ]
+  },
+  "changes": {
+    "version": "1.19.4",
+    "type": "Feature",
+    "text": "the \"ssl_conf_command\", \"proxy_ssl_conf_command\", \"grpc_ssl_conf_command\", and \"uwsgi_ssl_conf_command\" directives."
+  }
+}
