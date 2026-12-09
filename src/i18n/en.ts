@@ -10,40 +10,40 @@ export const en = {
   ] as [string, string, string][],
   soon: 'Coming later',
   intro: [
-    'This site shows how nginx behaves with the results of running it.',
-    'Everything on every page was checked by starting nginx from the official Docker image.',
+    'This site only shows what we found by actually running nginx.',
+    'Every page is built from the responses of nginx started from the official Docker image.',
   ],
   whenh: 'When',
   home: {
     versions: {
-      h: 'Before you upgrade nginx, see what changes',
-      when: 'you have to upgrade and do not know what will break, or nginx behaves differently after an upgrade',
+      h: 'What changes when you upgrade',
+      when: 'you worry an upgrade will break something, or nginx behaves differently after an upgrade',
       what: (n: number, r: string) =>
-        `Running ${r} turned up ${n} changes. Choose your current version and the one you are upgrading to, paste your nginx.conf, and only the changes that matter to your configuration appear.`,
+        `We ran nginx ${r} side by side and found ${n} differences in behavior. Choose your current version and the one you are moving to, paste your nginx.conf, and only the differences that affect that configuration are shown.`,
       links: [
         ['Paste your configuration', 'versions/'],
         ['All changes', 'versions/changes/'],
       ],
     },
     traps: {
-      h: 'Check common traps against the results of running nginx',
+      h: 'Common traps',
       when: 'a setting does not work the way you expected, or you are unsure how to write location or proxy_pass',
     },
     checked: {
-      h: 'Check whether configurations from tutorials and documentation really work',
-      when: 'you are unsure whether a configuration from a blog post or documentation is safe to use as it is',
+      h: 'Do configuration examples on the web really work?',
+      when: 'you do not know whether a configuration from a blog post or documentation is safe to use as it is',
     },
     incidents: {
-      h: 'See what well-known configuration mistakes cause',
-      when: 'you want to know whether your configuration matches the cause of a common incident',
+      h: 'Common configuration mistakes and what they lead to',
+      when: 'you want to know whether your configuration matches a common incident',
     },
     style: {
-      h: 'Write nginx configuration in one consistent way',
-      when: 'everyone on your team writes configuration differently',
+      h: 'How to write configuration',
+      when: 'your team does not write configuration in one consistent way',
     },
     try: {
       h: 'Try a configuration in the browser',
-      when: 'you want to see how a configuration behaves without running nginx yourself',
+      when: 'you want to try how a configuration behaves without setting up nginx',
     },
   } as Record<string, { h: string; when: string; what?: (n: number, r: string) => string; links?: [string, string][] }>,
   notready: 'Not ready yet.',
