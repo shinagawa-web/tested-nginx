@@ -1,0 +1,19 @@
+{
+  "id": "proxy-http2",
+  "since": "1.29.4",
+  "verified": true,
+  "test": {
+    "kind": "start",
+    "file": "tests/proxy-http2.toml"
+  },
+  "condition": {
+    "type": "usesWith",
+    "directive": "proxy_http_version",
+    "args": "2"
+  },
+  "changes": {
+    "version": "1.29.4",
+    "type": "Feature",
+    "text": "the ngx_http_proxy_module supports HTTP/2."
+  }
+}

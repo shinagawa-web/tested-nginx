@@ -1,0 +1,27 @@
+id = "upstream-sticky"
+kind = "start"
+shown = """
+upstream backend {
+    zone backend 64k;
+    server 127.0.0.1:8080;
+    sticky cookie srv_id;
+}
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    upstream backend {
+        zone backend 64k;
+        server 127.0.0.1:8080;
+        sticky cookie srv_id;
+    }
+    server {
+        listen 80;
+        location / {
+            proxy_pass http://backend;
+        }
+    }
+}
+"""
