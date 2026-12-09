@@ -1,0 +1,22 @@
+id = "add-header-inherit"
+kind = "start"
+shown = """
+location / {
+    add_header_inherit merge;
+    add_trailer_inherit merge;
+}
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        location / {
+            add_header_inherit merge;
+            add_trailer_inherit merge;
+        }
+    }
+}
+"""

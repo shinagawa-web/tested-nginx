@@ -1,0 +1,18 @@
+id = "max-headers"
+kind = "start"
+shown = """
+server {
+    max_headers 100;
+}
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        max_headers 100;
+    }
+}
+"""

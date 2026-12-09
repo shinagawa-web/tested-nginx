@@ -7,9 +7,18 @@
     "file": "tests/dav-copy-alias-destination.toml"
   },
   "condition": {
-    "type": "usesWith",
-    "directive": "dav_methods",
-    "args": "COPY"
+    "type": "together",
+    "all": [
+      {
+        "type": "uses",
+        "directive": "alias"
+      },
+      {
+        "type": "usesWith",
+        "directive": "dav_methods",
+        "args": "COPY"
+      }
+    ]
   },
   "request": {
     "type": "copyOutsideAlias"

@@ -47,7 +47,19 @@ export const makeRender = (L: Lang) => {
                     ? f.usesVar(k.directive)
                     : k.type === 'fileLacks'
                       ? f.fileLacks(k.directive, k.content)
-                      : f.any
+                      : k.type === 'proxyPassUri'
+                        ? f.proxyPassUri
+                        : k.type === 'together'
+                          ? f.together(
+                              k.all.map((p) =>
+                                p.type === 'proxyPassUri'
+                                  ? f.proxyPassUriPart
+                                  : p.type === 'usesWith'
+                                    ? `\`${p.directive} ${p.args}\``
+                                    : `\`${p.directive}\``,
+                              ),
+                            )
+                          : f.any
   }
   const rqText = (c: Change) => {
     const r = c.request
@@ -79,6 +91,7 @@ export const makeRender = (L: Lang) => {
   }
   const condAll = (c: Change) => {
     const a = c.condition.type === 'any' && (c.request || c.backend) ? '' : condText(c)
+    if (c.request && c.backend) return t.joinBe(a, rqText(c), beText(c))
     return [a, rqText(c), beText(c)].filter(Boolean).join(t.join)
   }
   const outcome = (c: Change) => {

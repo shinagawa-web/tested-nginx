@@ -1,8 +1,8 @@
 // Whether a change affects a configuration. Used on the server and, through the upgrade island, in the browser,
 // so this module must not import data: anything it imports goes into the client bundle.
-import type { Condition } from './data'
+import type { Condition, Part } from './data'
 
-export function matches(k: Condition, conf: string) {
+export function matches(k: Condition | Part, conf: string): boolean {
   const listens = [...conf.replace(/#.*$/gm, '').matchAll(/(?<=^|[;{}])\s*listen\s+([^;{}]+);/gm)].map((m) => m[1].trim().split(/\s+/))
   if (k.type === 'any') return true
   if (k.type === 'param') return listens.some((a) => a.slice(1).includes(k.parameter))
@@ -28,6 +28,26 @@ export function matches(k: Condition, conf: string) {
     return new RegExp(`(?<=^|[;{}])\\s*${k.directive}\\s+${args}(?=[\\s;])`, 'm').test(conf)
   }
   if (k.type === 'usesVar') return new RegExp(`(?<=^|[;{}])\\s*${k.directive}\\s[^;{}]*\\$`, 'm').test(conf.replace(/#.*$/gm, ''))
+  if (k.type === 'proxyPassUri')
+    return [...conf.replace(/#.*$/gm, '').matchAll(/(?<=^|[;{}])\s*proxy_pass\s+([^;{}]+);/gm)].some((m) => {
+      const u = m[1].trim().replace(/^["']|["']$/g, '')
+      if (u.includes('$')) return false
+      const rest = u.replace(/^[a-z][a-z0-9+.-]*:\/\//i, '')
+      return /^unix:/i.test(rest) ? /^unix:[^:]*:./i.test(rest) : rest.includes('/')
+    })
+  if (k.type === 'together') {
+    const stack: { open: boolean; body: string[] }[] = []
+    for (const m of conf.replace(/#.*$/gm, '').matchAll(/([^;{}]*)([;{}])/g)) {
+      const stmt = m[1].trim()
+      if (m[2] === '{') stack.push({ open: /^(location|server)$/.test(stmt.split(/\s+/)[0]), body: [] })
+      else if (m[2] === ';') stack[stack.length - 1]?.body.push(`${stmt};`)
+      else {
+        const b = stack.pop()
+        if (b?.open && k.all.every((p) => matches(p, b.body.join('\n')))) return true
+      }
+    }
+    return false
+  }
   if (k.type === 'absent') return listens.some((a) => a.includes('ssl')) && !new RegExp(`\\b${k.directive}\\b`).test(conf)
   if (k.type === 'predicateLocation') {
     const stack: string[] = []
