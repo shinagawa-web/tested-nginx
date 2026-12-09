@@ -1,0 +1,22 @@
+{
+  "id": "predicate-location-top-level",
+  "since": "1.31.5",
+  "verified": true,
+  "test": {
+    "kind": "resp",
+    "file": "tests/predicate-location-top-level.toml"
+  },
+  "condition": {
+    "type": "predicateLocation",
+    "nested": false
+  },
+  "changes": {
+    "version": "1.31.5",
+    "type": "Feature",
+    "text": "predicate locations."
+  },
+  "summary": {
+    "en": "Configurations with a `location $variable` block directly in `server` start on every version, so nothing fails at startup; what changes is which location answers. With `location $arg_x` next to `location /`, a request for `/?x=1` was answered by `location /` up to 1.30 and is answered by `location $arg_x` since 1.31.5, because the block is now a predicate location that tests the variable.",
+    "ja": "`server` 直下に `location $variable` ブロックを置いた設定はどのバージョンでも起動するため、起動時には何も起きず、応答する location だけが変わります。`location /` と並べて `location $arg_x` を置くと、`/?x=1` へのリクエストに 1.30 までは `location /` が応答していたのが、1.31.5 からは `location $arg_x` が応答します。このブロックが、変数の値で一致を判定する述語 location になったためです。"
+  }
+}
