@@ -690,6 +690,7 @@ def run_resume(port, protocol, first, second, request, first_request=None):
     if i < 0:
         return {"result": "fail", "reused": reused, "exit": p.returncode, "output": resume_outcome(out)}
     head, _, body = text[i:].partition("\n\n")
+    body = body.split("---\nPost-Handshake New Session Ticket arrived:", 1)[0]
     tail = body.splitlines(keepends=True)
     while tail and tail[-1].strip() in ("closed", "DONE", "") or tail and tail[-1].startswith("read:errno="):
         tail.pop()

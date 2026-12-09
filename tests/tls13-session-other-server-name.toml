@@ -4,7 +4,7 @@ protocol = "tls1_3"
 resume_from = "a"
 servername = "b"
 first_request = "GET / HTTP/1.0\r\nHost: a\r\n\r\n"
-request = "GET / HTTP/1.0\r\nHost: b\r\n\r\n"
+request = "GET / HTTP/1.0\r\nHost: a\r\n\r\n"
 shown = """
 ssl_protocols TLSv1.2 TLSv1.3;
 ssl_session_cache shared:SSL:1m;
