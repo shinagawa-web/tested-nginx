@@ -201,3 +201,25 @@ describe('matches: IPv6 address in square brackets', () => {
     expect(m(k, '# proxy_bind [::1];')).toBe(false)
   })
 })
+
+describe('matches: directives used without another', () => {
+  const k = {
+    type: 'usesWithout',
+    directives: ['ssl_verify_client', 'ssl_trusted_certificate'],
+    without: 'ssl_client_certificate',
+  } as const
+  it('needs every directive and not the other one', () => {
+    expect(m(k, 'server { ssl_verify_client on; ssl_trusted_certificate ca.crt; }')).toBe(true)
+    expect(m(k, 'server { ssl_verify_client on; ssl_trusted_certificate ca.crt; ssl_client_certificate ca.crt; }')).toBe(false)
+    expect(m(k, 'server { ssl_verify_client on; }')).toBe(false)
+  })
+})
+
+describe('matches: stream server with no handler', () => {
+  const k = { type: 'streamNoHandler' } as const
+  it('finds a stream server without proxy_pass, return or pass', () => {
+    expect(m(k, 'stream { server { listen 12345; } }')).toBe(true)
+    expect(m(k, 'stream { server { listen 1; return ok; } server { listen 2; proxy_pass b; } }')).toBe(false)
+    expect(m(k, 'http { server { listen 80; } }')).toBe(false)
+  })
+})

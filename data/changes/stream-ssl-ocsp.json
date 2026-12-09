@@ -1,0 +1,19 @@
+{
+  "id": "stream-ssl-ocsp",
+  "since": "1.27.2",
+  "verified": true,
+  "test": {
+    "kind": "start",
+    "file": "tests/stream-ssl-ocsp.toml"
+  },
+  "condition": {
+    "type": "inBlock",
+    "directive": "ssl_ocsp",
+    "block": "stream"
+  },
+  "changes": {
+    "version": "1.27.2",
+    "type": "Feature",
+    "text": "client certificate validation with OCSP in the stream module."
+  }
+}

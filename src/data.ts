@@ -24,6 +24,8 @@ export type Condition =
   | { type: 'longParamName'; directive: string }
   | { type: 'inBlock'; directive: string; block: string }
   | { type: 'ipv6Brackets'; directive: string }
+  | { type: 'usesWithout'; directives: readonly string[]; without: string }
+  | { type: 'streamNoHandler' }
   | { type: 'together'; all: Part[] }
   | { type: 'any' }
 export type Part = { type: 'uses'; directive: string } | { type: 'usesWith'; directive: string; args: string } | { type: 'proxyPassUri' }

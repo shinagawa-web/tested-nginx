@@ -113,6 +113,8 @@ export const ja: Strings = {
     longParamName: (d) => `\`${d}\` に 128 バイト以上の名前を指定した設定`,
     inBlock: (d, b) => `\`${b}\` の中で \`${d}\` を使う設定`,
     ipv6Brackets: (d) => `\`${d}\` に角括弧付きでポートなしの IPv6 アドレスを指定した設定`,
+    usesWithout: (ds, w) => `${ds.map((d) => `\`${d}\``).join(' と ')} を使い \`${w}\` を指定しない設定`,
+    streamNoHandler: '`stream` の `server` に `proxy_pass`・`return`・`pass` のどれもない設定',
     proxyPassUri: 'URI 付きの `proxy_pass` を使う設定',
     proxyPassUriPart: 'URI 付きの `proxy_pass`',
     together: (ps) => `同じ location で ${ps.join(' と ')} を使う設定`,

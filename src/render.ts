@@ -57,19 +57,23 @@ export const makeRender = (L: Lang) => {
                               ? f.inBlock(k.directive, k.block)
                               : k.type === 'ipv6Brackets'
                                 ? f.ipv6Brackets(k.directive)
-                                : k.type === 'proxyPassUri'
-                                  ? f.proxyPassUri
-                                  : k.type === 'together'
-                                    ? f.together(
-                                        k.all.map((p) =>
-                                          p.type === 'proxyPassUri'
-                                            ? f.proxyPassUriPart
-                                            : p.type === 'usesWith'
-                                              ? `\`${p.directive} ${p.args}\``
-                                              : `\`${p.directive}\``,
-                                        ),
-                                      )
-                                    : f.any
+                                : k.type === 'usesWithout'
+                                  ? f.usesWithout(k.directives, k.without)
+                                  : k.type === 'streamNoHandler'
+                                    ? f.streamNoHandler
+                                    : k.type === 'proxyPassUri'
+                                      ? f.proxyPassUri
+                                      : k.type === 'together'
+                                        ? f.together(
+                                            k.all.map((p) =>
+                                              p.type === 'proxyPassUri'
+                                                ? f.proxyPassUriPart
+                                                : p.type === 'usesWith'
+                                                  ? `\`${p.directive} ${p.args}\``
+                                                  : `\`${p.directive}\``,
+                                            ),
+                                          )
+                                        : f.any
   }
   const rqText = (c: Change) => {
     const r = c.request
