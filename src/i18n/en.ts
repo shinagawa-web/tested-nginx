@@ -179,6 +179,7 @@ export const en = {
     chunkedBareLf: 'a backend that answers with a chunked body whose lines end with a bare LF',
     readsBody: 'a backend that reads the body',
     xmlExternalEntity: 'a backend that sends XML with an external entity that refers to a local file',
+    extraData: 'a backend that sends more body than its `Content-Length`',
   },
   join: ', ',
   joinBe: (a: string, r: string, b: string) => `${a ? `${a}, ` : ''}${r}, with ${b}`,

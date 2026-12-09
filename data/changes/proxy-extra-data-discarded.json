@@ -1,0 +1,25 @@
+{
+  "id": "proxy-extra-data-discarded",
+  "since": "1.19.1",
+  "verified": true,
+  "test": {
+    "kind": "resp",
+    "file": "tests/proxy-extra-data-discarded.toml"
+  },
+  "condition": {
+    "type": "uses",
+    "directive": "proxy_pass"
+  },
+  "backend": {
+    "type": "extraData"
+  },
+  "changes": {
+    "version": "1.19.1",
+    "type": "Change",
+    "text": "now extra data sent by a backend are always discarded."
+  },
+  "summary": {
+    "en": "When a backend sends more body than its `Content-Length` says, the extra bytes used to reach the client after the body; now nginx drops them and the client gets only the `Content-Length` bytes. A backend whose body matches its `Content-Length` gets the same response on every tested version.",
+    "ja": "バックエンドが `Content-Length` より長いボディを送ると、これまでは余分なバイトがボディの後ろに続いてクライアントに届いていましたが、nginx が捨てるようになり、クライアントには `Content-Length` 分だけが届きます。ボディが `Content-Length` と一致するバックエンドでは、テストしたすべてのバージョンで同じ応答になります。"
+  }
+}

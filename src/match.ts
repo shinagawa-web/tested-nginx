@@ -5,13 +5,14 @@ import type { Condition, Part } from './data'
 export function matches(k: Condition | Part, conf: string): boolean {
   const listens = [...conf.replace(/#.*$/gm, '').matchAll(/(?<=^|[;{}])\s*listen\s+([^;{}]+);/gm)].map((m) => m[1].trim().split(/\s+/))
   if (k.type === 'any') return true
+  const hit = (w: string) => k.type === 'param' && (k.parameter.endsWith('=') ? w.startsWith(k.parameter) : w === k.parameter)
   if (k.type === 'param' && k.block) {
     const stack: string[] = []
     for (const m of conf.replace(/#.*$/gm, '').matchAll(/([^;{}]*)([;{}])/g)) {
       const words = m[1].trim().split(/\s+/)
       if (m[2] === '{') stack.push(words[0])
       else if (m[2] === '}') stack.pop()
-      else if (words[0] === k.directive && stack.includes(k.block) && words.slice(1).includes(k.parameter)) return true
+      else if (words[0] === k.directive && stack.includes(k.block) && words.slice(1).some(hit)) return true
     }
     return false
   }
@@ -19,7 +20,7 @@ export function matches(k: Condition | Part, conf: string): boolean {
     const c = conf.replace(/#.*$/gm, '')
     return (
       [...c.matchAll(new RegExp(`(?<=^|[;{}])\\s*${k.directive}\\s+([^;{}]+);`, 'gm'))].some((m) =>
-        m[1].trim().split(/\s+/).slice(1).includes(k.parameter),
+        m[1].trim().split(/\s+/).slice(1).some(hit),
       ) ||
       [...c.matchAll(new RegExp(`(?<=^|[;{}])\\s*${k.directive}\\s[^;{}]*\\{([^{}]*)\\}`, 'gm'))].some((m) =>
         m[1].split(';').some((s) => s.trim() === k.parameter),
