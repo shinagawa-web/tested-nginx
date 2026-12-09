@@ -12,6 +12,9 @@
   "request": {
     "type": "manySmallRanges"
   },
+  "fix": {
+    "diff": "  location / {\n      root /usr/share/nginx/html;\n+     max_ranges 20;\n  }"
+  },
   "changes": {
     "version": "1.29.5",
     "type": "Bugfix",

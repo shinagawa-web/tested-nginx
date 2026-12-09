@@ -22,6 +22,21 @@ http {
 }
 """
 
+[cases.fix]
+config = """
+events {}
+http {
+    include /etc/nginx/mime.types;
+    server {
+        listen 80;
+        location / {
+            root /usr/share/nginx/html;
+            max_ranges 20;
+        }
+    }
+}
+"""
+
 [cases.two]
 request = "HEAD /index.html HTTP/1.1\r\nHost: a\r\nRange: bytes=0-0,2-2\r\nConnection: close\r\n\r\n"
 config = """

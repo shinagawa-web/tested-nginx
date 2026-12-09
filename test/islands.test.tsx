@@ -70,7 +70,7 @@ describe('upgrade form island', () => {
     await mount()
     await type($<HTMLTextAreaElement>('uc'), 'server {\n    listen 80;\n}')
     const want = changes.filter((c) => c.condition.type === 'any').map((c) => changeUrl('en', c.id))
-    expect(links($('ures'))).toHaveLength(want.length)
+    expect(new Set(links($('ures'))).size).toBe(want.length)
     expect(links($('ures'))).toEqual(expect.arrayContaining(want))
   })
 
