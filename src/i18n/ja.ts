@@ -61,6 +61,8 @@ export const ja: Strings = {
   exresp: '応答',
   exrespn: (n) => `${n} 回目の応答`,
   exres: '結果',
+  exthen: '続けて送信したリクエスト',
+  exthenresp: 'その応答（ステータス行と Content-Length）',
   exberq: 'バックエンドが受け取ったリクエスト',
   oldr: (r) => `変更前（${r}）`,
   newr: (r) => `変更後（${r}）`,
