@@ -1,0 +1,18 @@
+{
+  "id": "keepalive-min-timeout",
+  "since": "1.27.4",
+  "verified": true,
+  "test": {
+    "kind": "start",
+    "file": "tests/keepalive-min-timeout.toml"
+  },
+  "condition": {
+    "type": "uses",
+    "directive": "keepalive_min_timeout"
+  },
+  "changes": {
+    "version": "1.27.4",
+    "type": "Feature",
+    "text": "the \"keepalive_min_timeout\" directive."
+  }
+}
