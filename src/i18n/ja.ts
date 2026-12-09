@@ -108,6 +108,7 @@ export const ja: Strings = {
     protocolRedefined:
       '同じポートの `listen` の一方に `backlog=` や `reuseport` などのソケットのパラメータがあり、もう一方にだけ `ssl`・`http2`・`proxy_protocol` がある設定',
     predicateLocation: (nested) => `${nested ? '`location` の中' : '`server` 直下'}で述語 location（\`location $variable\`）を使う設定`,
+    includeWildcard: (d) => `\`${d}\` の中の \`include\` にワイルドカードを使う設定`,
     proxyPassUri: 'URI 付きの `proxy_pass` を使う設定',
     proxyPassUriPart: 'URI 付きの `proxy_pass`',
     together: (ps) => `同じ location で ${ps.join(' と ')} を使う設定`,
