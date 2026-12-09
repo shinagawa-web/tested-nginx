@@ -27,6 +27,7 @@ export type RequestCondition =
   | { type: 'noColonHeader' }
   | { type: 'namelessCookie' }
   | { type: 'putSpace' }
+  | { type: 'copyOutsideAlias' }
   | { type: 'connectAuthority' }
   | { type: 'connectPath' }
   | { type: 'h2BadPreface' }

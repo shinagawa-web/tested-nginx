@@ -113,6 +113,7 @@ export const ja: Strings = {
     noColonHeader: 'コロンのないヘッダー行を含むリクエスト',
     namelessCookie: '名前のないクッキーを含むリクエスト（`Cookie: a; a=1`）',
     putSpace: 'パスにエンコードした空白（`%20`）を含む `PUT` リクエスト',
+    copyOutsideAlias: '`Destination` が `alias` のロケーションの外を指す `COPY` リクエスト',
     connectAuthority: 'ホストとポートを指定した `CONNECT` リクエスト',
     connectPath: 'パスを指定した `CONNECT` リクエスト',
     h2BadPreface: 'HTTP/2 の接続開始の文字列（プリフェイス）ではないデータ',
