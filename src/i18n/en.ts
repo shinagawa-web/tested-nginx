@@ -132,6 +132,7 @@ export const en = {
     chunkedExtensions: 'a chunked request body of many one-byte chunks, each with a long chunk extension',
     chunkedBareLf: 'a chunked request body whose lines end with a bare LF',
     noColonHeader: 'a request with a header line without a colon',
+    manySmallRanges: 'a request with many small ranges in `Range`',
     hostAt: 'a request with `@` in `Host`',
     namelessCookie: 'a request with a cookie without a name (`Cookie: a; a=1`)',
     commaCookie: 'a request with a comma in a cookie value (`Cookie: a=1,b=2`)',
