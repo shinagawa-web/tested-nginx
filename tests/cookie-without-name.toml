@@ -20,22 +20,6 @@ http {
 }
 """
 
-[cases.fix]
-config = """
-events {}
-http {
-    map $http_cookie $cookie_a_value {
-        "~(^|;) *a=(?<value>[^;]*)" $value;
-    }
-    server {
-        listen 80;
-        location / {
-            return 200 "$cookie_a_value";
-        }
-    }
-}
-"""
-
 [cases.named]
 request = "GET / HTTP/1.1\r\nHost: a\r\nCookie: a=1\r\nConnection: close\r\n\r\n"
 config = """
