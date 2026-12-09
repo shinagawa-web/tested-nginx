@@ -1,0 +1,19 @@
+{
+  "id": "stream-set-module",
+  "since": "1.19.3",
+  "verified": true,
+  "test": {
+    "kind": "start",
+    "file": "tests/stream-set-module.toml"
+  },
+  "condition": {
+    "type": "inBlock",
+    "directive": "set",
+    "block": "stream"
+  },
+  "changes": {
+    "version": "1.19.3",
+    "type": "Feature",
+    "text": "the ngx_stream_set_module."
+  }
+}

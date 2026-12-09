@@ -1,0 +1,35 @@
+id = "proxy-cookie-flags"
+kind = "start"
+shown = """
+location / {
+    proxy_pass http://127.0.0.1:8080;
+    proxy_cookie_flags one secure;
+}
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        location / {
+            proxy_pass http://127.0.0.1:8080;
+            proxy_cookie_flags one secure;
+        }
+    }
+}
+"""
+
+[cases.control]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        location / {
+            proxy_pass http://127.0.0.1:8080;
+        }
+    }
+}
+"""
