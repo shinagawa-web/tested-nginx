@@ -1,0 +1,18 @@
+{
+  "id": "geo-include-wildcard",
+  "since": "1.29.8",
+  "verified": true,
+  "test": {
+    "kind": "start",
+    "file": "tests/geo-include-wildcard.toml"
+  },
+  "condition": {
+    "type": "includeWildcard",
+    "directive": "geo"
+  },
+  "changes": {
+    "version": "1.29.8",
+    "type": "Feature",
+    "text": "now the \"include\" directive inside the \"geo\" block supports wildcards."
+  }
+}
