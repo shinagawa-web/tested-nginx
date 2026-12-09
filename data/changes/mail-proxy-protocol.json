@@ -1,0 +1,20 @@
+{
+  "id": "mail-proxy-protocol",
+  "since": "1.19.8",
+  "verified": true,
+  "test": {
+    "kind": "start",
+    "file": "tests/mail-proxy-protocol.toml"
+  },
+  "condition": {
+    "type": "param",
+    "directive": "listen",
+    "parameter": "proxy_protocol",
+    "block": "mail"
+  },
+  "changes": {
+    "version": "1.19.8",
+    "type": "Feature",
+    "text": "the \"proxy_protocol\" parameter of the \"listen\" directive, the \"proxy_protocol\" and \"set_real_ip_from\" directives in mail proxy."
+  }
+}
