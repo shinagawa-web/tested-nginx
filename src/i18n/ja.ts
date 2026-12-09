@@ -64,6 +64,8 @@ export const ja: Strings = {
   exthen: '続けて送信したリクエスト',
   exthenresp: 'その応答（ステータス行と Content-Length）',
   exberq: 'バックエンドが受け取ったリクエスト',
+  exlog: 'エラーログ',
+  exlognone: '（出力なし）',
   oldr: (r) => `変更前（${r}）`,
   newr: (r) => `変更後（${r}）`,
   shownAt: (r, v) => `${r}、表示は ${v}`,
@@ -94,11 +96,15 @@ export const ja: Strings = {
     const w = (x: boolean) => (x ? 'あり' : 'なし')
     return `\`${n}\` ${w(a)}${b == null ? '' : ` → ${w(b)}`}`
   },
+  logobs: (l, a, b) => `エラーログに \`${l}\` が${a ? '出る' : '出ない'}${b == null ? '' : ` → ${b ? '出る' : '出ない'}`}`,
   cond: {
     param: (d, p) => `\`${d}\` に \`${p}\` パラメータを指定した設定`,
     var: (p) => `\`${p}\` で始まる変数を使う設定`,
     varName: (n) => `\`${n}\` 変数を使う設定`,
-    uses: (d) => `\`${d}\` を使う設定`,
+    uses: (ds) => {
+      const q = ds.map((d) => `\`${d}\``)
+      return q.length < 3 ? `${q.join(' か ')} を使う設定` : `${q.join('、')} のいずれかを使う設定`
+    },
     usesWith: (d, a) => `\`${d} ${a}\` を使う設定`,
     usesVar: (d) => `\`${d}\` に変数を使う設定`,
     fileLacks: (d, c) => `\`${d}\` に ${c} を含まないファイルを指定した設定`,
@@ -123,6 +129,7 @@ export const ja: Strings = {
     h2ColonName: 'ヘッダー名にコロンを含む HTTP/2 のリクエスト',
     h2SpaceName: 'ヘッダー名に空白を含む HTTP/2 のリクエスト',
     h2Connection: '`Connection` ヘッダーを含む HTTP/2 のリクエスト',
+    h2PseudoAfterHeader: '通常のヘッダーの後に疑似ヘッダーを置く HTTP/2 のリクエスト',
     h2GoawayStream1: 'ストリーム 1 で GOAWAY を送る HTTP/2 の接続',
     noProxyHeader: 'PROXY プロトコルのヘッダーで始まらない接続',
     resumeOtherName: '別のサーバー名で TLSv1.2 のセッションを再開しようとする接続',
@@ -135,6 +142,7 @@ export const ja: Strings = {
     twoLengths: '値の違う `Content-Length` を 2 つ送るバックエンド',
     dupHeader: '同じヘッダーを 2 回送るバックエンド',
     accelExpires: '`X-Accel-Expires` と `Expires`・`Cache-Control` を一緒に送るバックエンド',
+    accelRedirect: '`X-Accel-Redirect` を送るバックエンド',
   },
   join: 'に、',
   col: '：',
