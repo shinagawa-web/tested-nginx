@@ -277,6 +277,7 @@ export const makeRender = (L: Lang) => {
       ch: t.ch,
       none: t.none,
       newer: t.newer,
+      check: t.check('{f}'),
     },
   })
 

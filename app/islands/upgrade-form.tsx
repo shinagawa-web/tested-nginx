@@ -165,6 +165,18 @@ export default function UpgradeForm(p: UpgradeProps) {
                         <td dangerouslySetInnerHTML={{ __html: r.kindHtml }} />
                         <td>
                           <a href={r.href} dangerouslySetInnerHTML={{ __html: r.titleHtml }} />
+                          {r.check.length ? (
+                            <div class="small check">
+                              {t.check.split('{f}')[0]}
+                              {r.check.map((f, i) => (
+                                <>
+                                  {i ? ', ' : ''}
+                                  <code>{f}</code>
+                                </>
+                              ))}
+                              {t.check.split('{f}')[1]}
+                            </div>
+                          ) : null}
                         </td>
                       </tr>
                     ))}

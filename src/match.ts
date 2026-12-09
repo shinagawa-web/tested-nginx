@@ -154,6 +154,12 @@ export function matches(k: Condition | Part, conf: string): boolean {
   return false
 }
 
+export function toCheck(k: Condition | Part, conf: string): string[] {
+  if (k.type !== 'fileHas' && k.type !== 'fileLacks' && k.type !== 'missingDir') return []
+  const uses = conf.replace(/#.*$/gm, '').matchAll(new RegExp(`(?<=^|[;{}])\\s*${k.directive}\\s+([^;{}]+);`, 'gm'))
+  return [...new Set([...uses].map((m) => m[1].trim().replace(/^["']|["']$/g, '')))]
+}
+
 export function clean(conf: string) {
   return conf.replace(/^\s*nginx: .*$/gm, '').replace(/#.*$/gm, '')
 }

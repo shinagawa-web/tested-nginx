@@ -74,6 +74,23 @@ describe('upgrade form island', () => {
     expect(links($('ures'))).toEqual(expect.arrayContaining(want))
   })
 
+  it.each([
+    ['ssl-client-certificate-aux', 'ssl_client_certificate "/etc/ssl/ca.pem";', '/etc/ssl/ca.pem'],
+    ['ssl-crl-without-crl', 'ssl_crl /etc/ssl/crl.pem;', '/etc/ssl/crl.pem'],
+    ['working-directory-invalid', 'working_directory /var/lib/nginx;', '/var/lib/nginx'],
+  ])('%s: says to check what the config names, and is not listed without the directive', async (id, line, path) => {
+    await mount()
+    await type($<HTMLTextAreaElement>('uc'), `server {\n    listen 443 ssl;\n    ${line}\n}`)
+    const row = [...$('ures').querySelectorAll('tbody tr')].find(
+      (tr) => tr.querySelector('a')?.getAttribute('href') === changeUrl('en', id),
+    )
+    expect(row?.querySelector('.check')?.textContent).toBe(r.t.check(path))
+    expect($('ures').querySelectorAll('.check')).toHaveLength(1)
+    await type($<HTMLTextAreaElement>('uc'), 'server {\n    listen 443 ssl;\n}')
+    expect(links($('ures'))).not.toContain(changeUrl('en', id))
+    expect($('ures').querySelectorAll('.check')).toHaveLength(0)
+  })
+
   it('updates the heading, URL and language link when the versions change', async () => {
     await mount()
     const to = V[V.length - 2]

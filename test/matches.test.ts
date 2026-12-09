@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { changes } from '../src/data'
-import { clean, matches, resolveIncludes } from '../src/match'
+import { clean, matches, resolveIncludes, toCheck } from '../src/match'
 
 const PLAIN = 'server {\n    listen 80;\n    location / {\n        return 200;\n    }\n}'
 
@@ -306,6 +306,26 @@ describe('matches: working_directory naming a missing directory', () => {
   })
   it('ignores configs without it', () => {
     expect(m(k, 'worker_processes 1;')).toBe(false)
+  })
+})
+
+describe('toCheck: a file or directory the page cannot read', () => {
+  it.each([
+    [
+      { type: 'fileHas', directive: 'ssl_client_certificate', content: 'x' },
+      'ssl_client_certificate "/etc/ssl/ca.pem";',
+      '/etc/ssl/ca.pem',
+    ],
+    [{ type: 'fileLacks', directive: 'ssl_crl', content: 'CRL' }, 'ssl_crl /etc/ssl/crl.pem;', '/etc/ssl/crl.pem'],
+    [{ type: 'missingDir', directive: 'working_directory' }, 'working_directory /var/lib/nginx;', '/var/lib/nginx'],
+  ] as const)('$0.type names what the config gives $0.directive', (k, line, path) => {
+    expect(toCheck(k, clean(`server {\n    ${line}\n}`))).toEqual([path])
+    expect(toCheck(k, clean(`${line}\nserver { ${line} }`))).toEqual([path])
+    expect(toCheck(k, clean('server {\n    listen 443 ssl;\n}'))).toEqual([])
+    expect(toCheck(k, clean(`# ${line}`))).toEqual([])
+  })
+  it('names nothing for other conditions', () => {
+    expect(toCheck({ type: 'uses', directive: 'ssl_crl' }, 'ssl_crl /etc/ssl/crl.pem;')).toEqual([])
   })
 })
 
