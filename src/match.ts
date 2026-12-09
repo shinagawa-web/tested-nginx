@@ -58,6 +58,10 @@ export function matches(k: Condition | Part, conf: string): boolean {
     return [...conf.replace(/#.*$/gm, '').matchAll(new RegExp(`(?<=^|[;{}])\\s*${k.directive}\\s+(\\S+)`, 'gm'))].some(
       (m) => new TextEncoder().encode(m[1].replace(/^["']|["']$/g, '')).length > 127,
     )
+  if (k.type === 'longLocation')
+    return [...conf.replace(/#.*$/gm, '').matchAll(/(?<=^|[;{}])\s*location\s+(?:(?:=|\^~)\s+)?([^\s{;~=^][^\s{;]*)\s*\{/gm)].some(
+      (m) => m[1].replace(/^["']|["']$/g, '').length > 255,
+    )
   if (k.type === 'inBlock') {
     const stack: string[] = []
     for (const m of conf.replace(/#.*$/gm, '').matchAll(/([^;{}]*)([;{}])/g)) {

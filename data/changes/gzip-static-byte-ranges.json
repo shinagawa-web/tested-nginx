@@ -1,0 +1,22 @@
+{
+  "id": "gzip-static-byte-ranges",
+  "since": "1.23.4",
+  "verified": true,
+  "test": {
+    "kind": "resp",
+    "file": "tests/gzip-static-byte-ranges.toml"
+  },
+  "condition": {
+    "type": "usesWith",
+    "directive": "gzip_static",
+    "args": "on"
+  },
+  "request": {
+    "type": "gzipRange"
+  },
+  "changes": {
+    "version": "1.23.4",
+    "type": "Feature",
+    "text": "byte ranges support in the ngx_http_gzip_static_module."
+  }
+}
