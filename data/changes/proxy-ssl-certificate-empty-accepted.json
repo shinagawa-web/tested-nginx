@@ -1,0 +1,17 @@
+{
+  "id": "proxy-ssl-certificate-empty-accepted",
+  "since": "1.23",
+  "verified": true,
+  "test": {
+    "kind": "start",
+    "file": "tests/proxy-ssl-certificate-empty.toml"
+  },
+  "condition": {
+    "type": "usesWith",
+    "directive": "proxy_ssl_certificate",
+    "args": "\"\""
+  },
+  "commit": "f08dbefadf08",
+  "commitTitle": "Upstream: handling of certificates specified as an empty string.",
+  "release": "1.23.0"
+}
