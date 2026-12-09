@@ -15,5 +15,9 @@
     "version": "1.19.3",
     "type": "Feature",
     "text": "the ngx_stream_set_module."
+  },
+  "title": {
+    "en": "`set` can now be used in `stream`",
+    "ja": "`stream` で `set` が使えるようになった"
   }
 }

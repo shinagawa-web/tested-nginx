@@ -16,5 +16,9 @@
     "version": "1.21.0",
     "type": "Feature",
     "text": "the \"fastopen\" parameter of the \"listen\" directive in the stream module."
+  },
+  "title": {
+    "en": "The `fastopen` parameter of `listen` can now be used in `stream`",
+    "ja": "`stream` の `listen` で `fastopen` パラメーターが使えるようになった"
   }
 }

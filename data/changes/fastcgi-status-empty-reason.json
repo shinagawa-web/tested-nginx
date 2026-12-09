@@ -21,5 +21,9 @@
   "summary": {
     "en": "When the FastCGI backend sends `Status: 404 ` (a status code with an empty reason phrase), nginx now answers with the status line `HTTP/1.1 404 Not Found`. Before, it sent `HTTP/1.1 404` with no reason phrase. The status code is `404` on every version, and `Status: 404 Not Found` gives `HTTP/1.1 404 Not Found` on every tested version. Only FastCGI was tested.",
     "ja": "FastCGI のバックエンドが `Status: 404 `（理由句が空のステータス）を送るとき、nginx はステータス行 `HTTP/1.1 404 Not Found` で応答するようになります。以前は理由句のない `HTTP/1.1 404` を送っていました。ステータスコードはどのバージョンでも `404` で、`Status: 404 Not Found` の場合はテストしたすべてのバージョンで `HTTP/1.1 404 Not Found` になります。試したのは FastCGI だけです。"
+  },
+  "title": {
+    "en": "When a FastCGI backend sends `Status: 404 ` with an empty reason phrase, the status line now reads `404 Not Found`",
+    "ja": "FastCGI の `Status: 404 ` のように理由句がないと、`Not Found` を補うようになった"
   }
 }

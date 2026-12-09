@@ -20,5 +20,9 @@
   "summary": {
     "en": "Clients that send a header whose name contains a space, such as `X Foo: 1`, now get a `400` response instead of the usual response. Clients that send a name without spaces (`X-Foo: 1`) get the same response on every version.",
     "ja": "`X Foo: 1` のように、名前に空白を含むヘッダーを送るクライアントは、本来の応答の代わりに `400` の応答を受け取るようになります。空白のない名前（`X-Foo: 1`）で送るクライアントは、どのバージョンでも同じ応答を受け取ります。"
+  },
+  "title": {
+    "en": "Requests with a space in a header name, such as `X Foo: 1`, are now rejected with 400",
+    "ja": "`X Foo: 1` のように名前に空白があるヘッダーを含むリクエストを、400 で断るようになった"
   }
 }

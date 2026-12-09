@@ -15,5 +15,9 @@
     "version": "1.29.7",
     "type": "Feature",
     "text": "the \"local\" parameter of the \"keepalive\" directive in the \"upstream\" block."
+  },
+  "title": {
+    "en": "The `local` parameter of `keepalive` can now be used in `upstream`",
+    "ja": "`upstream` の `keepalive` で `local` パラメーターが使えるようになった"
   }
 }
