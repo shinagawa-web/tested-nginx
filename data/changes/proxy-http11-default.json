@@ -26,7 +26,7 @@
     "ja": "`proxy_http_version` を指定せずに `proxy_pass` を使う設定では、これまで `Connection: close` 付きの `GET / HTTP/1.0` を受け取っていたバックエンドが、`Connection` ヘッダーのない `GET / HTTP/1.1` を受け取るようになります。`proxy_http_version 1.1;` と `proxy_set_header Connection \"\";` を指定していれば、バックエンドはどのバージョンでも同じリクエストを受け取ります。`proxy_http_version 1.0;` だけでは `HTTP/1.0` には戻りますが `Connection: close` は戻らず、`proxy_set_header Connection close;` を加えると両方が戻ります。"
   },
   "title": {
-    "en": "`proxy_pass` without `proxy_http_version` now uses the keepalive-capable HTTP version and no longer sends `Connection: close`",
-    "ja": "`proxy_http_version` を書かない `proxy_pass` が、keepalive できる HTTP 版で `Connection: close` なしに送るようになった"
+    "en": "`proxy_pass` without `proxy_http_version` now sends requests to the backend over HTTP/1.1",
+    "ja": "`proxy_http_version` を書かない `proxy_pass` が、HTTP/1.1 でバックエンドに送るようになった"
   }
 }

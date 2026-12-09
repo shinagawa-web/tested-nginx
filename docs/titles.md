@@ -20,7 +20,7 @@ Read the page's `summary`, the test in `tests/<slug>.toml` and the results in `d
 - ja: one natural sentence a nginx user understands. It says what triggers the change and what now happens, seen from the old version towards the new one. It usually ends with 「〜ようになった」 or 「〜なくなった」.
 - en: the same meaning in plain English, usually with "now …" or "no longer …".
 - State the trigger precisely: the specific request, backend reply or configuration. Never imply that every configuration using a directive is affected when only a particular request, value or combination is.
-- No version numbers in the title. The page shows the versions. The check in `src/data.ts` rejects titles with a version number such as `1.31`.
+- No version numbers in the title. The page shows the versions. The check in `src/data.ts` rejects titles with a version number such as `1.31` or `1.25.3`. Protocol versions are not nginx versions and are allowed: write `HTTP/1.0`, `HTTP/1.1` or `TLSv1.3` when the trigger depends on them.
 - Keep it short: aim for 45 Japanese characters or fewer; about 60 is the hard limit. English may be longer but stays one sentence.
 - Put directives, variables, headers and other literal text in backticks, as in the rest of the data.
 - Do not repeat the generated outcome mechanically (`status 200 → status 400`). Say what it means for the user ("rejected with 400").

@@ -20,5 +20,9 @@
   "summary": {
     "en": "Clients that send an HTTP/1.0 request with `Transfer-Encoding: chunked` now get a `400` response instead of the usual response. Clients that send the same request as HTTP/1.1 get the same response on every version.",
     "ja": "HTTP/1.0 のリクエストに `Transfer-Encoding: chunked` を付けて送るクライアントは、本来の応答の代わりに `400` の応答を受け取るようになります。同じリクエストを HTTP/1.1 で送るクライアントは、どのバージョンでも同じ応答を受け取ります。"
+  },
+  "title": {
+    "en": "HTTP/1.0 requests with `Transfer-Encoding: chunked` are now rejected with 400",
+    "ja": "`Transfer-Encoding: chunked` 付きの HTTP/1.0 のリクエストを、400 で断るようになった"
   }
 }
