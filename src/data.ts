@@ -20,6 +20,7 @@ export type Condition =
   | { type: 'fileLacks'; directive: string; content: string }
   | { type: 'proxyPassUri' }
   | { type: 'includeWildcard'; directive: string }
+  | { type: 'longParamName'; directive: string }
   | { type: 'together'; all: Part[] }
   | { type: 'any' }
 export type Part = { type: 'uses'; directive: string } | { type: 'usesWith'; directive: string; args: string } | { type: 'proxyPassUri' }
@@ -64,6 +65,7 @@ export type BackendCondition =
   | { type: 'hugeMaxAge' }
   | { type: 'chunkedBareLf' }
   | { type: 'readsBody' }
+  | { type: 'xmlExternalEntity' }
 export type Fix = { none: true } | { diff: string; checked: { from: string; to: string }; result: Result }
 export type Side = {
   result: Result
@@ -129,6 +131,7 @@ type TestFile = {
   request?: RequestParts
   lines?: MailLine[]
   backend?: string
+  backend_protocol?: 'fastcgi'
   header?: string
   observe?: 'backend-request' | 'error-log'
   observe_header?: string

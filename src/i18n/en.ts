@@ -125,6 +125,7 @@ export const en = {
     predicateLocation: (nested: boolean) =>
       `uses a predicate location (\`location $variable\`) ${nested ? 'inside a `location`' : 'directly in `server`'}`,
     includeWildcard: (d: string) => `uses \`include\` with a wildcard inside \`${d}\``,
+    longParamName: (d: string) => `uses \`${d}\` with a parameter name of 128 bytes or longer`,
     proxyPassUri: 'uses `proxy_pass` with a URI',
     proxyPassUriPart: '`proxy_pass` with a URI',
     together: (ps: string[]) => `uses ${ps.join(' and ')} in the same location`,
@@ -172,6 +173,7 @@ export const en = {
     hugeMaxAge: 'a backend that sends a `Cache-Control: max-age` too large for a 64-bit integer',
     chunkedBareLf: 'a backend that answers with a chunked body whose lines end with a bare LF',
     readsBody: 'a backend that reads the request body before answering',
+    xmlExternalEntity: 'a backend that sends XML with an external entity that refers to a local file',
   },
   join: ', ',
   joinBe: (a: string, r: string, b: string) => `${a ? `${a}, ` : ''}${r}, with ${b}`,

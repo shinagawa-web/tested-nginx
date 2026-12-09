@@ -42,6 +42,10 @@ export function matches(k: Condition | Part, conf: string): boolean {
     return [...conf.replace(/#.*$/gm, '').matchAll(new RegExp(`(?<=^|[;{}])\\s*${k.directive}\\s[^;{}]*\\{([^{}]*)\\}`, 'gm'))].some((m) =>
       m[1].split(';').some((s) => /^include\s+\S*[*?[]/.test(s.trim())),
     )
+  if (k.type === 'longParamName')
+    return [...conf.replace(/#.*$/gm, '').matchAll(new RegExp(`(?<=^|[;{}])\\s*${k.directive}\\s+(\\S+)`, 'gm'))].some(
+      (m) => new TextEncoder().encode(m[1].replace(/^["']|["']$/g, '')).length > 127,
+    )
   if (k.type === 'proxyPassUri')
     return [...conf.replace(/#.*$/gm, '').matchAll(/(?<=^|[;{}])\s*proxy_pass\s+([^;{}]+);/gm)].some((m) => {
       const u = m[1].trim().replace(/^["']|["']$/g, '')

@@ -1,0 +1,39 @@
+id = "fastcgi-long-param-name"
+kind = "resp"
+backend_protocol = "fastcgi"
+request = "GET / HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n"
+backend = "Content-Type: text/plain\r\n\r\nok"
+shown = """
+location / {
+    fastcgi_pass backend:8080;
+    fastcgi_param NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN 1;
+}
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        location / {
+            fastcgi_pass backend:8080;
+            fastcgi_param NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN 1;
+        }
+    }
+}
+"""
+
+[cases.plain]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        location / {
+            fastcgi_pass backend:8080;
+            fastcgi_param NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN 1;
+        }
+    }
+}
+"""
