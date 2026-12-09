@@ -1,3 +1,4 @@
+import datetime
 import glob
 import json
 import os
@@ -11,6 +12,7 @@ def order(key):
 def main():
     src, dst, missing = sys.argv[1], sys.argv[2], json.loads(sys.argv[3])
     base = sys.argv[4]
+    ran = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
     runs_by_test = {}
     for path in sorted(glob.glob(os.path.join(src, "**", "*.jsonl"), recursive=True)):
         key = os.path.basename(path)[:-len(".jsonl")]
@@ -28,7 +30,7 @@ def main():
                 merged = json.load(f)
         merged.update(runs)
         for m in missing:
-            merged[m] = {"missing": True}
+            merged[m] = {"missing": True, "ran": ran}
         results[tid] = dict(sorted(merged.items(), key=lambda kv: order(kv[0])))
     os.makedirs(dst, exist_ok=True)
     with open(os.path.join(dst, "results.json"), "w") as f:

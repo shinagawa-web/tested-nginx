@@ -97,7 +97,7 @@ type TestFile = {
     { config: string; request?: string; lines?: MailLine[]; backend?: string; repeat?: number; protocol?: string; h2_headers?: [string, string][]; h2_frames?: H2Frame[] }
   >
 }
-type ResultFile = Record<string, { tag: string; missing?: boolean; cases?: Record<string, CaseRun> }>
+type ResultFile = Record<string, { tag: string; ran: string; missing?: boolean; cases?: Record<string, CaseRun> }>
 
 export const V: string[] = versions
 
@@ -120,18 +120,18 @@ export const patchOf: Record<string, string> = Object.fromEntries(
   }),
 )
 
-const stampsOf = (o: unknown): string[] =>
-  typeof o === 'string'
-    ? [...o.matchAll(/^(\d{4})\/(\d\d)\/(\d\d) \d\d:\d\d:\d\d \[/gm)].map((x) => `${x[1]}-${x[2]}-${x[3]}`)
-    : o && typeof o === 'object'
-      ? Object.values(o).flatMap(stampsOf)
-      : []
-
-export const updated: string =
-  Object.values(resultFiles).flatMap(stampsOf).sort().pop() ??
-  (() => {
-    throw new Error('data/results: no run date found in the nginx logs')
-  })()
+export const updated: string = Object.entries(resultFiles)
+  .flatMap(([path, f]) =>
+    Object.entries(f).map(([m, e]) => {
+      if (typeof e.ran !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(e.ran))
+        throw new Error(`${path.slice(1)}: ${m} needs ran, the run date as YYYY-MM-DD`)
+      return e.ran
+    }),
+  )
+  .sort()
+  .pop() ?? (() => {
+  throw new Error('data/results: no run recorded')
+})()
 
 const headerLines = (r: CaseRun, name: string) =>
   (r.raw ?? '')
