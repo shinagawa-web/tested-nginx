@@ -68,6 +68,7 @@ export type RequestCondition =
   | { type: 'resumeOtherNameTls13' }
   | { type: 'tls12OtherServer' }
   | { type: 'imapQuotedAfterLiteral' }
+  | { type: 'imapPipelining' }
   | { type: 'smtpInvalidSplitCommand' }
   | { type: 'bodyPending' }
   | { type: 'slashRedirectSpace' }

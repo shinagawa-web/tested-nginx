@@ -1,0 +1,38 @@
+id = "mail-proxy-protocol"
+kind = "start"
+shown = """
+mail {
+    server {
+        listen 25 proxy_protocol;
+        protocol smtp;
+    }
+}
+"""
+
+[cases.test]
+config = """
+events {}
+mail {
+    server_name localhost;
+    auth_http http://127.0.0.1:8080/auth;
+
+    server {
+        listen 25 proxy_protocol;
+        protocol smtp;
+    }
+}
+"""
+
+[cases.control]
+config = """
+events {}
+mail {
+    server_name localhost;
+    auth_http http://127.0.0.1:8080/auth;
+
+    server {
+        listen 25;
+        protocol smtp;
+    }
+}
+"""
