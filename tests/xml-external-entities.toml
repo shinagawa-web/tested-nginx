@@ -1,0 +1,50 @@
+id = "xml-external-entities"
+kind = "resp"
+request = "GET / HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n"
+backend = "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Type: text/xml\r\nContent-Length: 83\r\n\r\n<?xml version=\"1.0\"?><!DOCTYPE r [<!ENTITY e SYSTEM \"/etc/nginx/e.txt\">]><r>&e;</r>"
+shown = """
+location / {
+    proxy_pass http://backend:8080;
+    xslt_stylesheet /etc/nginx/t.xsl;
+}
+"""
+
+[files]
+"t.xsl" = """
+<xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+<xsl:output method="text"/>
+<xsl:template match="/">[<xsl:value-of select="r"/>]</xsl:template>
+</xsl:stylesheet>
+"""
+"e.txt" = "secret"
+
+[cases.test]
+config = """
+load_module modules/ngx_http_xslt_filter_module.so;
+events {}
+http {
+    server {
+        listen 80;
+        location / {
+            proxy_pass http://backend:8080;
+            xslt_stylesheet /etc/nginx/t.xsl;
+        }
+    }
+}
+"""
+
+[cases.internal]
+backend = "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Type: text/xml\r\nContent-Length: 66\r\n\r\n<?xml version=\"1.0\"?><!DOCTYPE r [<!ENTITY e \"secret\">]><r>&e;</r>"
+config = """
+load_module modules/ngx_http_xslt_filter_module.so;
+events {}
+http {
+    server {
+        listen 80;
+        location / {
+            proxy_pass http://backend:8080;
+            xslt_stylesheet /etc/nginx/t.xsl;
+        }
+    }
+}
+"""
