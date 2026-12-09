@@ -107,6 +107,32 @@ const testFiles = import.meta.glob<string>('/tests/*.toml', { eager: true, query
 
 export const minor = (v: string) => v.split('.').slice(0, 2).join('.')
 
+const byVersion = (a: string, b: string) => a.localeCompare(b, undefined, { numeric: true })
+
+const runEntries = Object.values(resultFiles).flatMap((f) => Object.entries(f))
+
+export const patchOf: Record<string, string> = Object.fromEntries(
+  V.map((m) => {
+    const tags = runEntries.filter(([k, e]) => k === m && !e.missing).map(([, e]) => e.tag)
+    const tag = tags.sort(byVersion).pop()
+    if (!tag) throw new Error(`data/results: no run recorded for ${m}`)
+    return [m, tag]
+  }),
+)
+
+const stampsOf = (o: unknown): string[] =>
+  typeof o === 'string'
+    ? [...o.matchAll(/^(\d{4})\/(\d\d)\/(\d\d) \d\d:\d\d:\d\d \[/gm)].map((x) => `${x[1]}-${x[2]}-${x[3]}`)
+    : o && typeof o === 'object'
+      ? Object.values(o).flatMap(stampsOf)
+      : []
+
+export const updated: string =
+  Object.values(resultFiles).flatMap(stampsOf).sort().pop() ??
+  (() => {
+    throw new Error('data/results: no run date found in the nginx logs')
+  })()
+
 const headerLines = (r: CaseRun, name: string) =>
   (r.raw ?? '')
     .split('\r\n\r\n')[0]
