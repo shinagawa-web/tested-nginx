@@ -1,0 +1,19 @@
+{
+  "id": "ssl-verify-client-without-ca",
+  "since": "1.27.2",
+  "verified": false,
+  "test": {
+    "kind": "start",
+    "file": "tests/ssl-verify-client-without-ca.toml"
+  },
+  "condition": {
+    "type": "usesWithout",
+    "directives": ["ssl_verify_client", "ssl_trusted_certificate"],
+    "without": "ssl_client_certificate"
+  },
+  "changes": {
+    "version": "1.27.2",
+    "type": "Change",
+    "text": "now the \"ssl_client_certificate\" directive is not required for client SSL certificates verification."
+  }
+}

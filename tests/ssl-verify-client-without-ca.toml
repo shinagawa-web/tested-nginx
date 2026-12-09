@@ -1,0 +1,37 @@
+id = "ssl-verify-client-without-ca"
+kind = "start"
+shown = """
+server {
+    listen 443 ssl;
+    ssl_verify_client on;
+    ssl_trusted_certificate a.crt;
+}
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    server {
+        listen 443 ssl;
+        ssl_certificate     a.crt;
+        ssl_certificate_key a.key;
+        ssl_verify_client on;
+        ssl_trusted_certificate a.crt;
+    }
+}
+"""
+
+[cases.control]
+config = """
+events {}
+http {
+    server {
+        listen 443 ssl;
+        ssl_certificate     a.crt;
+        ssl_certificate_key a.key;
+        ssl_verify_client on;
+        ssl_client_certificate a.crt;
+    }
+}
+"""

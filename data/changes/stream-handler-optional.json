@@ -1,0 +1,17 @@
+{
+  "id": "stream-handler-optional",
+  "since": "1.27.1",
+  "verified": false,
+  "test": {
+    "kind": "start",
+    "file": "tests/stream-handler-optional.toml"
+  },
+  "condition": {
+    "type": "streamNoHandler"
+  },
+  "changes": {
+    "version": "1.27.1",
+    "type": "Change",
+    "text": "now the stream module handler is not mandatory."
+  }
+}
