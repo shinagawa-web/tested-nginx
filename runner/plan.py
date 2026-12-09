@@ -18,13 +18,14 @@ def latest(minor):
 
 
 def all_tests():
-    return sorted(f[:-len(".toml")] for f in os.listdir("tests") if f.endswith(".toml"))
+    return sorted(f[: -len(".toml")] for f in os.listdir("tests") if f.endswith(".toml"))
 
 
 def changed_tests(base):
-    p = subprocess.run(["git", "diff", "--name-only", "--diff-filter=AMR", f"{base}...HEAD", "--", "tests"],
-                       capture_output=True, text=True, check=True)
-    names = [os.path.basename(l)[:-len(".toml")] for l in p.stdout.split() if l.endswith(".toml")]
+    p = subprocess.run(
+        ["git", "diff", "--name-only", "--diff-filter=AMR", f"{base}...HEAD", "--", "tests"], capture_output=True, text=True, check=True
+    )
+    names = [os.path.basename(l)[: -len(".toml")] for l in p.stdout.split() if l.endswith(".toml")]
     return sorted(n for n in names if os.path.exists(f"tests/{n}.toml"))
 
 
@@ -83,8 +84,9 @@ def plan(event, base, tests_spec, versions_spec):
 
 
 def main():
-    runs, missing = plan(os.environ.get("EVENT", ""), os.environ.get("BASE", ""),
-                         os.environ.get("TESTS", "all"), os.environ.get("VERSIONS", "latest"))
+    runs, missing = plan(
+        os.environ.get("EVENT", ""), os.environ.get("BASE", ""), os.environ.get("TESTS", "all"), os.environ.get("VERSIONS", "latest")
+    )
     for r in runs:
         r["tests"] = " ".join(r["tests"])
     print(json.dumps({"runs": runs, "missing": missing}, indent=2), file=sys.stderr)
