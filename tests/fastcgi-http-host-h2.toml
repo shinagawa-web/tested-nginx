@@ -1,0 +1,42 @@
+id = "fastcgi-http-host-h2"
+kind = "resp"
+backend_protocol = "fastcgi"
+h2_headers = [[":method", "GET"], [":scheme", "http"], [":path", "/"], [":authority", "a"]]
+backend = "Content-Type: text/plain\r\n\r\nok"
+observe = "backend-request"
+observe_header = "HTTP_HOST"
+shown = """
+server {
+    listen 80 http2;
+    location / {
+        fastcgi_pass backend:8080;
+    }
+}
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    server {
+        listen 80 http2;
+        location / {
+            fastcgi_pass backend:8080;
+        }
+    }
+}
+"""
+
+[cases.host]
+h2_headers = [[":method", "GET"], [":scheme", "http"], [":path", "/"], ["host", "a"]]
+config = """
+events {}
+http {
+    server {
+        listen 80 http2;
+        location / {
+            fastcgi_pass backend:8080;
+        }
+    }
+}
+"""

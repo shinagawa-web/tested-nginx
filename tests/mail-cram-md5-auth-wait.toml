@@ -1,0 +1,46 @@
+id = "mail-cram-md5-auth-wait"
+kind = "resp"
+port = 143
+lines = [{ send = "a01 AUTHENTICATE CRAM-MD5\r\n", then = "dGVzdEBleGFtcGxlLmNvbSAwMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZg==" }]
+observe = "error-log"
+observe_log = "exited on signal"
+shown = """
+mail {
+    auth_http http://backend:8080/auth;
+
+    server {
+        listen 143;
+        protocol imap;
+        imap_auth cram-md5;
+    }
+}
+"""
+
+[cases.test]
+config = """
+events {}
+mail {
+    auth_http http://backend:8080/auth;
+
+    server {
+        listen 143;
+        protocol imap;
+        imap_auth cram-md5;
+    }
+}
+"""
+
+[cases.login]
+lines = ['a01 LOGIN test@example.com secret']
+config = """
+events {}
+mail {
+    auth_http http://backend:8080/auth;
+
+    server {
+        listen 143;
+        protocol imap;
+        imap_auth cram-md5;
+    }
+}
+"""
