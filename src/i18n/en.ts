@@ -130,12 +130,6 @@ export const en = {
     'Paste the output of `nginx -T`, or choose your `/etc/nginx` folder.',
     'Only the changes that matter to your configuration appear in the table. Each row leads to the responses before and after the change and, where it was checked, the configuration that restores the old behavior.',
   ],
-  checkh: 'How it is checked',
-  check:
-    'The latest patch of each minor version is started from the official Docker image, and its responses to the same configuration and the same requests are compared. Every page links to the test it is built from.',
-  limitsh: 'What it does not tell',
-  limits:
-    'Only the latest patch of each minor version was run. Behavior outside the tested configurations and requests is unknown. Fixes for vulnerabilities and crashes are not covered.',
   local: 'The files are read only inside this browser; they are not sent or stored anywhere.',
   chh1: 'All changes',
   mh1: 'All messages',

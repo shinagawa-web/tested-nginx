@@ -26,10 +26,6 @@ export type UpgradeText = {
   local: string
   howh: string
   howHtml: string[]
-  checkh: string
-  check: string
-  limitsh: string
-  limits: string
   chs: string
   ver: string
   kindh: string
