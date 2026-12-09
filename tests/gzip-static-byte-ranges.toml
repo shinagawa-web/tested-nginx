@@ -1,6 +1,7 @@
 id = "gzip-static-byte-ranges"
 kind = "resp"
-request = "GET /t.txt HTTP/1.1\r\nHost: a\r\nAccept-Encoding: gzip\r\nRange: bytes=0-3\r\nConnection: close\r\n\r\n"
+request = "HEAD /t.txt HTTP/1.1\r\nHost: a\r\nAccept-Encoding: gzip\r\nRange: bytes=0-3\r\nConnection: close\r\n\r\n"
+header = "Content-Range"
 shown = """
 location / {
     root /etc/nginx;
@@ -29,7 +30,7 @@ http {
 """
 
 [cases.plain]
-request = "GET /t.txt HTTP/1.1\r\nHost: a\r\nRange: bytes=0-3\r\nConnection: close\r\n\r\n"
+request = "HEAD /t.txt HTTP/1.1\r\nHost: a\r\nRange: bytes=0-3\r\nConnection: close\r\n\r\n"
 config = """
 events {}
 http {

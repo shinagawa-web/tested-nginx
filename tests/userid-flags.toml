@@ -1,0 +1,29 @@
+id = "userid-flags"
+kind = "start"
+shown = """
+userid on;
+userid_flags samesite=strict;
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        userid on;
+        userid_flags samesite=strict;
+    }
+}
+"""
+
+[cases.control]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        userid on;
+    }
+}
+"""

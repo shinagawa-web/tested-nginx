@@ -1,0 +1,33 @@
+id = "ssl-curve-variable"
+kind = "start"
+shown = """
+location / {
+    return 200 "$ssl_curve";
+}
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        location / {
+            return 200 "$ssl_curve";
+        }
+    }
+}
+"""
+
+[cases.control]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        location / {
+            return 200 "$ssl_curves";
+        }
+    }
+}
+"""
