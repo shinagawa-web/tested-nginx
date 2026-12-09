@@ -48,6 +48,7 @@ export type RequestCondition =
   | { type: 'h2Get' }
   | { type: 'noProxyHeader' }
   | { type: 'resumeOtherName' }
+  | { type: 'tls12OtherServer' }
   | { type: 'imapQuotedAfterLiteral' }
   | { type: 'smtpInvalidSplitCommand' }
 export type BackendCondition =
@@ -142,6 +143,7 @@ type TestFile = {
       backend?: string
       repeat?: number
       protocol?: string
+      servername?: string
       h2_headers?: [string, string][]
       h2_frames?: H2Frame[]
     }
@@ -332,7 +334,10 @@ const exchangeOf = (file: string, t: TestFile): Exchange => {
         ].join('\n'),
       }
     }
-    return { config, client: `openssl s_client -${p} -cipher DEFAULT:@SECLEVEL=0 -connect 127.0.0.1:443 -servername a` }
+    return {
+      config,
+      client: `openssl s_client -${p} -cipher DEFAULT:@SECLEVEL=0 -connect 127.0.0.1:443 -servername ${tc.servername ?? t.servername ?? 'a'}`,
+    }
   }
   return { config }
 }

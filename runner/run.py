@@ -654,7 +654,17 @@ def run_tls(image, mounts, protocol, resume_from=None, servername=None, request=
         out["log"] = stop_server(cid)
         return out
     p = sh(
-        ["openssl", "s_client", f"-{protocol}", "-cipher", "DEFAULT:@SECLEVEL=0", "-connect", f"127.0.0.1:{port}", "-servername", "a"],
+        [
+            "openssl",
+            "s_client",
+            f"-{protocol}",
+            "-cipher",
+            "DEFAULT:@SECLEVEL=0",
+            "-connect",
+            f"127.0.0.1:{port}",
+            "-servername",
+            servername or "a",
+        ],
         input="",
         timeout=30,
     )
@@ -708,7 +718,12 @@ def main():
             )
         elif t["kind"] == "tls":
             cases[name] = run_tls(
-                image, mounts, case.get("protocol", t["protocol"]), t.get("resume_from"), t.get("servername"), t.get("request")
+                image,
+                mounts,
+                case.get("protocol", t["protocol"]),
+                t.get("resume_from"),
+                case.get("servername", t.get("servername")),
+                t.get("request"),
             )
     out["cases"] = cases
     print(json.dumps(out))
