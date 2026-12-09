@@ -1,0 +1,32 @@
+id = "stream-listen-fastopen"
+kind = "start"
+shown = """
+stream {
+    server {
+        listen 12345 fastopen=256;
+        proxy_pass 127.0.0.1:12346;
+    }
+}
+"""
+
+[cases.test]
+config = """
+events {}
+stream {
+    server {
+        listen 12345 fastopen=256;
+        proxy_pass 127.0.0.1:12346;
+    }
+}
+"""
+
+[cases.control]
+config = """
+events {}
+stream {
+    server {
+        listen 12345;
+        proxy_pass 127.0.0.1:12346;
+    }
+}
+"""
