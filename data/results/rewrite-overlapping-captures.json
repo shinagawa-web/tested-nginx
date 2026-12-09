@@ -1,0 +1,670 @@
+{
+  "1.18": {
+    "tag": "1.18.0",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "status": null,
+        "closed": true,
+        "raw": "",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:37 [alert] 1#1: worker process 29 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:38 [alert] 1#1: worker process 30 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:38 [alert] 1#1: worker process 31 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:39 [alert] 1#1: worker process 32 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:40 [alert] 1#1: worker process 33 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:40 [alert] 1#1: worker process 34 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:41 [alert] 1#1: worker process 35 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:41 [alert] 1#1: worker process 36 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:42 [alert] 1#1: worker process 37 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:42 [alert] 1#1: worker process 38 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:43 [alert] 1#1: worker process 39 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:44 [alert] 1#1: worker process 40 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:44 [alert] 1#1: worker process 41 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:45 [alert] 1#1: worker process 42 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:45 [alert] 1#1: worker process 43 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:46 [alert] 1#1: worker process 44 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:46 [alert] 1#1: worker process 45 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:47 [alert] 1#1: worker process 46 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:47 [alert] 1#1: worker process 47 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:48 [alert] 1#1: worker process 48 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:49 [alert] 1#1: worker process 49 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:49 [alert] 1#1: worker process 50 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:50 [alert] 1#1: worker process 51 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:50 [alert] 1#1: worker process 52 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:51 [alert] 1#1: worker process 53 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:51 [alert] 1#1: worker process 54 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:52 [alert] 1#1: worker process 55 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:53 [alert] 1#1: worker process 56 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:53 [alert] 1#1: worker process 57 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:54 [alert] 1#1: worker process 58 exited on signal 6 (core dumped)",
+        "error_log": [
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)"
+        ]
+      },
+      "short": {
+        "status": 302,
+        "body": "<html>\r\n<head><title>302 Found</title></head>\r\n<body>\r\n<center><h1>302 Found</h1></center>\r\n<hr><center>nginx/1.18.0</center>\r\n</body>\r\n</html>\r\n",
+        "status_line": "HTTP/1.1 302 Moved Temporarily",
+        "raw": "HTTP/1.1 302 Moved Temporarily\r\nServer: nginx/1.18.0\r\nDate: Wed, 09 Dec 2026 03:25:55 GMT\r\nContent-Type: text/html\r\nContent-Length: 145\r\nConnection: close\r\nLocation: http://127.0.0.1:8080/++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\r\n\r\n<html>\r\n<head><title>302 Found</title></head>\r\n<body>\r\n<center><h1>302 Found</h1></center>\r\n<hr><center>nginx/1.18.0</center>\r\n</body>\r\n</html>\r\n",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.17.0.1 - - [09/Dec/2026:03:25:55 +0000] \"GET /++++++++++++++++++++++++++++++ HTTP/1.1\" 302 145 \"-\" \"-\"",
+        "error_log": []
+      }
+    }
+  },
+  "1.19": {
+    "tag": "1.19.10",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "status": null,
+        "closed": true,
+        "raw": "",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:38 [alert] 1#1: worker process 31 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:38 [alert] 1#1: worker process 32 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:39 [alert] 1#1: worker process 33 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:39 [alert] 1#1: worker process 34 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:40 [alert] 1#1: worker process 35 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:40 [alert] 1#1: worker process 36 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:41 [alert] 1#1: worker process 37 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:42 [alert] 1#1: worker process 38 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:42 [alert] 1#1: worker process 39 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:43 [alert] 1#1: worker process 40 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:43 [alert] 1#1: worker process 41 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:44 [alert] 1#1: worker process 42 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:44 [alert] 1#1: worker process 43 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:45 [alert] 1#1: worker process 44 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:46 [alert] 1#1: worker process 45 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:46 [alert] 1#1: worker process 46 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:47 [alert] 1#1: worker process 47 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:47 [alert] 1#1: worker process 48 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:48 [alert] 1#1: worker process 49 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:48 [alert] 1#1: worker process 50 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:49 [alert] 1#1: worker process 51 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:49 [alert] 1#1: worker process 52 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:50 [alert] 1#1: worker process 53 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:51 [alert] 1#1: worker process 54 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:51 [alert] 1#1: worker process 55 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:52 [alert] 1#1: worker process 56 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:52 [alert] 1#1: worker process 57 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:53 [alert] 1#1: worker process 58 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:53 [alert] 1#1: worker process 59 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:54 [alert] 1#1: worker process 60 exited on signal 6 (core dumped)",
+        "error_log": [
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)"
+        ]
+      },
+      "short": {
+        "status": 302,
+        "body": "<html>\r\n<head><title>302 Found</title></head>\r\n<body>\r\n<center><h1>302 Found</h1></center>\r\n<hr><center>nginx/1.19.10</center>\r\n</body>\r\n</html>\r\n",
+        "status_line": "HTTP/1.1 302 Moved Temporarily",
+        "raw": "HTTP/1.1 302 Moved Temporarily\r\nServer: nginx/1.19.10\r\nDate: Wed, 09 Dec 2026 03:25:55 GMT\r\nContent-Type: text/html\r\nContent-Length: 146\r\nConnection: close\r\nLocation: http://127.0.0.1:8080/++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\r\n\r\n<html>\r\n<head><title>302 Found</title></head>\r\n<body>\r\n<center><h1>302 Found</h1></center>\r\n<hr><center>nginx/1.19.10</center>\r\n</body>\r\n</html>\r\n",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.17.0.1 - - [09/Dec/2026:03:25:55 +0000] \"GET /++++++++++++++++++++++++++++++ HTTP/1.1\" 302 146 \"-\" \"-\"",
+        "error_log": []
+      }
+    }
+  },
+  "1.20": {
+    "tag": "1.20.2",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "status": null,
+        "closed": true,
+        "raw": "",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:51 [alert] 1#1: worker process 31 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:52 [alert] 1#1: worker process 32 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:52 [alert] 1#1: worker process 33 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:53 [alert] 1#1: worker process 34 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:53 [alert] 1#1: worker process 35 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:54 [alert] 1#1: worker process 36 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:55 [alert] 1#1: worker process 37 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:55 [alert] 1#1: worker process 38 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:56 [alert] 1#1: worker process 39 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:56 [alert] 1#1: worker process 40 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:57 [alert] 1#1: worker process 41 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:57 [alert] 1#1: worker process 42 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:58 [alert] 1#1: worker process 43 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:59 [alert] 1#1: worker process 44 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:59 [alert] 1#1: worker process 45 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:26:00 [alert] 1#1: worker process 46 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:26:00 [alert] 1#1: worker process 47 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:26:01 [alert] 1#1: worker process 48 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:26:01 [alert] 1#1: worker process 49 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:26:02 [alert] 1#1: worker process 50 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:26:03 [alert] 1#1: worker process 51 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:26:03 [alert] 1#1: worker process 52 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:26:04 [alert] 1#1: worker process 53 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:26:04 [alert] 1#1: worker process 54 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:26:05 [alert] 1#1: worker process 55 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:26:05 [alert] 1#1: worker process 56 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:26:06 [alert] 1#1: worker process 57 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:26:07 [alert] 1#1: worker process 58 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:26:07 [alert] 1#1: worker process 59 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:26:08 [alert] 1#1: worker process 60 exited on signal 6 (core dumped)",
+        "error_log": [
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)"
+        ]
+      },
+      "short": {
+        "status": 302,
+        "body": "<html>\r\n<head><title>302 Found</title></head>\r\n<body>\r\n<center><h1>302 Found</h1></center>\r\n<hr><center>nginx/1.20.2</center>\r\n</body>\r\n</html>\r\n",
+        "status_line": "HTTP/1.1 302 Moved Temporarily",
+        "raw": "HTTP/1.1 302 Moved Temporarily\r\nServer: nginx/1.20.2\r\nDate: Wed, 09 Dec 2026 03:26:08 GMT\r\nContent-Type: text/html\r\nContent-Length: 145\r\nConnection: close\r\nLocation: http://127.0.0.1:8080/++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\r\n\r\n<html>\r\n<head><title>302 Found</title></head>\r\n<body>\r\n<center><h1>302 Found</h1></center>\r\n<hr><center>nginx/1.20.2</center>\r\n</body>\r\n</html>\r\n",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.17.0.1 - - [09/Dec/2026:03:26:08 +0000] \"GET /++++++++++++++++++++++++++++++ HTTP/1.1\" 302 145 \"-\" \"-\"",
+        "error_log": []
+      }
+    }
+  },
+  "1.21": {
+    "tag": "1.21.6",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "status": null,
+        "closed": true,
+        "raw": "",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:39 [alert] 1#1: worker process 31 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:39 [alert] 1#1: worker process 32 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:40 [alert] 1#1: worker process 33 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:40 [alert] 1#1: worker process 34 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:41 [alert] 1#1: worker process 35 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:41 [alert] 1#1: worker process 36 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:42 [alert] 1#1: worker process 37 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:43 [alert] 1#1: worker process 38 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:43 [alert] 1#1: worker process 39 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:44 [alert] 1#1: worker process 40 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:44 [alert] 1#1: worker process 41 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:45 [alert] 1#1: worker process 42 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:45 [alert] 1#1: worker process 43 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:46 [alert] 1#1: worker process 44 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:47 [alert] 1#1: worker process 45 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:47 [alert] 1#1: worker process 46 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:48 [alert] 1#1: worker process 47 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:48 [alert] 1#1: worker process 48 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:49 [alert] 1#1: worker process 49 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:49 [alert] 1#1: worker process 50 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:50 [alert] 1#1: worker process 51 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:51 [alert] 1#1: worker process 52 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:51 [alert] 1#1: worker process 53 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:52 [alert] 1#1: worker process 54 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:52 [alert] 1#1: worker process 55 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:53 [alert] 1#1: worker process 56 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:53 [alert] 1#1: worker process 57 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:54 [alert] 1#1: worker process 58 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:55 [alert] 1#1: worker process 59 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:55 [alert] 1#1: worker process 60 exited on signal 6 (core dumped)",
+        "error_log": [
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)"
+        ]
+      },
+      "short": {
+        "status": 302,
+        "body": "<html>\r\n<head><title>302 Found</title></head>\r\n<body>\r\n<center><h1>302 Found</h1></center>\r\n<hr><center>nginx/1.21.6</center>\r\n</body>\r\n</html>\r\n",
+        "status_line": "HTTP/1.1 302 Moved Temporarily",
+        "raw": "HTTP/1.1 302 Moved Temporarily\r\nServer: nginx/1.21.6\r\nDate: Wed, 09 Dec 2026 03:25:56 GMT\r\nContent-Type: text/html\r\nContent-Length: 145\r\nConnection: close\r\nLocation: http://127.0.0.1:8080/++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\r\n\r\n<html>\r\n<head><title>302 Found</title></head>\r\n<body>\r\n<center><h1>302 Found</h1></center>\r\n<hr><center>nginx/1.21.6</center>\r\n</body>\r\n</html>\r\n",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.17.0.1 - - [09/Dec/2026:03:25:56 +0000] \"GET /++++++++++++++++++++++++++++++ HTTP/1.1\" 302 145 \"-\" \"-\"",
+        "error_log": []
+      }
+    }
+  },
+  "1.22": {
+    "tag": "1.22.1",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "status": null,
+        "closed": true,
+        "raw": "",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:49 [alert] 1#1: worker process 29 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:49 [alert] 1#1: worker process 30 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:50 [alert] 1#1: worker process 31 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:51 [alert] 1#1: worker process 32 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:51 [alert] 1#1: worker process 33 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:52 [alert] 1#1: worker process 34 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:52 [alert] 1#1: worker process 35 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:53 [alert] 1#1: worker process 36 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:53 [alert] 1#1: worker process 37 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:54 [alert] 1#1: worker process 38 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:55 [alert] 1#1: worker process 39 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:55 [alert] 1#1: worker process 40 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:56 [alert] 1#1: worker process 41 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:56 [alert] 1#1: worker process 42 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:57 [alert] 1#1: worker process 43 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:57 [alert] 1#1: worker process 44 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:58 [alert] 1#1: worker process 45 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:58 [alert] 1#1: worker process 46 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:59 [alert] 1#1: worker process 47 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:26:00 [alert] 1#1: worker process 48 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:26:00 [alert] 1#1: worker process 49 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:26:01 [alert] 1#1: worker process 50 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:26:01 [alert] 1#1: worker process 51 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:26:02 [alert] 1#1: worker process 52 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:26:02 [alert] 1#1: worker process 53 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:26:03 [alert] 1#1: worker process 54 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:26:04 [alert] 1#1: worker process 55 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:26:04 [alert] 1#1: worker process 56 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:26:05 [alert] 1#1: worker process 57 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:26:05 [alert] 1#1: worker process 58 exited on signal 6 (core dumped)",
+        "error_log": [
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)"
+        ]
+      },
+      "short": {
+        "status": 302,
+        "body": "<html>\r\n<head><title>302 Found</title></head>\r\n<body>\r\n<center><h1>302 Found</h1></center>\r\n<hr><center>nginx/1.22.1</center>\r\n</body>\r\n</html>\r\n",
+        "status_line": "HTTP/1.1 302 Moved Temporarily",
+        "raw": "HTTP/1.1 302 Moved Temporarily\r\nServer: nginx/1.22.1\r\nDate: Wed, 09 Dec 2026 03:26:06 GMT\r\nContent-Type: text/html\r\nContent-Length: 145\r\nConnection: close\r\nLocation: http://127.0.0.1:8080/++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\r\n\r\n<html>\r\n<head><title>302 Found</title></head>\r\n<body>\r\n<center><h1>302 Found</h1></center>\r\n<hr><center>nginx/1.22.1</center>\r\n</body>\r\n</html>\r\n",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.17.0.1 - - [09/Dec/2026:03:26:06 +0000] \"GET /++++++++++++++++++++++++++++++ HTTP/1.1\" 302 145 \"-\" \"-\"",
+        "error_log": []
+      }
+    }
+  },
+  "1.23": {
+    "tag": "1.23.4",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "status": null,
+        "closed": true,
+        "raw": "",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:37 [alert] 1#1: worker process 29 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:37 [alert] 1#1: worker process 30 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:38 [alert] 1#1: worker process 31 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:39 [alert] 1#1: worker process 32 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:39 [alert] 1#1: worker process 33 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:40 [alert] 1#1: worker process 34 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:40 [alert] 1#1: worker process 35 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:41 [alert] 1#1: worker process 36 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:41 [alert] 1#1: worker process 37 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:42 [alert] 1#1: worker process 38 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:43 [alert] 1#1: worker process 39 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:43 [alert] 1#1: worker process 40 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:44 [alert] 1#1: worker process 41 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:44 [alert] 1#1: worker process 42 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:45 [alert] 1#1: worker process 43 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:46 [alert] 1#1: worker process 44 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:46 [alert] 1#1: worker process 45 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:47 [alert] 1#1: worker process 46 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:47 [alert] 1#1: worker process 47 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:48 [alert] 1#1: worker process 48 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:49 [alert] 1#1: worker process 49 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:49 [alert] 1#1: worker process 50 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:50 [alert] 1#1: worker process 51 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:50 [alert] 1#1: worker process 52 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:51 [alert] 1#1: worker process 53 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:52 [alert] 1#1: worker process 54 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:52 [alert] 1#1: worker process 55 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:53 [alert] 1#1: worker process 56 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:53 [alert] 1#1: worker process 57 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:54 [alert] 1#1: worker process 58 exited on signal 6 (core dumped)",
+        "error_log": [
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)"
+        ]
+      },
+      "short": {
+        "status": 302,
+        "body": "<html>\r\n<head><title>302 Found</title></head>\r\n<body>\r\n<center><h1>302 Found</h1></center>\r\n<hr><center>nginx/1.23.4</center>\r\n</body>\r\n</html>\r\n",
+        "status_line": "HTTP/1.1 302 Moved Temporarily",
+        "raw": "HTTP/1.1 302 Moved Temporarily\r\nServer: nginx/1.23.4\r\nDate: Wed, 09 Dec 2026 03:25:55 GMT\r\nContent-Type: text/html\r\nContent-Length: 145\r\nConnection: close\r\nLocation: http://127.0.0.1:8080/++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\r\n\r\n<html>\r\n<head><title>302 Found</title></head>\r\n<body>\r\n<center><h1>302 Found</h1></center>\r\n<hr><center>nginx/1.23.4</center>\r\n</body>\r\n</html>\r\n",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.17.0.1 - - [09/Dec/2026:03:25:55 +0000] \"GET /++++++++++++++++++++++++++++++ HTTP/1.1\" 302 145 \"-\" \"-\"",
+        "error_log": []
+      }
+    }
+  },
+  "1.24": {
+    "tag": "1.24.0",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "status": null,
+        "closed": true,
+        "raw": "",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:40 [alert] 1#1: worker process 28 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:41 [alert] 1#1: worker process 29 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:41 [alert] 1#1: worker process 30 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:42 [alert] 1#1: worker process 31 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:43 [alert] 1#1: worker process 32 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:43 [alert] 1#1: worker process 33 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:44 [alert] 1#1: worker process 34 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:44 [alert] 1#1: worker process 35 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:45 [alert] 1#1: worker process 36 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:46 [alert] 1#1: worker process 37 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:46 [alert] 1#1: worker process 38 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:47 [alert] 1#1: worker process 39 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:47 [alert] 1#1: worker process 40 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:48 [alert] 1#1: worker process 41 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:49 [alert] 1#1: worker process 42 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:49 [alert] 1#1: worker process 43 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:50 [alert] 1#1: worker process 44 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:50 [alert] 1#1: worker process 45 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:51 [alert] 1#1: worker process 46 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:51 [alert] 1#1: worker process 47 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:52 [alert] 1#1: worker process 48 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:53 [alert] 1#1: worker process 49 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:53 [alert] 1#1: worker process 50 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:54 [alert] 1#1: worker process 51 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:54 [alert] 1#1: worker process 52 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:55 [alert] 1#1: worker process 53 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:56 [alert] 1#1: worker process 54 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:56 [alert] 1#1: worker process 55 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:57 [alert] 1#1: worker process 56 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:57 [alert] 1#1: worker process 57 exited on signal 6 (core dumped)",
+        "error_log": [
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)"
+        ]
+      },
+      "short": {
+        "status": 302,
+        "body": "<html>\r\n<head><title>302 Found</title></head>\r\n<body>\r\n<center><h1>302 Found</h1></center>\r\n<hr><center>nginx/1.24.0</center>\r\n</body>\r\n</html>\r\n",
+        "status_line": "HTTP/1.1 302 Moved Temporarily",
+        "raw": "HTTP/1.1 302 Moved Temporarily\r\nServer: nginx/1.24.0\r\nDate: Wed, 09 Dec 2026 03:25:58 GMT\r\nContent-Type: text/html\r\nContent-Length: 145\r\nConnection: close\r\nLocation: http://127.0.0.1:8080/++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\r\n\r\n<html>\r\n<head><title>302 Found</title></head>\r\n<body>\r\n<center><h1>302 Found</h1></center>\r\n<hr><center>nginx/1.24.0</center>\r\n</body>\r\n</html>\r\n",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.17.0.1 - - [09/Dec/2026:03:25:58 +0000] \"GET /++++++++++++++++++++++++++++++ HTTP/1.1\" 302 145 \"-\" \"-\"",
+        "error_log": []
+      }
+    }
+  },
+  "1.25": {
+    "tag": "1.25.5",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "status": null,
+        "closed": true,
+        "raw": "",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\nmalloc(): corrupted top size\n2026/12/09 03:25:43 [alert] 1#1: worker process 29 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:43 [alert] 1#1: worker process 30 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:44 [alert] 1#1: worker process 31 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:44 [alert] 1#1: worker process 32 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:45 [alert] 1#1: worker process 33 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:46 [alert] 1#1: worker process 34 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:46 [alert] 1#1: worker process 35 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:47 [alert] 1#1: worker process 36 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:47 [alert] 1#1: worker process 37 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:48 [alert] 1#1: worker process 38 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:48 [alert] 1#1: worker process 39 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:49 [alert] 1#1: worker process 40 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:50 [alert] 1#1: worker process 41 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:50 [alert] 1#1: worker process 42 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:51 [alert] 1#1: worker process 43 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:51 [alert] 1#1: worker process 44 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:52 [alert] 1#1: worker process 45 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:53 [alert] 1#1: worker process 46 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:53 [alert] 1#1: worker process 47 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:54 [alert] 1#1: worker process 48 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:54 [alert] 1#1: worker process 49 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:55 [alert] 1#1: worker process 50 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:55 [alert] 1#1: worker process 51 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:56 [alert] 1#1: worker process 52 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:57 [alert] 1#1: worker process 53 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:57 [alert] 1#1: worker process 54 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:58 [alert] 1#1: worker process 55 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:58 [alert] 1#1: worker process 56 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:59 [alert] 1#1: worker process 57 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:59 [alert] 1#1: worker process 58 exited on signal 6 (core dumped)",
+        "error_log": [
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)"
+        ]
+      },
+      "short": {
+        "status": 302,
+        "body": "<html>\r\n<head><title>302 Found</title></head>\r\n<body>\r\n<center><h1>302 Found</h1></center>\r\n<hr><center>nginx/1.25.5</center>\r\n</body>\r\n</html>\r\n",
+        "status_line": "HTTP/1.1 302 Moved Temporarily",
+        "raw": "HTTP/1.1 302 Moved Temporarily\r\nServer: nginx/1.25.5\r\nDate: Wed, 09 Dec 2026 03:26:01 GMT\r\nContent-Type: text/html\r\nContent-Length: 145\r\nConnection: close\r\nLocation: http://127.0.0.1:8080/++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\r\n\r\n<html>\r\n<head><title>302 Found</title></head>\r\n<body>\r\n<center><h1>302 Found</h1></center>\r\n<hr><center>nginx/1.25.5</center>\r\n</body>\r\n</html>\r\n",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.17.0.1 - - [09/Dec/2026:03:26:01 +0000] \"GET /++++++++++++++++++++++++++++++ HTTP/1.1\" 302 145 \"-\" \"-\"",
+        "error_log": []
+      }
+    }
+  },
+  "1.26": {
+    "tag": "1.26.3",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "status": null,
+        "closed": true,
+        "raw": "",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:44 [alert] 1#1: worker process 29 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:45 [alert] 1#1: worker process 30 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:45 [alert] 1#1: worker process 31 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:46 [alert] 1#1: worker process 32 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:46 [alert] 1#1: worker process 33 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:47 [alert] 1#1: worker process 34 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:48 [alert] 1#1: worker process 35 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:48 [alert] 1#1: worker process 36 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:49 [alert] 1#1: worker process 37 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:49 [alert] 1#1: worker process 38 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:50 [alert] 1#1: worker process 39 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:50 [alert] 1#1: worker process 40 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:51 [alert] 1#1: worker process 41 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:52 [alert] 1#1: worker process 42 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:52 [alert] 1#1: worker process 43 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:53 [alert] 1#1: worker process 44 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:53 [alert] 1#1: worker process 45 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:54 [alert] 1#1: worker process 46 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:54 [alert] 1#1: worker process 47 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:55 [alert] 1#1: worker process 48 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:56 [alert] 1#1: worker process 49 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:56 [alert] 1#1: worker process 50 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:57 [alert] 1#1: worker process 51 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:57 [alert] 1#1: worker process 52 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:58 [alert] 1#1: worker process 53 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:58 [alert] 1#1: worker process 54 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:25:59 [alert] 1#1: worker process 55 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:26:00 [alert] 1#1: worker process 56 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:26:00 [alert] 1#1: worker process 57 exited on signal 6 (core dumped)\nmalloc(): invalid size (unsorted)\n2026/12/09 03:26:01 [alert] 1#1: worker process 58 exited on signal 6 (core dumped)",
+        "error_log": [
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)"
+        ]
+      },
+      "short": {
+        "status": 302,
+        "body": "<html>\r\n<head><title>302 Found</title></head>\r\n<body>\r\n<center><h1>302 Found</h1></center>\r\n<hr><center>nginx/1.26.3</center>\r\n</body>\r\n</html>\r\n",
+        "status_line": "HTTP/1.1 302 Moved Temporarily",
+        "raw": "HTTP/1.1 302 Moved Temporarily\r\nServer: nginx/1.26.3\r\nDate: Wed, 09 Dec 2026 03:26:02 GMT\r\nContent-Type: text/html\r\nContent-Length: 145\r\nConnection: close\r\nLocation: http://127.0.0.1:8080/++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\r\n\r\n<html>\r\n<head><title>302 Found</title></head>\r\n<body>\r\n<center><h1>302 Found</h1></center>\r\n<hr><center>nginx/1.26.3</center>\r\n</body>\r\n</html>\r\n",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.17.0.1 - - [09/Dec/2026:03:26:02 +0000] \"GET /++++++++++++++++++++++++++++++ HTTP/1.1\" 302 145 \"-\" \"-\"",
+        "error_log": []
+      }
+    }
+  },
+  "1.27": {
+    "tag": "1.27.5",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "status": null,
+        "closed": true,
+        "raw": "",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\nmalloc(): corrupted top size\n2026/12/09 03:25:33 [alert] 1#1: worker process 29 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:34 [alert] 1#1: worker process 30 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:34 [alert] 1#1: worker process 31 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:35 [alert] 1#1: worker process 32 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:35 [alert] 1#1: worker process 33 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:36 [alert] 1#1: worker process 34 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:37 [alert] 1#1: worker process 35 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:37 [alert] 1#1: worker process 36 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:38 [alert] 1#1: worker process 37 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:38 [alert] 1#1: worker process 38 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:39 [alert] 1#1: worker process 39 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:40 [alert] 1#1: worker process 40 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:40 [alert] 1#1: worker process 41 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:41 [alert] 1#1: worker process 42 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:41 [alert] 1#1: worker process 43 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:42 [alert] 1#1: worker process 44 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:43 [alert] 1#1: worker process 45 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:43 [alert] 1#1: worker process 46 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:44 [alert] 1#1: worker process 47 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:44 [alert] 1#1: worker process 48 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:45 [alert] 1#1: worker process 49 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:46 [alert] 1#1: worker process 50 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:46 [alert] 1#1: worker process 51 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:47 [alert] 1#1: worker process 52 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:47 [alert] 1#1: worker process 53 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:48 [alert] 1#1: worker process 54 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:48 [alert] 1#1: worker process 55 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:49 [alert] 1#1: worker process 56 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:50 [alert] 1#1: worker process 57 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:50 [alert] 1#1: worker process 58 exited on signal 6 (core dumped)",
+        "error_log": [
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)"
+        ]
+      },
+      "short": {
+        "status": 302,
+        "body": "<html>\r\n<head><title>302 Found</title></head>\r\n<body>\r\n<center><h1>302 Found</h1></center>\r\n<hr><center>nginx/1.27.5</center>\r\n</body>\r\n</html>\r\n",
+        "status_line": "HTTP/1.1 302 Moved Temporarily",
+        "raw": "HTTP/1.1 302 Moved Temporarily\r\nServer: nginx/1.27.5\r\nDate: Wed, 09 Dec 2026 03:25:51 GMT\r\nContent-Type: text/html\r\nContent-Length: 145\r\nConnection: close\r\nLocation: http://127.0.0.1:8080/++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\r\n\r\n<html>\r\n<head><title>302 Found</title></head>\r\n<body>\r\n<center><h1>302 Found</h1></center>\r\n<hr><center>nginx/1.27.5</center>\r\n</body>\r\n</html>\r\n",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.17.0.1 - - [09/Dec/2026:03:25:51 +0000] \"GET /++++++++++++++++++++++++++++++ HTTP/1.1\" 302 145 \"-\" \"-\"",
+        "error_log": []
+      }
+    }
+  },
+  "1.28": {
+    "tag": "1.28.3",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "status": null,
+        "closed": true,
+        "raw": "",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\nmalloc(): corrupted top size\n2026/12/09 03:25:37 [alert] 1#1: worker process 29 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:38 [alert] 1#1: worker process 30 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:38 [alert] 1#1: worker process 31 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:39 [alert] 1#1: worker process 32 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:39 [alert] 1#1: worker process 33 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:40 [alert] 1#1: worker process 34 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:41 [alert] 1#1: worker process 35 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:41 [alert] 1#1: worker process 36 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:42 [alert] 1#1: worker process 37 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:42 [alert] 1#1: worker process 38 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:43 [alert] 1#1: worker process 39 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:44 [alert] 1#1: worker process 40 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:44 [alert] 1#1: worker process 41 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:45 [alert] 1#1: worker process 42 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:45 [alert] 1#1: worker process 43 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:46 [alert] 1#1: worker process 44 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:46 [alert] 1#1: worker process 45 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:47 [alert] 1#1: worker process 46 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:48 [alert] 1#1: worker process 47 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:48 [alert] 1#1: worker process 48 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:49 [alert] 1#1: worker process 49 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:49 [alert] 1#1: worker process 50 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:50 [alert] 1#1: worker process 51 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:51 [alert] 1#1: worker process 52 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:51 [alert] 1#1: worker process 53 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:52 [alert] 1#1: worker process 54 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:52 [alert] 1#1: worker process 55 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:53 [alert] 1#1: worker process 56 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:53 [alert] 1#1: worker process 57 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:54 [alert] 1#1: worker process 58 exited on signal 6 (core dumped)",
+        "error_log": [
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)"
+        ]
+      },
+      "short": {
+        "status": 302,
+        "body": "<html>\r\n<head><title>302 Found</title></head>\r\n<body>\r\n<center><h1>302 Found</h1></center>\r\n<hr><center>nginx/1.28.3</center>\r\n</body>\r\n</html>\r\n",
+        "status_line": "HTTP/1.1 302 Moved Temporarily",
+        "raw": "HTTP/1.1 302 Moved Temporarily\r\nServer: nginx/1.28.3\r\nDate: Wed, 09 Dec 2026 03:25:55 GMT\r\nContent-Type: text/html\r\nContent-Length: 145\r\nConnection: close\r\nLocation: http://127.0.0.1:8080/++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\r\n\r\n<html>\r\n<head><title>302 Found</title></head>\r\n<body>\r\n<center><h1>302 Found</h1></center>\r\n<hr><center>nginx/1.28.3</center>\r\n</body>\r\n</html>\r\n",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.17.0.1 - - [09/Dec/2026:03:25:55 +0000] \"GET /++++++++++++++++++++++++++++++ HTTP/1.1\" 302 145 \"-\" \"-\"",
+        "error_log": []
+      }
+    }
+  },
+  "1.29": {
+    "tag": "1.29.8",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "status": null,
+        "closed": true,
+        "raw": "",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\nmalloc(): corrupted top size\n2026/12/09 03:25:38 [alert] 1#1: worker process 29 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:39 [alert] 1#1: worker process 30 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:39 [alert] 1#1: worker process 31 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:40 [alert] 1#1: worker process 32 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:41 [alert] 1#1: worker process 33 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:41 [alert] 1#1: worker process 34 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:42 [alert] 1#1: worker process 35 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:42 [alert] 1#1: worker process 36 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:43 [alert] 1#1: worker process 37 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:43 [alert] 1#1: worker process 38 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:44 [alert] 1#1: worker process 39 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:45 [alert] 1#1: worker process 40 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:45 [alert] 1#1: worker process 41 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:46 [alert] 1#1: worker process 42 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:46 [alert] 1#1: worker process 43 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:47 [alert] 1#1: worker process 44 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:47 [alert] 1#1: worker process 45 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:48 [alert] 1#1: worker process 46 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:49 [alert] 1#1: worker process 47 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:49 [alert] 1#1: worker process 48 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:50 [alert] 1#1: worker process 49 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:50 [alert] 1#1: worker process 50 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:51 [alert] 1#1: worker process 51 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:51 [alert] 1#1: worker process 52 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:52 [alert] 1#1: worker process 53 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:53 [alert] 1#1: worker process 54 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:53 [alert] 1#1: worker process 55 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:54 [alert] 1#1: worker process 56 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:54 [alert] 1#1: worker process 57 exited on signal 6 (core dumped)\nmalloc(): corrupted top size\n2026/12/09 03:25:55 [alert] 1#1: worker process 58 exited on signal 6 (core dumped)",
+        "error_log": [
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)",
+          "[alert] worker process N exited on signal 6 (core dumped)"
+        ]
+      },
+      "short": {
+        "status": 302,
+        "body": "<html>\r\n<head><title>302 Found</title></head>\r\n<body>\r\n<center><h1>302 Found</h1></center>\r\n<hr><center>nginx/1.29.8</center>\r\n</body>\r\n</html>\r\n",
+        "status_line": "HTTP/1.1 302 Moved Temporarily",
+        "raw": "HTTP/1.1 302 Moved Temporarily\r\nServer: nginx/1.29.8\r\nDate: Wed, 09 Dec 2026 03:25:56 GMT\r\nContent-Type: text/html\r\nContent-Length: 145\r\nConnection: close\r\nLocation: http://127.0.0.1:8080/++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\r\n\r\n<html>\r\n<head><title>302 Found</title></head>\r\n<body>\r\n<center><h1>302 Found</h1></center>\r\n<hr><center>nginx/1.29.8</center>\r\n</body>\r\n</html>\r\n",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.17.0.1 - - [09/Dec/2026:03:25:56 +0000] \"GET /++++++++++++++++++++++++++++++ HTTP/1.1\" 302 145 \"-\" \"-\"",
+        "error_log": []
+      }
+    }
+  },
+  "1.30": {
+    "tag": "1.30.8",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "status": 302,
+        "body": "<html>\r\n<head><title>302 Found</title></head>\r\n<body>\r\n<center><h1>302 Found</h1></center>\r\n<hr><center>nginx/1.30.8</center>\r\n</body>\r\n</html>\r\n",
+        "status_line": "HTTP/1.1 302 Moved Temporarily",
+        "raw": "HTTP/1.1 302 Moved Temporarily\r\nServer: nginx/1.30.8\r\nDate: Wed, 09 Dec 2026 03:25:50 GMT\r\nContent-Type: text/html\r\nContent-Length: 145\r\nConnection: close\r\nLocation: http://127.0.0.1:8080/++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\r\n\r\n<html>\r\n<head><title>302 Found</title></head>\r\n<body>\r\n<center><h1>302 Found</h1></center>\r\n<hr><center>nginx/1.30.8</center>\r\n</body>\r\n</html>\r\n",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.17.0.1 - - [09/Dec/2026:03:25:50 +0000] \"GET /++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ HTTP/1.1\" 302 145 \"-\" \"-\"",
+        "error_log": []
+      },
+      "short": {
+        "status": 302,
+        "body": "<html>\r\n<head><title>302 Found</title></head>\r\n<body>\r\n<center><h1>302 Found</h1></center>\r\n<hr><center>nginx/1.30.8</center>\r\n</body>\r\n</html>\r\n",
+        "status_line": "HTTP/1.1 302 Moved Temporarily",
+        "raw": "HTTP/1.1 302 Moved Temporarily\r\nServer: nginx/1.30.8\r\nDate: Wed, 09 Dec 2026 03:25:51 GMT\r\nContent-Type: text/html\r\nContent-Length: 145\r\nConnection: close\r\nLocation: http://127.0.0.1:8080/++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\r\n\r\n<html>\r\n<head><title>302 Found</title></head>\r\n<body>\r\n<center><h1>302 Found</h1></center>\r\n<hr><center>nginx/1.30.8</center>\r\n</body>\r\n</html>\r\n",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.17.0.1 - - [09/Dec/2026:03:25:51 +0000] \"GET /++++++++++++++++++++++++++++++ HTTP/1.1\" 302 145 \"-\" \"-\"",
+        "error_log": []
+      }
+    }
+  },
+  "1.31": {
+    "tag": "1.31.10",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "status": 302,
+        "body": "<html>\r\n<head><title>302 Found</title></head>\r\n<body>\r\n<center><h1>302 Found</h1></center>\r\n<hr><center>nginx/1.31.10</center>\r\n</body>\r\n</html>\r\n",
+        "status_line": "HTTP/1.1 302 Moved Temporarily",
+        "raw": "HTTP/1.1 302 Moved Temporarily\r\nServer: nginx/1.31.10\r\nDate: Wed, 09 Dec 2026 03:25:32 GMT\r\nContent-Type: text/html\r\nContent-Length: 146\r\nConnection: close\r\nLocation: http://127.0.0.1:8080/++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\r\n\r\n<html>\r\n<head><title>302 Found</title></head>\r\n<body>\r\n<center><h1>302 Found</h1></center>\r\n<hr><center>nginx/1.31.10</center>\r\n</body>\r\n</html>\r\n",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.17.0.1 - - [09/Dec/2026:03:25:32 +0000] \"GET /++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ HTTP/1.1\" 302 146 \"-\" \"-\"",
+        "error_log": []
+      },
+      "short": {
+        "status": 302,
+        "body": "<html>\r\n<head><title>302 Found</title></head>\r\n<body>\r\n<center><h1>302 Found</h1></center>\r\n<hr><center>nginx/1.31.10</center>\r\n</body>\r\n</html>\r\n",
+        "status_line": "HTTP/1.1 302 Moved Temporarily",
+        "raw": "HTTP/1.1 302 Moved Temporarily\r\nServer: nginx/1.31.10\r\nDate: Wed, 09 Dec 2026 03:25:33 GMT\r\nContent-Type: text/html\r\nContent-Length: 146\r\nConnection: close\r\nLocation: http://127.0.0.1:8080/++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\r\n\r\n<html>\r\n<head><title>302 Found</title></head>\r\n<body>\r\n<center><h1>302 Found</h1></center>\r\n<hr><center>nginx/1.31.10</center>\r\n</body>\r\n</html>\r\n",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.17.0.1 - - [09/Dec/2026:03:25:33 +0000] \"GET /++++++++++++++++++++++++++++++ HTTP/1.1\" 302 146 \"-\" \"-\"",
+        "error_log": []
+      }
+    }
+  }
+}
