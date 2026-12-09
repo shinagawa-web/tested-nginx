@@ -73,6 +73,8 @@ export const en = {
   fixtodo: 'Not checked yet',
   excfg: 'Configuration',
   exreq: 'Request',
+  exrep: (lines: number, n: number) =>
+    `The next ${lines === 1 ? 'line is' : `${lines} lines are`} repeated ${n.toLocaleString('en-US')} times`,
   exreqn: (n: number) => `Request (sent ${n === 2 ? 'twice' : `${n} times`})`,
   excli: 'Client',
   exbe: 'Backend response',

@@ -27,5 +27,19 @@
   "title": {
     "en": "A chunked body with a long add-on on every chunk marker is now rejected with 400",
     "ja": "区切りごとに長い付け足しを付けた chunked のボディを、400 で断るようになった"
+  },
+  "request_notes": {
+    "1;a=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb": {
+      "en": "Chunk marker (length 1 and the add-on)",
+      "ja": "区切り（長さ 1 と付け足し）"
+    },
+    "c": {
+      "en": "Content (1 byte)",
+      "ja": "中身（1 バイト）"
+    },
+    "0": {
+      "en": "End of the body",
+      "ja": "ボディの終わり"
+    }
   }
 }

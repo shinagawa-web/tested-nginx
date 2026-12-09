@@ -1,5 +1,6 @@
 import {
   type Change,
+  type Exchange,
   type Lang,
   type ObservedResult,
   type Result,
@@ -191,9 +192,13 @@ export const makeRender = (L: Lang) => {
   const exchangeBlock = (c: Change) => {
     const x = c.exchange
     const part = (h: string, body: string) => `<h3>${esc(h)}</h3>${body}`
+    const line = (l: NonNullable<Exchange['blocks']>[number]['lines'][number]) =>
+      `<div class="rl"><span class="rt">${esc(vis(l.text))}</span>${l.note ? `<span class="rn">${esc(l.note[L])}</span>` : ''}</div>`
+    const blocks = (bs: NonNullable<Exchange['blocks']>) =>
+      `<div class="rq">${bs.map((b) => (b.times > 1 ? `<div class="rp"><div class="rh">${esc(t.exrep(b.lines.length, b.times))}</div>${b.lines.map(line).join('')}</div>` : b.lines.map(line).join(''))).join('')}</div>`
     const sent =
       x.request != null
-        ? part(x.repeat ? t.exreqn(x.repeat) : t.exreq, `<pre>${esc(vis(x.request))}</pre>`)
+        ? part(x.repeat ? t.exreqn(x.repeat) : t.exreq, x.blocks ? blocks(x.blocks) : `<pre>${esc(vis(x.request))}</pre>`)
         : x.client != null
           ? part(t.excli, `<pre>${esc(x.client)}</pre>`)
           : ''

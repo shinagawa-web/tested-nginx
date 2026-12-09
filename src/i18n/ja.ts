@@ -74,6 +74,7 @@ export const ja: Strings = {
   fixtodo: '未確認',
   excfg: '設定',
   exreq: 'リクエスト',
+  exrep: (lines, n) => `次の ${lines} 行を ${n.toLocaleString('en-US')} 回くり返す`,
   exreqn: (n) => `リクエスト（同じものを ${n} 回送信）`,
   excli: 'クライアント',
   exbe: 'バックエンドの応答',

@@ -45,6 +45,12 @@ td.v{white-space:nowrap;font-family:var(--font-mono);font-size:var(--text-sm);wi
 .ex{background:var(--muted);border-radius:var(--radius);padding:var(--space-2) var(--space-6) var(--space-6);margin-top:var(--space-10)}
 .ex h3{font-size:var(--text-sm);font-weight:600;color:var(--muted-foreground);margin:var(--space-6) 0 var(--space-2)}
 .ex pre{background:var(--background)}
+.rq{background:var(--background);padding:var(--space-3) var(--space-4);border-radius:calc(var(--radius) - 2px);font-family:var(--font-mono);font-size:var(--text-sm);line-height:1.6}
+.rl{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:var(--space-3);min-height:1.6em}
+.rt{white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
+.rn,.rh{font-family:var(--font-sans);font-size:var(--text-xs);color:var(--muted-foreground);user-select:none}
+.rp{border-left:2px solid var(--border);padding-left:var(--space-3);margin:var(--space-2) 0}
+.rh{margin-bottom:var(--space-1)}
 .sides{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:var(--space-3) var(--space-4);align-items:start}
 .side{display:contents}
 .side h4{font-size:var(--text-sm);font-weight:500;margin:0;padding-top:var(--space-3);white-space:nowrap;color:var(--muted-foreground)}
