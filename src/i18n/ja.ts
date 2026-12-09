@@ -113,6 +113,7 @@ export const ja: Strings = {
     connectPath: 'パスを指定した `CONNECT` リクエスト',
     h2BadPreface: 'HTTP/2 の接続開始の文字列（プリフェイス）ではないデータ',
     h2ColonName: 'ヘッダー名にコロンを含む HTTP/2 のリクエスト',
+    h2SpaceName: 'ヘッダー名に空白を含む HTTP/2 のリクエスト',
     h2GoawayStream1: 'ストリーム 1 で GOAWAY を送る HTTP/2 の接続',
     noProxyHeader: 'PROXY プロトコルのヘッダーで始まらない接続',
     resumeOtherName: '別のサーバー名で TLSv1.2 のセッションを再開しようとする接続',
