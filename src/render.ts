@@ -141,7 +141,7 @@ export const makeRender = (L: Lang) => {
   const beText = (c: Change) => (c.backend ? t.be[c.backend.type] : '')
   const observed = (r: Result): r is ObservedResult => typeof r === 'object' && 'observed' in r
   const resPart = (c: Change, r: Result, o: Result) => {
-    if (observed(r)) return t.obs(r.observed, r.present)
+    if (observed(r)) return r.log ? t.logobs(r.observed, r.present) : t.obs(r.observed, r.present)
     if (c.test.kind === 'start') return t.start[r as string]
     if (c.test.kind === 'tls' && typeof r === 'string') return t.tls[r]
     if (r === 'closed') return t.closed
@@ -170,7 +170,7 @@ export const makeRender = (L: Lang) => {
   const outcome = (c: Change) => {
     const b = c.before.result
     const a = c.after.result
-    if (observed(b) && observed(a)) return t.obs(b.observed, b.present, a.present)
+    if (observed(b) && observed(a)) return b.log ? t.logobs(b.observed, b.present, a.present) : t.obs(b.observed, b.present, a.present)
     return `${resText(c, b)} → ${resText(c, a)}`
   }
   const title = (c: Change) => `${condAll(c)}${t.col}${outcome(c)}`
@@ -213,13 +213,13 @@ export const makeRender = (L: Lang) => {
     const part = (h: string, body: string) => `<h3>${esc(h)}</h3>${body}`
     const sent = x.request != null ? part(x.repeat ? t.exreqn(x.repeat) : t.exreq, `<pre>${esc(vis(x.request))}</pre>`) : x.client != null ? part(t.excli, `<pre>${esc(x.client)}</pre>`) : ''
     const side = (h: string, s: Change['before'], cls: string, text = s.result === 'closed' ? t.closed : vis(s.shown)) =>
-      `<div class="${cls}"><h4>${esc(h)}</h4><pre>${esc(text)}</pre></div>`
+      `<div class="${cls}"><h4>${esc(h)}</h4><pre>${esc(text)}</pre>${s.log ? `<h4>${esc(t.exlog)}</h4><pre>${esc(s.log.length ? s.log.join('\n') : t.exlognone)}</pre>` : ''}</div>`
     const be = x.backend != null ? part(t.exbe, `<pre>${esc(vis(x.backend))}</pre>`) : ''
     const got =
       c.test.kind === 'start'
         ? ''
         : part(
-            x.observe ? t.exberq : c.test.kind === 'tls' ? t.exres : x.repeat ? t.exrespn(x.repeat) : t.exresp,
+            x.observe === 'backend-request' ? t.exberq : c.test.kind === 'tls' ? t.exres : x.repeat ? t.exrespn(x.repeat) : t.exresp,
             `<div class="sides">${side(t.oldr(shownRange(c.before)), c.before, 'side')}${side(t.newr(shownRange(c.after)), c.after, 'side after')}</div>`,
           )
     const then =

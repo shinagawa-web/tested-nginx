@@ -182,6 +182,30 @@ def stop_server(cid):
     return ""
 
 
+ERROR_LINE = re.compile(r"^\d{4}/\d{2}/\d{2} \d{2}:\d{2}:\d{2} (\[\w+\]) \d+#\d+: (?:\*\d+ )?(.*)$")
+
+
+def error_lines(cid):
+    return sh(["docker", "logs", cid]).stderr.splitlines() if cid else []
+
+
+def stop_with_errors(cid, skip):
+    logs = sh(["docker", "logs", cid])
+    sh(["docker", "rm", "-f", cid])
+    return (logs.stdout + logs.stderr).strip(), error_log(logs.stderr.splitlines()[skip:])
+
+
+def error_log(lines):
+    out = []
+    for line in lines:
+        m = ERROR_LINE.match(line)
+        if m:
+            msg = re.split(r", (?:client|server|request|upstream|host|referrer|subrequest): ", m.group(2), maxsplit=1)[0]
+            msg = re.sub(r"\b(worker process|process) \d+", r"\1 N", msg)
+            out.append(f"{m.group(1)} {msg}")
+    return out
+
+
 def fetch(port, request, half_close):
     data, err = b"", ""
     for _ in range(30):
@@ -368,17 +392,20 @@ def resp(image, mounts, request, net, repeat, then=None):
     if port is None:
         stop_server(cid)
         return {"result": "nostart", "output": err}
+    skip = len(error_lines(cid))
     for _ in range(repeat):
         data, err = fetch_h2(port, request) if isinstance(request, bytes) else fetch(port, request, net is None)
         if not data:
             break
     if not data and err:
-        return {"result": "error", "output": err, "log": stop_server(cid)}
+        log, errors = stop_with_errors(cid, skip)
+        return {"result": "error", "output": err, "log": log, "error_log": errors}
     after = None
     if then is not None:
         tdata, terr = fetch(port, then, net is None)
         after = parse_http(tdata) if tdata.startswith(b"HTTP/") else {"status": None, "raw": tdata.decode("latin-1"), "error": terr}
-    out = resp_out(data, stop_server(cid))
+    log, errors = stop_with_errors(cid, skip)
+    out = {**resp_out(data, log), "error_log": errors}
     if after is not None:
         out["then"] = after
     return out
