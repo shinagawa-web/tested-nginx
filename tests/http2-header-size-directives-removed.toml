@@ -4,6 +4,7 @@ shown = """
 server {
     listen 80;
     http2_max_field_size 4k;
+    http2_max_header_size 16k;
 }
 """
 
@@ -14,6 +15,7 @@ http {
     server {
         listen 80;
         http2_max_field_size 4k;
+        http2_max_header_size 16k;
     }
 }
 """
