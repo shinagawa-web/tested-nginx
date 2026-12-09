@@ -18,7 +18,7 @@
     "text": "special characters were not escaped during automatic redirect with appended trailing slash."
   },
   "summary": {
-    "en": "TBD",
-    "ja": "TBD"
+    "en": "When a request for `/a%20b` is redirected to the `location \"/a b/\"` with a trailing slash added, the `Location` header now carries the space escaped: `http://a/a%20b/`. Before, it carried the space as is: `http://a/a b/`. A location name without special characters (`/ab/`) gets the same `Location: http://a/ab/` on every tested version.",
+    "ja": "`/a%20b` へのリクエストが末尾にスラッシュを足して `location \"/a b/\"` にリダイレクトされるとき、`Location` ヘッダーの空白がエスケープされ `http://a/a%20b/` になります。以前は空白がそのまま `http://a/a b/` で送られていました。特殊文字を含まない location 名 (`/ab/`) では、テストしたすべてのバージョンで `Location: http://a/ab/` で同じです。"
   }
 }

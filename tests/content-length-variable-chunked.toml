@@ -7,7 +7,7 @@ shown = """
 location / {
     set $len $content_length;
     proxy_pass http://backend:8080;
-    add_header X-Len $content_length;
+    add_header X-Len "[$content_length]";
 }
 """
 
@@ -20,7 +20,7 @@ http {
         location / {
             set $len $content_length;
             proxy_pass http://backend:8080;
-            add_header X-Len $content_length;
+            add_header X-Len "[$content_length]";
         }
     }
 }
@@ -34,7 +34,7 @@ http {
         listen 80;
         location / {
             proxy_pass http://backend:8080;
-            add_header X-Len $content_length;
+            add_header X-Len "[$content_length]";
         }
     }
 }

@@ -1,6 +1,6 @@
 {
   "id": "content-length-variable-chunked",
-  "since": "1.21.4",
+  "since": "1.20.2",
   "verified": true,
   "test": {
     "kind": "resp",
@@ -15,12 +15,12 @@
     "name": "Transfer-Encoding"
   },
   "changes": {
-    "version": "1.21.4",
+    "version": "1.20.2",
     "type": "Bugfix",
     "text": "in the $content_length variable when using chunked transfer encoding."
   },
   "summary": {
-    "en": "TBD",
-    "ja": "TBD"
+    "en": "When `$content_length` is read before a chunked request body arrives (here by `set`), it now gives the body length once the body has been read: `add_header X-Len $content_length` after `proxy_pass` sends `X-Len: 5`. Before, the empty value from the first read was kept and no `X-Len` header was sent. Without the earlier `set`, `X-Len: 5` is sent on every tested version.",
+    "ja": "chunked のリクエストボディが届く前に `$content_length` を読むと (ここでは `set`)、ボディを読んだ後にはボディの長さが得られるようになりました。`proxy_pass` の後の `add_header X-Len $content_length` は `X-Len: 5` を送ります。以前は最初に読んだときの空の値が残り、`X-Len` ヘッダーは送られませんでした。先に `set` で読まない設定では、テストしたすべてのバージョンで `X-Len: 5` が送られます。"
   }
 }
