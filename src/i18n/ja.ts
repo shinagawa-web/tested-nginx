@@ -120,6 +120,7 @@ export const ja: Strings = {
     chunkedExtensions: '長いチャンク拡張の付いた 1 バイトのチャンクを多数並べた chunked のリクエストボディ',
     chunkedBareLf: '行末が LF だけの chunked のリクエストボディ',
     noColonHeader: 'コロンのないヘッダー行を含むリクエスト',
+    manySmallRanges: '小さな範囲を多数指定した `Range` のリクエスト',
     namelessCookie: '名前のないクッキーを含むリクエスト（`Cookie: a; a=1`）',
     commaCookie: '値にカンマを含むクッキーのあるリクエスト（`Cookie: a=1,b=2`）',
     putSpace: 'パスにエンコードした空白（`%20`）を含む `PUT` リクエスト',
