@@ -61,6 +61,8 @@ export const en = {
   exrespn: (n: number) => `Response to the ${['second', 'third', 'fourth', 'fifth'][n - 2] ?? `${n}th`} request`,
   exres: 'Result',
   exberq: 'Request the backend received',
+  exlog: 'Error log',
+  exlognone: '(no lines)',
   oldr: (r: string) => `Old behavior (${r})`,
   newr: (r: string) => `New behavior (${r})`,
   shownAt: (r: string, v: string) => `${r}, shown: ${v}`,
@@ -102,6 +104,8 @@ export const en = {
     const w = (x: boolean) => (x ? 'present' : 'absent')
     return `\`${n}\` ${w(a)}${b == null ? '' : ` → ${w(b)}`}`
   },
+  logobs: (l: string, a: boolean, b?: boolean) =>
+    b == null ? (a ? `error log shows \`${l}\`` : `no \`${l}\` in the error log`) : `error log shows \`${l}\` → ${b ? 'still shown' : 'no such line'}`,
   cond: {
     param: (d: string, p: string) => `\`${d}\` has the \`${p}\` parameter`,
     var: (p: string) => `uses a \`${p}\` variable`,
@@ -142,6 +146,7 @@ export const en = {
     twoLengths: 'a backend that sends two different `Content-Length` values',
     dupHeader: 'a backend that sends the same header twice',
     accelExpires: 'a backend that sends `X-Accel-Expires` together with `Expires` and `Cache-Control`',
+    accelRedirect: 'a backend that sends `X-Accel-Redirect`',
   },
   join: ', ',
   col: ': ',

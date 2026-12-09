@@ -4,7 +4,7 @@ import versions from '../data/versions.json'
 export type Lang = 'en' | 'ja'
 export type Kind = 'start' | 'tls' | 'resp'
 export type RespResult = { status: number; reason?: string; body?: string; header?: string[] }
-export type ObservedResult = { observed: string; present: boolean }
+export type ObservedResult = { observed: string; present: boolean; log?: true }
 export type Result = string | RespResult | ObservedResult
 export type Condition =
   | { type: 'param'; directive: string; parameter: string }
@@ -38,18 +38,18 @@ export type RequestCondition =
   | { type: 'resumeOtherName' }
   | { type: 'imapQuotedAfterLiteral' }
   | { type: 'smtpInvalidSplitCommand' }
-export type BackendCondition = { type: 'twoLengths' } | { type: 'dupHeader' } | { type: 'accelExpires' }
+export type BackendCondition = { type: 'twoLengths' } | { type: 'dupHeader' } | { type: 'accelExpires' } | { type: 'accelRedirect' }
 export type Fix =
   | { none: true }
   | { diff: string; checked: { from: string; to: string }; result: Result }
-export type Side = { result: Result; output: string; shown: string; from: string; to: string; shownAt?: string }
+export type Side = { result: Result; output: string; shown: string; from: string; to: string; shownAt?: string; log?: string[] }
 export type Exchange = {
   config: string
   request?: string
   backend?: string
   client?: string
   repeat?: number
-  observe?: 'backend-request'
+  observe?: 'backend-request' | 'error-log'
 }
 type H2Frame = { type: string; stream: number }
 type MailLine = string | { send: string; then: string }
@@ -84,6 +84,7 @@ type CaseRun = {
   raw?: string
   status_line?: string
   backend_request?: string
+  error_log?: string[]
   frames?: string[]
   answers?: string[]
   closed?: boolean
@@ -95,8 +96,9 @@ type TestFile = {
   lines?: MailLine[]
   backend?: string
   header?: string
-  observe?: 'backend-request'
+  observe?: 'backend-request' | 'error-log'
   observe_header?: string
+  observe_log?: string
   repeat?: number
   protocol?: string
   resume_from?: string
@@ -156,7 +158,14 @@ const observedOf = (r: CaseRun, name: string): ObservedResult => {
   return { observed: name, present: headerLines({ raw: r.backend_request }, name).length > 0 }
 }
 
-const resultOf = (kind: Kind, r: CaseRun, header?: string, observe?: string): Result => {
+const logOf = (r: CaseRun, pattern: string): ObservedResult => {
+  if (r.error_log == null) throw new Error(`no error log recorded`)
+  const line = r.error_log.find((l) => l.includes(pattern))
+  return { observed: pattern, present: line != null, log: true }
+}
+
+const resultOf = (kind: Kind, r: CaseRun, header?: string, observe?: string, log?: string): Result => {
+  if (log) return logOf(r, log)
   if (observe) return observedOf(r, observe)
   if (kind !== 'resp' && r.status == null) return r.result as string
   if (r.frames?.length) return r.frames.filter((f) => !f.startsWith('HTTP/2 DATA')).pop() ?? r.frames[r.frames.length - 1]
@@ -188,6 +197,10 @@ const outputOf = (kind: Kind, r: CaseRun) =>
   kind === 'resp' && r.raw != null ? r.raw.replace(/\r\n/g, '\n') : kind === 'tls' ? tlsOutput(r) : (r.output ?? '')
 
 const shownOf = (kind: Kind, r: CaseRun, result: Result) => {
+  if (typeof result === 'object' && 'observed' in result && result.log) {
+    const line = r.status_line ?? (r.raw ?? '').split('\r\n')[0]
+    return r.body != null && r.status != null && r.status >= 200 && r.status < 300 ? `${line}\n\n${r.body}` : line
+  }
   if (typeof result === 'object' && 'observed' in result) return (r.backend_request ?? '').replace(/\r\n/g, '\n')
   if (kind === 'tls') return tlsOutput(r)
   if (kind !== 'resp') return ''
@@ -239,8 +252,11 @@ const exchangeOf = (file: string, t: TestFile): Exchange => {
     const be = tc.backend ?? t.backend
     const n = tc.repeat ?? t.repeat ?? 1
     const crlf = (x: string) => x.replace(/\r\n/g, '\n').replace(/\n+$/, '')
-    if (t.observe && t.observe !== 'backend-request') bad(`unknown observe ${t.observe}`)
-    if (t.observe && !t.observe_header) bad('observe needs observe_header')
+    if (t.observe && t.observe !== 'backend-request' && t.observe !== 'error-log') bad(`unknown observe ${t.observe}`)
+    if (t.observe === 'backend-request' && !t.observe_header) bad('observe needs observe_header')
+    if (t.observe === 'error-log' && !t.observe_log) bad('observe = "error-log" needs observe_log')
+    if (t.observe === 'error-log')
+      return { config, request: crlf(rq), ...(be != null ? { backend: crlf(be) } : {}), observe: t.observe, ...(n > 1 ? { repeat: n } : {}) }
     if (t.observe)
       return { config, request: crlf(rq), observe: t.observe, ...(n > 1 ? { repeat: n } : {}) }
     return { config, request: crlf(rq), ...(be != null ? { backend: crlf(be) } : {}), ...(n > 1 ? { repeat: n } : {}) }
@@ -300,10 +316,11 @@ const build = (c: ChangeFile, group: ChangeFile[]): Change => {
   const exchange = exchangeOf(c.test.file, tf)
   const kind = c.test.kind
   const hd = tf.header
-  const ob = tf.observe ? tf.observe_header : undefined
+  const ob = tf.observe === 'backend-request' ? tf.observe_header : undefined
+  const lg = tf.observe === 'error-log' ? tf.observe_log : undefined
   const res1 = (v: string, r: CaseRun) => {
     try {
-      return resultOf(kind, r, hd, ob)
+      return resultOf(kind, r, hd, ob, lg)
     } catch (e) {
       return fail(tid, `${v}: ${(e as Error).message}`)
     }
@@ -334,7 +351,15 @@ const build = (c: ChangeFile, group: ChangeFile[]): Change => {
   const side = (x: (typeof runs)[number], range: typeof runs, from: string, to: string): Side => {
     const shown = shownOf(kind, x.r, x.result)
     const varies = range.some((y) => shownOf(kind, y.r, y.result) !== shown)
-    return { result: x.result, output: outputOf(kind, x.r), shown, from, to, ...(varies ? { shownAt: x.v } : {}) }
+    return {
+      result: x.result,
+      output: outputOf(kind, x.r),
+      shown,
+      from,
+      to,
+      ...(varies ? { shownAt: x.v } : {}),
+      ...(lg ? { log: x.r.error_log ?? [] } : {}),
+    }
   }
   const start = k > 0 ? cuts[k - 1] : 0
   const before = side(b, runs.slice(start, cut), runs[start].v, b.v)

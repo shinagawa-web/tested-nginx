@@ -62,6 +62,8 @@ export const ja: Strings = {
   exrespn: (n) => `${n} 回目の応答`,
   exres: '結果',
   exberq: 'バックエンドが受け取ったリクエスト',
+  exlog: 'エラーログ',
+  exlognone: '（出力なし）',
   oldr: (r) => `変更前（${r}）`,
   newr: (r) => `変更後（${r}）`,
   shownAt: (r, v) => `${r}、表示は ${v}`,
@@ -92,6 +94,7 @@ export const ja: Strings = {
     const w = (x: boolean) => (x ? 'あり' : 'なし')
     return `\`${n}\` ${w(a)}${b == null ? '' : ` → ${w(b)}`}`
   },
+  logobs: (l, a, b) => `エラーログに \`${l}\` が${a ? '出る' : '出ない'}${b == null ? '' : ` → ${b ? '出る' : '出ない'}`}`,
   cond: {
     param: (d, p) => `\`${d}\` に \`${p}\` パラメータを指定した設定`,
     var: (p) => `\`${p}\` で始まる変数を使う設定`,
@@ -131,6 +134,7 @@ export const ja: Strings = {
     twoLengths: '値の違う `Content-Length` を 2 つ送るバックエンド',
     dupHeader: '同じヘッダーを 2 回送るバックエンド',
     accelExpires: '`X-Accel-Expires` と `Expires`・`Cache-Control` を一緒に送るバックエンド',
+    accelRedirect: '`X-Accel-Redirect` を送るバックエンド',
   },
   join: 'に、',
   col: '：',
