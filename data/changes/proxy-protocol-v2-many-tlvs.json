@@ -26,5 +26,15 @@
   "title": {
     "en": "A PROXY protocol v2 header with 20 TLVs (188 bytes) is now read instead of the connection being closed",
     "ja": "TLV が 20 個ある 188 バイトの PROXY protocol v2 ヘッダーを、切断せずに読むようになった"
+  },
+  "request_notes": {
+    "\\r\\n\\r\\n\\x00\\r\\nQUIT\\n!\\x11\\x00\\xac\\xc0\\x00\\x02\\x01\\xc0\\x00\\x02\\x02\\x04\\xd2\\x01\\xbb": {
+      "en": "PROXY protocol v2 header (signature, TCP over IPv4, addresses and ports)",
+      "ja": "PROXY プロトコル v2 のヘッダー（署名、TCP/IPv4、アドレスとポート）"
+    },
+    "\\x04\\x00\\x05\\x00\\x00\\x00\\x00\\x00": {
+      "en": "One TLV (type 0x04 = NOOP, length 5, five zero bytes)",
+      "ja": "TLV 1 個（種類 0x04 = NOOP、長さ 5、値は 0 が 5 バイト）"
+    }
   }
 }

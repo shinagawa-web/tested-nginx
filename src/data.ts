@@ -121,10 +121,13 @@ export type Exchange = {
   backend?: string
   client?: string
   repeat?: number
+  blocks?: RequestBlock[]
   last?: number
   observe?: 'backend-request' | 'error-log' | 'responses'
   then?: string
 }
+export type Note = { en: string; ja: string }
+export type RequestBlock = { lines: { text: string; note?: Note }[]; times: number }
 type H2Frame = { type: string; stream: number }
 type MailLine = string | { send: string; then: string }
 type RequestParts = string | (string | { text: string; times: number })[]
@@ -143,6 +146,7 @@ type ChangeFile = {
   release?: string
   summary?: { en: string; ja: string }
   title?: { en: string; ja: string }
+  request_notes?: Record<string, Note>
 }
 export type Change = Omit<ChangeFile, 'fix'> & {
   before: Side
@@ -356,9 +360,7 @@ const exchangeOf = (file: string, t: TestFile): Exchange => {
     const h2b = tc.h2_body ?? t.h2_body
     const parts = tc.request ?? t.request
     const rq =
-      (typeof parts === 'object'
-        ? parts.map((p) => (typeof p === 'string' ? binary(p) : `<repeat ${p.times} times>\r\n${binary(p.text)}<end repeat>\r\n`)).join('')
-        : parts && binary(parts)) ??
+      (typeof parts === 'object' ? parts.map((p) => binary(typeof p === 'string' ? p : p.text)).join('') : parts && binary(parts)) ??
       (h2
         ? [
             'HTTP/2 SETTINGS',
@@ -368,6 +370,16 @@ const exchangeOf = (file: string, t: TestFile): Exchange => {
             ...(h2b != null ? ['HTTP/2 DATA', `  ${h2b}`] : []),
           ].join('\n')
         : bad('no request'))
+    const blocks =
+      typeof parts === 'object' && parts.some((p) => typeof p !== 'string')
+        ? parts.map((p, i): RequestBlock => {
+            const text = binary(typeof p === 'string' ? p : p.text).replace(/\r\n/g, '\n')
+            const times = typeof p === 'string' ? 1 : p.times
+            if (times > 1 && !text.endsWith('\n')) bad('a repeated request segment must end with a line break')
+            const body = i === parts.length - 1 && times === 1 ? text.replace(/\n+$/, '') : text.replace(/\n$/, '')
+            return { lines: body.split('\n').map((l) => ({ text: l })), times }
+          })
+        : undefined
     const be = tc.backend ?? t.backend
     const n = tc.repeat ?? t.repeat ?? 1
     const crlf = (x: string) => x.replace(/\r\n/g, '\n').replace(/\n+$/, '')
@@ -388,6 +400,7 @@ const exchangeOf = (file: string, t: TestFile): Exchange => {
     return {
       config,
       request: crlf(rq),
+      ...(blocks ? { blocks } : {}),
       ...(be != null ? { backend: crlf(be) } : {}),
       ...(n > 1 ? { repeat: n } : {}),
       ...(t.last_response && typeof parts === 'object'
@@ -485,6 +498,17 @@ const checkTitle = (c: ChangeFile) => {
   }
 }
 
+const withNotes = (c: ChangeFile, x: Exchange): Exchange => {
+  const notes = c.request_notes
+  if (!notes) return x
+  const at = `data/changes/${c.id}.json`
+  if (!x.blocks) throw new Error(`${at}: request_notes needs a request with repeated segments`)
+  const lines = x.blocks.flatMap((b) => b.lines.map((l) => l.text))
+  for (const k of Object.keys(notes))
+    if (!lines.includes(k)) throw new Error(`${at}: request_notes line ${JSON.stringify(k)} is not in the request`)
+  return { ...x, blocks: x.blocks.map((b) => ({ ...b, lines: b.lines.map((l) => (notes[l.text] ? { ...l, note: notes[l.text] } : l)) })) }
+}
+
 const build = (c: ChangeFile, group: ChangeFile[]): Change => {
   const patch = /^\d+\.\d+\.\d+$/.test(c.since)
   checkUses(c)
@@ -505,7 +529,7 @@ const build = (c: ChangeFile, group: ChangeFile[]): Change => {
   const res = resultFiles[`/data/results/${tid}.json`] ?? fail(tid, 'no results for a verified change')
   const raw = testFiles[`/${c.test.file}`] ?? fail(c.id, `test file ${c.test.file} not found`)
   const tf = parse(raw) as unknown as TestFile
-  const exchange = exchangeOf(c.test.file, tf)
+  const exchange = withNotes(c, exchangeOf(c.test.file, tf))
   const kind = c.test.kind
   const hd = tf.header
   const ob = tf.observe === 'backend-request' ? tf.observe_header : undefined

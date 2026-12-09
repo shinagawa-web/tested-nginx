@@ -28,5 +28,11 @@
   "title": {
     "en": "Without `keepalive_requests`, the 100th response on a keepalive connection no longer closes the connection",
     "ja": "`keepalive_requests` を書かない設定で、100 件目の応答でも接続を閉じなくなった"
+  },
+  "request_notes": {
+    "": {
+      "en": "Empty line (end of the request)",
+      "ja": "空行（リクエストの終わり）"
+    }
   }
 }
