@@ -1,0 +1,42 @@
+id = "index-noncacheable-variable"
+kind = "resp"
+request = "GET /?x=50x HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n"
+shown = """
+root /usr/share/nginx/html;
+set $first $arg_x;
+set $args x=index;
+location / {
+    index $arg_x.html;
+}
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        root /usr/share/nginx/html;
+        set $first $arg_x;
+        set $args x=index;
+        location / {
+            index $arg_x.html;
+        }
+    }
+}
+"""
+
+[cases.unread]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        root /usr/share/nginx/html;
+        set $args x=index;
+        location / {
+            index $arg_x.html;
+        }
+    }
+}
+"""
