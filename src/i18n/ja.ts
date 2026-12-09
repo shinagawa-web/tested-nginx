@@ -86,7 +86,7 @@ export const ja: Strings = {
   closed: '応答なし（接続を閉じる）',
   status: (s) => `ステータス ${s}`,
   reason: (r) => (r ? `理由句 \`${r}\`` : '理由句なし'),
-  body: (b) => `本文 \`${b}\``,
+  body: (b) => (b === '' ? '空の本文' : `本文 \`${b}\``),
   header: (h) => h.map((l) => `\`${l}\``).join('、'),
   obs: (n, a, b) => {
     const w = (x: boolean) => (x ? 'あり' : 'なし')

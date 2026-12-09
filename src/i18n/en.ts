@@ -96,7 +96,7 @@ export const en = {
   closed: 'no answer (connection closed)',
   status: (s: number) => `status ${s}`,
   reason: (r: string) => (r ? `reason phrase \`${r}\`` : 'no reason phrase'),
-  body: (b: string) => `body \`${b}\``,
+  body: (b: string) => (b === '' ? 'empty body' : `body \`${b}\``),
   header: (h: string[]) => h.map((l) => `\`${l}\``).join(', '),
   obs: (n: string, a: boolean, b?: boolean) => {
     const w = (x: boolean) => (x ? 'present' : 'absent')
