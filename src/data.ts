@@ -44,7 +44,7 @@ export type BackendCondition = { type: 'twoLengths' } | { type: 'dupHeader' } | 
 export type Fix =
   | { none: true }
   | { diff: string; checked: { from: string; to: string }; result: Result }
-export type Side = { result: Result; output: string; shown: string; from: string; to: string; shownAt?: string; log?: string[] }
+export type Side = { result: Result; output: string; shown: string; from: string; to: string; shownAt?: string; then?: string; log?: string[] }
 export type Exchange = {
   config: string
   request?: string
@@ -52,6 +52,7 @@ export type Exchange = {
   client?: string
   repeat?: number
   observe?: 'backend-request' | 'error-log'
+  then?: string
 }
 type H2Frame = { type: string; stream: number }
 type MailLine = string | { send: string; then: string }
@@ -90,6 +91,7 @@ type CaseRun = {
   frames?: string[]
   answers?: string[]
   closed?: boolean
+  then?: { raw?: string }
 }
 type TestFile = {
   kind: Kind
@@ -102,6 +104,7 @@ type TestFile = {
   observe_header?: string
   observe_log?: string
   repeat?: number
+  then?: string
   protocol?: string
   resume_from?: string
   servername?: string
@@ -214,6 +217,12 @@ const shownOf = (kind: Kind, r: CaseRun, result: Result) => {
   return body != null ? `${head}\n\n${body}` : head
 }
 
+const thenOf = (r: CaseRun) => {
+  if (r.then == null) return undefined
+  const lines = (r.then.raw ?? '').split('\r\n\r\n')[0].split('\r\n')
+  return [lines[0], ...lines.slice(1).filter((l) => /^content-length:/i.test(l))].join('\n')
+}
+
 const indent = (l: string) => l.length - l.trimStart().length
 
 const excerptOf = (config: string, shown: string) => {
@@ -261,7 +270,13 @@ const exchangeOf = (file: string, t: TestFile): Exchange => {
       return { config, request: crlf(rq), ...(be != null ? { backend: crlf(be) } : {}), observe: t.observe, ...(n > 1 ? { repeat: n } : {}) }
     if (t.observe)
       return { config, request: crlf(rq), observe: t.observe, ...(n > 1 ? { repeat: n } : {}) }
-    return { config, request: crlf(rq), ...(be != null ? { backend: crlf(be) } : {}), ...(n > 1 ? { repeat: n } : {}) }
+    return {
+      config,
+      request: crlf(rq),
+      ...(be != null ? { backend: crlf(be) } : {}),
+      ...(n > 1 ? { repeat: n } : {}),
+      ...(t.then != null ? { then: crlf(t.then) } : {}),
+    }
   }
   if (t.kind === 'tls') {
     const p = tc.protocol ?? t.protocol ?? bad('no protocol')
@@ -352,7 +367,8 @@ const build = (c: ChangeFile, group: ChangeFile[]): Change => {
   const a = runs[cut]
   const side = (x: (typeof runs)[number], range: typeof runs, from: string, to: string): Side => {
     const shown = shownOf(kind, x.r, x.result)
-    const varies = range.some((y) => shownOf(kind, y.r, y.result) !== shown)
+    const then = thenOf(x.r)
+    const varies = range.some((y) => shownOf(kind, y.r, y.result) !== shown || thenOf(y.r) !== then)
     return {
       result: x.result,
       output: outputOf(kind, x.r),
@@ -360,6 +376,7 @@ const build = (c: ChangeFile, group: ChangeFile[]): Change => {
       from,
       to,
       ...(varies ? { shownAt: x.v } : {}),
+      ...(then != null ? { then } : {}),
       ...(lg ? { log: x.r.error_log ?? [] } : {}),
     }
   }

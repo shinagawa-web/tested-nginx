@@ -60,6 +60,8 @@ export const en = {
   exresp: 'Response',
   exrespn: (n: number) => `Response to the ${['second', 'third', 'fourth', 'fifth'][n - 2] ?? `${n}th`} request`,
   exres: 'Result',
+  exthen: 'Then sent',
+  exthenresp: 'Response to it (status line and Content-Length)',
   exberq: 'Request the backend received',
   exlog: 'Error log',
   exlognone: '(no lines)',
