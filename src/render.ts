@@ -95,7 +95,11 @@ export const makeRender = (L: Lang) => {
                                                             : `\`${p.directive}\``,
                                                       ),
                                                     )
-                                                  : f.any
+                                                  : k.type === 'http2'
+                                                    ? f.http2
+                                                    : k.type === 'mailProtocol'
+                                                      ? f.mailProtocol(k.protocol)
+                                                      : f.any
   }
   const rqText = (c: Change) => {
     const r = c.request

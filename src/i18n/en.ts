@@ -178,6 +178,10 @@ export const en = {
     mapRegex: 'uses a `map` with a regular expression (`~`) key',
     missingDir: (d: string) => `\`${d}\` naming a directory that does not exist`,
     together: (ps: string[]) => `uses ${ps.join(' and ')} in the same location`,
+    http2:
+      'an HTTP `server` that speaks HTTP/2: `listen ... http2`, or `http2 on;` in the `server` or, if the `server` does not set it, in `http`',
+    mailProtocol: (p: string) =>
+      `a \`mail\` \`server\` that speaks ${p.toUpperCase()}: \`protocol ${p};\`, or without \`protocol\`, a \`listen\` on the ${p} port (${p === 'imap' ? '143 or 993' : '25, 465 or 587'})`,
     any: 'every configuration',
   },
   rq: {

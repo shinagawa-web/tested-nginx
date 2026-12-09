@@ -151,6 +151,43 @@ export function matches(k: Condition | Part, conf: string): boolean {
     for (const a of listens) (by[key(a[0])] ??= []).push(a.slice(1))
     return Object.values(by).some((g) => g.some((x) => x.some(sock) && g.some((y) => y.some((o) => proto.includes(o) && !x.includes(o)))))
   }
+  if (k.type === 'http2') {
+    type B = { name: string; on?: boolean; http?: B }
+    const root: B = { name: 'http' }
+    const stack: B[] = []
+    const servers: B[] = []
+    for (const m of conf.replace(/#.*$/gm, '').matchAll(/([^;{}]*)([;{}])/g)) {
+      const words = m[1].trim().split(/\s+/)
+      const top = stack[stack.length - 1] ?? root
+      if (m[2] === '{') {
+        const b: B = { name: words[0], http: ['mail', 'stream'].includes(words[0]) ? undefined : top.name === 'http' ? top : top.http }
+        stack.push(b)
+        if (b.name === 'server' && b.http) servers.push(b)
+      } else if (m[2] === '}') stack.pop()
+      else if (words[0] === 'http2' && ['http', 'server'].includes(top.name)) top.on = words[1] === 'on'
+    }
+    return listens.some((a) => a.includes('http2')) || servers.some((s) => s.on ?? s.http?.on ?? false)
+  }
+  if (k.type === 'mailProtocol') {
+    const byPort: Record<string, string> = { 25: 'smtp', 110: 'pop3', 143: 'imap', 465: 'smtp', 587: 'smtp', 993: 'imap', 995: 'pop3' }
+    const port = (a = '') => /^\d+$/.exec(a)?.[0] ?? /:(\d+)$/.exec(a)?.[1] ?? ''
+    const stack: { name: string; protocol?: string; listen?: string }[] = []
+    let bare: string | undefined
+    for (const m of conf.replace(/#.*$/gm, '').matchAll(/([^;{}]*)([;{}])/g)) {
+      const words = m[1].trim().split(/\s+/)
+      const top = stack[stack.length - 1]
+      if (m[2] === '{') stack.push({ name: words[0] })
+      else if (m[2] === '}') {
+        const b = stack.pop()
+        const mail = stack.some((x) => x.name === 'mail')
+        if (b?.name === 'server' && (b.protocol ?? (mail ? b.listen : undefined)) === k.protocol) return true
+      } else if (words[0] === 'protocol') {
+        if (top) top.protocol = words[1]
+        else bare = words[1]
+      } else if (words[0] === 'listen' && top && !top.listen) top.listen = byPort[port(words[1])]
+    }
+    return bare === k.protocol
+  }
   return false
 }
 
