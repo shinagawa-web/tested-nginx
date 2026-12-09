@@ -1,0 +1,29 @@
+{
+  "id": "http2-pseudo-header-order",
+  "since": "1.31.3",
+  "verified": true,
+  "test": {
+    "kind": "resp",
+    "file": "tests/http2-pseudo-header-order.toml"
+  },
+  "condition": {
+    "type": "param",
+    "directive": "listen",
+    "parameter": "http2"
+  },
+  "request": {
+    "type": "h2PseudoAfterHeader"
+  },
+  "fix": {
+    "none": true
+  },
+  "changes": {
+    "version": "1.31.3",
+    "type": "Bugfix",
+    "text": "now nginx rejects HTTP/2 requests with out-of-order pseudo-headers."
+  },
+  "summary": {
+    "en": "On a `listen ... http2` port, an HTTP/2 request with the `:authority` pseudo-header after a regular header now gets a `400` response instead of the usual `200` response. The access log line for the request changes from `200` with 2 bytes to `400` with 158 bytes. HTTP/2 requests with all pseudo-headers first get the same response on every version.",
+    "ja": "`listen ... http2` のポートで、通常のヘッダーの後に `:authority` 疑似ヘッダーを置く HTTP/2 のリクエストは、本来の `200` の応答の代わりに `400` の応答を受け取るようになります。アクセスログのそのリクエストの行は、ステータス `200`・2 バイトから `400`・158 バイトに変わります。疑似ヘッダーをすべて先に置く HTTP/2 のリクエストは、どのバージョンでも同じ応答を受け取ります。"
+  }
+}
