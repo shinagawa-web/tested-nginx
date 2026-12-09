@@ -1,0 +1,24 @@
+{
+  "id": "absolute-uri-query-no-path",
+  "since": "1.19.6",
+  "verified": true,
+  "test": {
+    "kind": "resp",
+    "file": "tests/absolute-uri-query-no-path.toml"
+  },
+  "condition": {
+    "type": "any"
+  },
+  "request": {
+    "type": "absoluteUriQueryNoPath"
+  },
+  "changes": {
+    "version": "1.19.6",
+    "type": "Bugfix",
+    "text": "nginx returned the 400 response on requests like \"GET http://example.com?args HTTP/1.0\"."
+  },
+  "summary": {
+    "en": "Clients that send an absolute URI with a query and no path, such as `GET http://a?x HTTP/1.0`, used to get a `400` response and now get the usual response, with the query in `$args`. With a path (`http://a/?x`) the response is the same on every version.",
+    "ja": "`GET http://a?x HTTP/1.0` のように、パスがなくクエリがある絶対 URI を送るクライアントは、これまで `400` の応答を受け取っていましたが、本来の応答を受け取るようになり、クエリは `$args` に入ります。パスがある場合（`http://a/?x`）は、どのバージョンでも同じ応答です。"
+  }
+}

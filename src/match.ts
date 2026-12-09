@@ -113,6 +113,7 @@ export function matches(k: Condition | Part, conf: string): boolean {
     return false
   }
   if (k.type === 'absent') return listens.some((a) => a.includes('ssl')) && !new RegExp(`\\b${k.directive}\\b`).test(conf)
+  if (k.type === 'unset') return !new RegExp(`(?<=^|[;{}])\\s*${k.directive}\\s`, 'm').test(conf.replace(/#.*$/gm, ''))
   if (k.type === 'predicateLocation') {
     const stack: string[] = []
     for (const m of conf.replace(/#.*$/gm, '').matchAll(/([^;{}]*)([;{}])/g)) {

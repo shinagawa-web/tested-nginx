@@ -1,0 +1,46 @@
+id = "keepalive-requests-default"
+kind = "resp"
+request = [{ text = "HEAD / HTTP/1.1\r\nHost: a\r\n\r\n", times = 100 }]
+last_response = true
+header = "Connection"
+shown = """
+server {
+    listen 80;
+    root /usr/share/nginx/html;
+}
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        root /usr/share/nginx/html;
+    }
+}
+"""
+
+[cases.fix]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        root /usr/share/nginx/html;
+        keepalive_requests 100;
+    }
+}
+"""
+
+[cases.fewer]
+request = [{ text = "HEAD / HTTP/1.1\r\nHost: a\r\n\r\n", times = 99 }]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        root /usr/share/nginx/html;
+    }
+}
+"""
