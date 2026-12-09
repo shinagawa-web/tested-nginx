@@ -156,3 +156,16 @@ describe('matches: include with a wildcard', () => {
     expect(m(geo, 'geo $a { default 0; # include /etc/nginx/geo-*.conf;\n}')).toBe(false)
   })
 })
+
+describe('matches: long parameter name', () => {
+  const k = { type: 'longParamName', directive: 'fastcgi_param' } as const
+  it('finds a name of 128 bytes or longer', () => {
+    expect(m(k, `fastcgi_param ${'N'.repeat(128)} 1;`)).toBe(true)
+    expect(m(k, `location / { fastcgi_param "${'N'.repeat(200)}" $uri; }`)).toBe(true)
+  })
+  it('ignores shorter names, other directives and comments', () => {
+    expect(m(k, `fastcgi_param ${'N'.repeat(127)} 1;`)).toBe(false)
+    expect(m(k, `uwsgi_param ${'N'.repeat(128)} 1;`)).toBe(false)
+    expect(m(k, `# fastcgi_param ${'N'.repeat(128)} 1;`)).toBe(false)
+  })
+})

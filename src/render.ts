@@ -49,6 +49,8 @@ export const makeRender = (L: Lang) => {
                       ? f.fileLacks(k.directive, k.content)
                       : k.type === 'includeWildcard'
                         ? f.includeWildcard(k.directive)
+                        : k.type === 'longParamName'
+                          ? f.longParamName(k.directive)
                         : k.type === 'proxyPassUri'
                           ? f.proxyPassUri
                           : k.type === 'together'

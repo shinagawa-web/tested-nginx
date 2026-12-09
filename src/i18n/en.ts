@@ -125,6 +125,7 @@ export const en = {
     predicateLocation: (nested: boolean) =>
       `uses a predicate location (\`location $variable\`) ${nested ? 'inside a `location`' : 'directly in `server`'}`,
     includeWildcard: (d: string) => `uses \`include\` with a wildcard inside \`${d}\``,
+    longParamName: (d: string) => `uses \`${d}\` with a parameter name of 128 bytes or longer`,
     proxyPassUri: 'uses `proxy_pass` with a URI',
     proxyPassUriPart: '`proxy_pass` with a URI',
     together: (ps: string[]) => `uses ${ps.join(' and ')} in the same location`,
