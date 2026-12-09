@@ -1,11 +1,11 @@
 id = "proxy-try-files-uri"
 kind = "resp"
-request = "GET /maintenance/ HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n"
+request = "GET /upgrades/ HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n"
 backend = "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Length: 3\r\n\r\nok\n"
 shown = """
-location /maintenance/ {
+location /upgrades/ {
     root /usr/share/nginx/html;
-    try_files /index.html =404;
+    try_files /50x.html =404;
     proxy_pass http://backend:8080/;
 }
 """
@@ -16,9 +16,9 @@ events {}
 http {
     server {
         listen 80;
-        location /maintenance/ {
+        location /upgrades/ {
             root /usr/share/nginx/html;
-            try_files /index.html =404;
+            try_files /50x.html =404;
             proxy_pass http://backend:8080/;
         }
     }
