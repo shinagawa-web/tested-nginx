@@ -21,5 +21,9 @@
   "summary": {
     "en": "When an IMAP client sends `a01 NOOP`, `a02 NOOP` and `a03 LOGOUT` in one write before logging in, nginx used to answer only `a01`; the client got no answer to `a02` or `a03`. It now answers all three in order, ending with `* BYE` and `a03 OK completed`. The same commands sent one by one are answered on every version.",
     "ja": "IMAP のクライアントがログイン前に `a01 NOOP`、`a02 NOOP`、`a03 LOGOUT` を 1 回の書き込みでまとめて送ると、これまでは `a01` にだけ答え、`a02` と `a03` には答えが返りませんでした。これからは 3 つすべてに順に答え、最後に `* BYE` と `a03 OK completed` を返します。同じコマンドを 1 つずつ送った場合は、どのバージョンでもすべてに答えます。"
+  },
+  "title": {
+    "en": "IMAP commands sent together in one write before login are now all answered in order",
+    "ja": "ログイン前に IMAP のコマンドをまとめて送っても、すべてに順に答えるようになった"
   }
 }

@@ -14,5 +14,9 @@
     "version": "1.19.4",
     "type": "Feature",
     "text": "the \"ssl_reject_handshake\" directive."
+  },
+  "title": {
+    "en": "`ssl_reject_handshake` can now be used",
+    "ja": "`ssl_reject_handshake` が使えるようになった"
   }
 }

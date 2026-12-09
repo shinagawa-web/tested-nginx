@@ -31,5 +31,9 @@
   "summary": {
     "en": "In a location with `alias`, a `COPY` request whose `Destination` is outside the location's prefix now gets `400 Bad Request`, where the copy used to be made with `204 No Content`. Clients that copy or move files across locations through such a location are affected. A `COPY` to a `Destination` inside the same location gets `204` on every version.",
     "ja": "`alias` を使うロケーションで、`Destination` がそのロケーションの接頭辞の外を指す `COPY` リクエストは、これまでコピーが行われて `204 No Content` が返っていたところ、`400 Bad Request` を受け取るようになります。影響を受けるのは、このようなロケーションを通して別のロケーションへファイルをコピーや移動するクライアントです。同じロケーションの中を指す `Destination` への `COPY` は、どのバージョンでも `204` を受け取ります。"
+  },
+  "title": {
+    "en": "In an `alias` location, a `COPY` whose `Destination` lies outside the location is now rejected with 400",
+    "ja": "`alias` の location で、宛先が location の外にある `COPY` を 400 で断るようになった"
   }
 }

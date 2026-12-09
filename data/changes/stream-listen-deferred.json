@@ -16,5 +16,9 @@
     "version": "1.25.5",
     "type": "Feature",
     "text": "the \"deferred\", \"accept_filter\", and \"setfib\" parameters of the \"listen\" directive in the stream module."
+  },
+  "title": {
+    "en": "The `deferred` parameter of `listen` can now be used in `stream`",
+    "ja": "`stream` の `listen` で `deferred` が使えるようになった"
   }
 }

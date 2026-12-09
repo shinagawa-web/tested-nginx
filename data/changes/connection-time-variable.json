@@ -14,5 +14,9 @@
     "version": "1.19.10",
     "type": "Feature",
     "text": "the $connection_time variable."
+  },
+  "title": {
+    "en": "The `$connection_time` variable can now be used",
+    "ja": "`$connection_time` 変数が使えるようになった"
   }
 }

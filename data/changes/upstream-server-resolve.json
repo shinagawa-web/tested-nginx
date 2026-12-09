@@ -15,5 +15,9 @@
     "version": "1.27.3",
     "type": "Feature",
     "text": "the \"server\" directive in the \"upstream\" block supports the \"resolve\" parameter."
+  },
+  "title": {
+    "en": "The `resolve` parameter of `server` can now be used in `upstream`",
+    "ja": "`upstream` の `server` で `resolve` が使えるようになった"
   }
 }

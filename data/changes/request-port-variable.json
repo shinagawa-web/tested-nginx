@@ -14,5 +14,9 @@
     "version": "1.29.3",
     "type": "Feature",
     "text": "the $request_port and $is_request_port variables."
+  },
+  "title": {
+    "en": "The `$request_port` and `$is_request_port` variables can now be used",
+    "ja": "`$request_port` と `$is_request_port` 変数が使えるようになった"
   }
 }

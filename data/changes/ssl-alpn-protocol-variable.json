@@ -14,5 +14,9 @@
     "version": "1.21.4",
     "type": "Feature",
     "text": "the $ssl_alpn_protocol variable."
+  },
+  "title": {
+    "en": "The `$ssl_alpn_protocol` variable can now be used",
+    "ja": "`$ssl_alpn_protocol` 変数が使えるようになった"
   }
 }

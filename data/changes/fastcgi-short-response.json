@@ -21,5 +21,9 @@
   "summary": {
     "en": "Two requests are sent on one keepalive connection. When the FastCGI backend sends `Content-Length: 10` but only the 3-byte body `abc`, nginx now sends `abc` for the first request and then closes the client connection, so the second request gets no answer; it also logs `upstream prematurely closed FastCGI stdout while reading upstream`. Before, nginx kept the connection open and answered the second request right after `abc`, so its status line appeared inside the first response's body. When the backend's `Content-Length` matches the body, both requests are answered on every version.",
     "ja": "1 つのキープアライブ接続で 2 つのリクエストを送ります。FastCGI のバックエンドが `Content-Length: 10` を送りながら 3 バイトのボディ `abc` しか返さないとき、nginx は 1 つ目のリクエストに `abc` を送ったあとクライアントとの接続を閉じるようになり、2 つ目のリクエストには答えが返りません。あわせて `upstream prematurely closed FastCGI stdout while reading upstream` をログに書きます。以前は接続を開いたままにして `abc` の直後に 2 つ目のリクエストに答えていたため、そのステータス行が 1 つ目のレスポンスのボディの中に現れていました。バックエンドの `Content-Length` がボディと合っている場合は、どのバージョンでも両方のリクエストに答えます。"
+  },
+  "title": {
+    "en": "When a FastCGI response body is shorter than its `Content-Length`, nginx now sends what arrived and closes the client connection",
+    "ja": "FastCGI の応答ボディが `Content-Length` に足りないと、届いた分を送って接続を閉じるようになった"
   }
 }

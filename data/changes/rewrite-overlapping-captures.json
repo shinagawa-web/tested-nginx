@@ -20,5 +20,9 @@
   "summary": {
     "en": "With `rewrite ^/((.*))$ http://127.0.0.1:8080/$1$2 redirect;`, where `$1` and `$2` capture the same text, a request for `/` followed by 2000 `+` characters now gets `302` with the whole URI twice in `Location`. Before, the worker process crashed: the connection was closed with no answer and the error log showed `[alert] worker process N exited on signal 6`. The same rule with 30 `+` characters gets `302` on every version.",
     "ja": "`$1` と `$2` が同じ文字列を捕まえる `rewrite ^/((.*))$ http://127.0.0.1:8080/$1$2 redirect;` で、`/` の後に `+` を 2000 個続けたリクエストは、URI を 2 回並べた `Location` 付きの `302` になります。以前はワーカープロセスがクラッシュし、接続は応答なしで閉じられ、エラーログに `[alert] worker process N exited on signal 6` が出ていました。`+` が 30 個なら同じ設定でもどのバージョンでも `302` です。"
+  },
+  "title": {
+    "en": "A `rewrite` with overlapping captures no longer crashes the worker process on a long URI and sends the redirect",
+    "ja": "捕捉が重なる `rewrite` に長い URI が来ても、ワーカープロセスが落ちずにリダイレクトするようになった"
   }
 }

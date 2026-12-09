@@ -15,5 +15,9 @@
     "version": "1.27.2",
     "type": "Feature",
     "text": "OCSP stapling support in the stream module."
+  },
+  "title": {
+    "en": "`ssl_stapling` can now be used in `stream`",
+    "ja": "`stream` で `ssl_stapling` が使えるようになった"
   }
 }

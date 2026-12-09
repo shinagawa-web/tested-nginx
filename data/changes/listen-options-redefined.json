@@ -20,5 +20,9 @@
   "summary": {
     "en": "Configurations where, on the same port, one `listen` has a socket parameter such as `backlog=` and only another `listen` has `ssl` now make `nginx -t` print a warning. The configuration is still accepted.",
     "ja": "同じポートで、ある `listen` に `backlog=` などのソケットのパラメータがあり、別の `listen` にだけ `ssl` が付いている設定では、`nginx -t` が警告を出すようになります。設定は受け付けられます。"
+  },
+  "title": {
+    "en": "`nginx -t` now warns when a `listen` with a socket option such as `backlog=` shares its port with another `listen` that alone has `ssl`",
+    "ja": "同じポートの `listen` で、`backlog=` などを付けた側にだけ `ssl` がないと警告が出るようになった"
   }
 }

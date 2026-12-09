@@ -14,5 +14,9 @@
     "version": "1.19.0",
     "type": "Feature",
     "text": "client certificate validation with OCSP."
+  },
+  "title": {
+    "en": "`ssl_ocsp` can now be used",
+    "ja": "`ssl_ocsp` が使えるようになった"
   }
 }
