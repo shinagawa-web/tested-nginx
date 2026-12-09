@@ -15,6 +15,7 @@ export type Condition =
   | { type: 'predicateLocation'; nested: boolean }
   | { type: 'uses'; directive: string }
   | { type: 'usesWith'; directive: string; args: string }
+  | { type: 'usesVar'; directive: string }
   | { type: 'fileLacks'; directive: string; content: string }
   | { type: 'any' }
 export type RequestCondition =
@@ -26,6 +27,7 @@ export type RequestCondition =
   | { type: 'noColonHeader' }
   | { type: 'namelessCookie' }
   | { type: 'putSpace' }
+  | { type: 'copyOutsideAlias' }
   | { type: 'connectAuthority' }
   | { type: 'connectPath' }
   | { type: 'h2BadPreface' }

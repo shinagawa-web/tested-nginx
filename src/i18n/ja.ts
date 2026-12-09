@@ -86,7 +86,7 @@ export const ja: Strings = {
   closed: '応答なし（接続を閉じる）',
   status: (s) => `ステータス ${s}`,
   reason: (r) => (r ? `理由句 \`${r}\`` : '理由句なし'),
-  body: (b) => `本文 \`${b}\``,
+  body: (b) => (b === '' ? '空の本文' : `本文 \`${b}\``),
   header: (h) => h.map((l) => `\`${l}\``).join('、'),
   obs: (n, a, b) => {
     const w = (x: boolean) => (x ? 'あり' : 'なし')
@@ -98,6 +98,7 @@ export const ja: Strings = {
     varName: (n) => `\`${n}\` 変数を使う設定`,
     uses: (d) => `\`${d}\` を使う設定`,
     usesWith: (d, a) => `\`${d} ${a}\` を使う設定`,
+    usesVar: (d) => `\`${d}\` に変数を使う設定`,
     fileLacks: (d, c) => `\`${d}\` に ${c} を含まないファイルを指定した設定`,
     absent: (d, w) => `\`${w}\` を使い \`${d}\` を指定しない設定`,
     protocolRedefined:
@@ -112,6 +113,7 @@ export const ja: Strings = {
     noColonHeader: 'コロンのないヘッダー行を含むリクエスト',
     namelessCookie: '名前のないクッキーを含むリクエスト（`Cookie: a; a=1`）',
     putSpace: 'パスにエンコードした空白（`%20`）を含む `PUT` リクエスト',
+    copyOutsideAlias: '`Destination` が `alias` のロケーションの外を指す `COPY` リクエスト',
     connectAuthority: 'ホストとポートを指定した `CONNECT` リクエスト',
     connectPath: 'パスを指定した `CONNECT` リクエスト',
     h2BadPreface: 'HTTP/2 の接続開始の文字列（プリフェイス）ではないデータ',
