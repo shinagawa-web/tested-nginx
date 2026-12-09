@@ -1,18 +1,4 @@
-import {
-  type Change,
-  type Lang,
-  type ObservedResult,
-  type Result,
-  type RespResult,
-  V,
-  changes,
-  findChange,
-  kindOf,
-  minor,
-  patchOf,
-  securityFixes,
-} from './data'
-import { hasFix } from './security'
+import { type Change, type Lang, type ObservedResult, type Result, type RespResult, V, findChange, kindOf, minor, patchOf } from './data'
 import { en, type Strings } from './i18n/en'
 import { ja } from './i18n/ja'
 import type { SearchProps, UpgradeProps } from './upgrade'
@@ -28,8 +14,6 @@ export const upgradeUrl = (L: Lang, a: string, b: string) => versionsUrl(L, `${a
 
 export const EXAMPLE_CONF =
   'server {\n    listen 443 ssl http2;\n    server_name example.com;\n    ssl_certificate     /etc/ssl/example.crt;\n    ssl_certificate_key /etc/ssl/example.key;\n\n    location /api/ {\n        proxy_pass http://app:8000/;\n        proxy_set_header X-User $http_x_user;\n    }\n}'
-
-const ADVISORIES = 'https://nginx.org/en/security_advisories.html'
 
 const vi = (v: string) => V.indexOf(v.split('.').slice(0, 2).join('.'))
 
@@ -240,16 +224,6 @@ export const makeRender = (L: Lang) => {
   <p class="small" style="margin-top:24px">${esc(t.tfile)} <a href="${repo}/blob/main/${esc(c.test.file)}">${esc(c.test.file)}</a></p>`
   }
 
-  const securityHtml = (f: (typeof securityFixes)[number]) => {
-    const ids = f.cves.map((id) => `<a href="${ADVISORIES}" title="${esc(f.advisory)}"><code>${esc(id)}</code></a>`).join(', ')
-    const runs = changes
-      .filter((c) => f.cves.some((id) => c.changes?.text.includes(id)))
-      .map((c) => ` <a href="${changeUrl(L, c.id)}">${esc(t.secrun)}</a>`)
-      .join('')
-    const rel = [f.mainline, ...f.stable].map((r) => `<code>${esc(r)}</code>`).join(', ')
-    return `${ids} <span class="small">${rel}</span> ${esc(f.text)}${runs}`
-  }
-
   const upgradeProps = (xs: Change[], a: string, b: string, otherBase: string): UpgradeProps => ({
     versions: V.map((v) => ({ v, label: t.patch(v, patchOf[v]) })),
     from: a,
@@ -262,10 +236,6 @@ export const makeRender = (L: Lang) => {
       href: changeUrl(L, c.id),
       kindHtml: kindTag(c),
       condHtml: fmt(condAll(c)),
-    })),
-    sec: securityFixes.map((f) => ({
-      has: V.flatMap((v, i) => (hasFix(f, patchOf[v]) ? [i] : [])),
-      html: securityHtml(f),
     })),
     base: versionsUrl(L, ''),
     other: otherBase,
@@ -284,8 +254,6 @@ export const makeRender = (L: Lang) => {
       condh: t.condh,
       none: t.none,
       newer: t.newer,
-      sech: t.sech,
-      secnote: t.secnote,
     },
   })
 
