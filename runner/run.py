@@ -614,6 +614,7 @@ def talk(port, lines):
                 if re.search(r"\{\d+\+\}$", line):
                     continue
                 cont = re.search(r"\{\d+\}$", line)
+                want = line.count("\r\n") + 1
                 while True:
                     a = f.readline()
                     if not a:
@@ -623,9 +624,14 @@ def talk(port, lines):
                     answers.append(a)
                     if cont and a.startswith("+"):
                         break
-                    if a.startswith(tag + " ") or re.match(r"\d{3} ", a):
+                    if a.startswith(tag + " "):
                         tag = None
                         break
+                    if re.match(r"\d{3} ", a):
+                        want -= 1
+                        if want <= 0:
+                            tag = None
+                            break
                 if closed:
                     break
             s.close()
