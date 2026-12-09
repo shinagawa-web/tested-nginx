@@ -11,6 +11,7 @@ export type Condition =
   | { type: 'var'; prefix: string }
   | { type: 'var'; name: string }
   | { type: 'absent'; directive: string; with: string }
+  | { type: 'unset'; directive: string }
   | { type: 'protocolRedefined' }
   | { type: 'predicateLocation'; nested: boolean }
   | { type: 'uses'; directive: string }
@@ -38,6 +39,9 @@ export type RequestCondition =
   | { type: 'chunkedExtensions' }
   | { type: 'chunkedBareLf' }
   | { type: 'noColonHeader' }
+  | { type: 'lengthAndChunked' }
+  | { type: 'spaceHeaderName' }
+  | { type: 'spaceHost' }
   | { type: 'manySmallRanges' }
   | { type: 'gzipRange' }
   | { type: 'manyProxyTlvs' }
@@ -65,6 +69,7 @@ export type RequestCondition =
   | { type: 'imapQuotedAfterLiteral' }
   | { type: 'smtpInvalidSplitCommand' }
   | { type: 'bodyPending' }
+  | { type: 'keepalive100' }
 export type BackendCondition =
   | { type: 'twoLengths' }
   | { type: 'dupHeader' }
@@ -76,6 +81,7 @@ export type BackendCondition =
   | { type: 'readsBody' }
   | { type: 'xmlExternalEntity' }
   | { type: 'extraData' }
+  | { type: 'contentRange' }
 export type Fix = { none: true } | { diff: string; checked: { from: string; to: string }; result: Result }
 export type Side = {
   result: Result
@@ -93,6 +99,7 @@ export type Exchange = {
   backend?: string
   client?: string
   repeat?: number
+  last?: number
   observe?: 'backend-request' | 'error-log'
   then?: string
 }
@@ -147,6 +154,7 @@ type TestFile = {
   observe_header?: string
   observe_log?: string
   repeat?: number
+  last_response?: boolean
   then?: string
   protocol?: string
   resume_from?: string
@@ -338,6 +346,9 @@ const exchangeOf = (file: string, t: TestFile): Exchange => {
       request: crlf(rq),
       ...(be != null ? { backend: crlf(be) } : {}),
       ...(n > 1 ? { repeat: n } : {}),
+      ...(t.last_response && typeof parts === 'object'
+        ? { last: parts.reduce((s, p) => s + (typeof p === 'string' ? 1 : p.times), 0) }
+        : {}),
       // oxlint-disable-next-line unicorn/no-thenable -- then is a string (the request sent after this one), never a function, so await would not treat it as a promise
       ...(t.then != null ? { then: crlf(t.then) } : {}),
     }

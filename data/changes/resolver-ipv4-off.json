@@ -1,0 +1,19 @@
+{
+  "id": "resolver-ipv4-off",
+  "since": "1.23.1",
+  "verified": true,
+  "test": {
+    "kind": "start",
+    "file": "tests/resolver-ipv4-off.toml"
+  },
+  "condition": {
+    "type": "param",
+    "directive": "resolver",
+    "parameter": "ipv4="
+  },
+  "changes": {
+    "version": "1.23.1",
+    "type": "Feature",
+    "text": "looking up of IPv4 addresses while resolving now can be disabled with the \"ipv4=off\" parameter of the \"resolver\" directive."
+  }
+}

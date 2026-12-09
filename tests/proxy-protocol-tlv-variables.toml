@@ -1,0 +1,36 @@
+id = "proxy-protocol-tlv-variables"
+kind = "start"
+shown = """
+server {
+    listen 80 proxy_protocol;
+    location / {
+        return 200 $proxy_protocol_tlv_alpn;
+    }
+}
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    server {
+        listen 80 proxy_protocol;
+        location / {
+            return 200 $proxy_protocol_tlv_alpn;
+        }
+    }
+}
+"""
+
+[cases.control]
+config = """
+events {}
+http {
+    server {
+        listen 80 proxy_protocol;
+        location / {
+            return 200 $proxy_protocol_addr;
+        }
+    }
+}
+"""

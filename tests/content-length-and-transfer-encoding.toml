@@ -1,0 +1,35 @@
+id = "content-length-and-transfer-encoding"
+kind = "resp"
+request = "POST / HTTP/1.1\r\nHost: a\r\nContent-Length: 5\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n5\r\nhello\r\n0\r\n\r\n"
+shown = """
+location / {
+    return 200 "ok";
+}
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        location / {
+            return 200 "ok";
+        }
+    }
+}
+"""
+
+[cases.chunked]
+request = "POST / HTTP/1.1\r\nHost: a\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n5\r\nhello\r\n0\r\n\r\n"
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        location / {
+            return 200 "ok";
+        }
+    }
+}
+"""

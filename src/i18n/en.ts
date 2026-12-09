@@ -121,6 +121,7 @@ export const en = {
     fileLacks: (d: string, c: string) => `\`${d}\` pointing at a file with no ${c}`,
     fileHas: (d: string, c: string) => `\`${d}\` pointing at a file with ${c}`,
     absent: (d: string, w: string) => `uses \`${w}\` and does not set \`${d}\``,
+    unset: (d: string) => `does not set \`${d}\``,
     protocolRedefined:
       'Configuration where one `listen` on a port has socket parameters (such as `backlog=` or `reuseport`) and another `listen` on the same port has `ssl`, `http2` or `proxy_protocol` that the first lacks',
     predicateLocation: (nested: boolean) =>
@@ -143,6 +144,9 @@ export const en = {
     chunkedExtensions: 'a chunked request body of many one-byte chunks, each with a long chunk extension',
     chunkedBareLf: 'a chunked request body whose lines end with a bare LF',
     noColonHeader: 'a request with a header line without a colon',
+    lengthAndChunked: 'a request with both `Content-Length` and `Transfer-Encoding: chunked`',
+    spaceHeaderName: 'a request with a space in a header name',
+    spaceHost: 'a request with a space in `Host`',
     gzipRange: 'a `Range` request with `Accept-Encoding: gzip` for a file that has a `.gz` copy',
     manyProxyTlvs: 'a connection whose PROXY protocol v2 header has many TLVs',
     manySmallRanges: 'a request with many small ranges in `Range`',
@@ -170,6 +174,7 @@ export const en = {
     smtpInvalidSplitCommand: 'an invalid SMTP command split across two packets, then `HELO`',
     imapQuotedAfterLiteral: 'an IMAP `LOGIN` with the user name as a literal and the password as a quoted string with backslash escapes',
     bodyPending: 'a request whose body arrives after the headers',
+    keepalive100: '100 requests sent one after another on one keepalive connection',
     tls: (p: string) => `a client connecting with ${p}`,
     header: (n: string) => `a request with a \`${n}\` header`,
   },
@@ -184,6 +189,7 @@ export const en = {
     readsBody: 'a backend that reads the body',
     xmlExternalEntity: 'a backend that sends XML with an external entity that refers to a local file',
     extraData: 'a backend that sends more body than its `Content-Length`',
+    contentRange: 'a backend that answers `200` with a `Content-Range` header',
   },
   join: ', ',
   joinBe: (a: string, r: string, b: string) => `${a ? `${a}, ` : ''}${r}, with ${b}`,

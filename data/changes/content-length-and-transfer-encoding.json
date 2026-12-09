@@ -1,0 +1,24 @@
+{
+  "id": "content-length-and-transfer-encoding",
+  "since": "1.21.1",
+  "verified": true,
+  "test": {
+    "kind": "resp",
+    "file": "tests/content-length-and-transfer-encoding.toml"
+  },
+  "condition": {
+    "type": "any"
+  },
+  "request": {
+    "type": "lengthAndChunked"
+  },
+  "changes": {
+    "version": "1.21.1",
+    "type": "Change",
+    "text": "now nginx always returns an error if both \"Content-Length\" and \"Transfer-Encoding\" header lines are present in the request."
+  },
+  "summary": {
+    "en": "Clients that send both `Content-Length` and `Transfer-Encoding: chunked` in one request now get a `400` response instead of the usual response. Clients that send `Transfer-Encoding: chunked` alone get the same response on every version.",
+    "ja": "1 つのリクエストに `Content-Length` と `Transfer-Encoding: chunked` の両方を付けて送るクライアントは、本来の応答の代わりに `400` の応答を受け取るようになります。`Transfer-Encoding: chunked` だけを付けて送るクライアントは、どのバージョンでも同じ応答を受け取ります。"
+  }
+}
