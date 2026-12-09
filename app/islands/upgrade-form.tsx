@@ -1,5 +1,5 @@
 import { useRef, useState } from 'hono/jsx'
-import { resolveIncludes } from '../../src/match'
+import { resolveIncludes } from '../../src/match-text'
 import { fill, upgradeResult, type UpgradeProps } from '../../src/upgrade'
 
 type Picked = [File, string]

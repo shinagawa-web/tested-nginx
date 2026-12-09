@@ -1,7 +1,7 @@
 // What the upgrade page and the change search show, as data the islands in app/islands get as props.
-// The islands run in the browser too, so this module imports only types and src/match.
+// The islands run in the browser too, so this module imports only types and src/match-text.
 import type { Condition } from './data'
-import { clean, matches, toCheck } from './match'
+import { clean, matches, toCheck } from './match-text'
 
 export type UpgradeRow = {
   /** Index in the version list of the minor version the change came in. */
