@@ -115,6 +115,7 @@ export const en = {
   rq: {
     dupHeader: 'a request with the same header on several lines',
     ctlUri: 'a request with a control character in the URI',
+    chunkedExtensions: 'a chunked request body of many one-byte chunks, each with a long chunk extension',
     putSpace: 'a `PUT` request to a path with an encoded space (`%20`)',
     connectAuthority: 'a `CONNECT` request to a host and port',
     h2BadPreface: 'bytes that are not the HTTP/2 client preface',
