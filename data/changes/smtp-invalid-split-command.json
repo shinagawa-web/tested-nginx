@@ -7,9 +7,8 @@
     "file": "tests/smtp-invalid-split-command.toml"
   },
   "condition": {
-    "type": "usesWith",
-    "directive": "protocol",
-    "args": "smtp"
+    "type": "mailProtocol",
+    "protocol": "smtp"
   },
   "request": {
     "type": "smtpInvalidSplitCommand"

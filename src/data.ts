@@ -33,6 +33,7 @@ export type Condition =
   | { type: 'missingDir'; directive: string }
   | { type: 'together'; all: Part[] }
   | { type: 'http2' }
+  | { type: 'mailProtocol'; protocol: 'imap' | 'smtp' }
   | { type: 'any' }
 export type Part = { type: 'uses'; directive: string } | { type: 'usesWith'; directive: string; args: string } | { type: 'proxyPassUri' }
 export type RequestCondition =

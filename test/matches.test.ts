@@ -358,3 +358,29 @@ describe('matches: a server that speaks HTTP/2', () => {
     expect(m(k, 'http {\n    http2 on;\n}\nstream {\n    server {\n        listen 443;\n    }\n}')).toBe(false)
   })
 })
+
+describe('matches: the protocol of a mail server', () => {
+  const imap = { type: 'mailProtocol', protocol: 'imap' } as const
+  const smtp = { type: 'mailProtocol', protocol: 'smtp' } as const
+  it('takes the protocol from the listen port when protocol is not written', () => {
+    expect(m(imap, 'mail {\n    server {\n        listen 143;\n    }\n}')).toBe(true)
+    expect(m(imap, 'mail {\n    server {\n        listen 127.0.0.1:993 ssl;\n    }\n}')).toBe(true)
+    expect(m(smtp, 'mail {\n    server {\n        listen [::]:587;\n    }\n}')).toBe(true)
+    expect(m(smtp, 'mail {\n    server {\n        listen 143;\n    }\n}')).toBe(false)
+    expect(m(imap, 'mail {\n    server {\n        listen 110;\n    }\n}')).toBe(false)
+    expect(m(imap, 'mail {\n    server {\n        listen 1430;\n    }\n}')).toBe(false)
+  })
+  it('uses the first listen whose port names a protocol', () => {
+    expect(m(imap, 'mail {\n    server {\n        listen 8143;\n        listen 143;\n    }\n}')).toBe(true)
+    expect(m(imap, 'mail {\n    server {\n        listen 25;\n        listen 143;\n    }\n}')).toBe(false)
+  })
+  it('lets an explicit protocol override the port, before or after listen', () => {
+    expect(m(imap, 'mail {\n    server {\n        listen 25;\n        protocol imap;\n    }\n}')).toBe(true)
+    expect(m(smtp, 'mail {\n    server {\n        listen 25;\n        protocol imap;\n    }\n}')).toBe(false)
+    expect(m(smtp, 'mail {\n    server {\n        protocol smtp;\n        listen 143;\n    }\n}')).toBe(true)
+    expect(m(imap, 'mail {\n    server {\n        listen 2525;\n        protocol imap;\n    }\n}')).toBe(true)
+  })
+  it('does not take an HTTP server on a mail port for a mail server', () => {
+    expect(m(imap, 'http {\n    server {\n        listen 143;\n    }\n}')).toBe(false)
+  })
+})

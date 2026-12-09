@@ -7,9 +7,8 @@
     "file": "tests/imap-quoted-after-literal.toml"
   },
   "condition": {
-    "type": "usesWith",
-    "directive": "protocol",
-    "args": "imap"
+    "type": "mailProtocol",
+    "protocol": "imap"
   },
   "request": {
     "type": "imapQuotedAfterLiteral"

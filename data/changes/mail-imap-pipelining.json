@@ -7,9 +7,8 @@
     "file": "tests/mail-imap-pipelining.toml"
   },
   "condition": {
-    "type": "usesWith",
-    "directive": "protocol",
-    "args": "imap"
+    "type": "mailProtocol",
+    "protocol": "imap"
   },
   "request": {
     "type": "imapPipelining"
