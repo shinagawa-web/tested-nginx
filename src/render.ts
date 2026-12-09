@@ -38,46 +38,46 @@ export const makeRender = (L: Lang) => {
           : k.type === 'unset'
             ? f.unset(k.directive)
             : k.type === 'protocolRedefined'
-            ? f.protocolRedefined
-            : k.type === 'predicateLocation'
-              ? f.predicateLocation(k.nested)
-              : k.type === 'uses'
-                ? f.uses('directives' in k ? k.directives : [k.directive])
-                : k.type === 'usesWith'
-                  ? f.usesWith(k.directive, k.args)
-                  : k.type === 'usesVar'
-                    ? f.usesVar(k.directive)
-                    : k.type === 'fileLacks'
-                      ? f.fileLacks(k.directive, k.content)
-                      : k.type === 'fileHas'
-                        ? f.fileHas(k.directive, k.content)
-                        : k.type === 'includeWildcard'
-                          ? f.includeWildcard(k.directive)
-                          : k.type === 'longParamName'
-                            ? f.longParamName(k.directive)
-                            : k.type === 'inBlock'
-                              ? f.inBlock(k.directive, k.block)
-                              : k.type === 'ipv6Brackets'
-                                ? f.ipv6Brackets(k.directive)
-                                : k.type === 'usesWithout'
-                                  ? f.usesWithout(k.directives, k.without)
-                                  : k.type === 'streamNoHandler'
-                                    ? f.streamNoHandler
-                                    : k.type === 'longLocation'
-                                      ? f.longLocation
-                                      : k.type === 'proxyPassUri'
-                                        ? f.proxyPassUri
-                                        : k.type === 'together'
-                                          ? f.together(
-                                              k.all.map((p) =>
-                                                p.type === 'proxyPassUri'
-                                                  ? f.proxyPassUriPart
-                                                  : p.type === 'usesWith'
-                                                    ? `\`${p.directive} ${p.args}\``
-                                                    : `\`${p.directive}\``,
-                                              ),
-                                            )
-                                          : f.any
+              ? f.protocolRedefined
+              : k.type === 'predicateLocation'
+                ? f.predicateLocation(k.nested)
+                : k.type === 'uses'
+                  ? f.uses('directives' in k ? k.directives : [k.directive])
+                  : k.type === 'usesWith'
+                    ? f.usesWith(k.directive, k.args)
+                    : k.type === 'usesVar'
+                      ? f.usesVar(k.directive)
+                      : k.type === 'fileLacks'
+                        ? f.fileLacks(k.directive, k.content)
+                        : k.type === 'fileHas'
+                          ? f.fileHas(k.directive, k.content)
+                          : k.type === 'includeWildcard'
+                            ? f.includeWildcard(k.directive)
+                            : k.type === 'longParamName'
+                              ? f.longParamName(k.directive)
+                              : k.type === 'inBlock'
+                                ? f.inBlock(k.directive, k.block)
+                                : k.type === 'ipv6Brackets'
+                                  ? f.ipv6Brackets(k.directive)
+                                  : k.type === 'usesWithout'
+                                    ? f.usesWithout(k.directives, k.without)
+                                    : k.type === 'streamNoHandler'
+                                      ? f.streamNoHandler
+                                      : k.type === 'longLocation'
+                                        ? f.longLocation
+                                        : k.type === 'proxyPassUri'
+                                          ? f.proxyPassUri
+                                          : k.type === 'together'
+                                            ? f.together(
+                                                k.all.map((p) =>
+                                                  p.type === 'proxyPassUri'
+                                                    ? f.proxyPassUriPart
+                                                    : p.type === 'usesWith'
+                                                      ? `\`${p.directive} ${p.args}\``
+                                                      : `\`${p.directive}\``,
+                                                ),
+                                              )
+                                            : f.any
   }
   const rqText = (c: Change) => {
     const r = c.request
@@ -172,7 +172,15 @@ export const makeRender = (L: Lang) => {
       c.test.kind === 'start'
         ? ''
         : part(
-            x.observe === 'backend-request' ? t.exberq : c.test.kind === 'tls' ? t.exres : x.repeat ? t.exrespn(x.repeat) : t.exresp,
+            x.observe === 'backend-request'
+              ? t.exberq
+              : c.test.kind === 'tls'
+                ? t.exres
+                : x.repeat
+                  ? t.exrespn(x.repeat)
+                  : x.last
+                    ? t.exrespn(x.last)
+                    : t.exresp,
             `<div class="sides">${side(t.oldr(shownRange(c.before)), c.before, 'side')}${side(t.newr(shownRange(c.after)), c.after, 'side after')}</div>`,
           )
     const then =

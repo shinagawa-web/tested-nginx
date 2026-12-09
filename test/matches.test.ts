@@ -14,7 +14,7 @@ describe('matches against the recorded changes', () => {
     expect(matches(c.condition, clean(c.exchange.config))).toBe(true)
   })
 
-  it.each(changes.filter((c) => c.condition.type !== 'any').map((c) => [c.id, c] as const))(
+  it.each(changes.filter((c) => c.condition.type !== 'any' && c.condition.type !== 'unset').map((c) => [c.id, c] as const))(
     '%s: a plain HTTP server does not match',
     (_, c) => {
       expect(matches(c.condition, clean(PLAIN))).toBe(false)

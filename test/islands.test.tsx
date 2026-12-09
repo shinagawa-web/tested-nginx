@@ -66,10 +66,10 @@ describe('upgrade form island', () => {
     expect(links($('ures'))).toContain(changeUrl('en', c.id))
   })
 
-  it('lists only the changes that affect every config when the config is plain', async () => {
+  it('lists only the changes that affect every config or a directive left at its default when the config is plain', async () => {
     await mount()
     await type($<HTMLTextAreaElement>('uc'), 'server {\n    listen 80;\n}')
-    const want = changes.filter((c) => c.condition.type === 'any').map((c) => changeUrl('en', c.id))
+    const want = changes.filter((c) => c.condition.type === 'any' || c.condition.type === 'unset').map((c) => changeUrl('en', c.id))
     expect(links($('ures'))).toHaveLength(want.length)
     expect(links($('ures'))).toEqual(expect.arrayContaining(want))
   })
