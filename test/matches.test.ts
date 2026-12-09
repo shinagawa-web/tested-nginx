@@ -1,0 +1,145 @@
+import { describe, expect, it } from 'vitest'
+import { changes } from '../src/data'
+import { clean, matches, resolveIncludes } from '../src/render'
+
+const PLAIN = 'server {\n    listen 80;\n    location / {\n        return 200;\n    }\n}'
+
+describe('matches against the recorded changes', () => {
+  it('has changes to check', () => {
+    expect(changes.length).toBeGreaterThan(0)
+  })
+
+  // The config each test ran is a config the change affects, so the upgrade page must flag it.
+  it.each(changes.map((c) => [c.id, c] as const))('%s: its own test config matches its condition', (_, c) => {
+    expect(matches(c.condition, clean(c.exchange.config))).toBe(true)
+  })
+
+  it.each(changes.filter((c) => c.condition.type !== 'any').map((c) => [c.id, c] as const))(
+    '%s: a plain HTTP server does not match',
+    (_, c) => {
+      expect(matches(c.condition, clean(PLAIN))).toBe(false)
+    },
+  )
+})
+
+const m = (k: Parameters<typeof matches>[0], conf: string) => matches(k, clean(conf))
+
+describe('matches: listen parameters', () => {
+  const http2 = { type: 'param', directive: 'listen', parameter: 'http2' } as const
+  it('finds the parameter on any listen', () => {
+    expect(m(http2, 'listen 443 ssl http2;')).toBe(true)
+    expect(m(http2, 'listen [::]:443 ssl http2;')).toBe(true)
+    expect(m(http2, 'listen 80; listen 443 http2;')).toBe(true)
+  })
+  it('ignores other listens, comments and other directives', () => {
+    expect(m(http2, 'listen 443 ssl;')).toBe(false)
+    expect(m(http2, '# listen 443 http2;\nlisten 443 ssl;')).toBe(false)
+    expect(m(http2, 'listen 443 ssl; # http2 later')).toBe(false)
+    expect(m(http2, 'server_name http2;')).toBe(false)
+    expect(m(http2, 'listen 443 ssl;\nhttp2 on;')).toBe(false)
+  })
+})
+
+describe('matches: directives', () => {
+  const proxyPass = { type: 'uses', directive: 'proxy_pass' } as const
+  it('finds a directive after ; { } or a line start', () => {
+    expect(m(proxyPass, 'location / {\n    proxy_pass http://app;\n}')).toBe(true)
+    expect(m(proxyPass, 'location /{proxy_pass http://app;}')).toBe(true)
+  })
+  it('does not take a longer name or a comment for it', () => {
+    expect(m(proxyPass, 'proxy_pass_header X-A;')).toBe(false)
+    expect(m(proxyPass, 'fastcgi_pass unix:/run/php.sock;')).toBe(false)
+    expect(m(proxyPass, '# proxy_pass http://app;')).toBe(false)
+    expect(m({ type: 'uses', directive: 'proxy_cache' }, 'proxy_cache_path /tmp/c keys_zone=z:1m;')).toBe(false)
+  })
+
+  const r407 = { type: 'usesWith', directive: 'return', args: '407' } as const
+  it('matches the arguments as whole words', () => {
+    expect(m(r407, 'return 407;')).toBe(true)
+    expect(m(r407, 'return 407 "auth";')).toBe(true)
+    expect(m(r407, 'return 4070;')).toBe(false)
+    expect(m(r407, 'return 200;')).toBe(false)
+    expect(m({ type: 'usesWith', directive: 'protocol', args: 'imap' }, 'protocol smtp;')).toBe(false)
+  })
+  it('finds PUT anywhere in dav_methods', () => {
+    const put = { type: 'usesWith', directive: 'dav_methods', args: 'PUT' } as const
+    expect(m(put, 'dav_methods PUT DELETE;')).toBe(true)
+    expect(m(put, 'dav_methods DELETE PUT;')).toBe(true)
+    expect(m(put, 'dav_methods DELETE MKCOL;')).toBe(false)
+    expect(m(put, 'dav_methods off;')).toBe(false)
+  })
+
+  it('finds $http_ variables but not $https', () => {
+    const v = { type: 'var', prefix: '$http_' } as const
+    expect(m(v, 'proxy_set_header X-User $http_x_user;')).toBe(true)
+    expect(m(v, 'if ($https) { return 301; }')).toBe(false)
+    expect(m(v, '# $http_x_user')).toBe(false)
+  })
+})
+
+describe('matches: ssl_protocols left at the default', () => {
+  const k = { type: 'absent', directive: 'ssl_protocols', with: 'listen ... ssl' } as const
+  it('needs an ssl listen and no ssl_protocols', () => {
+    expect(m(k, 'listen 443 ssl;')).toBe(true)
+    expect(m(k, 'listen 443 ssl;\nssl_protocols TLSv1.2 TLSv1.3;')).toBe(false)
+    expect(m(k, 'listen 443 ssl;\n# ssl_protocols TLSv1.2;')).toBe(true)
+    expect(m(k, 'listen 80;')).toBe(false)
+  })
+})
+
+describe('matches: listen options redefined on one address', () => {
+  const k = { type: 'protocolRedefined' } as const
+  it('flags a socket option on one listen and a protocol on another of the same address', () => {
+    expect(m(k, 'listen 443 ssl reuseport;\nlisten 443 http2;')).toBe(true)
+    expect(m(k, 'listen *:443 reuseport;\nlisten 0.0.0.0:443 ssl;')).toBe(true)
+  })
+  it('leaves different addresses and plain repeats alone', () => {
+    expect(m(k, 'listen 443 ssl reuseport;\nlisten 8443 http2;')).toBe(false)
+    expect(m(k, 'listen 80;\nlisten 80;')).toBe(false)
+    expect(m(k, 'listen 443 ssl reuseport;\nlisten 443 ssl;')).toBe(false)
+  })
+})
+
+describe('clean', () => {
+  it('drops nginx -T status lines and comments', () => {
+    const out = clean('nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nlisten 80; # web\n# all\n')
+    expect(out).not.toContain('nginx:')
+    expect(out).not.toContain('#')
+    expect(out).toContain('listen 80;')
+  })
+})
+
+describe('resolveIncludes', () => {
+  const files = [
+    { path: 'nginx/conf.d/b.conf', text: 'proxy_pass http://b;' },
+    { path: 'nginx/conf.d/a.conf', text: 'listen 443 ssl;' },
+    { path: 'nginx/nginx.conf', text: 'http {\n    include /etc/nginx/conf.d/*.conf;\n}' },
+  ]
+  it('starts at nginx.conf and follows include globs in name order', () => {
+    const out = resolveIncludes(files)
+    const at = (p: string) => out.indexOf(`# configuration file ${p}:`)
+    expect(at('nginx/nginx.conf')).toBe(0)
+    expect(at('nginx/conf.d/a.conf')).toBeGreaterThan(0)
+    expect(at('nginx/conf.d/b.conf')).toBeGreaterThan(at('nginx/conf.d/a.conf'))
+  })
+  it('gives text that matches checks against the included files', () => {
+    const out = resolveIncludes(files)
+    expect(m({ type: 'uses', directive: 'proxy_pass' }, out)).toBe(true)
+    expect(m({ type: 'absent', directive: 'ssl_protocols', with: 'listen ... ssl' }, out)).toBe(true)
+  })
+  it('keeps files nothing includes and survives include loops', () => {
+    const out = resolveIncludes([
+      { path: 'a.conf', text: 'include b.conf;' },
+      { path: 'b.conf', text: 'include a.conf;' },
+      { path: 'other.conf', text: 'listen 80;' },
+    ])
+    for (const p of ['a.conf', 'b.conf', 'other.conf']) expect(out.split(`# configuration file ${p}:`).length).toBe(2)
+  })
+  it('accepts Windows paths', () => {
+    const out = resolveIncludes([
+      { path: 'nginx\\nginx.conf', text: 'include conf.d/*.conf;' },
+      { path: 'nginx\\conf.d\\x.conf', text: 'return 407;' },
+    ])
+    expect(out.indexOf('nginx/nginx.conf')).toBeLessThan(out.indexOf('nginx/conf.d/x.conf'))
+  })
+})

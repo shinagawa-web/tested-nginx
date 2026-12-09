@@ -7,9 +7,9 @@
     "skipLibCheck": true,
     "resolveJsonModule": true,
     "lib": ["ESNext", "DOM"],
-    "types": ["vite/client"],
+    "types": ["vite/client", "node"],
     "jsx": "react-jsx",
     "jsxImportSource": "hono/jsx"
   },
-  "include": ["app", "src", "vite.config.ts"]
+  "include": ["app", "src", "test", "vite.config.ts"]
 }

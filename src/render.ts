@@ -21,6 +21,12 @@ export function matches(k: Condition, conf: string) {
   if (k.type === 'var') return conf.includes(k.prefix)
   if (k.type === 'uses' || k.type === 'fileLacks') return new RegExp(`(?<=^|[;{}])\\s*${k.directive}\\s`, 'm').test(conf)
   if (k.type === 'usesWith') {
+    // These directives take a list in any order, so the arguments may be anywhere in it.
+    if (['dav_methods'].includes(k.directive)) {
+      const want = k.args.trim().split(/\s+/)
+      const uses = [...conf.matchAll(new RegExp(`(?<=^|[;{}])\\s*${k.directive}\\s+([^;{}]+);`, 'gm'))]
+      return uses.some((u) => want.every((a) => u[1].trim().split(/\s+/).includes(a)))
+    }
     const args = k.args.trim().split(/\s+/).map((a) => a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+')
     return new RegExp(`(?<=^|[;{}])\\s*${k.directive}\\s+${args}(?=[\\s;])`, 'm').test(conf)
   }
