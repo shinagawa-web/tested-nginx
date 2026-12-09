@@ -7,8 +7,9 @@
     "file": "tests/working-directory-invalid.toml"
   },
   "condition": {
-    "type": "uses",
-    "directive": "working_directory"
+    "type": "usesWith",
+    "directive": "working_directory",
+    "args": "/nonexistent"
   },
   "changes": {
     "version": "1.31.8",
