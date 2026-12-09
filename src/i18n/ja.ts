@@ -118,6 +118,7 @@ export const ja: Strings = {
     dupHeader: '同じヘッダーが複数行あるリクエスト',
     ctlUri: 'URI に制御文字を含むリクエスト',
     chunkedExtensions: '長いチャンク拡張の付いた 1 バイトのチャンクを多数並べた chunked のリクエストボディ',
+    chunkedBareLf: '行末が LF だけの chunked のリクエストボディ',
     noColonHeader: 'コロンのないヘッダー行を含むリクエスト',
     namelessCookie: '名前のないクッキーを含むリクエスト（`Cookie: a; a=1`）',
     commaCookie: '値にカンマを含むクッキーのあるリクエスト（`Cookie: a=1,b=2`）',

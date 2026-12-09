@@ -1,0 +1,25 @@
+{
+  "id": "proxy-http11-default",
+  "since": "1.29.7",
+  "verified": true,
+  "test": {
+    "kind": "resp",
+    "file": "tests/proxy-http11-default.toml"
+  },
+  "condition": {
+    "type": "uses",
+    "directive": "proxy_pass"
+  },
+  "fix": {
+    "diff": "  location / {\n      proxy_pass http://backend:8080;\n+     proxy_http_version 1.0;\n+     proxy_set_header Connection close;\n  }"
+  },
+  "changes": {
+    "version": "1.29.7",
+    "type": "Change",
+    "text": "now ngx_http_proxy_module supports keepalive by default; the default value for \"proxy_http_version\" is \"1.1\"; the \"Connection\" proxy header is not sent by default anymore."
+  },
+  "summary": {
+    "en": "In configurations that use `proxy_pass` without `proxy_http_version`, the backend now receives `GET / HTTP/1.1` with no `Connection` header, where it used to receive `GET / HTTP/1.0` with `Connection: close`. With `proxy_http_version 1.1;` and `proxy_set_header Connection \"\";`, the backend receives the same request on every version. `proxy_http_version 1.0;` alone brings back `HTTP/1.0` but not `Connection: close`; adding `proxy_set_header Connection close;` brings back both.",
+    "ja": "`proxy_http_version` を指定せずに `proxy_pass` を使う設定では、これまで `Connection: close` 付きの `GET / HTTP/1.0` を受け取っていたバックエンドが、`Connection` ヘッダーのない `GET / HTTP/1.1` を受け取るようになります。`proxy_http_version 1.1;` と `proxy_set_header Connection \"\";` を指定していれば、バックエンドはどのバージョンでも同じリクエストを受け取ります。`proxy_http_version 1.0;` だけでは `HTTP/1.0` には戻りますが `Connection: close` は戻らず、`proxy_set_header Connection close;` を加えると両方が戻ります。"
+  }
+}
