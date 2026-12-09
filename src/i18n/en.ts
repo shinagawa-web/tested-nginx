@@ -25,7 +25,27 @@ export const en = {
         ['All changes', 'versions/changes/'],
       ],
     },
-  } as Record<string, { h: string; when: string; what: (n: number, r: string) => string; links: [string, string][] }>,
+    traps: {
+      h: 'Check common traps against the results of running nginx',
+      when: 'a setting does not work the way you expected, or you are unsure how to write location or proxy_pass',
+    },
+    checked: {
+      h: 'Check whether configurations from tutorials and documentation really work',
+      when: 'you are unsure whether a configuration from a blog post or documentation is safe to use as it is',
+    },
+    incidents: {
+      h: 'See what well-known configuration mistakes cause',
+      when: 'you want to know whether your configuration matches the cause of a common incident',
+    },
+    style: {
+      h: 'Write nginx configuration in one consistent way',
+      when: 'everyone on your team writes configuration differently',
+    },
+    try: {
+      h: 'Try a configuration in the browser',
+      when: 'you want to see how a configuration behaves without running nginx yourself',
+    },
+  } as Record<string, { h: string; when: string; what?: (n: number, r: string) => string; links?: [string, string][] }>,
   notready: 'Not ready yet.',
   up: 'Upgrade',
   chs: 'Changes',

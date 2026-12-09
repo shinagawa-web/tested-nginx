@@ -52,6 +52,10 @@ td.v{white-space:nowrap;font-family:var(--font-mono);font-size:var(--text-sm);wi
 blockquote{margin:0;padding:var(--space-3) var(--space-4);background:var(--muted);border-radius:calc(var(--radius) - 2px);color:var(--foreground)}
 blockquote code{background:var(--background)}
 .small{font-size:var(--text-sm);color:var(--muted-foreground)}
+.later{color:var(--muted-foreground)}
+.later h2{font-size:var(--text-lg);font-weight:500}
+.later b{font-weight:500}
+.tag{display:inline-block;vertical-align:middle;margin-left:var(--space-2);padding:0 var(--space-2);border:1px solid var(--border);border-radius:calc(var(--radius) - 4px);font-size:var(--text-xs);font-weight:500;line-height:1.6;letter-spacing:0}
 label{display:block;font-size:var(--text-sm);font-weight:500;margin-bottom:var(--space-2)}
 select,input,textarea{font:inherit;font-size:var(--text-base);color:var(--foreground);background:var(--background);border:1px solid var(--input);border-radius:calc(var(--radius) - 2px);padding:var(--space-2) var(--space-3);box-shadow:0 1px 2px oklch(0 0 0/.04)}
 select,input{height:var(--space-10);padding-block:0;max-width:100%}
