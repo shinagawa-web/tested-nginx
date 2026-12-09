@@ -1,0 +1,19 @@
+{
+  "id": "upstream-keepalive-local",
+  "since": "1.29.7",
+  "verified": true,
+  "test": {
+    "kind": "start",
+    "file": "tests/upstream-keepalive-local.toml"
+  },
+  "condition": {
+    "type": "param",
+    "directive": "keepalive",
+    "parameter": "local"
+  },
+  "changes": {
+    "version": "1.29.7",
+    "type": "Feature",
+    "text": "the \"local\" parameter of the \"keepalive\" directive in the \"upstream\" block."
+  }
+}
