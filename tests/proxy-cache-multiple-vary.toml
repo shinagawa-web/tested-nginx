@@ -1,0 +1,47 @@
+id = "proxy-cache-multiple-vary"
+kind = "resp"
+request = "GET / HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n"
+then = "GET / HTTP/1.1\r\nHost: a\r\nX-Lang: ja\r\nConnection: close\r\n\r\n"
+backend = "HTTP/1.1 200 OK\r\nConnection: close\r\nCache-Control: max-age=60\r\nVary: X-Lang\r\nVary: Accept\r\nContent-Length: 2\r\n\r\nok"
+observe = "backend-request"
+observe_header = "X-Lang"
+shown = """
+proxy_cache_path /tmp/cache keys_zone=one:1m;
+server {
+    location / {
+        proxy_pass http://backend:8080;
+        proxy_cache one;
+    }
+}
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    proxy_cache_path /tmp/cache keys_zone=one:1m;
+    server {
+        listen 80;
+        location / {
+            proxy_pass http://backend:8080;
+            proxy_cache one;
+        }
+    }
+}
+"""
+
+[cases.plain]
+backend = "HTTP/1.1 200 OK\r\nConnection: close\r\nCache-Control: max-age=60\r\nVary: Accept, X-Lang\r\nContent-Length: 2\r\n\r\nok"
+config = """
+events {}
+http {
+    proxy_cache_path /tmp/cache keys_zone=one:1m;
+    server {
+        listen 80;
+        location / {
+            proxy_pass http://backend:8080;
+            proxy_cache one;
+        }
+    }
+}
+"""

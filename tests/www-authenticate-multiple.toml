@@ -1,0 +1,46 @@
+id = "www-authenticate-multiple"
+kind = "resp"
+request = "GET / HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n"
+backend = "HTTP/1.1 401 Unauthorized\r\nConnection: close\r\nWWW-Authenticate: Basic realm=\"a\"\r\nWWW-Authenticate: Bearer\r\nContent-Length: 0\r\n\r\n"
+header = "WWW-Authenticate"
+shown = """
+location / {
+    proxy_pass http://backend:8080;
+    proxy_intercept_errors on;
+    error_page 401 /denied;
+}
+location = /denied {
+    return 200 "denied\\n";
+}
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        location / {
+            proxy_pass http://backend:8080;
+            proxy_intercept_errors on;
+            error_page 401 /denied;
+        }
+        location = /denied {
+            return 200 "denied\\n";
+        }
+    }
+}
+"""
+
+[cases.plain]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        location / {
+            proxy_pass http://backend:8080;
+        }
+    }
+}
+"""
