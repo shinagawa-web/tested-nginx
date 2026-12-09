@@ -132,6 +132,7 @@ export const en = {
     chunkedExtensions: 'a chunked request body of many one-byte chunks, each with a long chunk extension',
     chunkedBareLf: 'a chunked request body whose lines end with a bare LF',
     noColonHeader: 'a request with a header line without a colon',
+    hostAt: 'a request with `@` in `Host`',
     namelessCookie: 'a request with a cookie without a name (`Cookie: a; a=1`)',
     putSpace: 'a `PUT` request to a path with an encoded space (`%20`)',
     copyOutsideAlias: 'a `COPY` request whose `Destination` is outside the `alias` location',
