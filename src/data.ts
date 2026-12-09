@@ -19,6 +19,7 @@ export type Condition =
   | { type: 'usesVar'; directive: string }
   | { type: 'fileLacks'; directive: string; content: string }
   | { type: 'proxyPassUri' }
+  | { type: 'includeWildcard'; directive: string }
   | { type: 'together'; all: Part[] }
   | { type: 'any' }
 export type Part = { type: 'uses'; directive: string } | { type: 'usesWith'; directive: string; args: string } | { type: 'proxyPassUri' }

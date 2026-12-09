@@ -1,0 +1,23 @@
+id = "geo-include-wildcard"
+kind = "start"
+shown = """
+geo $flag {
+    default 0;
+    include /etc/nginx/geo-*.conf;
+}
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    geo $flag {
+        default 0;
+        include /etc/nginx/geo-*.conf;
+    }
+    server {
+        listen 80;
+        return 200 $flag;
+    }
+}
+"""

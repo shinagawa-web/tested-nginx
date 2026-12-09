@@ -143,3 +143,16 @@ describe('resolveIncludes', () => {
     expect(out.indexOf('nginx/nginx.conf')).toBeLessThan(out.indexOf('nginx/conf.d/x.conf'))
   })
 })
+
+describe('matches: include with a wildcard', () => {
+  const geo = { type: 'includeWildcard', directive: 'geo' } as const
+  it('finds a wildcard include inside the block', () => {
+    expect(m(geo, 'geo $a { default 0; include /etc/nginx/geo-*.conf; }')).toBe(true)
+    expect(m(geo, 'geo $remote_addr $a {\n  include conf.d/geo-[ab].conf;\n}')).toBe(true)
+  })
+  it('ignores a plain include, other blocks and comments', () => {
+    expect(m(geo, 'geo $a { include /etc/nginx/geo.conf; }')).toBe(false)
+    expect(m(geo, 'geo $a { default 0; } include /etc/nginx/conf.d/*.conf;')).toBe(false)
+    expect(m(geo, 'geo $a { default 0; # include /etc/nginx/geo-*.conf;\n}')).toBe(false)
+  })
+})

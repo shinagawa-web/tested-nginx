@@ -38,6 +38,10 @@ export function matches(k: Condition | Part, conf: string): boolean {
     return new RegExp(`(?<=^|[;{}])\\s*${k.directive}\\s+${args}(?=[\\s;])`, 'm').test(conf)
   }
   if (k.type === 'usesVar') return new RegExp(`(?<=^|[;{}])\\s*${k.directive}\\s[^;{}]*\\$`, 'm').test(conf.replace(/#.*$/gm, ''))
+  if (k.type === 'includeWildcard')
+    return [...conf.replace(/#.*$/gm, '').matchAll(new RegExp(`(?<=^|[;{}])\\s*${k.directive}\\s[^;{}]*\\{([^{}]*)\\}`, 'gm'))].some((m) =>
+      m[1].split(';').some((s) => /^include\s+\S*[*?[]/.test(s.trim())),
+    )
   if (k.type === 'proxyPassUri')
     return [...conf.replace(/#.*$/gm, '').matchAll(/(?<=^|[;{}])\s*proxy_pass\s+([^;{}]+);/gm)].some((m) => {
       const u = m[1].trim().replace(/^["']|["']$/g, '')
