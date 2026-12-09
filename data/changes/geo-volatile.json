@@ -1,0 +1,19 @@
+{
+  "id": "geo-volatile",
+  "since": "1.29.3",
+  "verified": true,
+  "test": {
+    "kind": "start",
+    "file": "tests/geo-volatile.toml"
+  },
+  "condition": {
+    "type": "param",
+    "directive": "geo",
+    "parameter": "volatile"
+  },
+  "changes": {
+    "version": "1.29.3",
+    "type": "Feature",
+    "text": "the \"volatile\" parameter of the \"geo\" directive."
+  }
+}

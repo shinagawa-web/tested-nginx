@@ -1,0 +1,23 @@
+id = "geo-volatile"
+kind = "start"
+shown = """
+geo $flag {
+    volatile;
+    default 0;
+}
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    geo $flag {
+        volatile;
+        default 0;
+    }
+    server {
+        listen 80;
+        return 200 $flag;
+    }
+}
+"""
