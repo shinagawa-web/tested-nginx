@@ -1,0 +1,26 @@
+{
+  "id": "dav-copy-alias-destination",
+  "since": "1.30.6",
+  "verified": true,
+  "test": {
+    "kind": "resp",
+    "file": "tests/dav-copy-alias-destination.toml"
+  },
+  "condition": {
+    "type": "usesWith",
+    "directive": "dav_methods",
+    "args": "COPY"
+  },
+  "request": {
+    "type": "copyOutsideAlias"
+  },
+  "changes": {
+    "version": "1.30.6",
+    "type": "Bugfix",
+    "text": "a segmentation fault might occur in a worker process if the ngx_http_dav_module was used to handle COPY and MOVE methods in a location with the \"alias\" directive."
+  },
+  "summary": {
+    "en": "In a location with `alias`, a `COPY` request whose `Destination` is outside the location's prefix now gets `400 Bad Request`, where the copy used to be made with `204 No Content`. Clients that copy or move files across locations through such a location are affected. A `COPY` to a `Destination` inside the same location gets `204` on every version.",
+    "ja": "`alias` を使うロケーションで、`Destination` がそのロケーションの接頭辞の外を指す `COPY` リクエストは、これまでコピーが行われて `204 No Content` が返っていたところ、`400 Bad Request` を受け取るようになります。影響を受けるのは、このようなロケーションを通して別のロケーションへファイルをコピーや移動するクライアントです。同じロケーションの中を指す `Destination` への `COPY` は、どのバージョンでも `204` を受け取ります。"
+  }
+}

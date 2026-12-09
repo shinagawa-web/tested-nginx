@@ -124,6 +124,7 @@ export const en = {
     noColonHeader: 'a request with a header line without a colon',
     namelessCookie: 'a request with a cookie without a name (`Cookie: a; a=1`)',
     putSpace: 'a `PUT` request to a path with an encoded space (`%20`)',
+    copyOutsideAlias: 'a `COPY` request whose `Destination` is outside the `alias` location',
     connectAuthority: 'a `CONNECT` request to a host and port',
     connectPath: 'a `CONNECT` request to a path',
     h2BadPreface: 'bytes that are not the HTTP/2 client preface',
