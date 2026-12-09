@@ -1,0 +1,29 @@
+{
+  "id": "range-content-range-backend",
+  "since": "1.23.1",
+  "verified": true,
+  "test": {
+    "kind": "resp",
+    "file": "tests/range-content-range-backend.toml"
+  },
+  "condition": {
+    "type": "uses",
+    "directive": "proxy_force_ranges"
+  },
+  "request": {
+    "type": "header",
+    "name": "Range"
+  },
+  "backend": {
+    "type": "contentRange"
+  },
+  "changes": {
+    "version": "1.23.1",
+    "type": "Bugfix",
+    "text": "while returning byte ranges nginx did not remove the \"Content-Range\" header line if it was present in the original backend response."
+  },
+  "summary": {
+    "en": "When a backend answers `200` with a `Content-Range` header and nginx returns a byte range of it, the response now carries only the `Content-Range` that nginx made. Before, the backend's `Content-Range: bytes 0-9/10` was sent too, next to nginx's `Content-Range: bytes 0-3/10`. A backend without a `Content-Range` header gets one `Content-Range` on every tested version.",
+    "ja": "バックエンドが `Content-Range` ヘッダー付きの `200` を返し、nginx がその一部をバイト範囲で返すとき、応答には nginx が作った `Content-Range` だけが付くようになります。以前はバックエンドの `Content-Range: bytes 0-9/10` も、nginx の `Content-Range: bytes 0-3/10` と並んで送られていました。`Content-Range` ヘッダーを送らないバックエンドでは、テストしたすべてのバージョンで `Content-Range` は 1 つです。"
+  }
+}
