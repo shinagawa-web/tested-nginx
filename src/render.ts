@@ -1,4 +1,16 @@
-import { type Change, type Lang, type ObservedResult, type Result, type RespResult, V, findChange, kindOf, minor, patchOf } from './data'
+import {
+  type Change,
+  type Lang,
+  type ObservedResult,
+  type Result,
+  type RespResult,
+  V,
+  changes,
+  findChange,
+  kindOf,
+  minor,
+  patchOf,
+} from './data'
 import { en, type Strings } from './i18n/en'
 import { ja } from './i18n/ja'
 import type { SearchProps, UpgradeProps } from './upgrade'
@@ -255,6 +267,12 @@ export const makeRender = (L: Lang) => {
       taHtml: fmt(t.ta),
       pickdirHtml: fmt(t.pickdir),
       local: t.local,
+      howh: t.howh,
+      howHtml: t.how.map(fmt),
+      checkh: t.checkh,
+      check: t.check,
+      limitsh: t.limitsh,
+      limits: t.limits,
       chs: t.chs,
       ver: t.ver,
       kindh: t.kindh,
@@ -275,8 +293,15 @@ export const makeRender = (L: Lang) => {
     label: t.find,
   })
 
+  const homeBlock = (key: string) => {
+    const b = t.home[key]
+    if (!b) return ''
+    const links = b.links.map(([label, path], i) => `<a${i === 0 ? ' class="btn"' : ''} href="${url(L, path)}">${esc(label)}</a>`).join('')
+    return `<section><h2>${esc(b.h)}</h2><p><b>${esc(t.whenh)}${esc(t.col)}</b>${esc(b.when)}</p><p>${esc(b.what(changes.length, t.range(V[0], V[V.length - 1])))}</p><div class="row" style="align-items:center">${links}</div></section>`
+  }
+
   const sitePage = () =>
-    `<h1>tested-nginx</h1><ul class="plain">${t.sections.map(([key, name, line]) => `<li><a href="${url(L, `${key}/`)}">${esc(name)}</a> ${esc(line)}${key === 'versions' ? '' : ` <span class="small">${esc(t.soon)}</span>`}</li>`).join('')}</ul>`
+    `<h1>tested-nginx</h1><p>${t.intro.map(esc).join(L === 'ja' ? '' : ' ')}</p>${t.sections.map(([key]) => homeBlock(key)).join('')}`
 
   const sectionPage = (key: string) => {
     const [, name, line] = t.sections.find(([k]) => k === key) ?? ['', '', '']

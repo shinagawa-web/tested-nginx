@@ -24,6 +24,12 @@ export type UpgradeText = {
   taHtml: string
   pickdirHtml: string
   local: string
+  howh: string
+  howHtml: string[]
+  checkh: string
+  check: string
+  limitsh: string
+  limits: string
   chs: string
   ver: string
   kindh: string

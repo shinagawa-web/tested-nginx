@@ -38,6 +38,7 @@ td.v{white-space:nowrap;font-family:var(--font-mono);font-size:var(--text-sm);wi
 .facts dt{color:var(--muted-foreground);font-size:var(--text-sm)}
 .facts dd{margin:0}
 .facts code{background:var(--background)}
+.facts ol{margin:0;padding-left:1.2em}
 .k{display:inline-block;font-size:var(--text-xs);font-weight:500;line-height:1.5;border-radius:9999px;padding:.125rem var(--space-2);white-space:nowrap}
 .k-added{color:var(--added);background:var(--added-bg)}.k-changed{color:var(--changed);background:var(--changed-bg)}.k-removed{color:var(--removed);background:var(--removed-bg)}
 .diff .add{color:var(--added);font-weight:600}.diff .del{color:var(--removed)}
