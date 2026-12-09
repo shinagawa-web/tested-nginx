@@ -18,5 +18,11 @@
   "title": {
     "en": "`location $variable` can now be used inside a `location`",
     "ja": "`location` の中に `location $変数` を書けるようになった"
-  }
+  },
+  "docs": [
+    {
+      "name": "location",
+      "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#location"
+    }
+  ]
 }

@@ -27,5 +27,9 @@
   "title": {
     "en": "`proxy_pass` no longer passes the client's `Proxy-Connection` header to the backend",
     "ja": "`proxy_pass` で、クライアントの `Proxy-Connection` ヘッダーをバックエンドに渡さなくなった"
+  },
+  "panel_note": {
+    "ja": "1.28 までは、別の変更により `HTTP/1.0` で送られ、`Connection: close` も付いています。",
+    "en": "Up to 1.28, the request is sent over `HTTP/1.0` with `Connection: close`, because of a separate change."
   }
 }

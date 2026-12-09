@@ -23,11 +23,15 @@
     "text": "a request might hang if it was proxied while the request body was being discarded."
   },
   "summary": {
-    "en": "When a request over `client_max_body_size` arrives before its body, nginx starts discarding the body and `error_page 413` sends the request to a location with `proxy_pass`. nginx now passes it to the backend with `Content-Length: 0`, and the client gets the backend's 200 response. Before, the request went out with the client's `Content-Length` and no body, so a backend that reads the body waited for it; here the client got `504 Gateway Time-out` after `proxy_read_timeout`, and the error log showed `upstream timed out`. When the body arrives together with the headers, the client gets the 200 response on every version.",
-    "ja": "`client_max_body_size` を超えるリクエストがボディより先に届くと、nginx はボディの読み捨てを始め、`error_page 413` がリクエストを `proxy_pass` のある location に渡します。nginx はこれを `Content-Length: 0` でバックエンドに渡すようになり、クライアントはバックエンドの 200 の応答を受け取ります。以前はクライアントの `Content-Length` のままボディなしで送られたため、ボディを読むバックエンドはボディを待ち続けました。ここではクライアントは `proxy_read_timeout` のあとに `504 Gateway Time-out` を受け取り、エラーログには `upstream timed out` が出ていました。ボディがヘッダーと一緒に届くと、どのバージョンでもクライアントは 200 の応答を受け取ります。"
+    "en": "In a configuration that sends requests over `client_max_body_size` to a backend with `error_page 413`, when the body arrives after the headers, up to 1.30 the backend kept waiting for the body and the client got 504 after `proxy_read_timeout`. From 1.31 nginx tells the backend there is no body (`Content-Length: 0`), so the backend's response comes back as is. When the body arrives together with the headers, the response comes back on every version.",
+    "ja": "`client_max_body_size` を超えたリクエストを `error_page 413` でバックエンドに回す設定では、ボディがヘッダーより後から届くと、1.30 まではバックエンドがボディを待ち続け、`proxy_read_timeout` のあとにクライアントへ 504 が返っていました。1.31 からは、nginx がバックエンドにボディなし（`Content-Length: 0`）と伝えるので、バックエンドの応答がそのまま返ります。ボディがヘッダーと一緒に届く場合は、どのバージョンでも応答が返ります。"
   },
   "title": {
-    "en": "A too-large request whose body arrives late no longer ends in 504 when `error_page 413` passes it to a backend",
-    "ja": "ボディが後から届く 413 のリクエストが、`error_page` 経由のバックエンドで 504 にならなくなった"
+    "en": "When `error_page 413` leaves the response to a too-large upload to a backend, it no longer hangs and ends in 504",
+    "ja": "大きすぎるアップロードへの応答を `error_page 413` でバックエンドに任せると、待たされて 504 になっていたのが直った"
+  },
+  "condition_text": {
+    "en": "a configuration that sends too-large requests to a backend with `error_page 413`, and a request that sends its body after the headers",
+    "ja": "`error_page 413` でサイズ超過のリクエストをバックエンドに回す設定に、ボディをヘッダーより後から送るリクエスト"
   }
 }

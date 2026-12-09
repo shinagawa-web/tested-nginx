@@ -20,11 +20,15 @@
     "text": "now HTTP/2 and gRPC requests to backends are always sent with the \":authority\" pseudo-header, and HTTP/1.1 requests - with the \"Host\" header."
   },
   "summary": {
-    "en": "In configurations that use `proxy_set_header Host \"\";`, requests to an HTTP/1.1 backend now carry a `Host` header with the host from `proxy_pass`, such as `backend:8080`, where they used to carry no `Host` header. Without `proxy_set_header Host \"\";`, the backend receives the same `Host` header on every version.",
-    "ja": "`proxy_set_header Host \"\";` を使う設定では、これまで `Host` ヘッダーなしで送っていた HTTP/1.1 のバックエンドへのリクエストに、`backend:8080` のような `proxy_pass` のホストを値とする `Host` ヘッダーが付くようになります。`proxy_set_header Host \"\";` がなければ、バックエンドはどのバージョンでも同じ `Host` ヘッダーを受け取ります。"
+    "ja": "HTTP/1.1 でバックエンドに送るとき、これまでは `Host` ヘッダーを付けずに送っていました。今は `proxy_pass` に書いたホスト（`backend:8080` など）を値にして送ります。`proxy_set_header Host \"\";` がない設定は、どのバージョンでも変わりません。",
+    "en": "When sending to the backend over HTTP/1.1, nginx used to send no `Host` header. It now sends the host written in `proxy_pass` (such as `backend:8080`) as the value. Configurations without `proxy_set_header Host \"\";` are the same on every version."
   },
   "title": {
     "en": "With `proxy_set_header Host \"\"`, nginx now still sends a `Host` header to the backend",
     "ja": "`proxy_set_header Host \"\"` でも、バックエンドに `Host` ヘッダーを送るようになった"
+  },
+  "panel_note": {
+    "ja": "1.28 までは、別の変更により `Connection: close` も付いています。",
+    "en": "Up to 1.28, `Connection: close` is also sent, because of a separate change."
   }
 }

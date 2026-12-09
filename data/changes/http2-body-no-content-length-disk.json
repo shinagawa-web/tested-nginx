@@ -25,5 +25,9 @@
   "title": {
     "en": "For HTTP/2 requests without `content-length`, `$request_body` now holds the request body",
     "ja": "HTTP/2 で `content-length` がなくても、ボディが `$request_body` に入るようになった"
+  },
+  "panel_note": {
+    "ja": "1.29 からは、別の変更により `HTTP/1.1` で送られ、`Connection: close` は付きません。",
+    "en": "From 1.29, the request is sent over `HTTP/1.1` without `Connection: close`, because of a separate change."
   }
 }

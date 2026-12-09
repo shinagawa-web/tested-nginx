@@ -18,5 +18,11 @@
   "title": {
     "en": "`client_body_early_read` can now be used",
     "ja": "`client_body_early_read` が使えるようになった"
-  }
+  },
+  "docs": [
+    {
+      "name": "client_body_early_read",
+      "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#client_body_early_read"
+    }
+  ]
 }
