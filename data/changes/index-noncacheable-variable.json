@@ -23,7 +23,7 @@
     "ja": "`index` に `$arg_x` のように nginx がキャッシュしない変数を使い、その値が変わる前にリクエストの中でその変数を読んでいた場合、`index` は古い値ではなくその時点の値を使うようになります。`set $first $arg_x;` のあとに `set $args x=index;` とした設定では、`/?x=50x` へのリクエストがこれまでは `/50x.html` に、今は `/index.html` に進みます。`index` より前にその変数を読まない場合は、どのバージョンでも同じファイルを選びます。"
   },
   "title": {
-    "en": "When a variable in `index` changes during the request, `index` now picks the file by its current value, not the old one",
-    "ja": "`index` の変数が途中で変わると、古い値でなく今の値でファイルを選ぶようになった"
+    "en": "If a variable used in `index` was read earlier and its value then changes, the file is now chosen by the new value",
+    "ja": "`index` で使う変数を先に読んでいて、その後で値が変わると、新しい値でファイルを選ぶようになった"
   }
 }
