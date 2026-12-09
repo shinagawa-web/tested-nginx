@@ -1,0 +1,25 @@
+{
+  "id": "tls13-session-other-server-name-full-handshake",
+  "since": "1.29.2",
+  "verified": true,
+  "test": {
+    "kind": "tls",
+    "file": "tests/tls13-session-other-server-name.toml"
+  },
+  "condition": {
+    "type": "uses",
+    "directive": "ssl_verify_client"
+  },
+  "request": {
+    "type": "resumeOtherNameTls13"
+  },
+  "changes": {
+    "version": "1.29.2",
+    "type": "Bugfix",
+    "text": "SSL handshake always failed when using TLSv1.3 with OpenSSL and client certificates and resuming a session with a different SNI value; the bug had appeared in 1.27.4."
+  },
+  "summary": {
+    "en": "When a TLSv1.3 client gets a session from a server without `ssl_verify_client` and offers it with the server name of an `ssl_verify_client on` server on the same port, nginx used to reject the handshake with a `tlsv1 alert access denied` alert. It now runs a full new handshake instead of resuming the session, and the request is answered.",
+    "ja": "TLSv1.3 のクライアントが `ssl_verify_client` を使わないサーバーで得たセッションを、同じポートの `ssl_verify_client on` のサーバーのサーバー名で使おうとすると、これまではハンドシェイクが `tlsv1 alert access denied` アラートで拒否されていました。これからはセッションを再開せずに最初からハンドシェイクをし直し、リクエストに応答が返ります。"
+  }
+}

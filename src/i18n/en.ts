@@ -160,6 +160,7 @@ export const en = {
     noProxyHeader: 'a connection that does not start with a PROXY protocol header',
     tls12OtherServer: 'a TLSv1.2 client whose server name selects a server other than the default one',
     resumeOtherName: 'a connection that tries to resume a TLSv1.2 session with another server name',
+    resumeOtherNameTls13: 'a connection that tries to resume a TLSv1.3 session with another server name',
     smtpInvalidSplitCommand: 'an invalid SMTP command split across two packets, then `HELO`',
     imapQuotedAfterLiteral: 'an IMAP `LOGIN` with the user name as a literal and the password as a quoted string with backslash escapes',
     bodyPending: 'a request whose body arrives after the headers',
