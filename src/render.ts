@@ -1,4 +1,4 @@
-import { type Change, type Condition, type Lang, type ObservedResult, type Result, type RespResult, V, findChange, kindOf, minor, patchOf } from './data'
+import { type Change, type Condition, type Lang, type Part, type ObservedResult, type Result, type RespResult, V, findChange, kindOf, minor, patchOf } from './data'
 import { en, type Strings } from './i18n/en'
 import { ja } from './i18n/ja'
 
@@ -14,7 +14,7 @@ export const upgradeUrl = (L: Lang, a: string, b: string) => versionsUrl(L, `${a
 export const EXAMPLE_CONF =
   'server {\n    listen 443 ssl http2;\n    server_name example.com;\n    ssl_certificate     /etc/ssl/example.crt;\n    ssl_certificate_key /etc/ssl/example.key;\n\n    location /api/ {\n        proxy_pass http://app:8000/;\n        proxy_set_header X-User $http_x_user;\n    }\n}'
 
-export function matches(k: Condition, conf: string) {
+export function matches(k: Condition | Part, conf: string): boolean {
   const listens = [...conf.replace(/#.*$/gm, '').matchAll(/(?<=^|[;{}])\s*listen\s+([^;{}]+);/gm)].map((m) => m[1].trim().split(/\s+/))
   if (k.type === 'any') return true
   if (k.type === 'param') return listens.some((a) => a.slice(1).includes(k.parameter))
@@ -30,6 +30,26 @@ export function matches(k: Condition, conf: string) {
     return new RegExp(`(?<=^|[;{}])\\s*${k.directive}\\s+${args}(?=[\\s;])`, 'm').test(conf)
   }
   if (k.type === 'usesVar') return new RegExp(`(?<=^|[;{}])\\s*${k.directive}\\s[^;{}]*\\$`, 'm').test(conf.replace(/#.*$/gm, ''))
+  if (k.type === 'proxyPassUri')
+    return [...conf.replace(/#.*$/gm, '').matchAll(/(?<=^|[;{}])\s*proxy_pass\s+([^;{}]+);/gm)].some((m) => {
+      const u = m[1].trim().replace(/^["']|["']$/g, '')
+      if (u.includes('$')) return false
+      const rest = u.replace(/^[a-z][a-z0-9+.-]*:\/\//i, '')
+      return /^unix:/i.test(rest) ? /^unix:[^:]*:./i.test(rest) : rest.includes('/')
+    })
+  if (k.type === 'together') {
+    const stack: { open: boolean; body: string[] }[] = []
+    for (const m of conf.replace(/#.*$/gm, '').matchAll(/([^;{}]*)([;{}])/g)) {
+      const stmt = m[1].trim()
+      if (m[2] === '{') stack.push({ open: /^(location|server)$/.test(stmt.split(/\s+/)[0]), body: [] })
+      else if (m[2] === ';') stack[stack.length - 1]?.body.push(`${stmt};`)
+      else {
+        const b = stack.pop()
+        if (b?.open && k.all.every((p) => matches(p, b.body.join('\n')))) return true
+      }
+    }
+    return false
+  }
   if (k.type === 'absent') return listens.some((a) => a.includes('ssl')) && !new RegExp(`\\b${k.directive}\\b`).test(conf)
   if (k.type === 'predicateLocation') {
     const stack: string[] = []
@@ -132,7 +152,11 @@ export const makeRender = (L: Lang) => {
                     ? f.usesVar(k.directive)
                     : k.type === 'fileLacks'
                       ? f.fileLacks(k.directive, k.content)
-                      : f.any
+                      : k.type === 'proxyPassUri'
+                        ? f.proxyPassUri
+                        : k.type === 'together'
+                          ? f.together(k.all.map((p) => (p.type === 'proxyPassUri' ? f.proxyPassUriPart : p.type === 'usesWith' ? `\`${p.directive} ${p.args}\`` : `\`${p.directive}\``)))
+                          : f.any
   }
   const rqText = (c: Change) => {
     const r = c.request
