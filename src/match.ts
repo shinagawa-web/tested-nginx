@@ -22,7 +22,8 @@ export function matches(k: Condition | Part, conf: string): boolean {
     return new RegExp(`\\$(?:${n}(?![A-Za-z0-9_])|\\{${n}\\})`).test(conf)
   }
   if (k.type === 'uses' && 'directives' in k) return k.directives.some((d) => new RegExp(`(?<=^|[;{}])\\s*${d}\\s`, 'm').test(conf))
-  if (k.type === 'uses' || k.type === 'fileLacks') return new RegExp(`(?<=^|[;{}])\\s*${k.directive}\\s`, 'm').test(conf)
+  if (k.type === 'uses' || k.type === 'fileLacks' || k.type === 'fileHas')
+    return new RegExp(`(?<=^|[;{}])\\s*${k.directive}\\s`, 'm').test(conf)
   if (k.type === 'usesWith') {
     // These directives take a list in any order, so the arguments may be anywhere in it.
     if (['dav_methods'].includes(k.directive)) {
@@ -46,10 +47,16 @@ export function matches(k: Condition | Part, conf: string): boolean {
     return [...conf.replace(/#.*$/gm, '').matchAll(new RegExp(`(?<=^|[;{}])\\s*${k.directive}\\s+(\\S+)`, 'gm'))].some(
       (m) => new TextEncoder().encode(m[1].replace(/^["']|["']$/g, '')).length > 127,
     )
-  if (k.type === 'inBlock')
-    return [...conf.replace(/#.*$/gm, '').matchAll(new RegExp(`(?<=^|[;{}])\\s*${k.block}\\s[^;{}]*\\{([^{}]*)\\}`, 'gm'))].some((m) =>
-      m[1].split(';').some((s) => s.trim().split(/\s+/)[0] === k.directive),
-    )
+  if (k.type === 'inBlock') {
+    const stack: string[] = []
+    for (const m of conf.replace(/#.*$/gm, '').matchAll(/([^;{}]*)([;{}])/g)) {
+      const name = m[1].trim().split(/\s+/)[0]
+      if (m[2] === '{') stack.push(name)
+      else if (m[2] === '}') stack.pop()
+      else if (name === k.directive && stack.includes(k.block)) return true
+    }
+    return false
+  }
   if (k.type === 'ipv6Brackets')
     return new RegExp(`(?<=^|[;{}])\\s*${k.directive}\\s+\\[[^\\]\\s;]*\\](?=[\\s;])`, 'm').test(conf.replace(/#.*$/gm, ''))
   if (k.type === 'proxyPassUri')

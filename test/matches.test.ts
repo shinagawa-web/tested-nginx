@@ -176,6 +176,11 @@ describe('matches: directive inside a block', () => {
     expect(m(k, 'upstream b { resolver 127.0.0.1; server 127.0.0.1:8080; }')).toBe(true)
     expect(m(k, 'upstream b {\n  zone b 64k;\n  resolver 10.0.0.1 valid=5s;\n}')).toBe(true)
   })
+  it('finds the directive in a nested block', () => {
+    const s = { type: 'inBlock', directive: 'ssl_stapling', block: 'stream' } as const
+    expect(m(s, 'stream { server { listen 443 ssl; ssl_stapling on; } }')).toBe(true)
+    expect(m(s, 'http { server { ssl_stapling on; } } stream { server { listen 1; } }')).toBe(false)
+  })
   it('ignores the directive outside the block, longer names and comments', () => {
     expect(m(k, 'resolver 127.0.0.1; upstream b { server 127.0.0.1:8080; }')).toBe(false)
     expect(m(k, 'upstream b { resolver_timeout 5s; }')).toBe(false)

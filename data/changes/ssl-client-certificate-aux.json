@@ -1,0 +1,19 @@
+{
+  "id": "ssl-client-certificate-aux",
+  "since": "1.27.2",
+  "verified": true,
+  "test": {
+    "kind": "start",
+    "file": "tests/ssl-client-certificate-aux.toml"
+  },
+  "condition": {
+    "type": "fileHas",
+    "directive": "ssl_client_certificate",
+    "content": "`BEGIN TRUSTED CERTIFICATE`"
+  },
+  "changes": {
+    "version": "1.27.2",
+    "type": "Feature",
+    "text": "the \"ssl_client_certificate\" directive now supports certificates with auxiliary information."
+  }
+}
