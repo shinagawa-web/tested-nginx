@@ -1,0 +1,35 @@
+id = "mp4-start-key-frame"
+kind = "start"
+shown = """
+location /video/ {
+    mp4;
+    mp4_start_key_frame on;
+}
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        location /video/ {
+            mp4;
+            mp4_start_key_frame on;
+        }
+    }
+}
+"""
+
+[cases.control]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        location /video/ {
+            mp4;
+        }
+    }
+}
+"""

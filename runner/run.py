@@ -605,7 +605,7 @@ def talk(port, lines):
                     line = line["send"] + line["then"]
                 else:
                     s.sendall(line.encode("latin-1") + b"\r\n")
-                tag = tag or line.split(" ", 1)[0]
+                tag = tag or line.split("\r\n")[-1].split(" ", 1)[0]
                 if re.search(r"\{\d+\+\}$", line):
                     continue
                 cont = re.search(r"\{\d+\}$", line)

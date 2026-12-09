@@ -1,0 +1,41 @@
+id = "mail-imap-pipelining"
+kind = "resp"
+port = 143
+lines = ['a01 NOOP\r\na02 NOOP\r\na03 LOGOUT']
+shown = """
+mail {
+    auth_http http://backend:8080/auth;
+
+    server {
+        listen 143;
+        protocol imap;
+    }
+}
+"""
+
+[cases.test]
+config = """
+events {}
+mail {
+    auth_http http://backend:8080/auth;
+
+    server {
+        listen 143;
+        protocol imap;
+    }
+}
+"""
+
+[cases.one-by-one]
+lines = ['a01 NOOP', 'a02 NOOP', 'a03 LOGOUT']
+config = """
+events {}
+mail {
+    auth_http http://backend:8080/auth;
+
+    server {
+        listen 143;
+        protocol imap;
+    }
+}
+"""
