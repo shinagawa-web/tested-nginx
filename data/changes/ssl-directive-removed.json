@@ -1,0 +1,22 @@
+{
+  "id": "ssl-directive-removed",
+  "since": "1.25.1",
+  "verified": true,
+  "test": {
+    "kind": "start",
+    "file": "tests/ssl-directive-removed.toml"
+  },
+  "condition": {
+    "type": "uses",
+    "directive": "ssl"
+  },
+  "changes": {
+    "version": "1.25.1",
+    "type": "Change",
+    "text": "the deprecated \"ssl\" directive is not supported anymore."
+  },
+  "summary": {
+    "en": "Configurations that turn on TLS with `ssl on;` used to start with a deprecation warning and now fail to start: `nginx -t` reports `unknown directive \"ssl\"`. `listen ... ssl` starts on every tested version.",
+    "ja": "`ssl on;` で TLS を有効にしている設定は、これまで非推奨の警告付きで起動していましたが、起動できなくなります。`nginx -t` は `unknown directive \"ssl\"` を報告します。`listen ... ssl` はテストしたすべてのバージョンで起動します。"
+  }
+}

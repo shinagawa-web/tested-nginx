@@ -7,7 +7,7 @@ export type RespResult = { status: number; reason?: string; body?: string; heade
 export type ObservedResult = { observed: string; present: boolean; log?: true }
 export type Result = string | RespResult | ObservedResult
 export type Condition =
-  | { type: 'param'; directive: string; parameter: string }
+  | { type: 'param'; directive: string; parameter: string; block?: string }
   | { type: 'var'; prefix: string }
   | { type: 'var'; name: string }
   | { type: 'absent'; directive: string; with: string }

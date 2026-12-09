@@ -109,7 +109,7 @@ export const en = {
         : `no \`${l}\` in the error log`
       : `error log shows \`${l}\` → ${b ? 'still shown' : 'no such line'}`,
   cond: {
-    param: (d: string, p: string) => `\`${d}\` has the \`${p}\` parameter`,
+    param: (d: string, p: string, b?: string) => `\`${d}\` has the \`${p}\` parameter${b ? ` inside \`${b}\`` : ''}`,
     var: (p: string) => `uses a \`${p}\` variable`,
     varName: (n: string) => `uses the \`${n}\` variable`,
     uses: (ds: string[]) => {
