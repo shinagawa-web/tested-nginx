@@ -9,11 +9,13 @@ export type Result = string | RespResult | ObservedResult
 export type Condition =
   | { type: 'param'; directive: string; parameter: string }
   | { type: 'var'; prefix: string }
+  | { type: 'var'; name: string }
   | { type: 'absent'; directive: string; with: string }
   | { type: 'protocolRedefined' }
   | { type: 'predicateLocation'; nested: boolean }
   | { type: 'uses'; directive: string }
   | { type: 'usesWith'; directive: string; args: string }
+  | { type: 'usesVar'; directive: string }
   | { type: 'fileLacks'; directive: string; content: string }
   | { type: 'any' }
 export type RequestCondition =
@@ -23,6 +25,7 @@ export type RequestCondition =
   | { type: 'ctlUri' }
   | { type: 'chunkedExtensions' }
   | { type: 'noColonHeader' }
+  | { type: 'namelessCookie' }
   | { type: 'putSpace' }
   | { type: 'copyOutsideAlias' }
   | { type: 'connectAuthority' }

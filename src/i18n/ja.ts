@@ -86,7 +86,7 @@ export const ja: Strings = {
   closed: '応答なし（接続を閉じる）',
   status: (s) => `ステータス ${s}`,
   reason: (r) => (r ? `理由句 \`${r}\`` : '理由句なし'),
-  body: (b) => `本文 \`${b}\``,
+  body: (b) => (b === '' ? '空の本文' : `本文 \`${b}\``),
   header: (h) => h.map((l) => `\`${l}\``).join('、'),
   obs: (n, a, b) => {
     const w = (x: boolean) => (x ? 'あり' : 'なし')
@@ -95,8 +95,10 @@ export const ja: Strings = {
   cond: {
     param: (d, p) => `\`${d}\` に \`${p}\` パラメータを指定した設定`,
     var: (p) => `\`${p}\` で始まる変数を使う設定`,
+    varName: (n) => `\`${n}\` 変数を使う設定`,
     uses: (d) => `\`${d}\` を使う設定`,
     usesWith: (d, a) => `\`${d} ${a}\` を使う設定`,
+    usesVar: (d) => `\`${d}\` に変数を使う設定`,
     fileLacks: (d, c) => `\`${d}\` に ${c} を含まないファイルを指定した設定`,
     absent: (d, w) => `\`${w}\` を使い \`${d}\` を指定しない設定`,
     protocolRedefined:
@@ -109,6 +111,7 @@ export const ja: Strings = {
     ctlUri: 'URI に制御文字を含むリクエスト',
     chunkedExtensions: '長いチャンク拡張の付いた 1 バイトのチャンクを多数並べた chunked のリクエストボディ',
     noColonHeader: 'コロンのないヘッダー行を含むリクエスト',
+    namelessCookie: '名前のないクッキーを含むリクエスト（`Cookie: a; a=1`）',
     putSpace: 'パスにエンコードした空白（`%20`）を含む `PUT` リクエスト',
     copyOutsideAlias: '`Destination` が `alias` のロケーションの外を指す `COPY` リクエスト',
     connectAuthority: 'ホストとポートを指定した `CONNECT` リクエスト',

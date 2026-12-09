@@ -18,12 +18,17 @@ export function matches(k: Condition, conf: string) {
   const listens = [...conf.replace(/#.*$/gm, '').matchAll(/(?<=^|[;{}])\s*listen\s+([^;{}]+);/gm)].map((m) => m[1].trim().split(/\s+/))
   if (k.type === 'any') return true
   if (k.type === 'param') return listens.some((a) => a.slice(1).includes(k.parameter))
-  if (k.type === 'var') return conf.includes(k.prefix)
+  if (k.type === 'var') {
+    if ('prefix' in k) return conf.includes(k.prefix)
+    const n = k.name.slice(1)
+    return new RegExp(`\\$(?:${n}(?![A-Za-z0-9_])|\\{${n}\\})`).test(conf)
+  }
   if (k.type === 'uses' || k.type === 'fileLacks') return new RegExp(`(?<=^|[;{}])\\s*${k.directive}\\s`, 'm').test(conf)
   if (k.type === 'usesWith') {
     const args = k.args.trim().split(/\s+/).map((a) => a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+')
     return new RegExp(`(?<=^|[;{}])\\s*${k.directive}\\s+${args}(?=[\\s;])`, 'm').test(conf)
   }
+  if (k.type === 'usesVar') return new RegExp(`(?<=^|[;{}])\\s*${k.directive}\\s[^;{}]*\\$`, 'm').test(conf.replace(/#.*$/gm, ''))
   if (k.type === 'absent') return listens.some((a) => a.includes('ssl')) && !new RegExp(`\\b${k.directive}\\b`).test(conf)
   if (k.type === 'predicateLocation') {
     const stack: string[] = []
@@ -109,7 +114,9 @@ export const makeRender = (L: Lang) => {
     return k.type === 'param'
       ? f.param(k.directive, k.parameter)
       : k.type === 'var'
-        ? f.var(k.prefix)
+        ? 'prefix' in k
+          ? f.var(k.prefix)
+          : f.varName(k.name)
         : k.type === 'absent'
           ? f.absent(k.directive, k.with)
           : k.type === 'protocolRedefined'
@@ -120,9 +127,11 @@ export const makeRender = (L: Lang) => {
                 ? f.uses(k.directive)
                 : k.type === 'usesWith'
                   ? f.usesWith(k.directive, k.args)
-                  : k.type === 'fileLacks'
-                    ? f.fileLacks(k.directive, k.content)
-                    : f.any
+                  : k.type === 'usesVar'
+                    ? f.usesVar(k.directive)
+                    : k.type === 'fileLacks'
+                      ? f.fileLacks(k.directive, k.content)
+                      : f.any
   }
   const rqText = (c: Change) => {
     const r = c.request

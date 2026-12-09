@@ -96,7 +96,7 @@ export const en = {
   closed: 'no answer (connection closed)',
   status: (s: number) => `status ${s}`,
   reason: (r: string) => (r ? `reason phrase \`${r}\`` : 'no reason phrase'),
-  body: (b: string) => `body \`${b}\``,
+  body: (b: string) => (b === '' ? 'empty body' : `body \`${b}\``),
   header: (h: string[]) => h.map((l) => `\`${l}\``).join(', '),
   obs: (n: string, a: boolean, b?: boolean) => {
     const w = (x: boolean) => (x ? 'present' : 'absent')
@@ -105,8 +105,10 @@ export const en = {
   cond: {
     param: (d: string, p: string) => `\`${d}\` has the \`${p}\` parameter`,
     var: (p: string) => `uses a \`${p}\` variable`,
+    varName: (n: string) => `uses the \`${n}\` variable`,
     uses: (d: string) => `uses \`${d}\``,
     usesWith: (d: string, a: string) => `uses \`${d} ${a}\``,
+    usesVar: (d: string) => `uses a variable in \`${d}\``,
     fileLacks: (d: string, c: string) => `\`${d}\` pointing at a file with no ${c}`,
     absent: (d: string, w: string) => `uses \`${w}\` and does not set \`${d}\``,
     protocolRedefined:
@@ -120,6 +122,7 @@ export const en = {
     ctlUri: 'a request with a control character in the URI',
     chunkedExtensions: 'a chunked request body of many one-byte chunks, each with a long chunk extension',
     noColonHeader: 'a request with a header line without a colon',
+    namelessCookie: 'a request with a cookie without a name (`Cookie: a; a=1`)',
     putSpace: 'a `PUT` request to a path with an encoded space (`%20`)',
     copyOutsideAlias: 'a `COPY` request whose `Destination` is outside the `alias` location',
     connectAuthority: 'a `CONNECT` request to a host and port',

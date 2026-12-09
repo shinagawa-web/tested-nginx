@@ -1,0 +1,156 @@
+{
+  "1.18": {
+    "tag": "1.18.0",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "result": "emerg",
+        "exit": 1,
+        "output": "2026/12/09 01:23:20 [emerg] 1#1: unknown \"proxy_internal_host\" variable\nnginx: [emerg] unknown \"proxy_internal_host\" variable\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+      }
+    }
+  },
+  "1.19": {
+    "tag": "1.19.10",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "result": "emerg",
+        "exit": 1,
+        "output": "2026/12/09 01:23:30 [emerg] 1#1: unknown \"proxy_internal_host\" variable\nnginx: [emerg] unknown \"proxy_internal_host\" variable\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+      }
+    }
+  },
+  "1.20": {
+    "tag": "1.20.2",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "result": "emerg",
+        "exit": 1,
+        "output": "2026/12/09 01:23:32 [emerg] 1#1: unknown \"proxy_internal_host\" variable\nnginx: [emerg] unknown \"proxy_internal_host\" variable\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+      }
+    }
+  },
+  "1.21": {
+    "tag": "1.21.6",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "result": "emerg",
+        "exit": 1,
+        "output": "2026/12/09 01:23:19 [emerg] 1#1: unknown \"proxy_internal_host\" variable\nnginx: [emerg] unknown \"proxy_internal_host\" variable\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+      }
+    }
+  },
+  "1.22": {
+    "tag": "1.22.1",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "result": "emerg",
+        "exit": 1,
+        "output": "2026/12/09 01:23:34 [emerg] 1#1: unknown \"proxy_internal_host\" variable\nnginx: [emerg] unknown \"proxy_internal_host\" variable\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+      }
+    }
+  },
+  "1.23": {
+    "tag": "1.23.4",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "result": "emerg",
+        "exit": 1,
+        "output": "2026/12/09 01:23:32 [emerg] 1#1: unknown \"proxy_internal_host\" variable\nnginx: [emerg] unknown \"proxy_internal_host\" variable\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+      }
+    }
+  },
+  "1.24": {
+    "tag": "1.24.0",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "result": "emerg",
+        "exit": 1,
+        "output": "2026/12/09 01:23:38 [emerg] 1#1: unknown \"proxy_internal_host\" variable\nnginx: [emerg] unknown \"proxy_internal_host\" variable\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+      }
+    }
+  },
+  "1.25": {
+    "tag": "1.25.5",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "result": "emerg",
+        "exit": 1,
+        "output": "2026/12/09 01:23:33 [emerg] 1#1: unknown \"proxy_internal_host\" variable\nnginx: [emerg] unknown \"proxy_internal_host\" variable\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+      }
+    }
+  },
+  "1.26": {
+    "tag": "1.26.3",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "result": "emerg",
+        "exit": 1,
+        "output": "2026/12/09 01:23:35 [emerg] 1#1: unknown \"proxy_internal_host\" variable\nnginx: [emerg] unknown \"proxy_internal_host\" variable\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+      }
+    }
+  },
+  "1.27": {
+    "tag": "1.27.5",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "result": "emerg",
+        "exit": 1,
+        "output": "2026/12/09 01:23:09 [emerg] 1#1: unknown \"proxy_internal_host\" variable\nnginx: [emerg] unknown \"proxy_internal_host\" variable\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+      }
+    }
+  },
+  "1.28": {
+    "tag": "1.28.3",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "result": "emerg",
+        "exit": 1,
+        "output": "2026/12/09 01:23:32 [emerg] 1#1: unknown \"proxy_internal_host\" variable\nnginx: [emerg] unknown \"proxy_internal_host\" variable\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+      }
+    }
+  },
+  "1.29": {
+    "tag": "1.29.8",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "result": "ok",
+        "exit": 0,
+        "output": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+      }
+    }
+  },
+  "1.30": {
+    "tag": "1.30.8",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "result": "ok",
+        "exit": 0,
+        "output": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+      }
+    }
+  },
+  "1.31": {
+    "tag": "1.31.10",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "result": "emerg",
+        "exit": 1,
+        "output": "2026/12/09 01:23:23 [emerg] 1#1: unknown \"proxy_internal_host\" variable\nnginx: [emerg] unknown \"proxy_internal_host\" variable\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+      }
+    }
+  }
+}
