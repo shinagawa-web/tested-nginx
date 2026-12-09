@@ -170,6 +170,18 @@ describe('matches: long parameter name', () => {
   })
 })
 
+describe('matches: listen parameter inside a block', () => {
+  const k = { type: 'param', directive: 'listen', parameter: 'deferred', block: 'stream' } as const
+  it('finds the parameter on a listen inside the block', () => {
+    expect(m(k, 'stream { server { listen 12345 deferred; return ok; } }')).toBe(true)
+  })
+  it('ignores the parameter outside the block, other listens and comments', () => {
+    expect(m(k, 'http { server { listen 80 deferred; } } stream { server { listen 12345; } }')).toBe(false)
+    expect(m(k, 'stream { server { listen 12345 reuseport; } }')).toBe(false)
+    expect(m(k, 'stream { server { # listen 12345 deferred;\n listen 12345; } }')).toBe(false)
+  })
+})
+
 describe('matches: directive inside a block', () => {
   const k = { type: 'inBlock', directive: 'resolver', block: 'upstream' } as const
   it('finds the directive inside the block', () => {

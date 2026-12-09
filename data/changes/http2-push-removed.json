@@ -1,0 +1,22 @@
+{
+  "id": "http2-push-removed",
+  "since": "1.25.1",
+  "verified": true,
+  "test": {
+    "kind": "start",
+    "file": "tests/http2-push-removed.toml"
+  },
+  "condition": {
+    "type": "uses",
+    "directive": "http2_push"
+  },
+  "changes": {
+    "version": "1.25.1",
+    "type": "Change",
+    "text": "HTTP/2 server push support has been removed."
+  },
+  "summary": {
+    "en": "Configurations that use `http2_push` still start, but `nginx -t` now prints the warning `the \"http2_push\" directive is obsolete, ignored`, and the directive no longer does anything.",
+    "ja": "`http2_push` を使う設定は引き続き起動しますが、`nginx -t` が `the \"http2_push\" directive is obsolete, ignored` という警告を出すようになり、このディレクティブは何もしなくなります。"
+  }
+}
