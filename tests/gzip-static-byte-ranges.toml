@@ -12,9 +12,7 @@ location / {
 "t.txt" = """
 plain text file
 """
-"t.txt.gz" = """
-gzip copy of the file
-"""
+"t.txt.gz" = "gzip copy of the file"
 
 [cases.test]
 config = """

@@ -1,8 +1,8 @@
 id = "proxy-protocol-v2-many-tlvs"
 kind = "resp"
 request = [
-    "\r\n\r\n\u0000\r\nQUIT\n!\u0011\u0000¬À\u0000\u0002\u0001À\u0000\u0002\u0002\u0004Ò\u0000P",
-    { text = "\u0004\u0000\u0005xxxxx", times = 20 },
+    "\r\n\r\n\u0000\r\nQUIT\n!\u0011\u0000¬À\u0000\u0002\u0001À\u0000\u0002\u0002\u0004Ò\u0001\u00bb",
+    { text = "\u0004\u0000\u0005\u0000\u0000\u0000\u0000\u0000", times = 20 },
     "GET / HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n",
 ]
 shown = """
@@ -29,7 +29,7 @@ http {
 """
 
 [cases.one]
-request = "\r\n\r\n\u0000\r\nQUIT\n!\u0011\u0000\u0014À\u0000\u0002\u0001À\u0000\u0002\u0002\u0004Ò\u0000P\u0004\u0000\u0005xxxxxGET / HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n"
+request = "\r\n\r\n\u0000\r\nQUIT\n!\u0011\u0000\u0014À\u0000\u0002\u0001À\u0000\u0002\u0002\u0004Ò\u0001\u00bb\u0004\u0000\u0005\u0000\u0000\u0000\u0000\u0000GET / HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n"
 config = """
 events {}
 http {
