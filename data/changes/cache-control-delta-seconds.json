@@ -21,5 +21,9 @@
   "summary": {
     "en": "When the backend sends `Cache-Control: max-age=18446744073709551616`, a value too large for a 64-bit integer, nginx now caches the response and answers the repeat request from the cache (`X-Cache: HIT`). Before, the repeat request also went to the backend (`X-Cache: MISS`).",
     "ja": "バックエンドが 64 ビットの整数に収まらない `Cache-Control: max-age=18446744073709551616` を送ると、その応答がキャッシュされ、同じリクエストにはキャッシュから応答するようになります（`X-Cache: HIT`）。これまでは 2 回目のリクエストもバックエンドに送られていました（`X-Cache: MISS`）。"
+  },
+  "title": {
+    "en": "Responses are now cached even when the backend's `Cache-Control: max-age` is too large for 64 bits",
+    "ja": "バックエンドの `max-age` が 64 ビットに収まらない値でも、キャッシュするようになった"
   }
 }

@@ -14,5 +14,9 @@
     "version": "1.21.0",
     "type": "Feature",
     "text": "the \"max_errors\" directive in the mail proxy module."
+  },
+  "title": {
+    "en": "`max_errors` can now be used in `mail`",
+    "ja": "`mail` で `max_errors` が使えるようになった"
   }
 }

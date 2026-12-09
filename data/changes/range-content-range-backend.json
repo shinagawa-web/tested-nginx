@@ -25,5 +25,9 @@
   "summary": {
     "en": "When a backend answers `200` with a `Content-Range` header and nginx returns a byte range of it, the response now carries only the `Content-Range` that nginx made. Before, the backend's `Content-Range: bytes 0-9/10` was sent too, next to nginx's `Content-Range: bytes 0-3/10`. A backend without a `Content-Range` header gets one `Content-Range` on every tested version.",
     "ja": "バックエンドが `Content-Range` ヘッダー付きの `200` を返し、nginx がその一部をバイト範囲で返すとき、応答には nginx が作った `Content-Range` だけが付くようになります。以前はバックエンドの `Content-Range: bytes 0-9/10` も、nginx の `Content-Range: bytes 0-3/10` と並んで送られていました。`Content-Range` ヘッダーを送らないバックエンドでは、テストしたすべてのバージョンで `Content-Range` は 1 つです。"
+  },
+  "title": {
+    "en": "With `proxy_force_ranges`, a byte-range response no longer also carries the backend's own `Content-Range`",
+    "ja": "`proxy_force_ranges` の範囲応答に、バックエンドの `Content-Range` が混ざらなくなった"
   }
 }

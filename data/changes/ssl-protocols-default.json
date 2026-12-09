@@ -23,5 +23,9 @@
   "summary": {
     "en": "Servers that do not set `ssl_protocols` now accept TLSv1.3, so clients that offer only TLSv1.3 can connect where their handshake used to fail. Configurations that set `ssl_protocols` themselves are not affected.",
     "ja": "`ssl_protocols` を指定していないサーバーで TLSv1.3 が使えるようになり、TLSv1.3 しか提示しないクライアントも接続できるようになります。`ssl_protocols` を自分で指定している設定には影響しません。"
+  },
+  "title": {
+    "en": "Servers without `ssl_protocols` now accept TLSv1.3 connections",
+    "ja": "`ssl_protocols` を書いていない server が、TLSv1.3 の接続を受けるようになった"
   }
 }

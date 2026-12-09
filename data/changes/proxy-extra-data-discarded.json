@@ -21,5 +21,9 @@
   "summary": {
     "en": "When a backend sends more body than its `Content-Length` says, the extra bytes used to reach the client after the body; now nginx drops them and the client gets only the `Content-Length` bytes. A backend whose body matches its `Content-Length` gets the same response on every tested version.",
     "ja": "バックエンドが `Content-Length` より長いボディを送ると、これまでは余分なバイトがボディの後ろに続いてクライアントに届いていましたが、nginx が捨てるようになり、クライアントには `Content-Length` 分だけが届きます。ボディが `Content-Length` と一致するバックエンドでは、テストしたすべてのバージョンで同じ応答になります。"
+  },
+  "title": {
+    "en": "When a backend sends more body than its `Content-Length` says, the extra bytes are now dropped",
+    "ja": "バックエンドが `Content-Length` より長い本文を送ると、余分なバイトを捨てるようになった"
   }
 }

@@ -14,5 +14,9 @@
     "version": "1.23.2",
     "type": "Feature",
     "text": "the \"$proxy_protocol_tlv_...\" variables."
+  },
+  "title": {
+    "en": "The `$proxy_protocol_tlv_...` variables can now be used",
+    "ja": "`$proxy_protocol_tlv_...` 変数が使えるようになった"
   }
 }

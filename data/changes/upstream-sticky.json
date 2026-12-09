@@ -14,5 +14,9 @@
     "version": "1.29.6",
     "type": "Feature",
     "text": "session affinity support; the \"sticky\" directive in the \"upstream\" block of the \"http\" module; the \"server\" directive supports the \"route\" and \"drain\" parameters."
+  },
+  "title": {
+    "en": "`sticky` can now be used in `upstream`",
+    "ja": "`upstream` で `sticky` が使えるようになった"
   }
 }

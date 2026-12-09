@@ -14,5 +14,9 @@
     "version": "1.29.3",
     "type": "Feature",
     "text": "the $ssl_sigalg and $ssl_client_sigalg variables."
+  },
+  "title": {
+    "en": "The `$ssl_sigalg` variable can now be used",
+    "ja": "`$ssl_sigalg` 変数が使えるようになった"
   }
 }

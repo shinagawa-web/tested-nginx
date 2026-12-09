@@ -20,5 +20,9 @@
     "version": "1.27.4",
     "type": "Feature",
     "text": "the \"ssl_object_cache_inheritable\", \"ssl_certificate_cache\", \"proxy_ssl_certificate_cache\", \"grpc_ssl_certificate_cache\", and \"uwsgi_ssl_certificate_cache\" directives."
+  },
+  "title": {
+    "en": "`ssl_certificate_cache`, `ssl_object_cache_inheritable` and the other certificate cache directives can now be used",
+    "ja": "`ssl_certificate_cache` などの証明書キャッシュの設定が使えるようになった"
   }
 }

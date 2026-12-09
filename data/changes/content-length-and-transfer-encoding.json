@@ -20,5 +20,9 @@
   "summary": {
     "en": "Clients that send both `Content-Length` and `Transfer-Encoding: chunked` in one request now get a `400` response instead of the usual response. Clients that send `Transfer-Encoding: chunked` alone get the same response on every version.",
     "ja": "1 つのリクエストに `Content-Length` と `Transfer-Encoding: chunked` の両方を付けて送るクライアントは、本来の応答の代わりに `400` の応答を受け取るようになります。`Transfer-Encoding: chunked` だけを付けて送るクライアントは、どのバージョンでも同じ応答を受け取ります。"
+  },
+  "title": {
+    "en": "Requests that carry both `Content-Length` and `Transfer-Encoding: chunked` are now rejected with 400",
+    "ja": "`Content-Length` 付きの chunked リクエストを、400 で断るようになった"
   }
 }

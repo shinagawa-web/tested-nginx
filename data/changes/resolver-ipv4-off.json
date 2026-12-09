@@ -15,5 +15,9 @@
     "version": "1.23.1",
     "type": "Feature",
     "text": "looking up of IPv4 addresses while resolving now can be disabled with the \"ipv4=off\" parameter of the \"resolver\" directive."
+  },
+  "title": {
+    "en": "The `ipv4=off` parameter of `resolver` can now be used",
+    "ja": "`resolver` の `ipv4=off` パラメーターが使えるようになった"
   }
 }

@@ -14,5 +14,9 @@
     "version": "1.19.10",
     "type": "Feature",
     "text": "the \"keepalive_time\" directive."
+  },
+  "title": {
+    "en": "`keepalive_time` can now be used",
+    "ja": "`keepalive_time` が使えるようになった"
   }
 }

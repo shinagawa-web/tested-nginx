@@ -14,5 +14,9 @@
     "version": "1.21.4",
     "type": "Feature",
     "text": "the \"mp4_start_key_frame\" directive in the ngx_http_mp4_module."
+  },
+  "title": {
+    "en": "`mp4_start_key_frame` can now be used",
+    "ja": "`mp4_start_key_frame` が使えるようになった"
   }
 }

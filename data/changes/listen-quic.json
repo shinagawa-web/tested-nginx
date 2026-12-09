@@ -15,5 +15,9 @@
     "version": "1.25.0",
     "type": "Feature",
     "text": "experimental HTTP/3 support."
+  },
+  "title": {
+    "en": "The `quic` parameter of `listen` can now be used",
+    "ja": "`listen` の `quic` パラメーターが使えるようになった"
   }
 }
