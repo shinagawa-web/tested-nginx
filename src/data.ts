@@ -84,6 +84,7 @@ export type BackendCondition =
   | { type: 'xmlExternalEntity' }
   | { type: 'extraData' }
   | { type: 'contentRange' }
+  | { type: 'status500' }
 export type Fix = { none: true } | { diff: string; checked: { from: string; to: string }; result: Result }
 export type Side = {
   result: Result
