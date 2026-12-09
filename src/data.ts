@@ -44,6 +44,7 @@ export type RequestCondition =
   | { type: 'h2Get' }
   | { type: 'noProxyHeader' }
   | { type: 'resumeOtherName' }
+  | { type: 'tls12OtherServer' }
   | { type: 'imapQuotedAfterLiteral' }
   | { type: 'smtpInvalidSplitCommand' }
 export type BackendCondition = { type: 'twoLengths' } | { type: 'dupHeader' } | { type: 'accelExpires' } | { type: 'accelRedirect' } | { type: 'upgradeHeader' } | { type: 'chunkedBareLf' }
@@ -118,7 +119,7 @@ type TestFile = {
   h2_frames?: H2Frame[]
   cases: Record<
     string,
-    { config: string; request?: RequestParts; lines?: MailLine[]; backend?: string; repeat?: number; protocol?: string; h2_headers?: [string, string][]; h2_frames?: H2Frame[] }
+    { config: string; request?: RequestParts; lines?: MailLine[]; backend?: string; repeat?: number; protocol?: string; servername?: string; h2_headers?: [string, string][]; h2_frames?: H2Frame[] }
   >
 }
 type ResultFile = Record<string, { tag: string; ran: string; missing?: boolean; cases?: Record<string, CaseRun> }>
@@ -296,7 +297,7 @@ const exchangeOf = (file: string, t: TestFile): Exchange => {
         ].join('\n'),
       }
     }
-    return { config, client: `openssl s_client -${p} -cipher DEFAULT:@SECLEVEL=0 -connect 127.0.0.1:443 -servername a` }
+    return { config, client: `openssl s_client -${p} -cipher DEFAULT:@SECLEVEL=0 -connect 127.0.0.1:443 -servername ${tc.servername ?? t.servername ?? 'a'}` }
   }
   return { config }
 }
