@@ -106,6 +106,7 @@ export const ja: Strings = {
     fileLacks: (d, c) => `\`${d}\` に ${c} を含まないファイルを指定した設定`,
     fileHas: (d, c) => `\`${d}\` に ${c} を含むファイルを指定した設定`,
     absent: (d, w) => `\`${w}\` を使い \`${d}\` を指定しない設定`,
+    unset: (d) => `\`${d}\` を指定しない設定`,
     protocolRedefined:
       '同じポートの `listen` の一方に `backlog=` や `reuseport` などのソケットのパラメータがあり、もう一方にだけ `ssl`・`http2`・`proxy_protocol` がある設定',
     predicateLocation: (nested) => `${nested ? '`location` の中' : '`server` 直下'}で述語 location（\`location $variable\`）を使う設定`,
@@ -156,6 +157,7 @@ export const ja: Strings = {
     smtpInvalidSplitCommand: '2 つのパケットに分けて送った不正な SMTP コマンドのあとの `HELO`',
     imapQuotedAfterLiteral: 'ユーザー名をリテラルで、パスワードをバックスラッシュでエスケープした引用符付き文字列で送る IMAP の `LOGIN`',
     bodyPending: 'ボディが遅れて届くリクエスト',
+    keepalive100: '1 つのキープアライブ接続で続けて送る 100 件のリクエスト',
     tls: (p) => `${p} で接続するクライアント`,
     header: (n) => `\`${n}\` ヘッダーのあるリクエスト`,
   },

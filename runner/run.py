@@ -513,10 +513,10 @@ def expand(request):
     return "".join(p if isinstance(p, str) else p["text"] * p["times"] for p in request)
 
 
-def run_resp(image, mounts, request, backend=None, repeat=1, then=None, names=(), script=BACKEND):
+def run_resp(image, mounts, request, backend=None, repeat=1, then=None, names=(), script=BACKEND, last=False):
     net, bid = start_backend(backend, script) if backend is not None else (None, None)
     try:
-        out = resp(image, mounts, request, net, repeat, then, names)
+        out = resp(image, mounts, request, net, repeat, then, names, last)
         if bid:
             got = [l[len("request ") :] for l in sh(["docker", "logs", bid]).stdout.splitlines() if l.startswith("request ")]
             if got:
@@ -538,7 +538,12 @@ def parse_http(data):
     return {"status": status, "body": body.decode("latin-1"), "status_line": lines[0], "raw": data.decode("latin-1")}
 
 
-def resp(image, mounts, request, net, repeat, then=None, names=()):
+def last_of(data):
+    parts = re.split(rb"(?<=\r\n\r\n)(?=HTTP/1\.)", data)
+    return parts[-1], len(parts)
+
+
+def resp(image, mounts, request, net, repeat, then=None, names=(), last=False):
     cid, port, err = start_server(image, mounts, 80, net)
     if port is None:
         stop_server(cid)
@@ -556,7 +561,12 @@ def resp(image, mounts, request, net, repeat, then=None, names=()):
         tdata, terr = fetch(port, then, net is None)
         after = parse_http(tdata) if tdata.startswith(b"HTTP/") else {"status": None, "raw": tdata.decode("latin-1"), "error": terr}
     log, errors = stop_with_errors(cid, skip)
+    count = None
+    if last and data.startswith(b"HTTP/"):
+        data, count = last_of(data)
     out = {**resp_out(data, log, names), "error_log": errors}
+    if count is not None:
+        out["responses"] = count
     if after is not None:
         out["then"] = after
     return out
@@ -785,6 +795,7 @@ def main():
                 case.get("then", t.get("then")),
                 case.get("h2_names", t.get("h2_names", ())),
                 FASTCGI_BACKEND if t.get("backend_protocol") == "fastcgi" else BACKEND,
+                case.get("last_response", t.get("last_response", False)),
             )
         elif t["kind"] == "tls":
             cases[name] = run_tls(

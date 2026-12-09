@@ -121,6 +121,7 @@ export const en = {
     fileLacks: (d: string, c: string) => `\`${d}\` pointing at a file with no ${c}`,
     fileHas: (d: string, c: string) => `\`${d}\` pointing at a file with ${c}`,
     absent: (d: string, w: string) => `uses \`${w}\` and does not set \`${d}\``,
+    unset: (d: string) => `does not set \`${d}\``,
     protocolRedefined:
       'Configuration where one `listen` on a port has socket parameters (such as `backlog=` or `reuseport`) and another `listen` on the same port has `ssl`, `http2` or `proxy_protocol` that the first lacks',
     predicateLocation: (nested: boolean) =>
@@ -172,6 +173,7 @@ export const en = {
     smtpInvalidSplitCommand: 'an invalid SMTP command split across two packets, then `HELO`',
     imapQuotedAfterLiteral: 'an IMAP `LOGIN` with the user name as a literal and the password as a quoted string with backslash escapes',
     bodyPending: 'a request whose body arrives after the headers',
+    keepalive100: '100 requests sent one after another on one keepalive connection',
     tls: (p: string) => `a client connecting with ${p}`,
     header: (n: string) => `a request with a \`${n}\` header`,
   },
