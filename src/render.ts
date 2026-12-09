@@ -67,17 +67,23 @@ export const makeRender = (L: Lang) => {
                                         ? f.longLocation
                                         : k.type === 'proxyPassUri'
                                           ? f.proxyPassUri
-                                          : k.type === 'together'
-                                            ? f.together(
-                                                k.all.map((p) =>
-                                                  p.type === 'proxyPassUri'
-                                                    ? f.proxyPassUriPart
-                                                    : p.type === 'usesWith'
-                                                      ? `\`${p.directive} ${p.args}\``
-                                                      : `\`${p.directive}\``,
-                                                ),
-                                              )
-                                            : f.any
+                                          : k.type === 'rewriteCaptures'
+                                            ? f.rewriteCaptures
+                                            : k.type === 'mapRegex'
+                                              ? f.mapRegex
+                                              : k.type === 'missingDir'
+                                                ? f.missingDir(k.directive)
+                                                : k.type === 'together'
+                                                  ? f.together(
+                                                      k.all.map((p) =>
+                                                        p.type === 'proxyPassUri'
+                                                          ? f.proxyPassUriPart
+                                                          : p.type === 'usesWith'
+                                                            ? `\`${p.directive} ${p.args}\``
+                                                            : `\`${p.directive}\``,
+                                                      ),
+                                                    )
+                                                  : f.any
   }
   const rqText = (c: Change) => {
     const r = c.request

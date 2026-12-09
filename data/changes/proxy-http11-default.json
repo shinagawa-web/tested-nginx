@@ -7,8 +7,11 @@
     "file": "tests/proxy-http11-default.toml"
   },
   "condition": {
-    "type": "uses",
-    "directive": "proxy_pass"
+    "type": "usesWithout",
+    "directives": [
+      "proxy_pass"
+    ],
+    "without": "proxy_http_version"
   },
   "fix": {
     "diff": "  location / {\n      proxy_pass http://backend:8080;\n+     proxy_http_version 1.0;\n+     proxy_set_header Connection close;\n  }"

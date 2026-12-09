@@ -7,9 +7,19 @@
     "file": "tests/www-authenticate-multiple.toml"
   },
   "condition": {
-    "type": "usesWith",
-    "directive": "proxy_intercept_errors",
-    "args": "on"
+    "type": "together",
+    "all": [
+      {
+        "type": "usesWith",
+        "directive": "proxy_intercept_errors",
+        "args": "on"
+      },
+      {
+        "type": "usesWith",
+        "directive": "error_page",
+        "args": "401"
+      }
+    ]
   },
   "backend": {
     "type": "dupHeader"
