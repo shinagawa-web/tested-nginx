@@ -1,0 +1,18 @@
+{
+  "id": "proxy-protocol-tlv-variables",
+  "since": "1.23.2",
+  "verified": true,
+  "test": {
+    "kind": "start",
+    "file": "tests/proxy-protocol-tlv-variables.toml"
+  },
+  "condition": {
+    "type": "var",
+    "prefix": "$proxy_protocol_tlv_"
+  },
+  "changes": {
+    "version": "1.23.2",
+    "type": "Feature",
+    "text": "the \"$proxy_protocol_tlv_...\" variables."
+  }
+}

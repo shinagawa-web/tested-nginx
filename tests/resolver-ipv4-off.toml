@@ -1,0 +1,21 @@
+id = "resolver-ipv4-off"
+kind = "start"
+shown = """
+resolver 127.0.0.1 ipv4=off;
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    resolver 127.0.0.1 ipv4=off;
+}
+"""
+
+[cases.control]
+config = """
+events {}
+http {
+    resolver 127.0.0.1;
+}
+"""
