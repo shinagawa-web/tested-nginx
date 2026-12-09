@@ -1,9 +1,10 @@
 import { raw } from 'hono/html'
 import { jsxRenderer } from 'hono/jsx-renderer'
+import { updated } from '../../src/data'
 import { strings, url } from '../../src/render'
 import { css } from '../../src/style'
 
-const PLAN = 'https://github.com/shinagawa-web/tested-nginx/issues/1'
+const REPO = 'https://github.com/shinagawa-web/tested-nginx'
 
 export default jsxRenderer(({ children, lang, title, other, current }) => {
   const t = strings[lang]
@@ -56,8 +57,10 @@ export default jsxRenderer(({ children, lang, title, other, current }) => {
         <main class="wrap">{children}</main>
         <footer>
           <div class="wrap">
-            {section === 'versions' && `${t.tested} `}
-            {t.plan} <a href={PLAN}>tested-nginx#1</a>
+            <p>
+              {t.updated} {updated} · <a href={REPO}>{t.source}</a> · <a href={`${REPO}/issues/new`}>{t.report}</a>
+            </p>
+            <p>{t.trademark}</p>
           </div>
         </footer>
       </body>
