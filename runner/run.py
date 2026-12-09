@@ -332,6 +332,12 @@ def fetch_h2(port, request):
     return data, err
 
 
+def expand(request):
+    if isinstance(request, (str, bytes)):
+        return request
+    return "".join(p if isinstance(p, str) else p["text"] * p["times"] for p in request)
+
+
 def run_resp(image, mounts, request, backend=None, repeat=1):
     net, bid = start_backend(backend) if backend is not None else (None, None)
     try:
@@ -553,7 +559,7 @@ def main():
         elif t["kind"] == "resp":
             h2 = case.get("h2_headers", t.get("h2_headers"))
             request = h2_request(h2, case.get("h2_frames", t.get("h2_frames", []))) if h2 else case.get("request", t["request"])
-            cases[name] = run_resp(image, mounts, request,
+            cases[name] = run_resp(image, mounts, expand(request),
                                    case.get("backend", t.get("backend")), case.get("repeat", t.get("repeat", 1)))
         elif t["kind"] == "tls":
             cases[name] = run_tls(image, mounts, case.get("protocol", t["protocol"]), t.get("resume_from"),
