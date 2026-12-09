@@ -1,0 +1,27 @@
+{
+  "id": "upstream-server-down-no-live",
+  "since": "1.19.6",
+  "verified": true,
+  "test": {
+    "kind": "resp",
+    "file": "tests/upstream-server-down-no-live.toml"
+  },
+  "condition": {
+    "type": "param",
+    "directive": "server",
+    "parameter": "down",
+    "block": "upstream"
+  },
+  "backend": {
+    "type": "status500"
+  },
+  "changes": {
+    "version": "1.19.6",
+    "type": "Bugfix",
+    "text": "\"no live upstreams\" errors if a \"server\" inside \"upstream\" block was marked as \"down\"."
+  },
+  "summary": {
+    "en": "With `proxy_next_upstream http_500` and an upstream whose only other server is marked `down`, a backend `500` now reaches the client with its body. Older versions count the `down` server as one more try and answer `502` instead. An upstream without the `down` server passes the `500` through on every tested version.",
+    "ja": "`proxy_next_upstream http_500` を指定し、upstream のもう 1 台が `down` の設定では、バックエンドの `500` がボディごとクライアントに届くようになります。古いバージョンは `down` のサーバーも試行回数に数え、代わりに `502` を返します。`down` のサーバーがない upstream では、テストしたすべてのバージョンで `500` がそのまま届きます。"
+  }
+}

@@ -70,6 +70,7 @@ export type RequestCondition =
   | { type: 'imapQuotedAfterLiteral' }
   | { type: 'smtpInvalidSplitCommand' }
   | { type: 'bodyPending' }
+  | { type: 'slashRedirectSpace' }
   | { type: 'keepalive100' }
 export type BackendCondition =
   | { type: 'twoLengths' }
@@ -83,6 +84,7 @@ export type BackendCondition =
   | { type: 'xmlExternalEntity' }
   | { type: 'extraData' }
   | { type: 'contentRange' }
+  | { type: 'status500' }
 export type Fix = { none: true } | { diff: string; checked: { from: string; to: string }; result: Result }
 export type Side = {
   result: Result
