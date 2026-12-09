@@ -169,6 +169,7 @@ export const en = {
     upgradeHeader: 'a backend that sends an `Upgrade: websocket` header',
     hugeMaxAge: 'a backend that sends a `Cache-Control: max-age` too large for a 64-bit integer',
     chunkedBareLf: 'a backend that answers with a chunked body whose lines end with a bare LF',
+    xmlExternalEntity: 'a backend that sends XML with an external entity that refers to a local file',
   },
   join: ', ',
   joinBe: (a: string, r: string, b: string) => `${a ? `${a}, ` : ''}${r}, with ${b}`,

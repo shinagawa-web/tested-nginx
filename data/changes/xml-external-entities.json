@@ -1,0 +1,25 @@
+{
+  "id": "xml-external-entities",
+  "since": "1.31.3",
+  "verified": true,
+  "test": {
+    "kind": "resp",
+    "file": "tests/xml-external-entities.toml"
+  },
+  "condition": {
+    "type": "uses",
+    "directive": "xslt_stylesheet"
+  },
+  "backend": {
+    "type": "xmlExternalEntity"
+  },
+  "changes": {
+    "version": "1.31.3",
+    "type": "Change",
+    "text": "loading of external entities is now disabled in the ngx_http_xslt_filter_module."
+  },
+  "summary": {
+    "en": "When a backend's XML response declares an external entity that refers to a local file, such as `<!ENTITY e SYSTEM \"/etc/nginx/e.txt\">`, `xslt_stylesheet` no longer puts the file's content into the document. With a file that contains `secret` and a stylesheet that prints the root element's text in brackets, older versions answer `[secret]`; now the answer is `[]`. An internal entity, `<!ENTITY e \"secret\">`, still gives `[secret]` on every version.",
+    "ja": "バックエンドの XML の応答が `<!ENTITY e SYSTEM \"/etc/nginx/e.txt\">` のようにローカルのファイルを指す外部エンティティを宣言していても、`xslt_stylesheet` はそのファイルの中身を文書に入れなくなります。`secret` と書いたファイルと、ルート要素のテキストを角かっこで囲んで出すスタイルシートでは、古いバージョンは `[secret]` を返し、今は `[]` を返します。内部エンティティ（`<!ENTITY e \"secret\">`）は、どのバージョンでも `[secret]` になります。"
+  }
+}

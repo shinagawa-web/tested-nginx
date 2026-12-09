@@ -153,6 +153,7 @@ export const ja: Strings = {
     upgradeHeader: '`Upgrade: websocket` ヘッダーを送るバックエンド',
     hugeMaxAge: '64 ビットの整数に収まらない `Cache-Control: max-age` を送るバックエンド',
     chunkedBareLf: '行末が LF だけの chunked で応答するバックエンド',
+    xmlExternalEntity: 'ローカルのファイルを指す外部エンティティを含む XML を送るバックエンド',
   },
   join: 'に、',
   joinBe: (a: string, r: string, b: string) => `${a ? `${a}と、` : ''}${b}に、${r}`,
