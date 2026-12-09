@@ -7,9 +7,7 @@
     "file": "tests/http2-goaway-nonzero-stream.toml"
   },
   "condition": {
-    "type": "param",
-    "directive": "listen",
-    "parameter": "http2"
+    "type": "http2"
   },
   "request": {
     "type": "h2GoawayStream1"

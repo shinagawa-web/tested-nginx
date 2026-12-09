@@ -95,7 +95,9 @@ export const makeRender = (L: Lang) => {
                                                             : `\`${p.directive}\``,
                                                       ),
                                                     )
-                                                  : f.any
+                                                  : k.type === 'http2'
+                                                    ? f.http2
+                                                    : f.any
   }
   const rqText = (c: Change) => {
     const r = c.request

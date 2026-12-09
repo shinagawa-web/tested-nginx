@@ -157,6 +157,8 @@ export const ja: Strings = {
     mapRegex: '正規表現（`~`）のキーを持つ `map` を使う設定',
     missingDir: (d) => `存在しないディレクトリを \`${d}\` に指定した設定`,
     together: (ps) => `同じ location で ${ps.join(' と ')} を使う設定`,
+    http2:
+      'HTTP/2 を話す HTTP の `server` がある設定（`listen ... http2`、または `server` の `http2 on;`、`server` で指定しなければ `http` の `http2 on;`）',
     any: 'すべての設定',
   },
   rq: {

@@ -177,6 +177,8 @@ export const en = {
     mapRegex: 'uses a `map` with a regular expression (`~`) key',
     missingDir: (d: string) => `\`${d}\` naming a directory that does not exist`,
     together: (ps: string[]) => `uses ${ps.join(' and ')} in the same location`,
+    http2:
+      'an HTTP `server` that speaks HTTP/2: `listen ... http2`, or `http2 on;` in the `server` or, if the `server` does not set it, in `http`',
     any: 'every configuration',
   },
   rq: {

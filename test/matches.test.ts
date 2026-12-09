@@ -332,3 +332,29 @@ describe('matches: proxy_pass without proxy_http_version', () => {
     expect(m(k, 'location / { proxy_pass http://b; # proxy_http_version 1.1;\n}')).toBe(true)
   })
 })
+
+describe('matches: a server that speaks HTTP/2', () => {
+  const k = { type: 'http2' } as const
+  it('finds http2 on in http, in server, or http2 on a listen', () => {
+    expect(m(k, 'http {\n    http2 on;\n    server {\n        listen 443 ssl;\n    }\n}')).toBe(true)
+    expect(m(k, 'http {\n    server {\n        listen 443 ssl;\n        http2 on;\n    }\n}')).toBe(true)
+    expect(m(k, 'http {\n    server {\n        listen 443 ssl http2;\n    }\n}')).toBe(true)
+    expect(m(k, 'server {\n    listen 443 ssl;\n    http2 on;\n}')).toBe(true)
+    expect(m(k, 'http {\n    server {\n        listen 80;\n    }\n    http2 on;\n}')).toBe(true)
+  })
+  it('lets http2 off in server override http, and defaults to off', () => {
+    expect(m(k, 'http {\n    http2 on;\n    server {\n        listen 443 ssl;\n        http2 off;\n    }\n}')).toBe(false)
+    expect(
+      m(
+        k,
+        'http {\n    http2 on;\n    server {\n        listen 443 ssl;\n        http2 off;\n    }\n    server {\n        listen 8443 ssl;\n    }\n}',
+      ),
+    ).toBe(true)
+    expect(m(k, 'http {\n    http2 off;\n    server {\n        listen 443 ssl;\n    }\n}')).toBe(false)
+    expect(m(k, 'http {\n    server {\n        listen 443 ssl;\n    }\n}')).toBe(false)
+    expect(m(k, 'http {\n    server {\n        listen 443 ssl;\n        # http2 on;\n    }\n}')).toBe(false)
+  })
+  it('does not take a mail or stream server for an HTTP one', () => {
+    expect(m(k, 'http {\n    http2 on;\n}\nstream {\n    server {\n        listen 443;\n    }\n}')).toBe(false)
+  })
+})

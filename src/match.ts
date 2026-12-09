@@ -151,6 +151,23 @@ export function matches(k: Condition | Part, conf: string): boolean {
     for (const a of listens) (by[key(a[0])] ??= []).push(a.slice(1))
     return Object.values(by).some((g) => g.some((x) => x.some(sock) && g.some((y) => y.some((o) => proto.includes(o) && !x.includes(o)))))
   }
+  if (k.type === 'http2') {
+    type B = { name: string; on?: boolean; http?: B }
+    const root: B = { name: 'http' }
+    const stack: B[] = []
+    const servers: B[] = []
+    for (const m of conf.replace(/#.*$/gm, '').matchAll(/([^;{}]*)([;{}])/g)) {
+      const words = m[1].trim().split(/\s+/)
+      const top = stack[stack.length - 1] ?? root
+      if (m[2] === '{') {
+        const b: B = { name: words[0], http: ['mail', 'stream'].includes(words[0]) ? undefined : top.name === 'http' ? top : top.http }
+        stack.push(b)
+        if (b.name === 'server' && b.http) servers.push(b)
+      } else if (m[2] === '}') stack.pop()
+      else if (words[0] === 'http2' && ['http', 'server'].includes(top.name)) top.on = words[1] === 'on'
+    }
+    return listens.some((a) => a.includes('http2')) || servers.some((s) => s.on ?? s.http?.on ?? false)
+  }
   return false
 }
 
