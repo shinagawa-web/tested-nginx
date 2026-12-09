@@ -25,6 +25,7 @@ export type RequestCondition =
   | { type: 'connectPath' }
   | { type: 'h2BadPreface' }
   | { type: 'h2ColonName' }
+  | { type: 'h2SpaceName' }
   | { type: 'h2GoawayStream1' }
   | { type: 'noProxyHeader' }
   | { type: 'resumeOtherName' }
