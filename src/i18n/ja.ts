@@ -159,6 +159,7 @@ export const ja: Strings = {
     smtpInvalidSplitCommand: '2 つのパケットに分けて送った不正な SMTP コマンドのあとの `HELO`',
     imapQuotedAfterLiteral: 'ユーザー名をリテラルで、パスワードをバックスラッシュでエスケープした引用符付き文字列で送る IMAP の `LOGIN`',
     bodyPending: 'ボディが遅れて届くリクエスト',
+    slashRedirectSpace: '末尾にスラッシュを足すリダイレクトになる、エンコードされた空白 (`%20`) を含むパスへのリクエスト',
     keepalive100: '1 つのキープアライブ接続で続けて送る 100 件のリクエスト',
     tls: (p) => `${p} で接続するクライアント`,
     header: (n) => `\`${n}\` ヘッダーのあるリクエスト`,

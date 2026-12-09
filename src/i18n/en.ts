@@ -175,6 +175,7 @@ export const en = {
     smtpInvalidSplitCommand: 'an invalid SMTP command split across two packets, then `HELO`',
     imapQuotedAfterLiteral: 'an IMAP `LOGIN` with the user name as a literal and the password as a quoted string with backslash escapes',
     bodyPending: 'a request whose body arrives after the headers',
+    slashRedirectSpace: 'a request for a path with an encoded space (`%20`) that nginx redirects to add a trailing slash',
     keepalive100: '100 requests sent one after another on one keepalive connection',
     tls: (p: string) => `a client connecting with ${p}`,
     header: (n: string) => `a request with a \`${n}\` header`,

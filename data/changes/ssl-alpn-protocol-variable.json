@@ -1,0 +1,18 @@
+{
+  "id": "ssl-alpn-protocol-variable",
+  "since": "1.21.4",
+  "verified": true,
+  "test": {
+    "kind": "start",
+    "file": "tests/ssl-alpn-protocol-variable.toml"
+  },
+  "condition": {
+    "type": "var",
+    "name": "$ssl_alpn_protocol"
+  },
+  "changes": {
+    "version": "1.21.4",
+    "type": "Feature",
+    "text": "the $ssl_alpn_protocol variable."
+  }
+}

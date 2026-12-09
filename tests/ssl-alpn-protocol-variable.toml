@@ -1,0 +1,33 @@
+id = "ssl-alpn-protocol-variable"
+kind = "start"
+shown = """
+location / {
+    return 200 "$ssl_alpn_protocol";
+}
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        location / {
+            return 200 "$ssl_alpn_protocol";
+        }
+    }
+}
+"""
+
+[cases.control]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        location / {
+            return 200 "$ssl_protocol";
+        }
+    }
+}
+"""

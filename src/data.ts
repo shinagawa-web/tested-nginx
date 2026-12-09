@@ -70,6 +70,7 @@ export type RequestCondition =
   | { type: 'imapQuotedAfterLiteral' }
   | { type: 'smtpInvalidSplitCommand' }
   | { type: 'bodyPending' }
+  | { type: 'slashRedirectSpace' }
   | { type: 'keepalive100' }
 export type BackendCondition =
   | { type: 'twoLengths' }
