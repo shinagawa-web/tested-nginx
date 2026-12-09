@@ -1,0 +1,25 @@
+{
+  "id": "cache-control-delta-seconds",
+  "since": "1.28.1",
+  "verified": true,
+  "test": {
+    "kind": "resp",
+    "file": "tests/cache-control-delta-seconds.toml"
+  },
+  "condition": {
+    "type": "uses",
+    "directive": "proxy_cache"
+  },
+  "backend": {
+    "type": "hugeMaxAge"
+  },
+  "changes": {
+    "version": "1.28.1",
+    "type": "Bugfix",
+    "text": "in delta-seconds processing in the \"Cache-Control\" backend response header line."
+  },
+  "summary": {
+    "en": "When the backend sends `Cache-Control: max-age=18446744073709551616`, a value too large for a 64-bit integer, nginx now caches the response and answers the repeat request from the cache (`X-Cache: HIT`). Before, the repeat request also went to the backend (`X-Cache: MISS`).",
+    "ja": "バックエンドが 64 ビットの整数に収まらない `Cache-Control: max-age=18446744073709551616` を送ると、その応答がキャッシュされ、同じリクエストにはキャッシュから応答するようになります（`X-Cache: HIT`）。これまでは 2 回目のリクエストもバックエンドに送られていました（`X-Cache: MISS`）。"
+  }
+}
