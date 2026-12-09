@@ -150,6 +150,7 @@ export const ja: Strings = {
     upgradeHeader: '`Upgrade: websocket` ヘッダーを送るバックエンド',
   },
   join: 'に、',
+  joinBe: (a: string, r: string, b: string) => `${a ? `${a}と、` : ''}${b}に、${r}`,
   col: '：',
   list: '、',
   range: (a, b) => `${a}〜${b}`,

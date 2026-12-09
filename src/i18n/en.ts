@@ -162,6 +162,7 @@ export const en = {
     upgradeHeader: 'a backend that sends an `Upgrade: websocket` header',
   },
   join: ', ',
+  joinBe: (a: string, r: string, b: string) => `${a ? `${a}, ` : ''}${r}, with ${b}`,
   col: ': ',
   list: ', ',
   range: (a: string, b: string) => `${a} – ${b}`,
