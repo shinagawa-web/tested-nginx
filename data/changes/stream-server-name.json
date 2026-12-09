@@ -1,0 +1,19 @@
+{
+  "id": "stream-server-name",
+  "since": "1.25.5",
+  "verified": true,
+  "test": {
+    "kind": "start",
+    "file": "tests/stream-server-name.toml"
+  },
+  "condition": {
+    "type": "inBlock",
+    "directive": "server_name",
+    "block": "stream"
+  },
+  "changes": {
+    "version": "1.25.5",
+    "type": "Feature",
+    "text": "virtual servers in the stream module."
+  }
+}

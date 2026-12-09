@@ -1,0 +1,18 @@
+{
+  "id": "proxy-limit-rate-variables",
+  "since": "1.27.0",
+  "verified": true,
+  "test": {
+    "kind": "start",
+    "file": "tests/proxy-limit-rate-variables.toml"
+  },
+  "condition": {
+    "type": "usesVar",
+    "directive": "proxy_limit_rate"
+  },
+  "changes": {
+    "version": "1.27.0",
+    "type": "Feature",
+    "text": "variables support in the \"proxy_limit_rate\", \"fastcgi_limit_rate\", \"scgi_limit_rate\", and \"uwsgi_limit_rate\" directives."
+  }
+}

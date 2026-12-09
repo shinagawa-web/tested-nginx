@@ -1,0 +1,226 @@
+{
+  "1.18": {
+    "tag": "1.18.0",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "result": "emerg",
+        "exit": 1,
+        "output": "2026/12/09 02:43:08 [emerg] 1#1: \"server_name\" directive is not allowed here in /etc/nginx/nginx.conf:5\nnginx: [emerg] \"server_name\" directive is not allowed here in /etc/nginx/nginx.conf:5\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+      },
+      "control": {
+        "result": "ok",
+        "exit": 0,
+        "output": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+      }
+    }
+  },
+  "1.19": {
+    "tag": "1.19.10",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "result": "emerg",
+        "exit": 1,
+        "output": "2026/12/09 02:43:10 [emerg] 1#1: \"server_name\" directive is not allowed here in /etc/nginx/nginx.conf:5\nnginx: [emerg] \"server_name\" directive is not allowed here in /etc/nginx/nginx.conf:5\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+      },
+      "control": {
+        "result": "ok",
+        "exit": 0,
+        "output": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+      }
+    }
+  },
+  "1.20": {
+    "tag": "1.20.2",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "result": "emerg",
+        "exit": 1,
+        "output": "2026/12/09 02:43:09 [emerg] 1#1: \"server_name\" directive is not allowed here in /etc/nginx/nginx.conf:5\nnginx: [emerg] \"server_name\" directive is not allowed here in /etc/nginx/nginx.conf:5\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+      },
+      "control": {
+        "result": "ok",
+        "exit": 0,
+        "output": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+      }
+    }
+  },
+  "1.21": {
+    "tag": "1.21.6",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "result": "emerg",
+        "exit": 1,
+        "output": "2026/12/09 02:43:13 [emerg] 1#1: \"server_name\" directive is not allowed here in /etc/nginx/nginx.conf:5\nnginx: [emerg] \"server_name\" directive is not allowed here in /etc/nginx/nginx.conf:5\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+      },
+      "control": {
+        "result": "ok",
+        "exit": 0,
+        "output": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+      }
+    }
+  },
+  "1.22": {
+    "tag": "1.22.1",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "result": "emerg",
+        "exit": 1,
+        "output": "2026/12/09 02:43:11 [emerg] 1#1: \"server_name\" directive is not allowed here in /etc/nginx/nginx.conf:5\nnginx: [emerg] \"server_name\" directive is not allowed here in /etc/nginx/nginx.conf:5\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+      },
+      "control": {
+        "result": "ok",
+        "exit": 0,
+        "output": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+      }
+    }
+  },
+  "1.23": {
+    "tag": "1.23.4",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "result": "emerg",
+        "exit": 1,
+        "output": "2026/12/09 02:43:09 [emerg] 1#1: \"server_name\" directive is not allowed here in /etc/nginx/nginx.conf:5\nnginx: [emerg] \"server_name\" directive is not allowed here in /etc/nginx/nginx.conf:5\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+      },
+      "control": {
+        "result": "ok",
+        "exit": 0,
+        "output": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+      }
+    }
+  },
+  "1.24": {
+    "tag": "1.24.0",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "result": "emerg",
+        "exit": 1,
+        "output": "2026/12/09 02:43:08 [emerg] 1#1: \"server_name\" directive is not allowed here in /etc/nginx/nginx.conf:5\nnginx: [emerg] \"server_name\" directive is not allowed here in /etc/nginx/nginx.conf:5\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+      },
+      "control": {
+        "result": "ok",
+        "exit": 0,
+        "output": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+      }
+    }
+  },
+  "1.25": {
+    "tag": "1.25.5",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "result": "ok",
+        "exit": 0,
+        "output": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+      },
+      "control": {
+        "result": "ok",
+        "exit": 0,
+        "output": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+      }
+    }
+  },
+  "1.26": {
+    "tag": "1.26.3",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "result": "ok",
+        "exit": 0,
+        "output": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+      },
+      "control": {
+        "result": "ok",
+        "exit": 0,
+        "output": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+      }
+    }
+  },
+  "1.27": {
+    "tag": "1.27.5",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "result": "ok",
+        "exit": 0,
+        "output": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+      },
+      "control": {
+        "result": "ok",
+        "exit": 0,
+        "output": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+      }
+    }
+  },
+  "1.28": {
+    "tag": "1.28.3",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "result": "ok",
+        "exit": 0,
+        "output": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+      },
+      "control": {
+        "result": "ok",
+        "exit": 0,
+        "output": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+      }
+    }
+  },
+  "1.29": {
+    "tag": "1.29.8",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "result": "ok",
+        "exit": 0,
+        "output": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+      },
+      "control": {
+        "result": "ok",
+        "exit": 0,
+        "output": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+      }
+    }
+  },
+  "1.30": {
+    "tag": "1.30.8",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "result": "ok",
+        "exit": 0,
+        "output": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+      },
+      "control": {
+        "result": "ok",
+        "exit": 0,
+        "output": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+      }
+    }
+  },
+  "1.31": {
+    "tag": "1.31.10",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "result": "ok",
+        "exit": 0,
+        "output": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+      },
+      "control": {
+        "result": "ok",
+        "exit": 0,
+        "output": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+      }
+    }
+  }
+}

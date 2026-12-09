@@ -1,0 +1,36 @@
+id = "proxy-limit-rate-variables"
+kind = "start"
+shown = """
+location / {
+    proxy_pass http://127.0.0.1:8080;
+    proxy_limit_rate $arg_rate;
+}
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        location / {
+            proxy_pass http://127.0.0.1:8080;
+            proxy_limit_rate $arg_rate;
+        }
+    }
+}
+"""
+
+[cases.control]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        location / {
+            proxy_pass http://127.0.0.1:8080;
+            proxy_limit_rate 1k;
+        }
+    }
+}
+"""
