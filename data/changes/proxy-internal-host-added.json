@@ -1,0 +1,16 @@
+{
+  "id": "proxy-internal-host-added",
+  "since": "1.29",
+  "verified": true,
+  "test": {
+    "kind": "start",
+    "file": "tests/proxy-internal-host.toml"
+  },
+  "condition": {
+    "type": "var",
+    "prefix": "$proxy_internal_host"
+  },
+  "commit": "90a4fc793527",
+  "commitTitle": "Proxy: refactored for HTTP/2 support.",
+  "release": "1.29.4"
+}
