@@ -1,6 +1,7 @@
 id = "dav-copy-same-resource"
 kind = "resp"
 request = "COPY /index.html HTTP/1.1\r\nHost: a\r\nDestination: http://a/index.html\r\nConnection: close\r\n\r\n"
+then = "GET /index.html HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n"
 shown = """
 location / {
     root /usr/share/nginx/html;

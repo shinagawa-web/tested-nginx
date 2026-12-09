@@ -23,6 +23,7 @@ export function matches(k: Condition, conf: string) {
     const n = k.name.slice(1)
     return new RegExp(`\\$(?:${n}(?![A-Za-z0-9_])|\\{${n}\\})`).test(conf)
   }
+  if (k.type === 'uses' && 'directives' in k) return k.directives.some((d) => new RegExp(`(?<=^|[;{}])\\s*${d}\\s`, 'm').test(conf))
   if (k.type === 'uses' || k.type === 'fileLacks') return new RegExp(`(?<=^|[;{}])\\s*${k.directive}\\s`, 'm').test(conf)
   if (k.type === 'usesWith') {
     const args = k.args.trim().split(/\s+/).map((a) => a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+')
@@ -124,7 +125,7 @@ export const makeRender = (L: Lang) => {
             : k.type === 'predicateLocation'
               ? f.predicateLocation(k.nested)
               : k.type === 'uses'
-                ? f.uses(k.directive)
+                ? f.uses('directives' in k ? k.directives : [k.directive])
                 : k.type === 'usesWith'
                   ? f.usesWith(k.directive, k.args)
                   : k.type === 'usesVar'
@@ -141,7 +142,7 @@ export const makeRender = (L: Lang) => {
   const beText = (c: Change) => (c.backend ? t.be[c.backend.type] : '')
   const observed = (r: Result): r is ObservedResult => typeof r === 'object' && 'observed' in r
   const resPart = (c: Change, r: Result, o: Result) => {
-    if (observed(r)) return t.obs(r.observed, r.present)
+    if (observed(r)) return r.log ? t.logobs(r.observed, r.present) : t.obs(r.observed, r.present)
     if (c.test.kind === 'start') return t.start[r as string]
     if (c.test.kind === 'tls' && typeof r === 'string') return t.tls[r]
     if (r === 'closed') return t.closed
@@ -170,7 +171,7 @@ export const makeRender = (L: Lang) => {
   const outcome = (c: Change) => {
     const b = c.before.result
     const a = c.after.result
-    if (observed(b) && observed(a)) return t.obs(b.observed, b.present, a.present)
+    if (observed(b) && observed(a)) return b.log ? t.logobs(b.observed, b.present, a.present) : t.obs(b.observed, b.present, a.present)
     return `${resText(c, b)} → ${resText(c, a)}`
   }
   const title = (c: Change) => `${condAll(c)}${t.col}${outcome(c)}`
@@ -212,17 +213,25 @@ export const makeRender = (L: Lang) => {
     const x = c.exchange
     const part = (h: string, body: string) => `<h3>${esc(h)}</h3>${body}`
     const sent = x.request != null ? part(x.repeat ? t.exreqn(x.repeat) : t.exreq, `<pre>${esc(vis(x.request))}</pre>`) : x.client != null ? part(t.excli, `<pre>${esc(x.client)}</pre>`) : ''
-    const side = (h: string, s: Change['before'], cls: string) =>
-      `<div class="${cls}"><h4>${esc(h)}</h4><pre>${esc(s.result === 'closed' ? t.closed : vis(s.shown))}</pre></div>`
+    const side = (h: string, s: Change['before'], cls: string, text = s.result === 'closed' ? t.closed : vis(s.shown)) =>
+      `<div class="${cls}"><h4>${esc(h)}</h4><pre>${esc(text)}</pre>${s.log ? `<h4>${esc(t.exlog)}</h4><pre>${esc(s.log.length ? s.log.join('\n') : t.exlognone)}</pre>` : ''}</div>`
     const be = x.backend != null ? part(t.exbe, `<pre>${esc(vis(x.backend))}</pre>`) : ''
     const got =
       c.test.kind === 'start'
         ? ''
         : part(
-            x.observe ? t.exberq : c.test.kind === 'tls' ? t.exres : x.repeat ? t.exrespn(x.repeat) : t.exresp,
+            x.observe === 'backend-request' ? t.exberq : c.test.kind === 'tls' ? t.exres : x.repeat ? t.exrespn(x.repeat) : t.exresp,
             `<div class="sides">${side(t.oldr(shownRange(c.before)), c.before, 'side')}${side(t.newr(shownRange(c.after)), c.after, 'side after')}</div>`,
           )
-    return `<section class="ex">${part(t.excfg, `<pre>${esc(x.config)}</pre>`)}${sent}${be}${got}</section>`
+    const then =
+      x.then != null
+        ? part(t.exthen, `<pre>${esc(vis(x.then))}</pre>`) +
+          part(
+            t.exthenresp,
+            `<div class="sides">${side(t.oldr(shownRange(c.before)), c.before, 'side', c.before.then ?? '')}${side(t.newr(shownRange(c.after)), c.after, 'side after', c.after.then ?? '')}</div>`,
+          )
+        : ''
+    return `<section class="ex">${part(t.excfg, `<pre>${esc(x.config)}</pre>`)}${sent}${be}${got}${then}</section>`
   }
 
   const steps = (c: Change) =>

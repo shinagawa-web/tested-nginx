@@ -182,6 +182,30 @@ def stop_server(cid):
     return ""
 
 
+ERROR_LINE = re.compile(r"^\d{4}/\d{2}/\d{2} \d{2}:\d{2}:\d{2} (\[\w+\]) \d+#\d+: (?:\*\d+ )?(.*)$")
+
+
+def error_lines(cid):
+    return sh(["docker", "logs", cid]).stderr.splitlines() if cid else []
+
+
+def stop_with_errors(cid, skip):
+    logs = sh(["docker", "logs", cid])
+    sh(["docker", "rm", "-f", cid])
+    return (logs.stdout + logs.stderr).strip(), error_log(logs.stderr.splitlines()[skip:])
+
+
+def error_log(lines):
+    out = []
+    for line in lines:
+        m = ERROR_LINE.match(line)
+        if m:
+            msg = re.split(r", (?:client|server|request|upstream|host|referrer|subrequest): ", m.group(2), maxsplit=1)[0]
+            msg = re.sub(r"\b(worker process|process) \d+", r"\1 N", msg)
+            out.append(f"{m.group(1)} {msg}")
+    return out
+
+
 def fetch(port, request, half_close):
     data, err = b"", ""
     for _ in range(30):
@@ -363,10 +387,10 @@ def expand(request):
     return "".join(p if isinstance(p, str) else p["text"] * p["times"] for p in request)
 
 
-def run_resp(image, mounts, request, backend=None, repeat=1, names=()):
+def run_resp(image, mounts, request, backend=None, repeat=1, then=None, names=()):
     net, bid = start_backend(backend) if backend is not None else (None, None)
     try:
-        out = resp(image, mounts, request, net, repeat, names)
+        out = resp(image, mounts, request, net, repeat, then, names)
         if bid:
             got = [l[len("request "):] for l in sh(["docker", "logs", bid]).stdout.splitlines() if l.startswith("request ")]
             if got:
@@ -380,18 +404,39 @@ def run_resp(image, mounts, request, backend=None, repeat=1, names=()):
             stop_backend(net, bid)
 
 
-def resp(image, mounts, request, net, repeat, names=()):
+def parse_http(data):
+    head, _, body = data.partition(b"\r\n\r\n")
+    lines = head.decode("latin-1").split("\r\n")
+    parts = lines[0].split(" ", 2)
+    status = int(parts[1]) if len(parts) > 1 and parts[1].isdigit() else None
+    return {"status": status, "body": body.decode("latin-1"), "status_line": lines[0], "raw": data.decode("latin-1")}
+
+
+def resp(image, mounts, request, net, repeat, then=None, names=()):
     cid, port, err = start_server(image, mounts, 80, net)
     if port is None:
         stop_server(cid)
         return {"result": "nostart", "output": err}
+    skip = len(error_lines(cid))
     for _ in range(repeat):
         data, err = fetch_h2(port, request) if isinstance(request, bytes) else fetch(port, request, net is None)
         if not data:
             break
     if not data and err:
-        return {"result": "error", "output": err, "log": stop_server(cid)}
-    log = stop_server(cid)
+        log, errors = stop_with_errors(cid, skip)
+        return {"result": "error", "output": err, "log": log, "error_log": errors}
+    after = None
+    if then is not None:
+        tdata, terr = fetch(port, then, net is None)
+        after = parse_http(tdata) if tdata.startswith(b"HTTP/") else {"status": None, "raw": tdata.decode("latin-1"), "error": terr}
+    log, errors = stop_with_errors(cid, skip)
+    out = {**resp_out(data, log, names), "error_log": errors}
+    if after is not None:
+        out["then"] = after
+    return out
+
+
+def resp_out(data, log, names=()):
     if not data:
         return {"status": None, "closed": True, "raw": "", "log": log}
     frames = None if data.startswith(b"HTTP/") else h2_frames(data, names)
@@ -399,12 +444,7 @@ def resp(image, mounts, request, net, repeat, names=()):
         return {"status": None, "frames": frames, "raw": "\r\n".join(frames), "log": log}
     if not data.startswith(b"HTTP/") and not is_text(data):
         return {"status": None, "raw": data.hex(), "log": log}
-    head, _, body = data.partition(b"\r\n\r\n")
-    lines = head.decode("latin-1").split("\r\n")
-    parts = lines[0].split(" ", 2)
-    status = int(parts[1]) if len(parts) > 1 and parts[1].isdigit() else None
-    return {"status": status, "body": body.decode("latin-1"), "status_line": lines[0],
-            "raw": data.decode("latin-1"), "log": log}
+    return {**parse_http(data), "log": log}
 
 
 def talk(port, lines):
@@ -586,6 +626,7 @@ def main():
             request = h2_request(h2, case.get("h2_frames", t.get("h2_frames", []))) if h2 else case.get("request", t["request"])
             cases[name] = run_resp(image, mounts, expand(request),
                                    case.get("backend", t.get("backend")), case.get("repeat", t.get("repeat", 1)),
+                                   case.get("then", t.get("then")),
                                    case.get("h2_names", t.get("h2_names", ())))
         elif t["kind"] == "tls":
             cases[name] = run_tls(image, mounts, case.get("protocol", t["protocol"]), t.get("resume_from"),
