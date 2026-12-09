@@ -1,6 +1,7 @@
 id = "proxy-uri-escape-special-chars"
 kind = "resp"
 request = "GET /a/%7B%7C%7D HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n"
+backend = "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Length: 2\r\n\r\nok"
 shown = """
 location /a/ {
     proxy_pass http://127.0.0.1:8081/b/;
