@@ -124,6 +124,9 @@ export const en = {
       'Configuration where one `listen` on a port has socket parameters (such as `backlog=` or `reuseport`) and another `listen` on the same port has `ssl`, `http2` or `proxy_protocol` that the first lacks',
     predicateLocation: (nested: boolean) =>
       `uses a predicate location (\`location $variable\`) ${nested ? 'inside a `location`' : 'directly in `server`'}`,
+    proxyPassUri: 'uses `proxy_pass` with a URI',
+    proxyPassUriPart: '`proxy_pass` with a URI',
+    together: (ps: string[]) => `uses ${ps.join(' and ')} in the same location`,
     any: 'every configuration',
   },
   rq: {

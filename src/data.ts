@@ -18,7 +18,10 @@ export type Condition =
   | { type: 'usesWith'; directive: string; args: string }
   | { type: 'usesVar'; directive: string }
   | { type: 'fileLacks'; directive: string; content: string }
+  | { type: 'proxyPassUri' }
+  | { type: 'together'; all: Part[] }
   | { type: 'any' }
+export type Part = { type: 'uses'; directive: string } | { type: 'usesWith'; directive: string; args: string } | { type: 'proxyPassUri' }
 export type RequestCondition =
   | { type: 'tls'; protocol: string }
   | { type: 'header'; name: string }
@@ -334,9 +337,26 @@ const checkUses = (c: ChangeFile) => {
   if (new Set(ds).size !== ds.length) throw new Error(`${at}: directives must not repeat a directive`)
 }
 
+const checkTogether = (c: ChangeFile) => {
+  const k = c.condition as { type: string; all?: unknown }
+  if (k.type !== 'together') return
+  const at = `data/changes/${c.id}.json`
+  const ps = k.all as { type?: unknown; directive?: unknown; directives?: unknown; args?: unknown }[]
+  if (!Array.isArray(ps) || ps.length < 2) throw new Error(`${at}: a together condition needs all, a list of at least two parts`)
+  const ok = (p: (typeof ps)[number]) =>
+    p != null &&
+    typeof p === 'object' &&
+    (p.type === 'proxyPassUri' ||
+      (p.type === 'uses' && typeof p.directive === 'string' && p.directive !== '' && !('directives' in p)) ||
+      (p.type === 'usesWith' && typeof p.directive === 'string' && p.directive !== '' && typeof p.args === 'string' && p.args.trim() !== ''))
+  if (!ps.every(ok)) throw new Error(`${at}: each part of together must be uses with one directive, usesWith or proxyPassUri`)
+  if (new Set(ps.map((p) => JSON.stringify(p))).size !== ps.length) throw new Error(`${at}: together must not repeat a part`)
+}
+
 const build = (c: ChangeFile, group: ChangeFile[]): Change => {
   const patch = /^\d+\.\d+\.\d+$/.test(c.since)
   checkUses(c)
+  checkTogether(c)
   if (c.changes && !patch) throw new Error(`data/changes/${c.id}.json: since must be the patch version from the CHANGES entry`)
   if (!c.changes && !/^\d+\.\d+$/.test(c.since))
     throw new Error(`data/changes/${c.id}.json: without a CHANGES entry, since must be a minor version such as 1.23`)
