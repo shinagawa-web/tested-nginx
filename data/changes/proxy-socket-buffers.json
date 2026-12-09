@@ -1,0 +1,18 @@
+{
+  "id": "proxy-socket-buffers",
+  "since": "1.31.3",
+  "verified": true,
+  "test": {
+    "kind": "start",
+    "file": "tests/proxy-socket-buffers.toml"
+  },
+  "condition": {
+    "type": "uses",
+    "directive": "proxy_socket_sndbuf"
+  },
+  "changes": {
+    "version": "1.31.3",
+    "type": "Feature",
+    "text": "the \"proxy_socket_sndbuf\", \"proxy_socket_rcvbuf\", \"fastcgi_socket_sndbuf\", \"fastcgi_socket_rcvbuf\", \"grpc_socket_sndbuf\", \"grpc_socket_rcvbuf\", \"scgi_socket_sndbuf\", \"scgi_socket_rcvbuf\", \"uwsgi_socket_sndbuf\", \"uwsgi_socket_rcvbuf\", \"tunnel_socket_sndbuf\", and \"tunnel_socket_rcvbuf\" directives."
+  }
+}
