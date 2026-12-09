@@ -182,6 +182,30 @@ def stop_server(cid):
     return ""
 
 
+ERROR_LINE = re.compile(r"^\d{4}/\d{2}/\d{2} \d{2}:\d{2}:\d{2} (\[\w+\]) \d+#\d+: (?:\*\d+ )?(.*)$")
+
+
+def error_lines(cid):
+    return sh(["docker", "logs", cid]).stderr.splitlines() if cid else []
+
+
+def stop_with_errors(cid, skip):
+    logs = sh(["docker", "logs", cid])
+    sh(["docker", "rm", "-f", cid])
+    return (logs.stdout + logs.stderr).strip(), error_log(logs.stderr.splitlines()[skip:])
+
+
+def error_log(lines):
+    out = []
+    for line in lines:
+        m = ERROR_LINE.match(line)
+        if m:
+            msg = re.split(r", (?:client|server|request|upstream|host|referrer|subrequest): ", m.group(2), maxsplit=1)[0]
+            msg = re.sub(r"\b(worker process|process) \d+", r"\1 N", msg)
+            out.append(f"{m.group(1)} {msg}")
+    return out
+
+
 def fetch(port, request, half_close):
     data, err = b"", ""
     for _ in range(30):
@@ -360,26 +384,27 @@ def resp(image, mounts, request, net, repeat):
     if port is None:
         stop_server(cid)
         return {"result": "nostart", "output": err}
+    skip = len(error_lines(cid))
     for _ in range(repeat):
         data, err = fetch_h2(port, request) if isinstance(request, bytes) else fetch(port, request, net is None)
         if not data:
             break
+    log, errors = stop_with_errors(cid, skip)
     if not data and err:
-        return {"result": "error", "output": err, "log": stop_server(cid)}
-    log = stop_server(cid)
+        return {"result": "error", "output": err, "log": log, "error_log": errors}
     if not data:
-        return {"status": None, "closed": True, "raw": "", "log": log}
+        return {"status": None, "closed": True, "raw": "", "log": log, "error_log": errors}
     frames = None if data.startswith(b"HTTP/") else h2_frames(data)
     if frames:
-        return {"status": None, "frames": frames, "raw": "\r\n".join(frames), "log": log}
+        return {"status": None, "frames": frames, "raw": "\r\n".join(frames), "log": log, "error_log": errors}
     if not data.startswith(b"HTTP/") and not is_text(data):
-        return {"status": None, "raw": data.hex(), "log": log}
+        return {"status": None, "raw": data.hex(), "log": log, "error_log": errors}
     head, _, body = data.partition(b"\r\n\r\n")
     lines = head.decode("latin-1").split("\r\n")
     parts = lines[0].split(" ", 2)
     status = int(parts[1]) if len(parts) > 1 and parts[1].isdigit() else None
     return {"status": status, "body": body.decode("latin-1"), "status_line": lines[0],
-            "raw": data.decode("latin-1"), "log": log}
+            "raw": data.decode("latin-1"), "log": log, "error_log": errors}
 
 
 def talk(port, lines):
