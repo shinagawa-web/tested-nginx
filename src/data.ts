@@ -27,6 +27,7 @@ export type RequestCondition =
   | { type: 'chunkedExtensions' }
   | { type: 'noColonHeader' }
   | { type: 'namelessCookie' }
+  | { type: 'commaCookie' }
   | { type: 'putSpace' }
   | { type: 'copyOutsideAlias' }
   | { type: 'copySameResource' }
