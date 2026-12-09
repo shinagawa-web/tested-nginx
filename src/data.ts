@@ -23,6 +23,7 @@ export type RequestCondition =
   | { type: 'ctlUri' }
   | { type: 'putSpace' }
   | { type: 'connectAuthority' }
+  | { type: 'connectPath' }
   | { type: 'h2BadPreface' }
   | { type: 'h2ColonName' }
   | { type: 'h2GoawayStream1' }
@@ -65,6 +66,7 @@ export type Change = Omit<ChangeFile, 'fix'> & {
   after: Side
   exchange: Exchange
   fix?: Fix
+  steps: string[]
 }
 type CaseRun = {
   result?: string
@@ -252,6 +254,8 @@ const exchangeOf = (file: string, t: TestFile): Exchange => {
 
 const same = (a: Result, b: Result) => JSON.stringify(a) === JSON.stringify(b)
 
+const testId = (c: ChangeFile) => c.test.file.replace(/^tests\//, '').replace(/\.toml$/, '')
+
 const fail = (id: string, msg: string): never => {
   throw new Error(`data/results/${id}.json: ${msg}`)
 }
@@ -266,7 +270,7 @@ export const kindOf = (c: { test: { kind: Kind }; before: Side; after: Side }): 
   return 'changed'
 }
 
-const build = (c: ChangeFile): Change => {
+const build = (c: ChangeFile, group: ChangeFile[]): Change => {
   const patch = /^\d+\.\d+\.\d+$/.test(c.since)
   if (c.changes && !patch) throw new Error(`data/changes/${c.id}.json: since must be the patch version from the CHANGES entry`)
   if (!c.changes && !/^\d+\.\d+$/.test(c.since))
@@ -279,7 +283,8 @@ const build = (c: ChangeFile): Change => {
     throw new Error(`data/changes/${c.id}.json: release must be the first nginx release with the commit, such as 1.23.4`)
   if (c.release != null && minor(c.release) !== c.since)
     throw new Error(`data/changes/${c.id}.json: release ${c.release} is not in since ${c.since}`)
-  const res = resultFiles[`/data/results/${c.id}.json`] ?? fail(c.id, 'no results for a verified change')
+  const tid = testId(c)
+  const res = resultFiles[`/data/results/${tid}.json`] ?? fail(tid, 'no results for a verified change')
   const raw = testFiles[`/${c.test.file}`] ?? fail(c.id, `test file ${c.test.file} not found`)
   const tf = parse(raw) as unknown as TestFile
   const exchange = exchangeOf(c.test.file, tf)
@@ -290,20 +295,30 @@ const build = (c: ChangeFile): Change => {
     try {
       return resultOf(kind, r, hd, ob)
     } catch (e) {
-      return fail(c.id, `${v}: ${(e as Error).message}`)
+      return fail(tid, `${v}: ${(e as Error).message}`)
     }
   }
   const runs = V.map((v) => {
     const e = res[v]
-    const r = e?.cases?.test ?? fail(c.id, `no test result for ${v}`)
+    const r = e?.cases?.test ?? fail(tid, `no test result for ${v}`)
     return { v, tag: e.tag, r, result: res1(v, r), fix: e.cases?.fix }
   })
-  const cut = runs.findIndex((x, i) => i > 0 && !same(x.result, runs[i - 1].result))
-  if (cut < 0) fail(c.id, 'the result is the same on every version')
-  const back = runs.findIndex((x, i) => i > cut && !same(x.result, runs[i - 1].result))
-  if (back > 0) fail(c.id, `the result changes more than once (at ${runs[cut].v} and ${runs[back].v})`)
-  if (runs[cut].v !== minor(c.since))
-    fail(c.id, `the result changes in ${runs[cut].v} (${runs[cut].tag}), but since is ${c.since} (minor ${minor(c.since)})`)
+  const cuts = runs.flatMap((x, i) => (i > 0 && !same(x.result, runs[i - 1].result) ? [i] : []))
+  if (!cuts.length) fail(tid, 'the result is the same on every version')
+  const sinces = group.map((g) => minor(g.since))
+  const dup = sinces.find((m, i) => sinces.indexOf(m) !== i)
+  if (dup) fail(tid, `${group.map((g) => g.id).join(', ')} share this test but have the same since ${dup}`)
+  const at = cuts.map((i) => runs[i].v)
+  const loose = at.filter((v) => !sinces.includes(v))
+  const stray = sinces.filter((m) => !at.includes(m))
+  if (loose.length || stray.length)
+    fail(
+      tid,
+      `the result changes in ${at.join(', ')}, but ${group.map((g) => `${g.id} has since ${g.since}`).join(', ')}`,
+    )
+  const k = at.indexOf(minor(c.since))
+  const cut = cuts[k]
+  const end = cuts[k + 1] ?? runs.length
   const b = runs[cut - 1]
   const a = runs[cut]
   const side = (x: (typeof runs)[number], range: typeof runs, from: string, to: string): Side => {
@@ -311,18 +326,20 @@ const build = (c: ChangeFile): Change => {
     const varies = range.some((y) => shownOf(kind, y.r, y.result) !== shown)
     return { result: x.result, output: outputOf(kind, x.r), shown, from, to, ...(varies ? { shownAt: x.v } : {}) }
   }
-  const before = side(b, runs.slice(0, cut), V[0], b.v)
-  const after = side(a, runs.slice(cut), a.v, V[V.length - 1])
+  const start = k > 0 ? cuts[k - 1] : 0
+  const before = side(b, runs.slice(start, cut), runs[start].v, b.v)
+  const after = side(a, runs.slice(cut, end), a.v, runs[end - 1].v)
   if (c.summary && kindOf({ test: c.test, before, after }) === 'added')
     throw new Error(`data/changes/${c.id}.json: an added change must not have a summary (it only restates the title)`)
   let fix: Fix | undefined
   if (c.fix && 'diff' in c.fix) {
-    const checked = runs.slice(cut)
+    const checked = runs.slice(cut, end)
     const fr = checked.map((x) => (x.fix ? res1(x.v, x.fix) : fail(c.id, `no fix result for ${x.v}`)))
     if (fr.some((x) => !same(x, fr[0]))) fail(c.id, 'the fix gives different results on the new versions')
     fix = { diff: c.fix.diff, checked: { from: after.from, to: after.to }, result: fr[0] }
   } else if (c.fix) fix = c.fix
-  return { ...c, before, after, exchange, fix }
+  const steps = group.filter((g) => g.id !== c.id).sort((x, y) => byVersion(x.since, y.since)).map((g) => g.id)
+  return { ...c, before, after, exchange, fix, steps }
 }
 
 const checkSlugs = (files: Record<string, ChangeFile>) => {
@@ -339,9 +356,10 @@ const checkSlugs = (files: Record<string, ChangeFile>) => {
   return Object.values(files)
 }
 
-export const changes: Change[] = checkSlugs(changeFiles)
-  .filter((c) => c.verified)
-  .map(build)
+const verified = checkSlugs(changeFiles).filter((c) => c.verified)
+
+export const changes: Change[] = verified
+  .map((c) => build(c, verified.filter((g) => testId(g) === testId(c))))
   .sort((a, b) => (b.release ?? b.since).localeCompare(a.release ?? a.since, undefined, { numeric: true }))
 
 export const findChange = (id: string) => changes.find((c) => c.id === id)
