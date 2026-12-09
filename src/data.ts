@@ -78,6 +78,8 @@ export type RequestCondition =
   | { type: 'keepalive100' }
   | { type: 'longUri' }
   | { type: 'longArg' }
+  | { type: 'alpnUnknown' }
+  | { type: 'h2BodyNoLength' }
 export type BackendCondition =
   | { type: 'twoLengths' }
   | { type: 'dupHeader' }
@@ -93,6 +95,7 @@ export type BackendCondition =
   | { type: 'status500' }
   | { type: 'expiresCacheControl' }
   | { type: 'authWait' }
+  | { type: 'statusEmptyReason' }
 export type Fix = { none: true } | { diff: string; checked: { from: string; to: string }; result: Result }
 export type Side = {
   result: Result

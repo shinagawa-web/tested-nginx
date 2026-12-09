@@ -792,7 +792,11 @@ def main():
             cases[name] = run_mail(image, mounts, case.get("lines", t.get("lines")), t.get("port", 143))
         elif t["kind"] == "resp":
             h2 = case.get("h2_headers", t.get("h2_headers"))
-            request = h2_request(h2, case.get("h2_frames", t.get("h2_frames", [])), case.get("h2_body", t.get("h2_body"))) if h2 else case.get("request", t["request"])
+            request = (
+                h2_request(h2, case.get("h2_frames", t.get("h2_frames", [])), case.get("h2_body", t.get("h2_body")))
+                if h2
+                else case.get("request", t["request"])
+            )
             cases[name] = run_resp(
                 image,
                 mounts,
