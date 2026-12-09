@@ -104,6 +104,7 @@ export const ja: Strings = {
     usesWith: (d, a) => `\`${d} ${a}\` を使う設定`,
     usesVar: (d) => `\`${d}\` に変数を使う設定`,
     fileLacks: (d, c) => `\`${d}\` に ${c} を含まないファイルを指定した設定`,
+    fileHas: (d, c) => `\`${d}\` に ${c} を含むファイルを指定した設定`,
     absent: (d, w) => `\`${w}\` を使い \`${d}\` を指定しない設定`,
     protocolRedefined:
       '同じポートの `listen` の一方に `backlog=` や `reuseport` などのソケットのパラメータがあり、もう一方にだけ `ssl`・`http2`・`proxy_protocol` がある設定',

@@ -1,0 +1,18 @@
+{
+  "id": "proxy-pass-trailers",
+  "since": "1.27.2",
+  "verified": true,
+  "test": {
+    "kind": "start",
+    "file": "tests/proxy-pass-trailers.toml"
+  },
+  "condition": {
+    "type": "uses",
+    "directive": "proxy_pass_trailers"
+  },
+  "changes": {
+    "version": "1.27.2",
+    "type": "Feature",
+    "text": "the \"proxy_pass_trailers\" directive in the ngx_http_proxy_module."
+  }
+}

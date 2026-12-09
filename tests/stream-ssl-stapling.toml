@@ -1,0 +1,37 @@
+id = "stream-ssl-stapling"
+kind = "start"
+shown = """
+stream {
+    server {
+        listen 12345 ssl;
+        ssl_stapling on;
+    }
+}
+"""
+
+[cases.test]
+config = """
+events {}
+stream {
+    server {
+        listen 12345 ssl;
+        ssl_certificate     a.crt;
+        ssl_certificate_key a.key;
+        ssl_stapling on;
+        return ok;
+    }
+}
+"""
+
+[cases.control]
+config = """
+events {}
+stream {
+    server {
+        listen 12345 ssl;
+        ssl_certificate     a.crt;
+        ssl_certificate_key a.key;
+        return ok;
+    }
+}
+"""
