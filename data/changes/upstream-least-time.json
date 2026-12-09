@@ -1,0 +1,18 @@
+{
+  "id": "upstream-least-time",
+  "since": "1.31.0",
+  "verified": true,
+  "test": {
+    "kind": "start",
+    "file": "tests/upstream-least-time.toml"
+  },
+  "condition": {
+    "type": "uses",
+    "directive": "least_time"
+  },
+  "changes": {
+    "version": "1.31.0",
+    "type": "Feature",
+    "text": "the \"least_time\" directive inside the \"upstream\" block."
+  }
+}
