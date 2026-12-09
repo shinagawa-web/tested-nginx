@@ -169,6 +169,7 @@ export const ja: Strings = {
     readsBody: 'ボディを読むバックエンド',
     xmlExternalEntity: 'ローカルのファイルを指す外部エンティティを含む XML を送るバックエンド',
     extraData: '`Content-Length` より長いボディを送るバックエンド',
+    contentRange: '`Content-Range` ヘッダー付きの `200` を返すバックエンド',
   },
   join: 'に、',
   joinBe: (a: string, r: string, b: string) => `${a ? `${a}と、` : ''}${b}に、${r}`,

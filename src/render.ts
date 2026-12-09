@@ -99,7 +99,7 @@ export const makeRender = (L: Lang) => {
     if (a.status !== b.status) p.push(t.status(a.status))
     else if (a.reason !== b.reason) p.push(t.reason(a.reason ?? ''))
     if (a.body != null && b.body != null && a.body !== b.body) p.push(t.body(vis(a.body)))
-    if (a.header && JSON.stringify(bare(a.header)) !== JSON.stringify(bare(b.header))) p.push(t.header(bare(a.header)))
+    if (a.header?.length && JSON.stringify(bare(a.header)) !== JSON.stringify(bare(b.header))) p.push(t.header(bare(a.header)))
     return p.join(t.list)
   }
   const resText = (c: Change, r: Result) => resPart(c, r, r === c.before.result ? c.after.result : c.before.result)
