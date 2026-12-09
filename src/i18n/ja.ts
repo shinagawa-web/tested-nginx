@@ -144,7 +144,8 @@ export const ja: Strings = {
     unset: (d) => `\`${d}\` を書いていない設定`,
     protocolRedefined:
       '同じポートに `listen` を 2 つ書き、一方には `backlog=` や `reuseport` などのソケットの設定を、もう一方にだけ `ssl`・`http2`・`proxy_protocol` を付けた設定',
-    predicateLocation: (nested) => `${nested ? '`location` の中' : '`server` の直下'}に、変数を書いた \`location\`（\`location $variable\`）を置く設定`,
+    predicateLocation: (nested) =>
+      `${nested ? '`location` の中' : '`server` の直下'}に、変数を書いた \`location\`（\`location $variable\`）を置く設定`,
     includeWildcard: (d) => `\`${d}\` の中の \`include\` にワイルドカードを使う設定`,
     longParamName: (d) => `\`${d}\` に、名前が 128 バイト以上のパラメータを書いた設定`,
     inBlock: (d, b) => `\`${b}\` の中で \`${d}\` を使う設定`,
@@ -158,8 +159,7 @@ export const ja: Strings = {
     mapRegex: '`map` のキーに正規表現（`~`）を使う設定',
     missingDir: (d) => `存在しないディレクトリを \`${d}\` に指定した設定`,
     together: (ps) => `同じ location で ${ps.join(' と ')} を使う設定`,
-    http2:
-      'HTTP/2 を有効にした `server` がある設定（`listen ... http2` か `http2 on;`）',
+    http2: 'HTTP/2 を有効にした `server` がある設定（`listen ... http2` か `http2 on;`）',
     mailProtocol: (p) =>
       `${p.toUpperCase()} を受ける \`mail\` の \`server\` がある設定（\`protocol ${p};\`、または \`protocol\` を書かずに ${p === 'imap' ? '143 番か 993 番' : '25 番・465 番・587 番のどれか'}のポートで \`listen\`）`,
     any: 'すべての設定',
