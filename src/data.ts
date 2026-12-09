@@ -36,11 +36,12 @@ export type RequestCondition =
   | { type: 'h2SpaceName' }
   | { type: 'h2Connection' }
   | { type: 'h2GoawayStream1' }
+  | { type: 'h2Get' }
   | { type: 'noProxyHeader' }
   | { type: 'resumeOtherName' }
   | { type: 'imapQuotedAfterLiteral' }
   | { type: 'smtpInvalidSplitCommand' }
-export type BackendCondition = { type: 'twoLengths' } | { type: 'dupHeader' } | { type: 'accelExpires' }
+export type BackendCondition = { type: 'twoLengths' } | { type: 'dupHeader' } | { type: 'accelExpires' } | { type: 'upgradeHeader' }
 export type Fix =
   | { none: true }
   | { diff: string; checked: { from: string; to: string }; result: Result }
