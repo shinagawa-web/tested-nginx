@@ -1,0 +1,27 @@
+id = "ssl-certificate-cache"
+kind = "start"
+shown = """
+ssl_object_cache_inheritable off;
+
+http {
+    ssl_certificate_cache max=16;
+    proxy_ssl_certificate_cache max=16;
+    grpc_ssl_certificate_cache max=16;
+    uwsgi_ssl_certificate_cache max=16;
+}
+"""
+
+[cases.test]
+config = """
+ssl_object_cache_inheritable off;
+events {}
+http {
+    ssl_certificate_cache max=16;
+    proxy_ssl_certificate_cache max=16;
+    grpc_ssl_certificate_cache max=16;
+    uwsgi_ssl_certificate_cache max=16;
+    server {
+        listen 80;
+    }
+}
+"""

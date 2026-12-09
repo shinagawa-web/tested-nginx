@@ -1,0 +1,53 @@
+id = "tls13-session-other-server-name"
+kind = "tls"
+protocol = "tls1_3"
+resume_from = "a"
+servername = "b"
+request = "GET / HTTP/1.0\r\nHost: b\r\n\r\n"
+shown = """
+ssl_session_cache shared:SSL:1m;
+ssl_session_tickets off;
+
+server {
+    listen 443 ssl;
+    server_name a;
+    ssl_verify_client optional;
+    ssl_client_certificate a.crt;
+    return 200 "a\\n";
+}
+
+server {
+    listen 443 ssl;
+    server_name b;
+    ssl_verify_client optional;
+    ssl_client_certificate b.crt;
+    return 200 "b\\n";
+}
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    ssl_certificate     a.crt;
+    ssl_certificate_key a.key;
+    ssl_session_cache shared:SSL:1m;
+    ssl_session_tickets off;
+
+    server {
+        listen 443 ssl;
+        server_name a;
+        ssl_verify_client optional;
+        ssl_client_certificate a.crt;
+        return 200 "a\\n";
+    }
+
+    server {
+        listen 443 ssl;
+        server_name b;
+        ssl_verify_client optional;
+        ssl_client_certificate b.crt;
+        return 200 "b\\n";
+    }
+}
+"""
