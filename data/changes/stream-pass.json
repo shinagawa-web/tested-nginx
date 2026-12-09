@@ -15,5 +15,9 @@
     "version": "1.25.5",
     "type": "Feature",
     "text": "the ngx_stream_pass_module."
+  },
+  "title": {
+    "en": "`pass` can now be used in `stream`",
+    "ja": "`stream` で `pass` が使えるようになった"
   }
 }

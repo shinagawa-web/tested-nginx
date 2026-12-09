@@ -14,5 +14,9 @@
     "version": "1.19.3",
     "type": "Feature",
     "text": "the \"userid_flags\" directive."
+  },
+  "title": {
+    "en": "`userid_flags` can now be used",
+    "ja": "`userid_flags` が使えるようになった"
   }
 }

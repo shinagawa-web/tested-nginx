@@ -20,5 +20,9 @@
   "summary": {
     "en": "Clients that send a `Host` with a space, such as `a b`, now get a `400` response instead of the usual response; older versions accept it and set `$host` to `a b`. Clients that send a `Host` without spaces (`a`) get the same response on every version.",
     "ja": "`a b` のように空白を含む `Host` を送るクライアントは、本来の応答の代わりに `400` の応答を受け取るようになります。古いバージョンはこれを受け付け、`$host` を `a b` にします。空白のない `Host`（`a`）を送るクライアントは、どのバージョンでも同じ応答を受け取ります。"
+  },
+  "title": {
+    "en": "Requests whose `Host` header contains a space, such as `Host: a b`, are now rejected with 400",
+    "ja": "`Host: a b` のように空白を含む `Host` ヘッダーのリクエストを、400 で断るようになった"
   }
 }

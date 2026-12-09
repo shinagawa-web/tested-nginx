@@ -16,5 +16,9 @@
     "version": "1.19.8",
     "type": "Feature",
     "text": "the \"proxy_protocol\" parameter of the \"listen\" directive, the \"proxy_protocol\" and \"set_real_ip_from\" directives in mail proxy."
+  },
+  "title": {
+    "en": "The `proxy_protocol` parameter of `listen` can now be used in `mail`",
+    "ja": "`mail` の `listen` で `proxy_protocol` パラメータが使えるようになった"
   }
 }

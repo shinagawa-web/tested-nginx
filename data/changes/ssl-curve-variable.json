@@ -14,5 +14,9 @@
     "version": "1.21.5",
     "type": "Feature",
     "text": "the $ssl_curve variable."
+  },
+  "title": {
+    "en": "The `$ssl_curve` variable can now be used",
+    "ja": "`$ssl_curve` 変数が使えるようになった"
   }
 }

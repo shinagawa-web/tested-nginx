@@ -14,5 +14,9 @@
     "version": "1.29.1",
     "type": "Feature",
     "text": "the \"ssl_certificate_compression\" directive."
+  },
+  "title": {
+    "en": "`ssl_certificate_compression` can now be used",
+    "ja": "`ssl_certificate_compression` が使えるようになった"
   }
 }
