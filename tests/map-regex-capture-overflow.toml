@@ -1,0 +1,49 @@
+id = "map-regex-capture-overflow"
+kind = "resp"
+request = "GET /a?m=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n"
+shown = """
+map $arg_m $m {
+    ~^(.+)$ M;
+    default D;
+}
+server {
+    location ~ ^/(a)$ {
+        return 200 "[$1$m$1]";
+    }
+}
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    map $arg_m $m {
+        ~^(.+)$ M;
+        default D;
+    }
+    server {
+        listen 80;
+        location ~ ^/(a)$ {
+            return 200 "[$1$m$1]";
+        }
+    }
+}
+"""
+
+[cases.no_match]
+request = "GET /a HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n"
+config = """
+events {}
+http {
+    map $arg_m $m {
+        ~^(.+)$ M;
+        default D;
+    }
+    server {
+        listen 80;
+        location ~ ^/(a)$ {
+            return 200 "[$1$m$1]";
+        }
+    }
+}
+"""
