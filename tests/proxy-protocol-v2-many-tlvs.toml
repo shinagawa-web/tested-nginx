@@ -7,7 +7,7 @@ request = [
 ]
 shown = """
 server {
-    listen 443 ssl proxy_protocol;
+    listen 80 ssl proxy_protocol;
     ssl_certificate     a.crt;
     ssl_certificate_key a.key;
 }
