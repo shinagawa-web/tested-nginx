@@ -28,11 +28,13 @@ export type RequestCondition =
   | { type: 'namelessCookie' }
   | { type: 'putSpace' }
   | { type: 'copyOutsideAlias' }
+  | { type: 'copySameResource' }
   | { type: 'connectAuthority' }
   | { type: 'connectPath' }
   | { type: 'h2BadPreface' }
   | { type: 'h2ColonName' }
   | { type: 'h2SpaceName' }
+  | { type: 'h2Connection' }
   | { type: 'h2GoawayStream1' }
   | { type: 'noProxyHeader' }
   | { type: 'resumeOtherName' }
