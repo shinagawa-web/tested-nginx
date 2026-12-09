@@ -1,4 +1,4 @@
-import { type Change, type Condition, type Lang, type ObservedResult, type Result, type RespResult, V, kindOf, minor, patchOf } from './data'
+import { type Change, type Condition, type Lang, type ObservedResult, type Result, type RespResult, V, findChange, kindOf, minor, patchOf } from './data'
 import { en, type Strings } from './i18n/en'
 import { ja } from './i18n/ja'
 
@@ -25,6 +25,7 @@ export function matches(k: Condition, conf: string) {
     return new RegExp(`(?<=^|[;{}])\\s*${k.directive}\\s+${args}(?=[\\s;])`, 'm').test(conf)
   }
   if (k.type === 'absent') return listens.some((a) => a.includes('ssl')) && !new RegExp(`\\b${k.directive}\\b`).test(conf)
+  if (k.type === 'predicateLocation') return /(?<=^|[;{}])\s*location\s+\$/m.test(conf.replace(/#.*$/gm, ''))
   if (k.type === 'protocolRedefined') {
     const key = (a: string) => {
       if (a.startsWith('unix:')) return a
@@ -103,13 +104,15 @@ export const makeRender = (L: Lang) => {
           ? f.absent(k.directive, k.with)
           : k.type === 'protocolRedefined'
             ? f.protocolRedefined
-            : k.type === 'uses'
-              ? f.uses(k.directive)
-              : k.type === 'usesWith'
-                ? f.usesWith(k.directive, k.args)
-                : k.type === 'fileLacks'
-                  ? f.fileLacks(k.directive, k.content)
-                  : f.any
+            : k.type === 'predicateLocation'
+              ? f.predicateLocation
+              : k.type === 'uses'
+                ? f.uses(k.directive)
+                : k.type === 'usesWith'
+                  ? f.usesWith(k.directive, k.args)
+                  : k.type === 'fileLacks'
+                    ? f.fileLacks(k.directive, k.content)
+                    : f.any
   }
   const rqText = (c: Change) => {
     const r = c.request
@@ -203,12 +206,20 @@ export const makeRender = (L: Lang) => {
     return `<section class="ex">${part(t.excfg, `<pre>${esc(x.config)}</pre>`)}${sent}${be}${got}</section>`
   }
 
+  const steps = (c: Change) =>
+    c.steps.length
+      ? `<dt>${esc(t.steps)}</dt><dd>${c.steps
+          .flatMap((id) => findChange(id) ?? [])
+          .map((o) => `<a href="${changeUrl(L, o.id)}"><code>${esc(o.release ?? o.since)}</code> ${fmt(outcome(o))}</a>`)
+          .join('<br>')}</dd>`
+      : ''
+
   const changePage = (c: Change, repo: string) => {
     const msgs = messages(c)
     const start = c.test.kind === 'start'
     return `<h1>${fmt(title(c))}</h1>
   ${c.summary ? `<p>${fmt(c.summary[L])}</p>` : ''}
-  <dl class="facts"><dt>${esc(t.kindh)}</dt><dd>${kindTag(c)}</dd><dt>${esc(t.changed)}</dt><dd><code>${esc(c.release ?? c.since)}</code></dd><dt>${esc(t.aff)}</dt><dd>${fmt(condText(c))}</dd>${c.request ? `<dt>${esc(t.rqh)}</dt><dd>${fmt(rqText(c))}</dd>` : ''}${c.backend ? `<dt>${esc(t.beh)}</dt><dd>${fmt(beText(c))}</dd>` : ''}<dt>${esc(t.oldb)}</dt><dd><code>${esc(rg(c.before.from, c.before.to))}</code></dd><dt>${esc(t.newb)}</dt><dd><code>${esc(rg(c.after.from, c.after.to))}</code></dd></dl>
+  <dl class="facts"><dt>${esc(t.kindh)}</dt><dd>${kindTag(c)}</dd><dt>${esc(t.changed)}</dt><dd><code>${esc(c.release ?? c.since)}</code></dd><dt>${esc(t.aff)}</dt><dd>${fmt(condText(c))}</dd>${c.request ? `<dt>${esc(t.rqh)}</dt><dd>${fmt(rqText(c))}</dd>` : ''}${c.backend ? `<dt>${esc(t.beh)}</dt><dd>${fmt(beText(c))}</dd>` : ''}<dt>${esc(t.oldb)}</dt><dd><code>${esc(rg(c.before.from, c.before.to))}</code></dd><dt>${esc(t.newb)}</dt><dd><code>${esc(rg(c.after.from, c.after.to))}</code></dd>${steps(c)}</dl>
   ${start ? '' : exchangeBlock(c)}
   ${fixSection(c)}
   ${start ? exchangeBlock(c) : ''}
