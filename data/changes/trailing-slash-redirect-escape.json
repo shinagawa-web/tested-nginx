@@ -1,0 +1,24 @@
+{
+  "id": "trailing-slash-redirect-escape",
+  "since": "1.21.0",
+  "verified": true,
+  "test": {
+    "kind": "resp",
+    "file": "tests/trailing-slash-redirect-escape.toml"
+  },
+  "condition": {
+    "type": "any"
+  },
+  "request": {
+    "type": "slashRedirectSpace"
+  },
+  "changes": {
+    "version": "1.21.0",
+    "type": "Bugfix",
+    "text": "special characters were not escaped during automatic redirect with appended trailing slash."
+  },
+  "summary": {
+    "en": "TBD",
+    "ja": "TBD"
+  }
+}

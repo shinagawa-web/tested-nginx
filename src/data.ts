@@ -64,6 +64,7 @@ export type RequestCondition =
   | { type: 'imapQuotedAfterLiteral' }
   | { type: 'smtpInvalidSplitCommand' }
   | { type: 'bodyPending' }
+  | { type: 'slashRedirectSpace' }
 export type BackendCondition =
   | { type: 'twoLengths' }
   | { type: 'dupHeader' }

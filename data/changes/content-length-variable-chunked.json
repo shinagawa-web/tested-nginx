@@ -1,0 +1,26 @@
+{
+  "id": "content-length-variable-chunked",
+  "since": "1.21.4",
+  "verified": true,
+  "test": {
+    "kind": "resp",
+    "file": "tests/content-length-variable-chunked.toml"
+  },
+  "condition": {
+    "type": "var",
+    "name": "$content_length"
+  },
+  "request": {
+    "type": "header",
+    "name": "Transfer-Encoding"
+  },
+  "changes": {
+    "version": "1.21.4",
+    "type": "Bugfix",
+    "text": "in the $content_length variable when using chunked transfer encoding."
+  },
+  "summary": {
+    "en": "TBD",
+    "ja": "TBD"
+  }
+}
