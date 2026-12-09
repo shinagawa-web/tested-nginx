@@ -18,7 +18,7 @@ stream {
         listen 12345 ssl;
         ssl_certificate        a.crt;
         ssl_certificate_key    a.key;
-        ssl_verify_client      on;
+        ssl_verify_client on;
         ssl_client_certificate a.crt;
         ssl_ocsp on;
         return ok;
@@ -34,7 +34,7 @@ stream {
         listen 12345 ssl;
         ssl_certificate        a.crt;
         ssl_certificate_key    a.key;
-        ssl_verify_client      on;
+        ssl_verify_client on;
         ssl_client_certificate a.crt;
         return ok;
     }

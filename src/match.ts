@@ -57,6 +57,24 @@ export function matches(k: Condition | Part, conf: string): boolean {
     }
     return false
   }
+  if (k.type === 'usesWithout') {
+    const has = (d: string) => new RegExp(`(?<=^|[;{}])\\s*${d}\\s`, 'm').test(conf.replace(/#.*$/gm, ''))
+    return k.directives.every(has) && !has(k.without)
+  }
+  if (k.type === 'streamNoHandler') {
+    const stack: { name: string; handler: boolean }[] = []
+    for (const m of conf.replace(/#.*$/gm, '').matchAll(/([^;{}]*)([;{}])/g)) {
+      const name = m[1].trim().split(/\s+/)[0]
+      if (m[2] === '{') stack.push({ name, handler: false })
+      else if (m[2] === ';') {
+        if (['proxy_pass', 'return', 'pass'].includes(name) && stack.length) stack[stack.length - 1].handler = true
+      } else {
+        const b = stack.pop()
+        if (b?.name === 'server' && !b.handler && stack.some((x) => x.name === 'stream')) return true
+      }
+    }
+    return false
+  }
   if (k.type === 'ipv6Brackets')
     return new RegExp(`(?<=^|[;{}])\\s*${k.directive}\\s+\\[[^\\]\\s;]*\\](?=[\\s;])`, 'm').test(conf.replace(/#.*$/gm, ''))
   if (k.type === 'proxyPassUri')

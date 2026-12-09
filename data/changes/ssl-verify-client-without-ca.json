@@ -1,7 +1,7 @@
 {
   "id": "ssl-verify-client-without-ca",
   "since": "1.27.2",
-  "verified": false,
+  "verified": true,
   "test": {
     "kind": "start",
     "file": "tests/ssl-verify-client-without-ca.toml"
