@@ -108,6 +108,7 @@ export const ja: Strings = {
     dupHeader: '同じヘッダーが複数行あるリクエスト',
     ctlUri: 'URI に制御文字を含むリクエスト',
     noColonHeader: 'コロンのないヘッダー行を含むリクエスト',
+    namelessCookie: '名前のないクッキーを含むリクエスト（`Cookie: a; a=1`）',
     putSpace: 'パスにエンコードした空白（`%20`）を含む `PUT` リクエスト',
     connectAuthority: 'ホストとポートを指定した `CONNECT` リクエスト',
     connectPath: 'パスを指定した `CONNECT` リクエスト',

@@ -22,6 +22,7 @@ export type RequestCondition =
   | { type: 'dupHeader' }
   | { type: 'ctlUri' }
   | { type: 'noColonHeader' }
+  | { type: 'namelessCookie' }
   | { type: 'putSpace' }
   | { type: 'connectAuthority' }
   | { type: 'connectPath' }
