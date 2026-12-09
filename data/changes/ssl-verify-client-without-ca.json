@@ -15,5 +15,9 @@
     "version": "1.27.2",
     "type": "Change",
     "text": "now the \"ssl_client_certificate\" directive is not required for client SSL certificates verification."
+  },
+  "title": {
+    "en": "`ssl_verify_client` can now be used with only `ssl_trusted_certificate`, without `ssl_client_certificate`",
+    "ja": "`ssl_trusted_certificate` だけで `ssl_verify_client` が使えるようになった"
   }
 }

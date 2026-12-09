@@ -20,5 +20,9 @@
   "summary": {
     "en": "Clients that send an absolute URI with a query and no path, such as `GET http://a?x HTTP/1.0`, used to get a `400` response and now get the usual response, with the query in `$args`. With a path (`http://a/?x`) the response is the same on every version.",
     "ja": "`GET http://a?x HTTP/1.0` のように、パスがなくクエリがある絶対 URI を送るクライアントは、これまで `400` の応答を受け取っていましたが、本来の応答を受け取るようになり、クエリは `$args` に入ります。パスがある場合（`http://a/?x`）は、どのバージョンでも同じ応答です。"
+  },
+  "title": {
+    "en": "Requests with an absolute URI that has a query but no path, such as `GET http://a?x`, are no longer rejected with 400",
+    "ja": "`GET http://a?x` のようにパスがなくクエリのある絶対 URI を、400 で断らなくなった"
   }
 }

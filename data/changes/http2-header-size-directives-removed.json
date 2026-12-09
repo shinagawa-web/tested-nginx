@@ -21,5 +21,9 @@
   "summary": {
     "en": "Configurations that use `http2_max_field_size` or `http2_max_header_size` still start, but `nginx -t` now prints a warning for each, such as `the \"http2_max_field_size\" directive is obsolete, use the \"large_client_header_buffers\" directive instead`. A server without them starts without warnings on every tested version.",
     "ja": "`http2_max_field_size` や `http2_max_header_size` を使う設定は引き続き起動しますが、`nginx -t` がそれぞれについて `the \"http2_max_field_size\" directive is obsolete, use the \"large_client_header_buffers\" directive instead` のような警告を出すようになります。これらを使わない server は、テストしたすべてのバージョンで警告なしに起動します。"
+  },
+  "title": {
+    "en": "`http2_max_field_size` and `http2_max_header_size` now print an obsolete-directive warning",
+    "ja": "`http2_max_field_size` と `http2_max_header_size` に廃止の警告が出るようになった"
   }
 }

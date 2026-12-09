@@ -21,5 +21,9 @@
   "summary": {
     "en": "For an HTTP/2 `POST` with a 5-byte body (`hello`) and no `content-length` header, `$request_body` now holds the body, so `proxy_set_header X-Body $request_body;` passes `X-Body: hello` to the backend. Before, the body was written to a temporary file, `$request_body` was empty and the backend got no `X-Body` header. The same request with `content-length: 5` passes `X-Body: hello` on every tested version. The client gets the backend's `200` on every version.",
     "ja": "5 バイトのボディ（`hello`）があり `content-length` ヘッダーのない HTTP/2 の `POST` で、`$request_body` にボディが入るようになり、`proxy_set_header X-Body $request_body;` がバックエンドに `X-Body: hello` を渡します。以前はボディが一時ファイルに書かれて `$request_body` が空になり、バックエンドには `X-Body` ヘッダーが届きませんでした。同じリクエストに `content-length: 5` があれば、テストしたすべてのバージョンで `X-Body: hello` が渡ります。クライアントはどのバージョンでもバックエンドの `200` を受け取ります。"
+  },
+  "title": {
+    "en": "For HTTP/2 requests without `content-length`, `$request_body` now holds the request body",
+    "ja": "HTTP/2 で `content-length` がなくても、ボディが `$request_body` に入るようになった"
   }
 }

@@ -14,5 +14,9 @@
     "version": "1.29.0",
     "type": "Feature",
     "text": "support for response code 103 from proxy and gRPC backends; the \"early_hints\" directive."
+  },
+  "title": {
+    "en": "`early_hints` can now be used",
+    "ja": "`early_hints` が使えるようになった"
   }
 }

@@ -20,5 +20,9 @@
   "summary": {
     "en": "On a plain-text `listen ... http2 proxy_protocol` port, a connection that starts with something other than a PROXY protocol header is now closed without nginx sending a single byte. Before, nginx answered with HTTP/2 frames that end with a GOAWAY frame with `PROTOCOL_ERROR`.",
     "ja": "平文の `listen ... http2 proxy_protocol` のポートで、PROXY プロトコルのヘッダーで始まらない接続は、nginx が 1 バイトも送らずに閉じるようになります。以前は `PROTOCOL_ERROR` の GOAWAY フレームで終わる HTTP/2 のフレームを返していました。"
+  },
+  "title": {
+    "en": "On a plain-text `listen ... http2 proxy_protocol` port, a connection without a PROXY protocol header is now closed without a reply instead of getting a GOAWAY",
+    "ja": "平文の `http2 proxy_protocol` のポートで、PROXY ヘッダーのない接続を黙って閉じるようになった"
   }
 }

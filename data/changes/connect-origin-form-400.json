@@ -18,5 +18,9 @@
   "summary": {
     "en": "Clients that send a `CONNECT` request with a path, such as `CONNECT /`, now get 400 Bad Request instead of 405 Not Allowed. The request is refused with an error page on both sides; only the status code changes.",
     "ja": "`CONNECT /` のようにパスを指定した `CONNECT` リクエストを送るクライアントは、405 Not Allowed の代わりに 400 Bad Request を受け取るようになります。どちらのバージョンでもリクエストはエラーページで拒否され、変わるのはステータスコードだけです。"
+  },
+  "title": {
+    "en": "`CONNECT` requests with a path, such as `CONNECT /`, are now rejected with 400 instead of 405",
+    "ja": "`CONNECT /` のようにパスを付けた `CONNECT` リクエストを、405 でなく 400 で断るようになった"
   }
 }

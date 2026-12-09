@@ -15,5 +15,9 @@
     "version": "1.19.1",
     "type": "Feature",
     "text": "the \"min_free\" parameter of the \"proxy_cache_path\", \"fastcgi_cache_path\", \"scgi_cache_path\", and \"uwsgi_cache_path\" directives."
+  },
+  "title": {
+    "en": "The `min_free` parameter of `proxy_cache_path` can now be used",
+    "ja": "`proxy_cache_path` の `min_free` パラメータが使えるようになった"
   }
 }

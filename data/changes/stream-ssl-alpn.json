@@ -15,5 +15,9 @@
     "version": "1.21.4",
     "type": "Feature",
     "text": "the \"ssl_alpn\" directive in the stream module."
+  },
+  "title": {
+    "en": "`ssl_alpn` can now be used in `stream`",
+    "ja": "`stream` で `ssl_alpn` が使えるようになった"
   }
 }

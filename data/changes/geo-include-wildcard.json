@@ -14,5 +14,9 @@
     "version": "1.29.8",
     "type": "Feature",
     "text": "now the \"include\" directive inside the \"geo\" block supports wildcards."
+  },
+  "title": {
+    "en": "`include` inside a `geo` block now accepts wildcards such as `geo-*.conf`",
+    "ja": "`geo` ブロック内の `include` で、`geo-*.conf` のようなワイルドカードが使えるようになった"
   }
 }

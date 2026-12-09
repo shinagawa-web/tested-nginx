@@ -21,5 +21,9 @@
   "summary": {
     "en": "When a TLSv1.3 client gets a session from a server without `ssl_verify_client` and offers it with the server name of an `ssl_verify_client on` server on the same port, nginx used to reject the handshake with a `tlsv1 alert access denied` alert. It now runs a full new handshake instead of resuming the session, and the request is answered.",
     "ja": "TLSv1.3 のクライアントが `ssl_verify_client` を使わないサーバーで得たセッションを、同じポートの `ssl_verify_client on` のサーバーのサーバー名で使おうとすると、これまではハンドシェイクが `tlsv1 alert access denied` アラートで拒否されていました。これからはセッションを再開せずに最初からハンドシェイクをし直し、リクエストに応答が返ります。"
+  },
+  "title": {
+    "en": "A TLSv1.3 session from another server offered to an `ssl_verify_client on` server on the same port now gets a full new handshake instead of being rejected",
+    "ja": "`ssl_verify_client` の server で、他 server の TLSv1.3 セッションを断らず新規接続にするようになった"
   }
 }
