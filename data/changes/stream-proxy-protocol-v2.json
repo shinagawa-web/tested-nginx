@@ -15,5 +15,9 @@
     "version": "1.31.4",
     "type": "Feature",
     "text": "the \"proxy_protocol\" directive in the stream and mail modules now supports the PROXY protocol version 2."
+  },
+  "title": {
+    "en": "`proxy_protocol v2` can now be used in `stream`",
+    "ja": "`stream` で `proxy_protocol v2` が使えるようになった"
   }
 }

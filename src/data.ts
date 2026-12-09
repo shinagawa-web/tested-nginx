@@ -140,6 +140,7 @@ type ChangeFile = {
   commitTitle?: string
   release?: string
   summary?: { en: string; ja: string }
+  title?: { en: string; ja: string }
 }
 export type Change = Omit<ChangeFile, 'fix'> & {
   before: Side
@@ -470,10 +471,23 @@ const checkTogether = (c: ChangeFile) => {
   if (new Set(ps.map((p) => JSON.stringify(p))).size !== ps.length) throw new Error(`${at}: together must not repeat a part`)
 }
 
+export const versionInTitle = /\b\d+\.\d+(\.\d+)?\b/
+
+const checkTitle = (c: ChangeFile) => {
+  if (c.title == null) return
+  const at = `data/changes/${c.id}.json`
+  for (const L of ['en', 'ja'] as const) {
+    const x = c.title[L]
+    if (typeof x !== 'string' || x.trim() === '') throw new Error(`${at}: title needs both en and ja`)
+    if (versionInTitle.test(x)) throw new Error(`${at}: title.${L} must not name a version, the page shows them`)
+  }
+}
+
 const build = (c: ChangeFile, group: ChangeFile[]): Change => {
   const patch = /^\d+\.\d+\.\d+$/.test(c.since)
   checkUses(c)
   checkTogether(c)
+  checkTitle(c)
   if (c.changes && !patch) throw new Error(`data/changes/${c.id}.json: since must be the patch version from the CHANGES entry`)
   if (!c.changes && !/^\d+\.\d+$/.test(c.since))
     throw new Error(`data/changes/${c.id}.json: without a CHANGES entry, since must be a minor version such as 1.23`)

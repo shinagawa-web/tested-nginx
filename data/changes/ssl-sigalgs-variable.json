@@ -14,5 +14,9 @@
     "version": "1.31.2",
     "type": "Feature",
     "text": "the $ssl_sigalgs variable."
+  },
+  "title": {
+    "en": "The `$ssl_sigalgs` variable can now be used",
+    "ja": "`$ssl_sigalgs` 変数が使えるようになった"
   }
 }

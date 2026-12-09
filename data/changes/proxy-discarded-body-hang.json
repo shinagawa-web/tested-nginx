@@ -25,5 +25,9 @@
   "summary": {
     "en": "When a request over `client_max_body_size` arrives before its body, nginx starts discarding the body and `error_page 413` sends the request to a location with `proxy_pass`. nginx now passes it to the backend with `Content-Length: 0`, and the client gets the backend's 200 response. Before, the request went out with the client's `Content-Length` and no body, so a backend that reads the body waited for it; here the client got `504 Gateway Time-out` after `proxy_read_timeout`, and the error log showed `upstream timed out`. When the body arrives together with the headers, the client gets the 200 response on every version.",
     "ja": "`client_max_body_size` を超えるリクエストがボディより先に届くと、nginx はボディの読み捨てを始め、`error_page 413` がリクエストを `proxy_pass` のある location に渡します。nginx はこれを `Content-Length: 0` でバックエンドに渡すようになり、クライアントはバックエンドの 200 の応答を受け取ります。以前はクライアントの `Content-Length` のままボディなしで送られたため、ボディを読むバックエンドはボディを待ち続けました。ここではクライアントは `proxy_read_timeout` のあとに `504 Gateway Time-out` を受け取り、エラーログには `upstream timed out` が出ていました。ボディがヘッダーと一緒に届くと、どのバージョンでもクライアントは 200 の応答を受け取ります。"
+  },
+  "title": {
+    "en": "A too-large request whose body arrives late no longer ends in 504 when `error_page 413` passes it to a backend",
+    "ja": "ボディが後から届く 413 のリクエストが、`error_page` 経由のバックエンドで 504 にならなくなった"
   }
 }

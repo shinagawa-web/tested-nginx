@@ -159,7 +159,7 @@ export default function UpgradeForm(p: UpgradeProps) {
                     <tr>
                       <th>{t.ver}</th>
                       <th>{t.kindh}</th>
-                      <th>{t.condh}</th>
+                      <th>{t.ch}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -168,7 +168,7 @@ export default function UpgradeForm(p: UpgradeProps) {
                         <td class="v">{r.minor}</td>
                         <td dangerouslySetInnerHTML={{ __html: r.kindHtml }} />
                         <td>
-                          <a href={r.href} dangerouslySetInnerHTML={{ __html: r.condHtml }} />
+                          <a href={r.href} dangerouslySetInnerHTML={{ __html: r.titleHtml }} />
                         </td>
                       </tr>
                     ))}

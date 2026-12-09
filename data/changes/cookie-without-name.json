@@ -24,5 +24,9 @@
   "summary": {
     "en": "In configurations that read a cookie through a `$cookie_...` variable, when the `Cookie` header has a cookie without a name before that cookie, as in `Cookie: a; a=1` read through `$cookie_a`, the value of the variable changes from empty to the value of the cookie (`1`). Requests without a cookie without a name (`Cookie: a=1`) are not affected.",
     "ja": "`$cookie_...` 変数でクッキーを読んでいる設定では、`$cookie_a` で読む `Cookie: a; a=1` のように、`Cookie` ヘッダーでそのクッキーの前に名前のないクッキーがあるとき、変数の値が空からクッキーの値（`1`）に変わります。名前のないクッキーを含まないリクエスト（`Cookie: a=1`）には影響しません。"
+  },
+  "title": {
+    "en": "`$cookie_a` now returns the value even when a cookie without a name comes first, as in `Cookie: a; a=1`",
+    "ja": "`Cookie: a; a=1` のように名前のないクッキーがあっても、`$cookie_a` が値を返すようになった"
   }
 }
