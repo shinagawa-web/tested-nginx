@@ -23,6 +23,7 @@ export type RequestCondition =
   | { type: 'ctlUri' }
   | { type: 'chunkedExtensions' }
   | { type: 'noColonHeader' }
+  | { type: 'namelessCookie' }
   | { type: 'putSpace' }
   | { type: 'connectAuthority' }
   | { type: 'connectPath' }

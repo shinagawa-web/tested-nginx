@@ -1,0 +1,28 @@
+{
+  "id": "cookie-without-name",
+  "since": "1.31.9",
+  "verified": true,
+  "test": {
+    "kind": "resp",
+    "file": "tests/cookie-without-name.toml"
+  },
+  "condition": {
+    "type": "var",
+    "prefix": "$cookie_"
+  },
+  "request": {
+    "type": "namelessCookie"
+  },
+  "fix": {
+    "none": true
+  },
+  "changes": {
+    "version": "1.31.9",
+    "type": "Bugfix",
+    "text": "the $cookie_... variables and the ngx_http_userid_module handled the \"Cookie\" request header line incorrectly if it contained a cookie without a name."
+  },
+  "summary": {
+    "en": "In configurations that read a cookie through a `$cookie_...` variable, when the `Cookie` header has a cookie without a name before that cookie, as in `Cookie: a; a=1` read through `$cookie_a`, the value of the variable changes from empty to the value of the cookie (`1`). Requests without a cookie without a name (`Cookie: a=1`) are not affected.",
+    "ja": "`$cookie_...` 変数でクッキーを読んでいる設定では、`$cookie_a` で読む `Cookie: a; a=1` のように、`Cookie` ヘッダーでそのクッキーの前に名前のないクッキーがあるとき、変数の値が空からクッキーの値（`1`）に変わります。名前のないクッキーを含まないリクエスト（`Cookie: a=1`）には影響しません。"
+  }
+}

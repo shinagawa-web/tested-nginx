@@ -120,6 +120,7 @@ export const en = {
     ctlUri: 'a request with a control character in the URI',
     chunkedExtensions: 'a chunked request body of many one-byte chunks, each with a long chunk extension',
     noColonHeader: 'a request with a header line without a colon',
+    namelessCookie: 'a request with a cookie without a name (`Cookie: a; a=1`)',
     putSpace: 'a `PUT` request to a path with an encoded space (`%20`)',
     connectAuthority: 'a `CONNECT` request to a host and port',
     connectPath: 'a `CONNECT` request to a path',

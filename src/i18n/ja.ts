@@ -109,6 +109,7 @@ export const ja: Strings = {
     ctlUri: 'URI に制御文字を含むリクエスト',
     chunkedExtensions: '長いチャンク拡張の付いた 1 バイトのチャンクを多数並べた chunked のリクエストボディ',
     noColonHeader: 'コロンのないヘッダー行を含むリクエスト',
+    namelessCookie: '名前のないクッキーを含むリクエスト（`Cookie: a; a=1`）',
     putSpace: 'パスにエンコードした空白（`%20`）を含む `PUT` リクエスト',
     connectAuthority: 'ホストとポートを指定した `CONNECT` リクエスト',
     connectPath: 'パスを指定した `CONNECT` リクエスト',
