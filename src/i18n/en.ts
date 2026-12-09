@@ -78,7 +78,7 @@ export const en = {
   mcfg: 'Smallest configuration that prints it',
   mcause: 'Caused by',
   uh1: (a: string, b: string) => `Upgrading nginx ${a} to ${b}`,
-  cnt: (n: number | string, m: number | string) => `${n} changes`,
+  cnt: (n: number | string, _m: number | string) => `${n} changes`,
   cnt0: (m: number | string) => `${m} changes`,
   newer: 'Pick a newer version to upgrade to.',
   ta: 'Paste the output of `nginx -T`, or load the configuration files. Included files are read too, so choose the whole `/etc/nginx` folder or drag it onto this box.',

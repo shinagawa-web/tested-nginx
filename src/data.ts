@@ -30,9 +30,7 @@ export type RequestCondition =
   | { type: 'imapQuotedAfterLiteral' }
   | { type: 'smtpInvalidSplitCommand' }
 export type BackendCondition = { type: 'twoLengths' } | { type: 'dupHeader' } | { type: 'accelExpires' }
-export type Fix =
-  | { none: true }
-  | { diff: string; checked: { from: string; to: string }; result: Result }
+export type Fix = { none: true } | { diff: string; checked: { from: string; to: string }; result: Result }
 export type Side = { result: Result; output: string; shown: string; from: string; to: string; shownAt?: string }
 export type Exchange = {
   config: string
@@ -94,7 +92,16 @@ type TestFile = {
   h2_frames?: H2Frame[]
   cases: Record<
     string,
-    { config: string; request?: string; lines?: MailLine[]; backend?: string; repeat?: number; protocol?: string; h2_headers?: [string, string][]; h2_frames?: H2Frame[] }
+    {
+      config: string
+      request?: string
+      lines?: MailLine[]
+      backend?: string
+      repeat?: number
+      protocol?: string
+      h2_headers?: [string, string][]
+      h2_frames?: H2Frame[]
+    }
   >
 }
 type ResultFile = Record<string, { tag: string; missing?: boolean; cases?: Record<string, CaseRun> }>
@@ -128,9 +135,7 @@ const resultOf = (kind: Kind, r: CaseRun, header?: string, observe?: string): Re
   const line = r.status_line ?? (r.raw ?? '').split('\r\n')[0]
   const reason = line.split(' ').slice(2).join(' ').trim()
   const res: RespResult =
-    r.status >= 200 && r.status < 300 && r.body != null
-      ? { status: r.status, reason, body: r.body }
-      : { status: r.status, reason }
+    r.status >= 200 && r.status < 300 && r.body != null ? { status: r.status, reason, body: r.body } : { status: r.status, reason }
   return header ? { ...res, header: headerLines(r, header) } : res
 }
 
@@ -189,7 +194,11 @@ const exchangeOf = (file: string, t: TestFile): Exchange => {
   const shown = t.shown ?? bad('no shown snippet')
   if (!excerptOf(tc.config, shown)) bad('the shown lines are not found in order in the config of the test case')
   const config = shown.replace(/^\n+|\s+$/g, '')
-  if (t.kind === 'resp' && (tc.lines ?? t.lines)) return { config, client: (tc.lines ?? t.lines ?? []).map((l) => (typeof l === 'string' ? l : `${l.send}<pause 0.1 s>${l.then}`)).join('\n') }
+  if (t.kind === 'resp' && (tc.lines ?? t.lines))
+    return {
+      config,
+      client: (tc.lines ?? t.lines ?? []).map((l) => (typeof l === 'string' ? l : `${l.send}<pause 0.1 s>${l.then}`)).join('\n'),
+    }
   if (t.kind === 'resp') {
     const h2 = tc.h2_headers ?? t.h2_headers
     const extra = (tc.h2_frames ?? t.h2_frames ?? []).map((f) => `HTTP/2 ${f.type} stream ${f.stream}`)
@@ -200,10 +209,9 @@ const exchangeOf = (file: string, t: TestFile): Exchange => {
     const be = tc.backend ?? t.backend
     const n = tc.repeat ?? t.repeat ?? 1
     const crlf = (x: string) => x.replace(/\r\n/g, '\n').replace(/\n+$/, '')
-    if (t.observe && t.observe !== 'backend-request') bad(`unknown observe ${t.observe}`)
+    if (t.observe && t.observe !== 'backend-request') bad(`unknown observe ${String(t.observe)}`)
     if (t.observe && !t.observe_header) bad('observe needs observe_header')
-    if (t.observe)
-      return { config, request: crlf(rq), observe: t.observe, ...(n > 1 ? { repeat: n } : {}) }
+    if (t.observe) return { config, request: crlf(rq), observe: t.observe, ...(n > 1 ? { repeat: n } : {}) }
     return { config, request: crlf(rq), ...(be != null ? { backend: crlf(be) } : {}), ...(n > 1 ? { repeat: n } : {}) }
   }
   if (t.kind === 'tls') {

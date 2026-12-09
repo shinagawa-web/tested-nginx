@@ -9,11 +9,14 @@ const load = (body: string, path: string) => {
   const errors: unknown[] = []
   const vc = new VirtualConsole()
   vc.on('jsdomError', (e) => errors.push(e))
-  const dom = new JSDOM(`<!DOCTYPE html><html><head><title>t</title></head><body><a class="lang" href="/ja/">ja</a><main>${body}</main></body></html>`, {
-    url: `https://example.test${path}`,
-    runScripts: 'dangerously',
-    virtualConsole: vc,
-  })
+  const dom = new JSDOM(
+    `<!DOCTYPE html><html><head><title>t</title></head><body><a class="lang" href="/ja/">ja</a><main>${body}</main></body></html>`,
+    {
+      url: `https://example.test${path}`,
+      runScripts: 'dangerously',
+      virtualConsole: vc,
+    },
+  )
   const doc = dom.window.document
   const $ = <T extends HTMLElement>(id: string) => doc.getElementById(id) as T
   const fire = (el: HTMLElement, type: string) => el.dispatchEvent(new dom.window.Event(type, { bubbles: true }))
@@ -37,7 +40,7 @@ describe('upgrade page script', () => {
 
   it.each(changes.map((c) => [c.id, c] as const))('%s: listed when its own test config is pasted', (_, c) => {
     const { $, fire, errors } = page()
-    ;($('uc') as HTMLTextAreaElement).value = c.exchange.config
+    $<HTMLTextAreaElement>('uc').value = c.exchange.config
     fire($('uc'), 'input')
     expect(errors).toEqual([])
     expect(links($('ures'))).toContain(changeUrl('en', c.id))
@@ -45,16 +48,17 @@ describe('upgrade page script', () => {
 
   it('lists only the changes that affect every config when the config is plain', () => {
     const { $, fire } = page()
-    ;($('uc') as HTMLTextAreaElement).value = 'server {\n    listen 80;\n}'
+    $<HTMLTextAreaElement>('uc').value = 'server {\n    listen 80;\n}'
     fire($('uc'), 'input')
     const want = changes.filter((c) => c.condition.type === 'any').map((c) => changeUrl('en', c.id))
-    expect(links($('ures')).sort()).toEqual(want.sort())
+    expect(links($('ures'))).toHaveLength(want.length)
+    expect(links($('ures'))).toEqual(expect.arrayContaining(want))
   })
 
   it('updates the heading, URL and language link when the versions change', () => {
     const { dom, doc, $, fire, errors } = page()
     const to = V[V.length - 2]
-    ;($('ut') as HTMLSelectElement).value = to
+    $<HTMLSelectElement>('ut').value = to
     fire($('ut'), 'change')
     expect(errors).toEqual([])
     expect($('uh').textContent).toBe(r.t.uh1(first, to))
@@ -65,8 +69,8 @@ describe('upgrade page script', () => {
 
   it('asks for a newer version when the range is backwards', () => {
     const { $, fire } = page()
-    ;($('uf') as HTMLSelectElement).value = last
-    ;($('ut') as HTMLSelectElement).value = first
+    $<HTMLSelectElement>('uf').value = last
+    $<HTMLSelectElement>('ut').value = first
     fire($('ut'), 'change')
     expect($('ures').textContent).toBe(r.t.newer)
   })
@@ -76,7 +80,7 @@ describe('change list search script', () => {
   it('finds a change by its id and clears when the box is empty', () => {
     const { $, fire, errors } = load(r.changesPage(changes), '/versions/changes/')
     const c = changes[0]
-    const q = $('q') as HTMLInputElement
+    const q = $<HTMLInputElement>('q')
     q.value = c.id
     fire(q, 'input')
     expect(errors).toEqual([])
