@@ -1,4 +1,17 @@
-import { type Change, type Condition, type Lang, type Part, type ObservedResult, type Result, type RespResult, V, findChange, kindOf, minor, patchOf } from './data'
+import {
+  type Change,
+  type Condition,
+  type Lang,
+  type Part,
+  type ObservedResult,
+  type Result,
+  type RespResult,
+  V,
+  findChange,
+  kindOf,
+  minor,
+  patchOf,
+} from './data'
 import { en, type Strings } from './i18n/en'
 import { ja } from './i18n/ja'
 
@@ -26,7 +39,17 @@ export function matches(k: Condition | Part, conf: string): boolean {
   if (k.type === 'uses' && 'directives' in k) return k.directives.some((d) => new RegExp(`(?<=^|[;{}])\\s*${d}\\s`, 'm').test(conf))
   if (k.type === 'uses' || k.type === 'fileLacks') return new RegExp(`(?<=^|[;{}])\\s*${k.directive}\\s`, 'm').test(conf)
   if (k.type === 'usesWith') {
-    const args = k.args.trim().split(/\s+/).map((a) => a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+')
+    // These directives take a list in any order, so the arguments may be anywhere in it.
+    if (['dav_methods'].includes(k.directive)) {
+      const want = k.args.trim().split(/\s+/)
+      const uses = [...conf.matchAll(new RegExp(`(?<=^|[;{}])\\s*${k.directive}\\s+([^;{}]+);`, 'gm'))]
+      return uses.some((u) => want.every((a) => u[1].trim().split(/\s+/).includes(a)))
+    }
+    const args = k.args
+      .trim()
+      .split(/\s+/)
+      .map((a) => a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+      .join('\\s+')
     return new RegExp(`(?<=^|[;{}])\\s*${k.directive}\\s+${args}(?=[\\s;])`, 'm').test(conf)
   }
   if (k.type === 'usesVar') return new RegExp(`(?<=^|[;{}])\\s*${k.directive}\\s[^;{}]*\\$`, 'm').test(conf.replace(/#.*$/gm, ''))
@@ -70,13 +93,13 @@ export function matches(k: Condition | Part, conf: string): boolean {
     }
     const sock = (o: string) =>
       ['reuseport', 'bind', 'deferred'].includes(o) ||
-      ['backlog=', 'rcvbuf=', 'sndbuf=', 'accept_filter=', 'setfib=', 'fastopen=', 'so_keepalive=', 'ipv6only='].some((p) => o.startsWith(p))
+      ['backlog=', 'rcvbuf=', 'sndbuf=', 'accept_filter=', 'setfib=', 'fastopen=', 'so_keepalive=', 'ipv6only='].some((p) =>
+        o.startsWith(p),
+      )
     const proto = ['ssl', 'http2', 'proxy_protocol']
     const by: Record<string, string[][]> = {}
     for (const a of listens) (by[key(a[0])] ??= []).push(a.slice(1))
-    return Object.values(by).some((g) =>
-      g.some((x) => x.some(sock) && g.some((y) => y.some((o) => proto.includes(o) && !x.includes(o)))),
-    )
+    return Object.values(by).some((g) => g.some((x) => x.some(sock) && g.some((y) => y.some((o) => proto.includes(o) && !x.includes(o)))))
   }
   return false
 }
@@ -89,9 +112,16 @@ export function resolveIncludes(files: { path: string; text: string }[]) {
   const norm = (p: string) => p.replace(/\\/g, '/').replace(/^\.\//, '')
   const fs = files.map((f) => ({ path: norm(f.path), text: f.text }))
   const glob = (g: string) =>
-    g.replace(/[.+^${}()|\\]/g, '\\$&').replace(/\*/g, '[^/]*').replace(/\?/g, '[^/]')
+    g
+      .replace(/[.+^${}()|\\]/g, '\\$&')
+      .replace(/\*/g, '[^/]*')
+      .replace(/\?/g, '[^/]')
   const find = (pattern: string, skip: Set<string>) => {
-    const parts = pattern.replace(/^["']|["']$/g, '').replace(/^\/+/, '').split('/').filter((x) => x && x !== '.')
+    const parts = pattern
+      .replace(/^["']|["']$/g, '')
+      .replace(/^\/+/, '')
+      .split('/')
+      .filter((x) => x && x !== '.')
     for (let i = 0; i < parts.length; i++) {
       const re = new RegExp(`(^|/)${glob(parts.slice(i).join('/'))}$`)
       const hit = fs.filter((f) => re.test(f.path) && !skip.has(f.path))
@@ -99,8 +129,7 @@ export function resolveIncludes(files: { path: string; text: string }[]) {
     }
     return []
   }
-  const incs = (text: string) =>
-    [...text.replace(/#.*$/gm, '').matchAll(/(?<=^|[;{}])\s*include\s+([^;{}\s]+)\s*;/gm)].map((m) => m[1])
+  const incs = (text: string) => [...text.replace(/#.*$/gm, '').matchAll(/(?<=^|[;{}])\s*include\s+([^;{}\s]+)\s*;/gm)].map((m) => m[1])
   const included = new Set<string>()
   for (const f of fs) for (const p of incs(f.text)) for (const h of find(p, new Set([f.path]))) included.add(h.path)
   const depth = (p: string) => p.split('/').length
@@ -122,7 +151,7 @@ export function resolveIncludes(files: { path: string; text: string }[]) {
 
 const vi = (v: string) => V.indexOf(v.split('.').slice(0, 2).join('.'))
 
-export const esc = (s: unknown) =>
+export const esc = (s: string | number | null | undefined) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string)
 export const vis = (s: string) => s.replace(/\t/g, '<TAB>')
 export const fmt = (s: string) => esc(s).replace(/`([^`]+)`/g, '<code class="nw">$1</code>')
@@ -155,7 +184,15 @@ export const makeRender = (L: Lang) => {
                       : k.type === 'proxyPassUri'
                         ? f.proxyPassUri
                         : k.type === 'together'
-                          ? f.together(k.all.map((p) => (p.type === 'proxyPassUri' ? f.proxyPassUriPart : p.type === 'usesWith' ? `\`${p.directive} ${p.args}\`` : `\`${p.directive}\``)))
+                          ? f.together(
+                              k.all.map((p) =>
+                                p.type === 'proxyPassUri'
+                                  ? f.proxyPassUriPart
+                                  : p.type === 'usesWith'
+                                    ? `\`${p.directive} ${p.args}\``
+                                    : `\`${p.directive}\``,
+                              ),
+                            )
                           : f.any
   }
   const rqText = (c: Change) => {
@@ -171,7 +208,7 @@ export const makeRender = (L: Lang) => {
     if (c.test.kind === 'tls' && typeof r === 'string') return t.tls[r]
     if (r === 'closed') return t.closed
     if (typeof r === 'string') return `\`${r}\``
-    const a = r as RespResult
+    const a = r
     const b = o as RespResult
     const p: string[] = []
     if (a.status !== b.status) p.push(t.status(a.status))
@@ -183,10 +220,8 @@ export const makeRender = (L: Lang) => {
   const resText = (c: Change, r: Result) => resPart(c, r, r === c.before.result ? c.after.result : c.before.result)
   const resFull = (c: Change, r: Result) => {
     if (c.test.kind !== 'resp' || observed(r) || typeof r === 'string') return resText(c, r)
-    const a = r as RespResult
-    return [t.status(a.status), a.header ? t.header(a.header) : '', a.body != null ? t.body(vis(a.body)) : '']
-      .filter(Boolean)
-      .join(t.list)
+    const a = r
+    return [t.status(a.status), a.header ? t.header(a.header) : '', a.body != null ? t.body(vis(a.body)) : ''].filter(Boolean).join(t.list)
   }
   const condAll = (c: Change) => {
     const a = c.condition.type === 'any' && (c.request || c.backend) ? '' : condText(c)
@@ -237,7 +272,12 @@ export const makeRender = (L: Lang) => {
   const exchangeBlock = (c: Change) => {
     const x = c.exchange
     const part = (h: string, body: string) => `<h3>${esc(h)}</h3>${body}`
-    const sent = x.request != null ? part(x.repeat ? t.exreqn(x.repeat) : t.exreq, `<pre>${esc(vis(x.request))}</pre>`) : x.client != null ? part(t.excli, `<pre>${esc(x.client)}</pre>`) : ''
+    const sent =
+      x.request != null
+        ? part(x.repeat ? t.exreqn(x.repeat) : t.exreq, `<pre>${esc(vis(x.request))}</pre>`)
+        : x.client != null
+          ? part(t.excli, `<pre>${esc(x.client)}</pre>`)
+          : ''
     const side = (h: string, s: Change['before'], cls: string, text = s.result === 'closed' ? t.closed : vis(s.shown)) =>
       `<div class="${cls}"><h4>${esc(h)}</h4><pre>${esc(text)}</pre>${s.log ? `<h4>${esc(t.exlog)}</h4><pre>${esc(s.log.length ? s.log.join('\n') : t.exlognone)}</pre>` : ''}</div>`
     const be = x.backend != null ? part(t.exbe, `<pre>${esc(vis(x.backend))}</pre>`) : ''
@@ -281,7 +321,8 @@ export const makeRender = (L: Lang) => {
   <p class="small" style="margin-top:24px">${esc(t.tfile)} <a href="${repo}/blob/main/${esc(c.test.file)}">${esc(c.test.file)}</a></p>`
   }
 
-  const opts = (sel: string) => V.map((v) => `<option value="${v}"${v === sel ? ' selected' : ''}>${esc(t.patch(v, patchOf[v]))}</option>`).join('')
+  const opts = (sel: string) =>
+    V.map((v) => `<option value="${v}"${v === sel ? ' selected' : ''}>${esc(t.patch(v, patchOf[v]))}</option>`).join('')
 
   const fixCell = (c: Change) =>
     kindOf(c) === 'added'
@@ -297,8 +338,7 @@ export const makeRender = (L: Lang) => {
   const upgradeTail = '</tbody></table></div>'
   const noneHtml = `<p class="sub">${esc(t.none)}</p>`
 
-  const inRange = (xs: Change[], a: string, b: string) =>
-    xs.filter((c) => vi(c.since) > vi(a) && vi(c.since) <= vi(b)).reverse()
+  const inRange = (xs: Change[], a: string, b: string) => xs.filter((c) => vi(c.since) > vi(a) && vi(c.since) <= vi(b)).reverse()
 
   const upgradeResults = (all: Change[], conf: string) => {
     const cf = clean(conf)
@@ -353,7 +393,23 @@ export const makeRender = (L: Lang) => {
     return `<h1>${esc(name)}</h1><p>${esc(line)}</p><p class="sub">${esc(t.notready)}</p>`
   }
 
-  return { t, title, sitePage, sectionPage, changePage, upgradePage, changesPage, changeTable, kindOf, condText, rqText, beText, resText, resFull, condAll }
+  return {
+    t,
+    title,
+    sitePage,
+    sectionPage,
+    changePage,
+    upgradePage,
+    changesPage,
+    changeTable,
+    kindOf,
+    condText,
+    rqText,
+    beText,
+    resText,
+    resFull,
+    condAll,
+  }
 }
 
 const upgradeScript = `{

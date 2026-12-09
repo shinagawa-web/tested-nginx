@@ -78,7 +78,7 @@ export const ja: Strings = {
   mafter: '変更後',
   mbefore: '変更前',
   uh1: (a, b) => `nginx ${a} から ${b} への更新で変わること`,
-  cnt: (n, m) => `${n} 件`,
+  cnt: (n, _m) => `${n} 件`,
   cnt0: (m) => `${m} 件`,
   newer: '更新後のバージョンには、現在より新しいバージョンを選んでください。',
   ta: '`nginx -T` の出力を貼るか、設定ファイルを読み込みます。`include` 先も読むので、`/etc/nginx` のフォルダごと選ぶか、この欄にドラッグしてください。',

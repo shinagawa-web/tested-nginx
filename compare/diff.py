@@ -25,9 +25,7 @@ def file_state(data, name):
 def never_started(data, suite):
     ran = [n for n in data["files"] if suite_of(n) == suite and n not in data["skipped"]]
     return bool(ran) and all(
-        n in data["incomplete"]
-        and not any(t.get("status") in ("ok", "todo_ok") for t in data["files"][n].values())
-        for n in ran
+        n in data["incomplete"] and not any(t.get("status") in ("ok", "todo_ok") for t in data["files"][n].values()) for n in ran
     )
 
 
@@ -102,6 +100,7 @@ def main():
                 name, error = first_startup_error(data, suite)
                 not_comparable.setdefault(suite, {})[v] = {"file": name, "error": error}
 
+    suite_counts = {suite: {ov: counts(old, suite), nv: counts(new, suite)} for suite in SUITES}
     summary = {
         "old": ov,
         "new": nv,
@@ -114,7 +113,7 @@ def main():
         "regex": {ov: old["meta"].get("regex"), nv: new["meta"].get("regex")},
         "suites": {
             suite: {
-                "counts": {ov: counts(old, suite), nv: counts(new, suite)},
+                "counts": suite_counts[suite],
                 "differing_files": sum(1 for d in file_diffs if d["suite"] == suite),
                 "differing_subtests": sum(1 for d in subtest_diffs if d["suite"] == suite),
                 "files_with_differing_subtests": len({d["file"] for d in subtest_diffs if d["suite"] == suite}),
@@ -123,25 +122,21 @@ def main():
             for suite in SUITES
         },
     }
-    (out_dir / "diff.json").write_text(
-        json.dumps({"summary": summary, "files": file_diffs, "subtests": subtest_diffs}, indent=1) + "\n"
-    )
+    (out_dir / "diff.json").write_text(json.dumps({"summary": summary, "files": file_diffs, "subtests": subtest_diffs}, indent=1) + "\n")
 
     lines = [f"# nginx-tests: {ov} vs {nv}", ""]
     lines.append(f"nginx-tests commit (upstream): `{summary['tests_commit']}`")
     lines.append(f"nginx-tests commit (upstream-era, last on or before the {ov} release date): `{summary['era_tests_commit']}`")
     lines.append(f"twinx commit: `{summary['twinx_commit']}`")
-    lines.append(
-        "regex library: " + ", ".join(f"{v} `{r or 'unknown'}`" for v, r in summary["regex"].items())
-    )
+    lines.append("regex library: " + ", ".join(f"{v} `{r or 'unknown'}`" for v, r in summary["regex"].items()))
     for v, w in summary["wrapper"].items():
         if w:
             lines.append(f"wrapper for {v}: {w}")
     lines.append("")
     lines.append("| suite | version | files | ran | skipped | incomplete |")
     lines.append("|---|---|---|---|---|---|")
-    for suite, info in summary["suites"].items():
-        for v, c in info["counts"].items():
+    for suite, by_version in suite_counts.items():
+        for v, c in by_version.items():
             lines.append(f"| {suite} | {v} | {c['files']} | {c['ran']} | {c['skipped']} | {c['incomplete']} |")
     lines.append("")
     for suite, info in summary["suites"].items():
@@ -176,9 +171,7 @@ def main():
         for d in file_diffs:
             if d["suite"] != suite:
                 continue
-            lines.append(
-                f"| {d['file']} | {d[ov]} | {d[nv]} | {cell(d['old_reason'])} | {cell(d['new_reason'])} |"
-            )
+            lines.append(f"| {d['file']} | {d[ov]} | {d[nv]} | {cell(d['old_reason'])} | {cell(d['new_reason'])} |")
         lines.append("")
         lines.append("### Subtests")
         lines.append("")
@@ -187,10 +180,8 @@ def main():
         for d in subtest_diffs:
             if d["suite"] != suite:
                 continue
-            reason = "; ".join(r for r in (d["old_reason"], d["new_reason"]) if r)
-            lines.append(
-                f"| {d['file']} | {d['number']} | {cell(d['name'])} | {d[ov]} | {d[nv]} | {cell(reason)} |"
-            )
+            reason = "; ".join(str(r) for r in (d["old_reason"], d["new_reason"]) if r)
+            lines.append(f"| {d['file']} | {d['number']} | {cell(d['name'])} | {d[ov]} | {d[nv]} | {cell(reason)} |")
         lines.append("")
     (out_dir / "diff.md").write_text("\n".join(lines) + "\n")
     print(json.dumps(summary, indent=1))

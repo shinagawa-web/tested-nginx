@@ -86,7 +86,7 @@ export const en = {
   mcfg: 'Smallest configuration that prints it',
   mcause: 'Caused by',
   uh1: (a: string, b: string) => `Upgrading nginx ${a} to ${b}`,
-  cnt: (n: number | string, m: number | string) => `${n} changes`,
+  cnt: (n: number | string, _m: number | string) => `${n} changes`,
   cnt0: (m: number | string) => `${m} changes`,
   newer: 'Pick a newer version to upgrade to.',
   ta: 'Paste the output of `nginx -T`, or load the configuration files. Included files are read too, so choose the whole `/etc/nginx` folder or drag it onto this box.',
@@ -107,7 +107,11 @@ export const en = {
     return `\`${n}\` ${w(a)}${b == null ? '' : ` → ${w(b)}`}`
   },
   logobs: (l: string, a: boolean, b?: boolean) =>
-    b == null ? (a ? `error log shows \`${l}\`` : `no \`${l}\` in the error log`) : `error log shows \`${l}\` → ${b ? 'still shown' : 'no such line'}`,
+    b == null
+      ? a
+        ? `error log shows \`${l}\``
+        : `no \`${l}\` in the error log`
+      : `error log shows \`${l}\` → ${b ? 'still shown' : 'no such line'}`,
   cond: {
     param: (d: string, p: string) => `\`${d}\` has the \`${p}\` parameter`,
     var: (p: string) => `uses a \`${p}\` variable`,
