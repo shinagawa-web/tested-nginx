@@ -1,0 +1,20 @@
+id = "proxy-internal-host"
+kind = "start"
+shown = """
+location / {
+    return 200 "$proxy_internal_host";
+}
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        location / {
+            return 200 "$proxy_internal_host";
+        }
+    }
+}
+"""

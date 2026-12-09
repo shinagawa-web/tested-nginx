@@ -11,7 +11,7 @@ export type Condition =
   | { type: 'var'; prefix: string }
   | { type: 'absent'; directive: string; with: string }
   | { type: 'protocolRedefined' }
-  | { type: 'predicateLocation' }
+  | { type: 'predicateLocation'; nested: boolean }
   | { type: 'uses'; directive: string }
   | { type: 'usesWith'; directive: string; args: string }
   | { type: 'usesVar'; directive: string }
@@ -22,7 +22,9 @@ export type RequestCondition =
   | { type: 'header'; name: string }
   | { type: 'dupHeader' }
   | { type: 'ctlUri' }
+  | { type: 'chunkedExtensions' }
   | { type: 'noColonHeader' }
+  | { type: 'namelessCookie' }
   | { type: 'putSpace' }
   | { type: 'connectAuthority' }
   | { type: 'connectPath' }
@@ -49,6 +51,7 @@ export type Exchange = {
 }
 type H2Frame = { type: string; stream: number }
 type MailLine = string | { send: string; then: string }
+type RequestParts = string | (string | { text: string; times: number })[]
 type ChangeFile = {
   id: string
   since: string
@@ -86,7 +89,7 @@ type CaseRun = {
 type TestFile = {
   kind: Kind
   shown?: string
-  request?: string
+  request?: RequestParts
   lines?: MailLine[]
   backend?: string
   header?: string
@@ -100,7 +103,7 @@ type TestFile = {
   h2_frames?: H2Frame[]
   cases: Record<
     string,
-    { config: string; request?: string; lines?: MailLine[]; backend?: string; repeat?: number; protocol?: string; h2_headers?: [string, string][]; h2_frames?: H2Frame[] }
+    { config: string; request?: RequestParts; lines?: MailLine[]; backend?: string; repeat?: number; protocol?: string; h2_headers?: [string, string][]; h2_frames?: H2Frame[] }
   >
 }
 type ResultFile = Record<string, { tag: string; ran: string; missing?: boolean; cases?: Record<string, CaseRun> }>
@@ -225,9 +228,11 @@ const exchangeOf = (file: string, t: TestFile): Exchange => {
   if (t.kind === 'resp') {
     const h2 = tc.h2_headers ?? t.h2_headers
     const extra = (tc.h2_frames ?? t.h2_frames ?? []).map((f) => `HTTP/2 ${f.type} stream ${f.stream}`)
+    const parts = tc.request ?? t.request
     const rq =
-      tc.request ??
-      t.request ??
+      (typeof parts === 'object'
+        ? parts.map((p) => (typeof p === 'string' ? p : `<repeat ${p.times} times>\r\n${p.text}<end repeat>\r\n`)).join('')
+        : parts) ??
       (h2 ? ['HTTP/2 SETTINGS', ...extra, 'HTTP/2 HEADERS', ...h2.map(([n, v]) => `  ${n}: ${v}`)].join('\n') : bad('no request'))
     const be = tc.backend ?? t.backend
     const n = tc.repeat ?? t.repeat ?? 1
@@ -241,7 +246,7 @@ const exchangeOf = (file: string, t: TestFile): Exchange => {
   if (t.kind === 'tls') {
     const p = tc.protocol ?? t.protocol ?? bad('no protocol')
     if (t.resume_from) {
-      const rq = (t.request ?? bad('no request')).replace(/\r\n/g, '\\r\\n')
+      const rq = (typeof t.request === 'string' ? t.request : bad('no request')).replace(/\r\n/g, '\\r\\n')
       return {
         config,
         client: [

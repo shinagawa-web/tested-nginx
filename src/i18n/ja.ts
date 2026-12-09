@@ -102,13 +102,15 @@ export const ja: Strings = {
     absent: (d, w) => `\`${w}\` を使い \`${d}\` を指定しない設定`,
     protocolRedefined:
       '同じポートの `listen` の一方に `backlog=` や `reuseport` などのソケットのパラメータがあり、もう一方にだけ `ssl`・`http2`・`proxy_protocol` がある設定',
-    predicateLocation: '述語 location（`location $variable`）を使う設定',
+    predicateLocation: (nested) => `${nested ? '`location` の中' : '`server` 直下'}で述語 location（\`location $variable\`）を使う設定`,
     any: 'すべての設定',
   },
   rq: {
     dupHeader: '同じヘッダーが複数行あるリクエスト',
     ctlUri: 'URI に制御文字を含むリクエスト',
+    chunkedExtensions: '長いチャンク拡張の付いた 1 バイトのチャンクを多数並べた chunked のリクエストボディ',
     noColonHeader: 'コロンのないヘッダー行を含むリクエスト',
+    namelessCookie: '名前のないクッキーを含むリクエスト（`Cookie: a; a=1`）',
     putSpace: 'パスにエンコードした空白（`%20`）を含む `PUT` リクエスト',
     connectAuthority: 'ホストとポートを指定した `CONNECT` リクエスト',
     connectPath: 'パスを指定した `CONNECT` リクエスト',

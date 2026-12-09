@@ -1,0 +1,20 @@
+{
+  "id": "proxy-internal-host-removed",
+  "since": "1.31",
+  "verified": true,
+  "test": {
+    "kind": "start",
+    "file": "tests/proxy-internal-host.toml"
+  },
+  "condition": {
+    "type": "var",
+    "prefix": "$proxy_internal_host"
+  },
+  "commit": "dea68dbf126f",
+  "commitTitle": "Upstream: special handling of the \"Host\" header in proxy and gRPC",
+  "release": "1.31.4",
+  "summary": {
+    "en": "Configurations that use the `$proxy_internal_host` variable, which 1.29 and 1.30 accept, fail to start again, and `nginx -t` reports `unknown \"proxy_internal_host\" variable`. The variable held the default `Host` header sent to the proxied server; `$proxy_host` holds the same host name.",
+    "ja": "1.29 と 1.30 では受け付けられる `$proxy_internal_host` 変数を使う設定は、再び起動できなくなり、`nginx -t` は `unknown \"proxy_internal_host\" variable` を報告します。この変数はプロキシ先に送る既定の `Host` ヘッダーの値を持っていました。同じホスト名は `$proxy_host` で得られます。"
+  }
+}
