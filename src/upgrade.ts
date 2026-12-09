@@ -12,7 +12,6 @@ export type UpgradeRow = {
   /** Cells already escaped and formatted on the server. */
   kindHtml: string
   condHtml: string
-  fixHtml: string
 }
 
 export type UpgradeText = {
@@ -29,7 +28,6 @@ export type UpgradeText = {
   ver: string
   kindh: string
   condh: string
-  fixc: string
   none: string
   newer: string
 }
