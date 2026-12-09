@@ -1,0 +1,35 @@
+id = "host-control-characters"
+kind = "resp"
+request = "GET / HTTP/1.1\r\nHost: a b\r\nConnection: close\r\n\r\n"
+shown = """
+location / {
+    return 200 "$host";
+}
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        location / {
+            return 200 "$host";
+        }
+    }
+}
+"""
+
+[cases.plain]
+request = "GET / HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n"
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        location / {
+            return 200 "$host";
+        }
+    }
+}
+"""
