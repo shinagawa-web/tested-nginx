@@ -29,6 +29,7 @@ export type RequestCondition =
   | { type: 'noColonHeader' }
   | { type: 'hostAt' }
   | { type: 'namelessCookie' }
+  | { type: 'commaCookie' }
   | { type: 'putSpace' }
   | { type: 'copyOutsideAlias' }
   | { type: 'copySameResource' }
@@ -40,11 +41,12 @@ export type RequestCondition =
   | { type: 'h2Connection' }
   | { type: 'h2PseudoAfterHeader' }
   | { type: 'h2GoawayStream1' }
+  | { type: 'h2Get' }
   | { type: 'noProxyHeader' }
   | { type: 'resumeOtherName' }
   | { type: 'imapQuotedAfterLiteral' }
   | { type: 'smtpInvalidSplitCommand' }
-export type BackendCondition = { type: 'twoLengths' } | { type: 'dupHeader' } | { type: 'accelExpires' } | { type: 'accelRedirect' }
+export type BackendCondition = { type: 'twoLengths' } | { type: 'dupHeader' } | { type: 'accelExpires' } | { type: 'accelRedirect' } | { type: 'upgradeHeader' }
 export type Fix =
   | { none: true }
   | { diff: string; checked: { from: string; to: string }; result: Result }

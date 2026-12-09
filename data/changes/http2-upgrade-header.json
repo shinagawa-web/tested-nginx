@@ -1,0 +1,32 @@
+{
+  "id": "http2-upgrade-header",
+  "since": "1.31.3",
+  "verified": true,
+  "test": {
+    "kind": "resp",
+    "file": "tests/http2-upgrade-header.toml"
+  },
+  "condition": {
+    "type": "param",
+    "directive": "listen",
+    "parameter": "http2"
+  },
+  "request": {
+    "type": "h2Get"
+  },
+  "backend": {
+    "type": "upgradeHeader"
+  },
+  "fix": {
+    "none": true
+  },
+  "changes": {
+    "version": "1.31.3",
+    "type": "Bugfix",
+    "text": "nginx might send the \"Upgrade\" header line in HTTP/2 and HTTP/3 responses."
+  },
+  "summary": {
+    "en": "On a `listen ... http2` port, when the `proxy_pass` backend sends an `Upgrade: websocket` header, the HTTP/2 response no longer carries an `upgrade` header. Earlier versions pass it on to the client. The status stays `200` on every version.",
+    "ja": "`listen ... http2` のポートで、`proxy_pass` のバックエンドが `Upgrade: websocket` ヘッダーを送っても、HTTP/2 の応答に `upgrade` ヘッダーが含まれなくなります。以前のバージョンはこのヘッダーをクライアントにそのまま渡します。ステータスはどのバージョンでも `200` のままです。"
+  }
+}
