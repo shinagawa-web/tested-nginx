@@ -28,7 +28,6 @@ export const en = {
   rqh: 'Request',
   beh: 'Backend',
   condh: 'Condition',
-  ba: 'Before → after',
   inlog: 'In CHANGES',
   yes: 'yes',
   no: 'no',

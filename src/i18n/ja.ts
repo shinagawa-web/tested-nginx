@@ -31,7 +31,6 @@ export const ja: Strings = {
   rqh: 'リクエストの条件',
   beh: 'バックエンドの条件',
   condh: '条件',
-  ba: '変更前 → 変更後',
   inlog: 'CHANGES への記載',
   yes: 'あり',
   no: 'なし',
