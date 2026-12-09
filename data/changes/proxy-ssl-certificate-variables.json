@@ -1,0 +1,18 @@
+{
+  "id": "proxy-ssl-certificate-variables",
+  "since": "1.21.0",
+  "verified": true,
+  "test": {
+    "kind": "start",
+    "file": "tests/proxy-ssl-certificate-variables.toml"
+  },
+  "condition": {
+    "type": "usesVar",
+    "directive": "proxy_ssl_certificate"
+  },
+  "changes": {
+    "version": "1.21.0",
+    "type": "Feature",
+    "text": "variables support in the \"proxy_ssl_certificate\", \"proxy_ssl_certificate_key\" \"grpc_ssl_certificate\", \"grpc_ssl_certificate_key\", \"uwsgi_ssl_certificate\", and \"uwsgi_ssl_certificate_key\" directives."
+  }
+}
