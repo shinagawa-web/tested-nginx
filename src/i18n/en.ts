@@ -94,6 +94,8 @@ export const en = {
   start: { ok: 'Starts', warn: 'Starts with a warning', emerg: 'Does not start' } as Record<string, string>,
   tls: { ok: 'Connects', fail: 'Cannot connect' } as Record<string, string>,
   closed: 'no answer (connection closed)',
+  nextAnswered: 'the next request on the same connection is answered too',
+  closedAfterFirst: 'the connection is closed after the first response',
   answered: (n: number) =>
     n === 3 ? 'all three answered' : n === 1 ? 'only the first command answered' : `only the first ${n} commands answered`,
   answeredClosed: (n: number) =>

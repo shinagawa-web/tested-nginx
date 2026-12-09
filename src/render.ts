@@ -92,6 +92,7 @@ export const makeRender = (L: Lang) => {
     if (c.test.kind === 'start') return t.start[r as string]
     if (c.test.kind === 'tls' && typeof r === 'string') return t.tls[r]
     if (r === 'closed') return t.closed
+    if (typeof r === 'string' && /^responses \d+$/.test(r)) return Number(r.slice(10)) > 1 ? t.nextAnswered : t.closedAfterFirst
     if (typeof r === 'string') return `\`${r}\``
     const a = r
     const b = o as RespResult
