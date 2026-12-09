@@ -10,6 +10,9 @@
     "type": "uses",
     "directive": "map"
   },
+  "request": {
+    "type": "longArg"
+  },
   "changes": {
     "version": "1.30.4",
     "type": "Security",
