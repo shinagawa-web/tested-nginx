@@ -1,7 +1,5 @@
 import { parse } from 'smol-toml'
-import security from '../data/security.json'
 import versions from '../data/versions.json'
-import type { SecurityFix } from './security'
 
 export type Lang = 'en' | 'ja'
 export type Kind = 'start' | 'tls' | 'resp'
@@ -200,8 +198,6 @@ type TestFile = {
 type ResultFile = Record<string, { tag: string; ran: string; missing?: boolean; cases?: Record<string, CaseRun> }>
 
 export const V: string[] = versions
-
-export const securityFixes: SecurityFix[] = security
 
 const changeFiles = import.meta.glob<ChangeFile>('/data/changes/*.json', { eager: true, import: 'default' })
 const resultFiles = import.meta.glob<ResultFile>('/data/results/*.json', { eager: true, import: 'default' })
