@@ -105,6 +105,7 @@ export const en = {
   cond: {
     param: (d: string, p: string) => `\`${d}\` has the \`${p}\` parameter`,
     var: (p: string) => `uses a \`${p}\` variable`,
+    varName: (n: string) => `uses the \`${n}\` variable`,
     uses: (d: string) => `uses \`${d}\``,
     usesWith: (d: string, a: string) => `uses \`${d} ${a}\``,
     fileLacks: (d: string, c: string) => `\`${d}\` pointing at a file with no ${c}`,
