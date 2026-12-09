@@ -473,7 +473,7 @@ const checkTogether = (c: ChangeFile) => {
   if (new Set(ps.map((p) => JSON.stringify(p))).size !== ps.length) throw new Error(`${at}: together must not repeat a part`)
 }
 
-export const versionInTitle = /\b\d+\.\d+(\.\d+)?\b/
+export const versionInTitle = /(?<!HTTP\/)\b\d+\.\d+(\.\d+)?\b/
 
 const checkTitle = (c: ChangeFile) => {
   if (c.title == null) return
