@@ -1,0 +1,19 @@
+id = "proxy-bind-ipv6-brackets"
+kind = "start"
+shown = """
+proxy_bind [::1];
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        location / {
+            proxy_bind [::1];
+            proxy_pass http://127.0.0.1:8080;
+        }
+    }
+}
+"""

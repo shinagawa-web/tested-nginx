@@ -46,6 +46,12 @@ export function matches(k: Condition | Part, conf: string): boolean {
     return [...conf.replace(/#.*$/gm, '').matchAll(new RegExp(`(?<=^|[;{}])\\s*${k.directive}\\s+(\\S+)`, 'gm'))].some(
       (m) => new TextEncoder().encode(m[1].replace(/^["']|["']$/g, '')).length > 127,
     )
+  if (k.type === 'inBlock')
+    return [...conf.replace(/#.*$/gm, '').matchAll(new RegExp(`(?<=^|[;{}])\\s*${k.block}\\s[^;{}]*\\{([^{}]*)\\}`, 'gm'))].some((m) =>
+      m[1].split(';').some((s) => s.trim().split(/\s+/)[0] === k.directive),
+    )
+  if (k.type === 'ipv6Brackets')
+    return new RegExp(`(?<=^|[;{}])\\s*${k.directive}\\s+\\[[^\\]\\s;]*\\](?=[\\s;])`, 'm').test(conf.replace(/#.*$/gm, ''))
   if (k.type === 'proxyPassUri')
     return [...conf.replace(/#.*$/gm, '').matchAll(/(?<=^|[;{}])\s*proxy_pass\s+([^;{}]+);/gm)].some((m) => {
       const u = m[1].trim().replace(/^["']|["']$/g, '')

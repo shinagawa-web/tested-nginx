@@ -110,6 +110,8 @@ export const ja: Strings = {
     predicateLocation: (nested) => `${nested ? '`location` の中' : '`server` 直下'}で述語 location（\`location $variable\`）を使う設定`,
     includeWildcard: (d) => `\`${d}\` の中の \`include\` にワイルドカードを使う設定`,
     longParamName: (d) => `\`${d}\` に 128 バイト以上の名前を指定した設定`,
+    inBlock: (d, b) => `\`${b}\` の中で \`${d}\` を使う設定`,
+    ipv6Brackets: (d) => `\`${d}\` に角括弧付きでポートなしの IPv6 アドレスを指定した設定`,
     proxyPassUri: 'URI 付きの `proxy_pass` を使う設定',
     proxyPassUriPart: 'URI 付きの `proxy_pass`',
     together: (ps) => `同じ location で ${ps.join(' と ')} を使う設定`,

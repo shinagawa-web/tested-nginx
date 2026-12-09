@@ -1,0 +1,19 @@
+{
+  "id": "upstream-server-resolve",
+  "since": "1.27.3",
+  "verified": true,
+  "test": {
+    "kind": "start",
+    "file": "tests/upstream-server-resolve.toml"
+  },
+  "condition": {
+    "type": "param",
+    "directive": "server",
+    "parameter": "resolve"
+  },
+  "changes": {
+    "version": "1.27.3",
+    "type": "Feature",
+    "text": "the \"server\" directive in the \"upstream\" block supports the \"resolve\" parameter."
+  }
+}
