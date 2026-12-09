@@ -1,4 +1,4 @@
 import { createRoute } from 'honox/factory'
-import { changesHandler } from '../../../../src/pages'
+import { changesHandler } from '../../../pages'
 
 export default createRoute(changesHandler('en'))

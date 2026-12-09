@@ -78,7 +78,7 @@ export const ja: Strings = {
   mafter: '変更後',
   mbefore: '変更前',
   uh1: (a, b) => `nginx ${a} から ${b} への更新で変わること`,
-  cnt: (n, m) => `${n} 件`,
+  cnt: (n, _m) => `${n} 件`,
   cnt0: (m) => `${m} 件`,
   newer: '更新後のバージョンには、現在より新しいバージョンを選んでください。',
   ta: '`nginx -T` の出力を貼るか、設定ファイルを読み込みます。`include` 先も読むので、`/etc/nginx` のフォルダごと選ぶか、この欄にドラッグしてください。',
@@ -112,6 +112,9 @@ export const ja: Strings = {
     protocolRedefined:
       '同じポートの `listen` の一方に `backlog=` や `reuseport` などのソケットのパラメータがあり、もう一方にだけ `ssl`・`http2`・`proxy_protocol` がある設定',
     predicateLocation: (nested) => `${nested ? '`location` の中' : '`server` 直下'}で述語 location（\`location $variable\`）を使う設定`,
+    proxyPassUri: 'URI 付きの `proxy_pass` を使う設定',
+    proxyPassUriPart: 'URI 付きの `proxy_pass`',
+    together: (ps) => `同じ location で ${ps.join(' と ')} を使う設定`,
     any: 'すべての設定',
   },
   rq: {
@@ -120,6 +123,7 @@ export const ja: Strings = {
     chunkedExtensions: '長いチャンク拡張の付いた 1 バイトのチャンクを多数並べた chunked のリクエストボディ',
     chunkedBareLf: '行末が LF だけの chunked のリクエストボディ',
     noColonHeader: 'コロンのないヘッダー行を含むリクエスト',
+    manySmallRanges: '小さな範囲を多数指定した `Range` のリクエスト',
     hostAt: '`Host` に `@` を含むリクエスト',
     namelessCookie: '名前のないクッキーを含むリクエスト（`Cookie: a; a=1`）',
     commaCookie: '値にカンマを含むクッキーのあるリクエスト（`Cookie: a=1,b=2`）',

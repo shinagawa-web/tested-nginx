@@ -93,14 +93,31 @@ serve(a, auth)
 """
 
 
-def sh(args, **kw):
-    return subprocess.run(args, capture_output=True, text=True, **kw)
+def sh(args, check=False, **kw):
+    # Most callers read returncode or the output; pass check=True to raise instead.
+    return subprocess.run(args, capture_output=True, text=True, check=check, **kw)
 
 
 def make_cert(d, name):
-    sh(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-subj", f"/CN={name}",
-        "-days", "2", "-keyout", os.path.join(d, f"{name}.key"), "-out", os.path.join(d, f"{name}.crt")],
-       check=True)
+    sh(
+        [
+            "openssl",
+            "req",
+            "-x509",
+            "-newkey",
+            "rsa:2048",
+            "-nodes",
+            "-subj",
+            f"/CN={name}",
+            "-days",
+            "2",
+            "-keyout",
+            os.path.join(d, f"{name}.key"),
+            "-out",
+            os.path.join(d, f"{name}.crt"),
+        ],
+        check=True,
+    )
 
 
 def write_case(config):
@@ -137,8 +154,10 @@ def start_backend(response, script=BACKEND):
     net = f"tn-{uuid.uuid4().hex[:12]}"
     sh(["docker", "network", "create", net], check=True)
     env = ["-e", f"RESPONSE={response}"] if response is not None else []
-    p = sh(["docker", "run", "-d", "--network", net, "--network-alias", "backend", *env,
-            "python:3-alpine", "python", "-c", script], timeout=600)
+    p = sh(
+        ["docker", "run", "-d", "--network", net, "--network-alias", "backend", *env, "python:3-alpine", "python", "-c", script],
+        timeout=600,
+    )
     cid = p.stdout.strip()
     for _ in range(100):
         if "ready" in sh(["docker", "logs", cid]).stdout:
@@ -229,11 +248,23 @@ def fetch(port, request, half_close):
     return data, err
 
 
-H2_TYPES = ["DATA", "HEADERS", "PRIORITY", "RST_STREAM", "SETTINGS", "PUSH_PROMISE", "PING", "GOAWAY",
-            "WINDOW_UPDATE", "CONTINUATION"]
-H2_ERRORS = ["NO_ERROR", "PROTOCOL_ERROR", "INTERNAL_ERROR", "FLOW_CONTROL_ERROR", "SETTINGS_TIMEOUT",
-             "STREAM_CLOSED", "FRAME_SIZE_ERROR", "REFUSED_STREAM", "CANCEL", "COMPRESSION_ERROR", "CONNECT_ERROR",
-             "ENHANCE_YOUR_CALM", "INADEQUATE_SECURITY", "HTTP_1_1_REQUIRED"]
+H2_TYPES = ["DATA", "HEADERS", "PRIORITY", "RST_STREAM", "SETTINGS", "PUSH_PROMISE", "PING", "GOAWAY", "WINDOW_UPDATE", "CONTINUATION"]
+H2_ERRORS = [
+    "NO_ERROR",
+    "PROTOCOL_ERROR",
+    "INTERNAL_ERROR",
+    "FLOW_CONTROL_ERROR",
+    "SETTINGS_TIMEOUT",
+    "STREAM_CLOSED",
+    "FRAME_SIZE_ERROR",
+    "REFUSED_STREAM",
+    "CANCEL",
+    "COMPRESSION_ERROR",
+    "CONNECT_ERROR",
+    "ENHANCE_YOUR_CALM",
+    "INADEQUATE_SECURITY",
+    "HTTP_1_1_REQUIRED",
+]
 
 
 def h2_error(code):
@@ -245,9 +276,9 @@ def h2_frames(data, names=()):
     while i < len(data):
         if len(data) - i < 9:
             return None
-        n = int.from_bytes(data[i:i + 3], "big")
+        n = int.from_bytes(data[i : i + 3], "big")
         kind = data[i + 3]
-        payload = data[i + 9:i + 9 + n]
+        payload = data[i + 9 : i + 9 + n]
         if kind >= len(H2_TYPES) or len(payload) < n:
             return None
         line = f"HTTP/2 {H2_TYPES[kind]}"
@@ -274,23 +305,48 @@ def is_text(data):
 
 def h2_status(flags, p):
     if flags & 0x8 and p:
-        p = p[1:len(p) - p[0]]
+        p = p[1 : len(p) - p[0]]
     if flags & 0x20:
         p = p[5:]
     if not p:
         return None
     b = p[0]
-    if b & 0x80 and 8 <= b & 0x7f <= 14:
-        return ["200", "204", "206", "304", "400", "404", "500"][(b & 0x7f) - 8]
+    if b & 0x80 and 8 <= b & 0x7F <= 14:
+        return ["200", "204", "206", "304", "400", "404", "500"][(b & 0x7F) - 8]
     if b in (0x48, 0x08, 0x18) and len(p) > 1 and not p[1] & 0x80:
-        return p[2:2 + p[1]].decode("latin-1")
+        return p[2 : 2 + p[1]].decode("latin-1")
     return None
 
 
-HUFFMAN = {"a": "00011", "b": "100011", "c": "00100", "d": "100100", "e": "00101", "f": "100101", "g": "100110",
-           "h": "100111", "i": "00110", "j": "1110100", "k": "1110101", "l": "101000", "m": "101001", "n": "101010",
-           "o": "00111", "p": "101011", "q": "1110110", "r": "101100", "s": "01000", "t": "01001", "u": "101101",
-           "v": "1110111", "w": "1111000", "x": "1111001", "y": "1111010", "z": "1111011", "-": "010110"}
+HUFFMAN = {
+    "a": "00011",
+    "b": "100011",
+    "c": "00100",
+    "d": "100100",
+    "e": "00101",
+    "f": "100101",
+    "g": "100110",
+    "h": "100111",
+    "i": "00110",
+    "j": "1110100",
+    "k": "1110101",
+    "l": "101000",
+    "m": "101001",
+    "n": "101010",
+    "o": "00111",
+    "p": "101011",
+    "q": "1110110",
+    "r": "101100",
+    "s": "01000",
+    "t": "01001",
+    "u": "101101",
+    "v": "1110111",
+    "w": "1111000",
+    "x": "1111001",
+    "y": "1111010",
+    "z": "1111011",
+    "-": "010110",
+}
 
 
 def h2_huffman(s):
@@ -333,8 +389,11 @@ def h2_frame(kind, flags, sid, payload):
 def h2_extra(f):
     payload = b""
     if f["type"] == "GOAWAY":
-        payload = (f.get("last_stream", 0).to_bytes(4, "big") + H2_ERRORS.index(f.get("error", "NO_ERROR")).to_bytes(4, "big")
-                   + f.get("debug", "").encode("latin-1"))
+        payload = (
+            f.get("last_stream", 0).to_bytes(4, "big")
+            + H2_ERRORS.index(f.get("error", "NO_ERROR")).to_bytes(4, "big")
+            + f.get("debug", "").encode("latin-1")
+        )
     return h2_frame(H2_TYPES.index(f["type"]), f.get("flags", 0), f["stream"], payload)
 
 
@@ -349,9 +408,9 @@ def h2_request(headers, frames=()):
 def h2_done(data):
     i = 0
     while len(data) - i >= 9:
-        n = int.from_bytes(data[i:i + 3], "big")
+        n = int.from_bytes(data[i : i + 3], "big")
         kind, flags = data[i + 3], data[i + 4]
-        sid = int.from_bytes(data[i + 5:i + 9], "big") & 0x7fffffff
+        sid = int.from_bytes(data[i + 5 : i + 9], "big") & 0x7FFFFFFF
         if len(data) - i - 9 < n:
             return False
         if kind == 7 or (sid == 1 and (kind == 3 or (kind in (0, 1) and flags & 1))):
@@ -392,7 +451,7 @@ def run_resp(image, mounts, request, backend=None, repeat=1, then=None, names=()
     try:
         out = resp(image, mounts, request, net, repeat, then, names)
         if bid:
-            got = [l[len("request "):] for l in sh(["docker", "logs", bid]).stdout.splitlines() if l.startswith("request ")]
+            got = [l[len("request ") :] for l in sh(["docker", "logs", bid]).stdout.splitlines() if l.startswith("request ")]
             if got:
                 out["backend_request"] = json.loads(got[-1])
         if net and out.get("result") == "error":
@@ -512,10 +571,10 @@ def run_mail(image, mounts, lines, port):
         elif closed:
             out["closed_after"] = True
         out["result"] = out.get("result") or answers[-1]
-        got = [json.loads(l[len("request "):]) for l in blog if l.startswith("request ")]
+        got = [json.loads(l[len("request ") :]) for l in blog if l.startswith("request ")]
         if got:
             out["backend_request"] = got[-1]
-        imap = [json.loads(l[len("imap "):]) for l in blog if l.startswith("imap ")]
+        imap = [json.loads(l[len("imap ") :]) for l in blog if l.startswith("imap ")]
         if imap:
             out["backend_imap"] = imap
         return out
@@ -543,10 +602,16 @@ def resume_outcome(out):
 def run_resume(port, protocol, first, second, request):
     with tempfile.TemporaryDirectory() as d:
         sess = os.path.join(d, "sess.pem")
-        sh(["openssl", "s_client", f"-{protocol}", "-connect", f"127.0.0.1:{port}", "-servername", first,
-            "-sess_out", sess], input="", timeout=30)
-        p = sh(["openssl", "s_client", f"-{protocol}", "-connect", f"127.0.0.1:{port}", "-servername", second,
-                "-sess_in", sess, "-ign_eof"], input=request, timeout=30)
+        sh(
+            ["openssl", "s_client", f"-{protocol}", "-connect", f"127.0.0.1:{port}", "-servername", first, "-sess_out", sess],
+            input="",
+            timeout=30,
+        )
+        p = sh(
+            ["openssl", "s_client", f"-{protocol}", "-connect", f"127.0.0.1:{port}", "-servername", second, "-sess_in", sess, "-ign_eof"],
+            input=request,
+            timeout=30,
+        )
     out = p.stdout + p.stderr
     reused = ""
     for line in out.splitlines():
@@ -563,8 +628,15 @@ def run_resume(port, protocol, first, second, request):
     status_line = head.split("\n")[0]
     parts = status_line.split(" ", 2)
     status = int(parts[1]) if len(parts) > 1 and parts[1].isdigit() else None
-    return {"result": "ok", "reused": reused, "status": status, "status_line": status_line, "body": "".join(tail),
-            "exit": p.returncode, "output": resume_outcome(out)}
+    return {
+        "result": "ok",
+        "reused": reused,
+        "status": status,
+        "status_line": status_line,
+        "body": "".join(tail),
+        "exit": p.returncode,
+        "output": resume_outcome(out),
+    }
 
 
 def run_tls(image, mounts, protocol, resume_from=None, servername=None, request=None):
@@ -581,9 +653,21 @@ def run_tls(image, mounts, protocol, resume_from=None, servername=None, request=
         out = run_resume(port, protocol, resume_from, servername, request)
         out["log"] = stop_server(cid)
         return out
-    p = sh(["openssl", "s_client", f"-{protocol}", "-cipher", "DEFAULT:@SECLEVEL=0",
-            "-connect", f"127.0.0.1:{port}", "-servername", servername or "a"],
-           input="", timeout=30)
+    p = sh(
+        [
+            "openssl",
+            "s_client",
+            f"-{protocol}",
+            "-cipher",
+            "DEFAULT:@SECLEVEL=0",
+            "-connect",
+            f"127.0.0.1:{port}",
+            "-servername",
+            servername or "a",
+        ],
+        input="",
+        timeout=30,
+    )
     log = stop_server(cid)
     out = p.stdout + p.stderr
     proto = ""
@@ -592,8 +676,7 @@ def run_tls(image, mounts, protocol, resume_from=None, servername=None, request=
         if s.startswith("Protocol") and ":" in s:
             proto = s.split(":", 1)[1].strip()
     ok = p.returncode == 0 and proto not in ("", "NONE") and "Cipher is (NONE)" not in out
-    return {"result": "ok" if ok else "fail", "protocol": proto, "exit": p.returncode,
-            "output": tls_outcome(out), "log": log}
+    return {"result": "ok" if ok else "fail", "protocol": proto, "exit": p.returncode, "output": tls_outcome(out), "log": log}
 
 
 def image_openssl(image):
@@ -606,7 +689,7 @@ def main():
     with open(test_file, "rb") as f:
         t = tomllib.load(f)
     image = f"nginx:{tag}"
-    ran = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+    ran = datetime.datetime.now(datetime.UTC).date().isoformat()
     out = {"id": t["id"], "kind": t["kind"], "tag": tag, "ran": ran}
     if sh(["docker", "pull", "-q", image], timeout=600).returncode != 0:
         out["missing"] = True
@@ -624,13 +707,24 @@ def main():
         elif t["kind"] == "resp":
             h2 = case.get("h2_headers", t.get("h2_headers"))
             request = h2_request(h2, case.get("h2_frames", t.get("h2_frames", []))) if h2 else case.get("request", t["request"])
-            cases[name] = run_resp(image, mounts, expand(request),
-                                   case.get("backend", t.get("backend")), case.get("repeat", t.get("repeat", 1)),
-                                   case.get("then", t.get("then")),
-                                   case.get("h2_names", t.get("h2_names", ())))
+            cases[name] = run_resp(
+                image,
+                mounts,
+                expand(request),
+                case.get("backend", t.get("backend")),
+                case.get("repeat", t.get("repeat", 1)),
+                case.get("then", t.get("then")),
+                case.get("h2_names", t.get("h2_names", ())),
+            )
         elif t["kind"] == "tls":
-            cases[name] = run_tls(image, mounts, case.get("protocol", t["protocol"]), t.get("resume_from"),
-                                  case.get("servername", t.get("servername")), t.get("request"))
+            cases[name] = run_tls(
+                image,
+                mounts,
+                case.get("protocol", t["protocol"]),
+                t.get("resume_from"),
+                case.get("servername", t.get("servername")),
+                t.get("request"),
+            )
     out["cases"] = cases
     print(json.dumps(out))
 

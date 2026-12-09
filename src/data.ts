@@ -18,7 +18,10 @@ export type Condition =
   | { type: 'usesWith'; directive: string; args: string }
   | { type: 'usesVar'; directive: string }
   | { type: 'fileLacks'; directive: string; content: string }
+  | { type: 'proxyPassUri' }
+  | { type: 'together'; all: Part[] }
   | { type: 'any' }
+export type Part = { type: 'uses'; directive: string } | { type: 'usesWith'; directive: string; args: string } | { type: 'proxyPassUri' }
 export type RequestCondition =
   | { type: 'tls'; protocol: string }
   | { type: 'header'; name: string }
@@ -27,6 +30,7 @@ export type RequestCondition =
   | { type: 'chunkedExtensions' }
   | { type: 'chunkedBareLf' }
   | { type: 'noColonHeader' }
+  | { type: 'manySmallRanges' }
   | { type: 'hostAt' }
   | { type: 'namelessCookie' }
   | { type: 'commaCookie' }
@@ -47,11 +51,24 @@ export type RequestCondition =
   | { type: 'tls12OtherServer' }
   | { type: 'imapQuotedAfterLiteral' }
   | { type: 'smtpInvalidSplitCommand' }
-export type BackendCondition = { type: 'twoLengths' } | { type: 'dupHeader' } | { type: 'accelExpires' } | { type: 'accelRedirect' } | { type: 'upgradeHeader' } | { type: 'chunkedBareLf' }
-export type Fix =
-  | { none: true }
-  | { diff: string; checked: { from: string; to: string }; result: Result }
-export type Side = { result: Result; output: string; shown: string; from: string; to: string; shownAt?: string; then?: string; log?: string[] }
+export type BackendCondition =
+  | { type: 'twoLengths' }
+  | { type: 'dupHeader' }
+  | { type: 'accelExpires' }
+  | { type: 'accelRedirect' }
+  | { type: 'upgradeHeader' }
+  | { type: 'chunkedBareLf' }
+export type Fix = { none: true } | { diff: string; checked: { from: string; to: string }; result: Result }
+export type Side = {
+  result: Result
+  output: string
+  shown: string
+  from: string
+  to: string
+  shownAt?: string
+  then?: string
+  log?: string[]
+}
 export type Exchange = {
   config: string
   request?: string
@@ -119,7 +136,17 @@ type TestFile = {
   h2_frames?: H2Frame[]
   cases: Record<
     string,
-    { config: string; request?: RequestParts; lines?: MailLine[]; backend?: string; repeat?: number; protocol?: string; servername?: string; h2_headers?: [string, string][]; h2_frames?: H2Frame[] }
+    {
+      config: string
+      request?: RequestParts
+      lines?: MailLine[]
+      backend?: string
+      repeat?: number
+      protocol?: string
+      servername?: string
+      h2_headers?: [string, string][]
+      h2_frames?: H2Frame[]
+    }
   >
 }
 type ResultFile = Record<string, { tag: string; ran: string; missing?: boolean; cases?: Record<string, CaseRun> }>
@@ -145,18 +172,20 @@ export const patchOf: Record<string, string> = Object.fromEntries(
   }),
 )
 
-export const updated: string = Object.entries(resultFiles)
-  .flatMap(([path, f]) =>
-    Object.entries(f).map(([m, e]) => {
-      if (typeof e.ran !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(e.ran))
-        throw new Error(`${path.slice(1)}: ${m} needs ran, the run date as YYYY-MM-DD`)
-      return e.ran
-    }),
-  )
-  .sort()
-  .pop() ?? (() => {
-  throw new Error('data/results: no run recorded')
-})()
+export const updated: string =
+  Object.entries(resultFiles)
+    .flatMap(([path, f]) =>
+      Object.entries(f).map(([m, e]) => {
+        if (typeof e.ran !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(e.ran))
+          throw new Error(`${path.slice(1)}: ${m} needs ran, the run date as YYYY-MM-DD`)
+        return e.ran
+      }),
+    )
+    .sort()
+    .pop() ??
+  (() => {
+    throw new Error('data/results: no run recorded')
+  })()
 
 const headerLines = (r: CaseRun, name: string) =>
   (r.raw ?? '')
@@ -186,9 +215,7 @@ const resultOf = (kind: Kind, r: CaseRun, header?: string, observe?: string, log
   const line = r.status_line ?? (r.raw ?? '').split('\r\n')[0]
   const reason = line.split(' ').slice(2).join(' ').trim()
   const res: RespResult =
-    r.status >= 200 && r.status < 300 && r.body != null
-      ? { status: r.status, reason, body: r.body }
-      : { status: r.status, reason }
+    r.status >= 200 && r.status < 300 && r.body != null ? { status: r.status, reason, body: r.body } : { status: r.status, reason }
   return header ? { ...res, header: headerLines(r, header) } : res
 }
 
@@ -257,7 +284,11 @@ const exchangeOf = (file: string, t: TestFile): Exchange => {
   const shown = t.shown ?? bad('no shown snippet')
   if (!excerptOf(tc.config, shown)) bad('the shown lines are not found in order in the config of the test case')
   const config = shown.replace(/^\n+|\s+$/g, '')
-  if (t.kind === 'resp' && (tc.lines ?? t.lines)) return { config, client: (tc.lines ?? t.lines ?? []).map((l) => (typeof l === 'string' ? l : `${l.send}<pause 0.1 s>${l.then}`)).join('\n') }
+  if (t.kind === 'resp' && (tc.lines ?? t.lines))
+    return {
+      config,
+      client: (tc.lines ?? t.lines ?? []).map((l) => (typeof l === 'string' ? l : `${l.send}<pause 0.1 s>${l.then}`)).join('\n'),
+    }
   if (t.kind === 'resp') {
     const h2 = tc.h2_headers ?? t.h2_headers
     const extra = (tc.h2_frames ?? t.h2_frames ?? []).map((f) => `HTTP/2 ${f.type} stream ${f.stream}`)
@@ -270,18 +301,24 @@ const exchangeOf = (file: string, t: TestFile): Exchange => {
     const be = tc.backend ?? t.backend
     const n = tc.repeat ?? t.repeat ?? 1
     const crlf = (x: string) => x.replace(/\r\n/g, '\n').replace(/\n+$/, '')
-    if (t.observe && t.observe !== 'backend-request' && t.observe !== 'error-log') bad(`unknown observe ${t.observe}`)
+    if (t.observe && t.observe !== 'backend-request' && t.observe !== 'error-log') bad(`unknown observe ${String(t.observe)}`)
     if (t.observe === 'backend-request' && !t.observe_header) bad('observe needs observe_header')
     if (t.observe === 'error-log' && !t.observe_log) bad('observe = "error-log" needs observe_log')
     if (t.observe === 'error-log')
-      return { config, request: crlf(rq), ...(be != null ? { backend: crlf(be) } : {}), observe: t.observe, ...(n > 1 ? { repeat: n } : {}) }
-    if (t.observe)
-      return { config, request: crlf(rq), observe: t.observe, ...(n > 1 ? { repeat: n } : {}) }
+      return {
+        config,
+        request: crlf(rq),
+        ...(be != null ? { backend: crlf(be) } : {}),
+        observe: t.observe,
+        ...(n > 1 ? { repeat: n } : {}),
+      }
+    if (t.observe) return { config, request: crlf(rq), observe: t.observe, ...(n > 1 ? { repeat: n } : {}) }
     return {
       config,
       request: crlf(rq),
       ...(be != null ? { backend: crlf(be) } : {}),
       ...(n > 1 ? { repeat: n } : {}),
+      // oxlint-disable-next-line unicorn/no-thenable -- then is a string (the request sent after this one), never a function, so await would not treat it as a promise
       ...(t.then != null ? { then: crlf(t.then) } : {}),
     }
   }
@@ -297,7 +334,10 @@ const exchangeOf = (file: string, t: TestFile): Exchange => {
         ].join('\n'),
       }
     }
-    return { config, client: `openssl s_client -${p} -cipher DEFAULT:@SECLEVEL=0 -connect 127.0.0.1:443 -servername ${tc.servername ?? t.servername ?? 'a'}` }
+    return {
+      config,
+      client: `openssl s_client -${p} -cipher DEFAULT:@SECLEVEL=0 -connect 127.0.0.1:443 -servername ${tc.servername ?? t.servername ?? 'a'}`,
+    }
   }
   return { config }
 }
@@ -335,9 +375,30 @@ const checkUses = (c: ChangeFile) => {
   if (new Set(ds).size !== ds.length) throw new Error(`${at}: directives must not repeat a directive`)
 }
 
+const checkTogether = (c: ChangeFile) => {
+  const k = c.condition as { type: string; all?: unknown }
+  if (k.type !== 'together') return
+  const at = `data/changes/${c.id}.json`
+  const ps = k.all as { type?: unknown; directive?: unknown; directives?: unknown; args?: unknown }[]
+  if (!Array.isArray(ps) || ps.length < 2) throw new Error(`${at}: a together condition needs all, a list of at least two parts`)
+  const ok = (p: (typeof ps)[number]) =>
+    p != null &&
+    typeof p === 'object' &&
+    (p.type === 'proxyPassUri' ||
+      (p.type === 'uses' && typeof p.directive === 'string' && p.directive !== '' && !('directives' in p)) ||
+      (p.type === 'usesWith' &&
+        typeof p.directive === 'string' &&
+        p.directive !== '' &&
+        typeof p.args === 'string' &&
+        p.args.trim() !== ''))
+  if (!ps.every(ok)) throw new Error(`${at}: each part of together must be uses with one directive, usesWith or proxyPassUri`)
+  if (new Set(ps.map((p) => JSON.stringify(p))).size !== ps.length) throw new Error(`${at}: together must not repeat a part`)
+}
+
 const build = (c: ChangeFile, group: ChangeFile[]): Change => {
   const patch = /^\d+\.\d+\.\d+$/.test(c.since)
   checkUses(c)
+  checkTogether(c)
   if (c.changes && !patch) throw new Error(`data/changes/${c.id}.json: since must be the patch version from the CHANGES entry`)
   if (!c.changes && !/^\d+\.\d+$/.test(c.since))
     throw new Error(`data/changes/${c.id}.json: without a CHANGES entry, since must be a minor version such as 1.23`)
@@ -379,10 +440,7 @@ const build = (c: ChangeFile, group: ChangeFile[]): Change => {
   const loose = at.filter((v) => !sinces.includes(v))
   const stray = sinces.filter((m) => !at.includes(m))
   if (loose.length || stray.length)
-    fail(
-      tid,
-      `the result changes in ${at.join(', ')}, but ${group.map((g) => `${g.id} has since ${g.since}`).join(', ')}`,
-    )
+    fail(tid, `the result changes in ${at.join(', ')}, but ${group.map((g) => `${g.id} has since ${g.since}`).join(', ')}`)
   const k = at.indexOf(minor(c.since))
   const cut = cuts[k]
   const end = cuts[k + 1] ?? runs.length
@@ -399,6 +457,7 @@ const build = (c: ChangeFile, group: ChangeFile[]): Change => {
       from,
       to,
       ...(varies ? { shownAt: x.v } : {}),
+      // oxlint-disable-next-line unicorn/no-thenable -- then is a string (the request sent after this one), never a function, so await would not treat it as a promise
       ...(then != null ? { then } : {}),
       ...(lg ? { log: x.r.error_log ?? [] } : {}),
     }
@@ -415,7 +474,10 @@ const build = (c: ChangeFile, group: ChangeFile[]): Change => {
     if (fr.some((x) => !same(x, fr[0]))) fail(c.id, 'the fix gives different results on the new versions')
     fix = { diff: c.fix.diff, checked: { from: after.from, to: after.to }, result: fr[0] }
   } else if (c.fix) fix = c.fix
-  const steps = group.filter((g) => g.id !== c.id).sort((x, y) => byVersion(x.since, y.since)).map((g) => g.id)
+  const steps = group
+    .filter((g) => g.id !== c.id)
+    .sort((x, y) => byVersion(x.since, y.since))
+    .map((g) => g.id)
   return { ...c, before, after, exchange, fix, steps }
 }
 
@@ -436,7 +498,12 @@ const checkSlugs = (files: Record<string, ChangeFile>) => {
 const verified = checkSlugs(changeFiles).filter((c) => c.verified)
 
 export const changes: Change[] = verified
-  .map((c) => build(c, verified.filter((g) => testId(g) === testId(c))))
+  .map((c) =>
+    build(
+      c,
+      verified.filter((g) => testId(g) === testId(c)),
+    ),
+  )
   .sort((a, b) => (b.release ?? b.since).localeCompare(a.release ?? a.since, undefined, { numeric: true }))
 
 export const findChange = (id: string) => changes.find((c) => c.id === id)
