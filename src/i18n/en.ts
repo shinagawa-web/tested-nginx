@@ -147,6 +147,7 @@ export const en = {
     manyProxyTlvs: 'a connection whose PROXY protocol v2 header has many TLVs',
     manySmallRanges: 'a request with many small ranges in `Range`',
     hostAt: 'a request with `@` in `Host`',
+    absoluteUriQueryNoPath: 'a request with an absolute URI that has a query and no path (`http://a?x`)',
     namelessCookie: 'a request with a cookie without a name (`Cookie: a; a=1`)',
     commaCookie: 'a request with a comma in a cookie value (`Cookie: a=1,b=2`)',
     putSpace: 'a `PUT` request to a path with an encoded space (`%20`)',

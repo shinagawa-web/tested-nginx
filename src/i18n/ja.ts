@@ -131,6 +131,7 @@ export const ja: Strings = {
     manyProxyTlvs: 'TLV を多数含む PROXY プロトコル v2 のヘッダーで始まる接続',
     manySmallRanges: '小さな範囲を多数指定した `Range` のリクエスト',
     hostAt: '`Host` に `@` を含むリクエスト',
+    absoluteUriQueryNoPath: 'パスがなくクエリがある絶対 URI のリクエスト（`http://a?x`）',
     namelessCookie: '名前のないクッキーを含むリクエスト（`Cookie: a; a=1`）',
     commaCookie: '値にカンマを含むクッキーのあるリクエスト（`Cookie: a=1,b=2`）',
     putSpace: 'パスにエンコードした空白（`%20`）を含む `PUT` リクエスト',

@@ -42,6 +42,7 @@ export type RequestCondition =
   | { type: 'gzipRange' }
   | { type: 'manyProxyTlvs' }
   | { type: 'hostAt' }
+  | { type: 'absoluteUriQueryNoPath' }
   | { type: 'namelessCookie' }
   | { type: 'commaCookie' }
   | { type: 'putSpace' }
