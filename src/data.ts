@@ -117,7 +117,7 @@ export type Exchange = {
   client?: string
   repeat?: number
   last?: number
-  observe?: 'backend-request' | 'error-log'
+  observe?: 'backend-request' | 'error-log' | 'responses'
   then?: string
 }
 type H2Frame = { type: string; stream: number }
@@ -168,7 +168,7 @@ type TestFile = {
   backend?: string
   backend_protocol?: 'fastcgi'
   header?: string
-  observe?: 'backend-request' | 'error-log'
+  observe?: 'backend-request' | 'error-log' | 'responses'
   observe_header?: string
   observe_log?: string
   repeat?: number
@@ -255,7 +255,10 @@ const logOf = (r: CaseRun, pattern: string): ObservedResult => {
   return { observed: pattern, present: line != null, log: true }
 }
 
-const resultOf = (kind: Kind, r: CaseRun, header?: string, observe?: string, log?: string): Result => {
+const statusLines = (r: CaseRun) => (r.raw ?? '').match(/HTTP\/1\.[01] \d{3} [^\r\n]*/g) ?? []
+
+const resultOf = (kind: Kind, r: CaseRun, header?: string, observe?: string, log?: string, count?: boolean): Result => {
+  if (count) return `responses ${statusLines(r).length}`
   if (log) return logOf(r, log)
   if (observe) return observedOf(r, observe)
   if (kind !== 'resp' && r.status == null) return r.result as string
@@ -294,6 +297,7 @@ const shownOf = (kind: Kind, r: CaseRun, result: Result) => {
   if (typeof result === 'object' && 'observed' in result) return (r.backend_request ?? '').replace(/\r\n/g, '\n')
   if (kind === 'tls') return tlsOutput(r)
   if (kind !== 'resp') return ''
+  if (typeof result === 'string' && result.startsWith('responses ')) return statusLines(r).join('\n')
   if (r.frames?.length) return r.frames.join('\n')
   if (r.answers) return r.answers.join('\n')
   const line = r.status_line ?? (r.raw ?? '').split('\r\n')[0]
@@ -361,7 +365,8 @@ const exchangeOf = (file: string, t: TestFile): Exchange => {
     const be = tc.backend ?? t.backend
     const n = tc.repeat ?? t.repeat ?? 1
     const crlf = (x: string) => x.replace(/\r\n/g, '\n').replace(/\n+$/, '')
-    if (t.observe && t.observe !== 'backend-request' && t.observe !== 'error-log') bad(`unknown observe ${String(t.observe)}`)
+    if (t.observe && t.observe !== 'backend-request' && t.observe !== 'error-log' && t.observe !== 'responses')
+      bad(`unknown observe ${String(t.observe)}`)
     if (t.observe === 'backend-request' && !t.observe_header) bad('observe needs observe_header')
     if (t.observe === 'error-log' && !t.observe_log) bad('observe = "error-log" needs observe_log')
     if (t.observe === 'error-log')
@@ -372,6 +377,7 @@ const exchangeOf = (file: string, t: TestFile): Exchange => {
         observe: t.observe,
         ...(n > 1 ? { repeat: n } : {}),
       }
+    if (t.observe === 'responses') return { config, request: crlf(rq), ...(be != null ? { backend: crlf(be) } : {}), observe: t.observe }
     if (t.observe) return { config, request: crlf(rq), observe: t.observe, ...(n > 1 ? { repeat: n } : {}) }
     return {
       config,
@@ -485,9 +491,10 @@ const build = (c: ChangeFile, group: ChangeFile[]): Change => {
   const hd = tf.header
   const ob = tf.observe === 'backend-request' ? tf.observe_header : undefined
   const lg = tf.observe === 'error-log' ? tf.observe_log : undefined
+  const ct = tf.observe === 'responses'
   const res1 = (v: string, r: CaseRun) => {
     try {
-      return resultOf(kind, r, hd, ob, lg)
+      return resultOf(kind, r, hd, ob, lg, ct)
     } catch (e) {
       return fail(tid, `${v}: ${(e as Error).message}`)
     }

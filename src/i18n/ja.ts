@@ -84,6 +84,8 @@ export const ja: Strings = {
   start: { ok: '起動する', warn: '起動するが警告が出る', emerg: '起動しない' },
   tls: { ok: '接続できる', fail: '接続できない' },
   closed: '応答なし（接続を閉じる）',
+  nextAnswered: '同じ接続の次のリクエストにも応答する',
+  closedAfterFirst: '最初の応答のあと接続を閉じる',
   answered: (n) => (n === 3 ? '3 つすべてに応答' : n === 1 ? '1 つ目のコマンドにだけ応答' : `最初の ${n} つのコマンドにだけ応答`),
   answeredClosed: (n) => `${n === 1 ? '1 つ目のコマンドにだけ応答' : `最初の ${n} つのコマンドにだけ応答`}したあと接続を閉じる`,
   noopsAnswered: '10 個の `NOOP` すべてに応答',
