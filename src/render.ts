@@ -190,13 +190,6 @@ export const makeRender = (L: Lang) => {
   <p class="small" style="margin-top:24px">${esc(t.tfile)} <a href="${repo}/blob/main/${esc(c.test.file)}">${esc(c.test.file)}</a></p>`
   }
 
-  const fixCell = (c: Change) =>
-    kindOf(c) === 'added'
-      ? '–'
-      : c.fix && 'diff' in c.fix
-        ? `<a href="${changeUrl(L, c.id)}">${esc(t.fixy)}</a>`
-        : esc(c.fix && 'none' in c.fix ? t.fixn : t.fixq)
-
   const upgradeProps = (xs: Change[], a: string, b: string, otherBase: string): UpgradeProps => ({
     versions: V.map((v) => ({ v, label: t.patch(v, patchOf[v]) })),
     from: a,
@@ -209,7 +202,6 @@ export const makeRender = (L: Lang) => {
       href: changeUrl(L, c.id),
       kindHtml: kindTag(c),
       condHtml: fmt(condAll(c)),
-      fixHtml: fixCell(c),
     })),
     base: versionsUrl(L, ''),
     other: otherBase,
@@ -226,7 +218,6 @@ export const makeRender = (L: Lang) => {
       ver: t.ver,
       kindh: t.kindh,
       condh: t.condh,
-      fixc: t.fixc,
       none: t.none,
       newer: t.newer,
     },
