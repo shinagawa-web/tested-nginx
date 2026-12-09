@@ -1,6 +1,15 @@
+import { parse } from '@shinagawa-web/twinx-engine'
 import { describe, expect, it } from 'vitest'
+import { readConfig } from '../src/config'
 import { changes } from '../src/data'
-import { clean, matches, resolveIncludes, toCheck } from '../src/match'
+import { matches, toCheck } from '../src/match'
+import { resolveIncludes } from '../src/match-text'
+
+const tree = (conf: string) => {
+  const { directives, errors } = readConfig(conf, parse)
+  expect(errors).toEqual([])
+  return directives
+}
 
 const PLAIN = 'server {\n    listen 80;\n    location / {\n        return 200;\n    }\n}'
 
@@ -9,20 +18,19 @@ describe('matches against the recorded changes', () => {
     expect(changes.length).toBeGreaterThan(0)
   })
 
-  // The config each test ran is a config the change affects, so the upgrade page must flag it.
   it.each(changes.map((c) => [c.id, c] as const))('%s: its own test config matches its condition', (_, c) => {
-    expect(matches(c.condition, clean(c.exchange.config))).toBe(true)
+    expect(matches(c.condition, tree(c.exchange.config))).toBe(true)
   })
 
   it.each(changes.filter((c) => c.condition.type !== 'any' && c.condition.type !== 'unset').map((c) => [c.id, c] as const))(
     '%s: a plain HTTP server does not match',
     (_, c) => {
-      expect(matches(c.condition, clean(PLAIN))).toBe(false)
+      expect(matches(c.condition, tree(PLAIN))).toBe(false)
     },
   )
 })
 
-const m = (k: Parameters<typeof matches>[0], conf: string) => matches(k, clean(conf))
+const m = (k: Parameters<typeof matches>[0], conf: string) => matches(k, tree(conf))
 
 describe('matches: listen parameters', () => {
   const http2 = { type: 'param', directive: 'listen', parameter: 'http2' } as const
@@ -109,15 +117,6 @@ describe('matches: listen options redefined on one address', () => {
   })
 })
 
-describe('clean', () => {
-  it('drops nginx -T status lines and comments', () => {
-    const out = clean('nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nlisten 80; # web\n# all\n')
-    expect(out).not.toContain('nginx:')
-    expect(out).not.toContain('#')
-    expect(out).toContain('listen 80;')
-  })
-})
-
 describe('resolveIncludes', () => {
   const files = [
     { path: 'nginx/conf.d/b.conf', text: 'proxy_pass http://b;' },
@@ -150,6 +149,24 @@ describe('resolveIncludes', () => {
       { path: 'nginx\\conf.d\\x.conf', text: 'return 407;' },
     ])
     expect(out.indexOf('nginx/nginx.conf')).toBeLessThan(out.indexOf('nginx/conf.d/x.conf'))
+  })
+})
+
+describe('what the upgrade form lists', () => {
+  it('lists only the changes that affect every config or a default when the config is plain', () => {
+    const plain = tree('server {\n    listen 80;\n}')
+    expect(changes.filter((c) => matches(c.condition, plain)).map((c) => c.id)).toEqual(
+      changes.filter((c) => c.condition.type === 'any' || c.condition.type === 'unset').map((c) => c.id),
+    )
+  })
+  it.each([
+    ['ssl-client-certificate-aux', 'ssl_client_certificate "/etc/ssl/ca.pem";', '/etc/ssl/ca.pem'],
+    ['ssl-crl-without-crl', 'ssl_crl /etc/ssl/crl.pem;', '/etc/ssl/crl.pem'],
+    ['working-directory-invalid', 'working_directory /var/lib/nginx;', '/var/lib/nginx'],
+  ])('%s: the only change that names something to check', (id, line, path) => {
+    const t = tree(`server {\n    listen 443 ssl;\n    ${line}\n}`)
+    const listed = changes.filter((c) => matches(c.condition, t) && toCheck(c.condition, t).length)
+    expect(listed.map((c) => [c.id, toCheck(c.condition, t)])).toEqual([[id, [path]]])
   })
 })
 
@@ -319,13 +336,13 @@ describe('toCheck: a file or directory the page cannot read', () => {
     [{ type: 'fileLacks', directive: 'ssl_crl', content: 'CRL' }, 'ssl_crl /etc/ssl/crl.pem;', '/etc/ssl/crl.pem'],
     [{ type: 'missingDir', directive: 'working_directory' }, 'working_directory /var/lib/nginx;', '/var/lib/nginx'],
   ] as const)('$0.type names what the config gives $0.directive', (k, line, path) => {
-    expect(toCheck(k, clean(`server {\n    ${line}\n}`))).toEqual([path])
-    expect(toCheck(k, clean(`${line}\nserver { ${line} }`))).toEqual([path])
-    expect(toCheck(k, clean('server {\n    listen 443 ssl;\n}'))).toEqual([])
-    expect(toCheck(k, clean(`# ${line}`))).toEqual([])
+    expect(toCheck(k, tree(`server {\n    ${line}\n}`))).toEqual([path])
+    expect(toCheck(k, tree(`${line}\nserver { ${line} }`))).toEqual([path])
+    expect(toCheck(k, tree('server {\n    listen 443 ssl;\n}'))).toEqual([])
+    expect(toCheck(k, tree(`# ${line}`))).toEqual([])
   })
   it('names nothing for other conditions', () => {
-    expect(toCheck({ type: 'uses', directive: 'ssl_crl' }, 'ssl_crl /etc/ssl/crl.pem;')).toEqual([])
+    expect(toCheck({ type: 'uses', directive: 'ssl_crl' }, tree('ssl_crl /etc/ssl/crl.pem;'))).toEqual([])
   })
 })
 
