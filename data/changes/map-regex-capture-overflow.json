@@ -20,5 +20,9 @@
   "summary": {
     "en": "With `map $arg_m $m { ~^(.+)$ M; default D; }` and `return 200 \"[$1$m$1]\";` in `location ~ ^/(a)$`, a request whose argument matches the map regex (`/a?m=` with 32 `b`) now gets `500 Internal Server Error`, and the error log has `[alert] no buffer space in script copy`. Before, the answer was `200` with the body `[bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbMbb`: `$1` held the map's capture instead of `a`, and the body was cut short. Without the argument, `/a` gets `[aDa]` on every version.",
     "ja": "`map $arg_m $m { ~^(.+)$ M; default D; }` と、`location ~ ^/(a)$` の `return 200 \"[$1$m$1]\";` があるとき、引数が map の正規表現に一致するリクエスト（`/a?m=` に `b` を 32 個）は `500 Internal Server Error` になり、エラーログに `[alert] no buffer space in script copy` が出るようになります。以前は `200` で本文が `[bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbMbb` でした。`$1` が `a` ではなく map のキャプチャになり、本文は途中で切れていました。引数のない `/a` はどのバージョンでも `[aDa]` です。"
+  },
+  "title": {
+    "en": "A string that uses a regex-matched `map` variable after a capture, as in `\"[$1$m$1]\"`, now returns 500 instead of a garbled 200",
+    "ja": "キャプチャのあとに正規表現で一致した `map` 変数を使う文字列が、崩れた 200 でなく 500 を返すようになった"
   }
 }

@@ -23,5 +23,9 @@
   "summary": {
     "en": "Clients that put a control character such as a tab into the URI of the request line without encoding it now get an error instead of the usual response. Clients that percent-encode it (`%09` for a tab) get the same response on every version.",
     "ja": "リクエスト行の URI に、タブなどの制御文字をエンコードせずに入れて送るクライアントは、本来の応答の代わりにエラーを受け取るようになります。パーセントエンコードして送るクライアント（タブなら `%09`）は、どのバージョンでも同じ応答を受け取ります。"
+  },
+  "title": {
+    "en": "Requests with a raw tab in the URI of the request line are now rejected with 400",
+    "ja": "リクエスト行の URI にタブをそのまま入れると、400 で断るようになった"
   }
 }

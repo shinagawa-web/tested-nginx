@@ -15,5 +15,9 @@
     "version": "1.27.2",
     "type": "Feature",
     "text": "the \"ssl_client_certificate\" directive now supports certificates with auxiliary information."
+  },
+  "title": {
+    "en": "`ssl_client_certificate` now accepts a `BEGIN TRUSTED CERTIFICATE` file",
+    "ja": "`ssl_client_certificate` に TRUSTED CERTIFICATE 形式が使えるようになった"
   }
 }

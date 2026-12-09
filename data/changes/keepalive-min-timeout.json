@@ -14,5 +14,9 @@
     "version": "1.27.4",
     "type": "Feature",
     "text": "the \"keepalive_min_timeout\" directive."
+  },
+  "title": {
+    "en": "`keepalive_min_timeout` can now be used",
+    "ja": "`keepalive_min_timeout` が使えるようになった"
   }
 }

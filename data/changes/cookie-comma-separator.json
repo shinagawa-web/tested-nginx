@@ -21,5 +21,9 @@
   "summary": {
     "en": "In configurations that read a cookie through a `$cookie_...` variable, when the `Cookie` header separates cookies with a comma, as in `Cookie: a=1,b=2` read through `$cookie_b`, the value of the variable changes from the value after the comma (`2`) to empty. Cookies separated with a semicolon (`Cookie: a=1; b=2`) are read the same on every version.",
     "ja": "`$cookie_...` 変数でクッキーを読んでいる設定では、`$cookie_b` で読む `Cookie: a=1,b=2` のように、`Cookie` ヘッダーでクッキーをカンマで区切っているとき、変数の値がカンマのあとの値（`2`）から空に変わります。セミコロンで区切ったクッキー（`Cookie: a=1; b=2`）は、どのバージョンでも同じように読まれます。"
+  },
+  "title": {
+    "en": "`$cookie_b` is now empty when cookies are separated by a comma, as in `Cookie: a=1,b=2`",
+    "ja": "`Cookie: a=1,b=2` のようにカンマで区切ると、`$cookie_b` が空になるようになった"
   }
 }

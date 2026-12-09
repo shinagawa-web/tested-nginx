@@ -23,5 +23,9 @@
   "summary": {
     "en": "Clients that send a `Host` with user information before an `@`, such as `user@a`, now get a `400` response instead of the usual response. Clients that send the host alone (`a`) get the same response on every version.",
     "ja": "`user@a` のように、`@` の前にユーザー情報を付けた `Host` を送るクライアントは、本来の応答の代わりに `400` の応答を受け取るようになります。ホストだけ（`a`）を送るクライアントは、どのバージョンでも同じ応答を受け取ります。"
+  },
+  "title": {
+    "en": "Requests with `@` in the `Host` header, such as `Host: user@a`, are now rejected with 400",
+    "ja": "`Host: user@a` のように `@` を含む `Host` ヘッダーを、400 で断るようになった"
   }
 }

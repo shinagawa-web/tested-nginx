@@ -21,5 +21,9 @@
   "summary": {
     "en": "For an HTTP/1.0 request with an absolute URI (`GET http://a/`) and no `Host` header, nginx now passes `HTTP_HOST: a` to the FastCGI backend, taken from the request line. Before, `HTTP_HOST` was built only from the `Host` header, so the backend got no `HTTP_HOST` at all. The client gets the backend's `200` on every version, and a request with `Host: a` passes `HTTP_HOST: a` on every version. Only FastCGI was tested, not SCGI or uwsgi.",
     "ja": "絶対 URI（`GET http://a/`）で `Host` ヘッダーのない HTTP/1.0 のリクエストに対して、nginx はリクエスト行から取った `HTTP_HOST: a` を FastCGI のバックエンドに渡すようになります。以前は `HTTP_HOST` を `Host` ヘッダーだけから作っていたため、バックエンドには `HTTP_HOST` がまったく届きませんでした。クライアントはどのバージョンでもバックエンドの `200` を受け取り、`Host: a` のあるリクエストはどのバージョンでも `HTTP_HOST: a` を渡します。試したのは FastCGI だけで、SCGI と uwsgi は試していません。"
+  },
+  "title": {
+    "en": "For a request with an absolute URI and no `Host` header, nginx now passes `HTTP_HOST` to FastCGI",
+    "ja": "`Host` のない絶対 URI のリクエストでも、FastCGI に `HTTP_HOST` を渡すようになった"
   }
 }

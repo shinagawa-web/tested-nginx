@@ -15,5 +15,9 @@
     "version": "1.29.7",
     "type": "Feature",
     "text": "the \"multipath\" parameter of the \"listen\" directive."
+  },
+  "title": {
+    "en": "The `multipath` parameter of `listen` can now be used",
+    "ja": "`listen` の `multipath` が使えるようになった"
   }
 }

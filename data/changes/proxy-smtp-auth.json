@@ -14,5 +14,9 @@
     "version": "1.19.4",
     "type": "Feature",
     "text": "the \"proxy_smtp_auth\" directive in mail proxy."
+  },
+  "title": {
+    "en": "`proxy_smtp_auth` can now be used in `mail`",
+    "ja": "`mail` で `proxy_smtp_auth` が使えるようになった"
   }
 }

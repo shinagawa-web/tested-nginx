@@ -23,5 +23,9 @@
   "summary": {
     "en": "With `proxy_next_upstream http_500` and an upstream whose only other server is marked `down`, a backend `500` now reaches the client with its body. Older versions count the `down` server as one more try and answer `502` instead. An upstream without the `down` server passes the `500` through on every tested version.",
     "ja": "`proxy_next_upstream http_500` を指定し、upstream のもう 1 台が `down` の設定では、バックエンドの `500` がボディごとクライアントに届くようになります。古いバージョンは `down` のサーバーも試行回数に数え、代わりに `502` を返します。`down` のサーバーがない upstream では、テストしたすべてのバージョンで `500` がそのまま届きます。"
+  },
+  "title": {
+    "en": "With `proxy_next_upstream http_500` and the only other server marked `down`, the backend's 500 now reaches the client instead of 502",
+    "ja": "残りが `down` のサーバーだけだと、`proxy_next_upstream` が 500 をそのまま返すようになった"
   }
 }

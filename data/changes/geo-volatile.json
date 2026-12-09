@@ -15,5 +15,9 @@
     "version": "1.29.3",
     "type": "Feature",
     "text": "the \"volatile\" parameter of the \"geo\" directive."
+  },
+  "title": {
+    "en": "`volatile` can now be used in a `geo` block",
+    "ja": "`geo` ブロックで `volatile` が使えるようになった"
   }
 }

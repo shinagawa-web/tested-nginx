@@ -14,5 +14,9 @@
     "version": "1.27.0",
     "type": "Feature",
     "text": "variables support in the \"proxy_limit_rate\", \"fastcgi_limit_rate\", \"scgi_limit_rate\", and \"uwsgi_limit_rate\" directives."
+  },
+  "title": {
+    "en": "`proxy_limit_rate` now accepts variables",
+    "ja": "`proxy_limit_rate` に変数が使えるようになった"
   }
 }

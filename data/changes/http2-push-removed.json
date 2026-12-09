@@ -18,5 +18,9 @@
   "summary": {
     "en": "Configurations that use `http2_push` still start, but `nginx -t` now prints the warning `the \"http2_push\" directive is obsolete, ignored`, and the directive no longer does anything.",
     "ja": "`http2_push` を使う設定は引き続き起動しますが、`nginx -t` が `the \"http2_push\" directive is obsolete, ignored` という警告を出すようになり、このディレクティブは何もしなくなります。"
+  },
+  "title": {
+    "en": "`http2_push` is now ignored with a warning that it is obsolete",
+    "ja": "`http2_push` が警告つきで無視されるようになった"
   }
 }
