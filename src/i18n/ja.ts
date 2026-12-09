@@ -121,6 +121,7 @@ export const ja: Strings = {
     chunkedBareLf: '行末が LF だけの chunked のリクエストボディ',
     noColonHeader: 'コロンのないヘッダー行を含むリクエスト',
     namelessCookie: '名前のないクッキーを含むリクエスト（`Cookie: a; a=1`）',
+    commaCookie: '値にカンマを含むクッキーのあるリクエスト（`Cookie: a=1,b=2`）',
     putSpace: 'パスにエンコードした空白（`%20`）を含む `PUT` リクエスト',
     copyOutsideAlias: '`Destination` が `alias` のロケーションの外を指す `COPY` リクエスト',
     copySameResource: '`Destination` がコピー元自身を指す `COPY` リクエスト',
