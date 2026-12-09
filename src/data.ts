@@ -38,6 +38,9 @@ export type RequestCondition =
   | { type: 'chunkedExtensions' }
   | { type: 'chunkedBareLf' }
   | { type: 'noColonHeader' }
+  | { type: 'lengthAndChunked' }
+  | { type: 'spaceHeaderName' }
+  | { type: 'spaceHost' }
   | { type: 'manySmallRanges' }
   | { type: 'gzipRange' }
   | { type: 'manyProxyTlvs' }
