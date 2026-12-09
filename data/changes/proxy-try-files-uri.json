@@ -7,8 +7,16 @@
     "file": "tests/proxy-try-files-uri.toml"
   },
   "condition": {
-    "type": "uses",
-    "directive": "try_files"
+    "type": "together",
+    "all": [
+      {
+        "type": "uses",
+        "directive": "try_files"
+      },
+      {
+        "type": "proxyPassUri"
+      }
+    ]
   },
   "changes": {
     "version": "1.28.1",
