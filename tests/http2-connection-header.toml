@@ -1,0 +1,38 @@
+id = "http2-connection-header"
+kind = "resp"
+h2_headers = [[":method", "GET"], [":scheme", "http"], [":path", "/"], [":authority", "a"], ["connection", "keep-alive"]]
+shown = """
+server {
+    listen 80 http2;
+    location / {
+        return 200 "ok";
+    }
+}
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    server {
+        listen 80 http2;
+        location / {
+            return 200 "ok";
+        }
+    }
+}
+"""
+
+[cases.plain]
+h2_headers = [[":method", "GET"], [":scheme", "http"], [":path", "/"], [":authority", "a"]]
+config = """
+events {}
+http {
+    server {
+        listen 80 http2;
+        location / {
+            return 200 "ok";
+        }
+    }
+}
+"""
