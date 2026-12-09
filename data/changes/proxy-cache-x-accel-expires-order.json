@@ -19,5 +19,9 @@
   "summary": {
     "en": "When the backend sends `X-Accel-Expires` after a past `Expires` and `Cache-Control: no-cache`, nginx now caches the response and answers the repeat request from the cache. Before, such a response was not cached, so the repeat request went to the backend again.",
     "ja": "バックエンドが過去の `Expires` と `Cache-Control: no-cache` の後に `X-Accel-Expires` を送ると、その応答がキャッシュされ、同じリクエストにはキャッシュから応答するようになります。これまではキャッシュされず、2 回目のリクエストもバックエンドに送られていました。"
+  },
+  "title": {
+    "en": "A backend response with `X-Accel-Expires` after a past `Expires` and `Cache-Control: no-cache` is now cached",
+    "ja": "過去の `Expires` と `no-cache` の後に `X-Accel-Expires` が来る応答を、キャッシュするようになった"
   }
 }

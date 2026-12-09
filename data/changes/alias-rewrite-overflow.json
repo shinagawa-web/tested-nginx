@@ -27,5 +27,9 @@
   "summary": {
     "en": "In `location /foo/` with `alias /bar/;`, `rewrite ^/foo/.*$ /xxxxxxxxxx;` (no `break` or `last`) and `return 200 $request_filename;`, a request for `/foo/1` now gets `200` with an empty body, and the error log has `[alert] \"alias\" cannot be used in location \"/foo/\" where URI was rewritten`. Before, `$request_filename` was `/bar/xxxxxx`, a path made from the rewritten URI as if it still started with `/foo/`. Without the `rewrite`, `/foo/1` gets `/bar/1` on every version.",
     "ja": "`alias /bar/;`、`rewrite ^/foo/.*$ /xxxxxxxxxx;`（`break` も `last` もなし）、`return 200 $request_filename;` がある `location /foo/` で、`/foo/1` へのリクエストは本文が空の `200` になり、エラーログに `[alert] \"alias\" cannot be used in location \"/foo/\" where URI was rewritten` が出るようになります。以前の `$request_filename` は `/bar/xxxxxx` で、書き換え後の URI がまだ `/foo/` で始まるものとして作ったパスでした。`rewrite` がなければ、`/foo/1` はどのバージョンでも `/bar/1` です。"
+  },
+  "title": {
+    "en": "In an `alias` location, a URI changed by `rewrite` is no longer turned into a file path, and nginx logs an alert instead",
+    "ja": "`alias` の location で `rewrite` が URI を変えると、そこからファイルのパスを作らなくなった"
   }
 }

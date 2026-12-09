@@ -14,5 +14,9 @@
     "version": "1.27.2",
     "type": "Feature",
     "text": "the \"proxy_pass_trailers\" directive in the ngx_http_proxy_module."
+  },
+  "title": {
+    "en": "`proxy_pass_trailers` can now be used",
+    "ja": "`proxy_pass_trailers` が使えるようになった"
   }
 }

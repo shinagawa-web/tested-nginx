@@ -14,5 +14,9 @@
     "version": "1.29.8",
     "type": "Feature",
     "text": "the \"max_headers\" directive."
+  },
+  "title": {
+    "en": "`max_headers` can now be used",
+    "ja": "`max_headers` が使えるようになった"
   }
 }

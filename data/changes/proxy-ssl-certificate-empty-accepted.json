@@ -13,5 +13,9 @@
   },
   "commit": "f08dbefadf08",
   "commitTitle": "Upstream: handling of certificates specified as an empty string.",
-  "release": "1.23.0"
+  "release": "1.23.0",
+  "title": {
+    "en": "Configurations that cancel an inherited certificate with `proxy_ssl_certificate \"\"` start again",
+    "ja": "`proxy_ssl_certificate \"\"` で引き継いだ証明書を打ち消す設定が、再び起動するようになった"
+  }
 }

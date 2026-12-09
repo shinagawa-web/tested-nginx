@@ -19,5 +19,9 @@
     "version": "1.19.4",
     "type": "Feature",
     "text": "the \"ssl_conf_command\", \"proxy_ssl_conf_command\", \"grpc_ssl_conf_command\", and \"uwsgi_ssl_conf_command\" directives."
+  },
+  "title": {
+    "en": "`ssl_conf_command` can now be used",
+    "ja": "`ssl_conf_command` が使えるようになった"
   }
 }

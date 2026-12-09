@@ -12,5 +12,9 @@
   },
   "commit": "90a4fc793527",
   "commitTitle": "Proxy: refactored for HTTP/2 support.",
-  "release": "1.29.4"
+  "release": "1.29.4",
+  "title": {
+    "en": "The `$proxy_internal_host` variable can now be used",
+    "ja": "`$proxy_internal_host` 変数が使えるようになった"
+  }
 }
