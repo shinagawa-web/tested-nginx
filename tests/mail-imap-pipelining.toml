@@ -1,7 +1,7 @@
 id = "mail-imap-pipelining"
 kind = "resp"
 port = 143
-lines = ['a01 NOOP\r\na02 NOOP\r\na03 LOGOUT']
+lines = ["a01 NOOP\r\na02 NOOP\r\na03 LOGOUT"]
 shown = """
 mail {
     auth_http http://backend:8080/auth;
