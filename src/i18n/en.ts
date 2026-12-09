@@ -3,9 +3,7 @@ export const en = {
   sections: [
     ['versions', 'Versions', 'How nginx behavior changes between versions'],
     ['traps', 'Traps', 'Common traps, shown with results from real nginx'],
-    ['checked', 'Checked', 'Tutorials and documentation, run as written'],
     ['incidents', 'Incidents', 'Well-known configuration incidents, reproduced'],
-    ['style', 'Style', 'A style guide for nginx configuration'],
     ['try', 'Try', 'Try a configuration in the browser'],
   ] as [string, string, string][],
   soon: 'Coming later',
@@ -29,17 +27,9 @@ export const en = {
       h: 'Common traps',
       when: 'a setting does not work the way you expected, or you are unsure how to write location or proxy_pass',
     },
-    checked: {
-      h: 'Do configuration examples on the web really work?',
-      when: 'you do not know whether a configuration from a blog post or documentation is safe to use as it is',
-    },
     incidents: {
       h: 'Common configuration mistakes and what they lead to',
       when: 'you want to know whether your configuration matches a common incident',
-    },
-    style: {
-      h: 'How to write configuration',
-      when: 'your team does not write configuration in one consistent way',
     },
     try: {
       h: 'Try a configuration in the browser',
