@@ -14,5 +14,9 @@
     "version": "1.31.5",
     "type": "Feature",
     "text": "the \"client_body_early_read\" directive."
+  },
+  "title": {
+    "en": "`client_body_early_read` can now be used",
+    "ja": "`client_body_early_read` が使えるようになった"
   }
 }

@@ -22,5 +22,9 @@
   "summary": {
     "en": "A `COPY` request whose `Destination` is the source file itself now gets `403 Forbidden`, where it used to get `500 Internal Server Error`. Clients that copy a file onto itself are affected. In the runs, the old versions leave the file empty after the failed `COPY` (a `GET` then returns `Content-Length: 0`), while 1.31 leaves it intact. A `COPY` to a different file gets `204` on every version.",
     "ja": "`Destination` がコピー元のファイル自身を指す `COPY` リクエストは、これまで `500 Internal Server Error` を受け取っていたところ、`403 Forbidden` を受け取るようになります。影響を受けるのは、ファイルをそれ自身へコピーするクライアントです。実行結果では、古いバージョンは失敗した `COPY` のあとファイルを空にし（続く `GET` は `Content-Length: 0` を返します）、1.31 はファイルをそのまま残します。別のファイルへの `COPY` は、どのバージョンでも `204` を受け取ります。"
+  },
+  "title": {
+    "en": "A `COPY` onto the source itself is now refused with 403 and no longer empties the file",
+    "ja": "コピー元自身を宛先にした `COPY` を 403 で断り、ファイルを空にしなくなった"
   }
 }

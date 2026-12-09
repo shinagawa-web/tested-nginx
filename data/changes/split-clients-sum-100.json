@@ -21,5 +21,9 @@
   "summary": {
     "en": "In a `split_clients` block whose percentages are all explicit and add up to 100%, as in `50% a; 50% b;`, a key whose hash lands at the very top of the range, such as `1543055800`, now gets the last value (`b`) where the variable used to be empty. Keys whose hash falls inside a range, such as `a`, get the same value on every version.",
     "ja": "`50% a; 50% b;` のようにすべての割合を明示して合計が 100% になる `split_clients` ブロックでは、`1543055800` のようにハッシュが範囲の一番上に当たるキーで、これまで空だった変数が最後の値（`b`）になります。`a` のようにハッシュが範囲の中に入るキーは、どのバージョンでも同じ値になります。"
+  },
+  "title": {
+    "en": "With `split_clients` shares that add up to 100%, no key leaves the variable empty any more",
+    "ja": "合計 100% の `split_clients` で、変数が空になるキーがなくなった"
   }
 }

@@ -14,5 +14,9 @@
     "version": "1.31.0",
     "type": "Feature",
     "text": "the \"proxy_ssl_alpn\" directive in the stream module."
+  },
+  "title": {
+    "en": "`proxy_ssl_alpn` can now be used in `stream`",
+    "ja": "`stream` で `proxy_ssl_alpn` が使えるようになった"
   }
 }

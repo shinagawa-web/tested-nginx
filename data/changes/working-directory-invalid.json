@@ -18,5 +18,9 @@
   "summary": {
     "en": "Configurations whose `working_directory` names a directory that does not exist, such as `/nonexistent`, now fail to start, where `nginx -t` used to report success. `nginx -t` reports `stat() \"/nonexistent\" failed (2: No such file or directory)`.",
     "ja": "`/nonexistent` のように存在しないディレクトリを `working_directory` に指定している設定は、これまで `nginx -t` が成功を報告していましたが、起動できなくなります。`nginx -t` は `stat() \"/nonexistent\" failed (2: No such file or directory)` を報告します。"
+  },
+  "title": {
+    "en": "nginx no longer starts when `working_directory` names a directory that does not exist",
+    "ja": "存在しないディレクトリを `working_directory` に指定すると、起動しなくなった"
   }
 }

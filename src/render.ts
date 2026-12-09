@@ -148,7 +148,8 @@ export const makeRender = (L: Lang) => {
     }
     return `${resText(c, b)} → ${resText(c, a)}`
   }
-  const title = (c: Change) => `${condAll(c)}${t.col}${outcome(c)}`
+  const sentence = (c: Change) => `${condAll(c)}${t.col}${outcome(c)}`
+  const title = (c: Change) => c.title?.[L] ?? sentence(c)
   const kindTag = (c: Change) => `<span class="k k-${kindOf(c)}">${esc(t.kinds[kindOf(c)])}</span>`
   const rg = (a: string, b: string) => (a === b ? a : t.range(a, b))
   const shownRange = (s: Change['before']) => (s.shownAt ? t.shownAt(rg(s.from, s.to), s.shownAt) : rg(s.from, s.to))
@@ -233,6 +234,7 @@ export const makeRender = (L: Lang) => {
     const msgs = messages(c)
     const start = c.test.kind === 'start'
     return `<h1>${fmt(title(c))}</h1>
+  <dl class="facts"><dt>${esc(t.condl)}</dt><dd>${fmt(condAll(c))}</dd><dt>${esc(t.whatl)}</dt><dd>${fmt(outcome(c))}</dd></dl>
   ${c.summary ? `<p>${fmt(c.summary[L])}</p>` : ''}
   <dl class="facts"><dt>${esc(t.kindh)}</dt><dd>${kindTag(c)}</dd><dt>${esc(t.changed)}</dt><dd><code>${esc(c.release ?? c.since)}</code></dd><dt>${esc(t.aff)}</dt><dd>${fmt(condText(c))}</dd>${c.request ? `<dt>${esc(t.rqh)}</dt><dd>${fmt(rqText(c))}</dd>` : ''}${c.backend ? `<dt>${esc(t.beh)}</dt><dd>${fmt(beText(c))}</dd>` : ''}<dt>${esc(t.oldb)}</dt><dd><code>${esc(rg(c.before.from, c.before.to))}</code></dd><dt>${esc(t.newb)}</dt><dd><code>${esc(rg(c.after.from, c.after.to))}</code></dd>${steps(c)}</dl>
   ${start ? '' : exchangeBlock(c)}
@@ -254,7 +256,7 @@ export const makeRender = (L: Lang) => {
       minor: minor(c.since),
       href: changeUrl(L, c.id),
       kindHtml: kindTag(c),
-      condHtml: fmt(condAll(c)),
+      titleHtml: fmt(title(c)),
     })),
     base: versionsUrl(L, ''),
     other: otherBase,
@@ -272,7 +274,7 @@ export const makeRender = (L: Lang) => {
       chs: t.chs,
       ver: t.ver,
       kindh: t.kindh,
-      condh: t.condh,
+      ch: t.ch,
       none: t.none,
       newer: t.newer,
     },
@@ -282,7 +284,7 @@ export const makeRender = (L: Lang) => {
     items: xs.map((c) => ({
       href: changeUrl(L, c.id),
       titleHtml: fmt(title(c)),
-      text: [title(c), c.id, c.changes?.text ?? '', c.before.output, c.after.output].join(' ').toLowerCase(),
+      text: [title(c), sentence(c), c.id, c.changes?.text ?? '', c.before.output, c.after.output].join(' ').toLowerCase(),
     })),
     none: t.none,
     placeholder: t.findph,
@@ -310,6 +312,7 @@ export const makeRender = (L: Lang) => {
   return {
     t,
     title,
+    sentence,
     sitePage,
     sectionPage,
     changePage,
