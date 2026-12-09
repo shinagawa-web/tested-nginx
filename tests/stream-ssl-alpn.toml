@@ -1,0 +1,37 @@
+id = "stream-ssl-alpn"
+kind = "start"
+shown = """
+stream {
+    server {
+        listen 12345 ssl;
+        ssl_alpn h2;
+    }
+}
+"""
+
+[cases.test]
+config = """
+events {}
+stream {
+    server {
+        listen 12345 ssl;
+        ssl_certificate     a.crt;
+        ssl_certificate_key a.key;
+        ssl_alpn h2;
+        return ok;
+    }
+}
+"""
+
+[cases.control]
+config = """
+events {}
+stream {
+    server {
+        listen 12345 ssl;
+        ssl_certificate     a.crt;
+        ssl_certificate_key a.key;
+        return ok;
+    }
+}
+"""
