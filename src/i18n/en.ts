@@ -9,6 +9,23 @@ export const en = {
     ['try', 'Try', 'Try a configuration in the browser'],
   ] as [string, string, string][],
   soon: 'Coming later',
+  intro: [
+    'This site shows how nginx behaves with the results of running it.',
+    'Everything on every page was checked by starting nginx from the official Docker image.',
+  ],
+  whenh: 'When',
+  home: {
+    versions: {
+      h: 'Before you upgrade nginx, see what changes',
+      when: 'you have to upgrade and do not know what will break, or nginx behaves differently after an upgrade',
+      what: (n: number, r: string) =>
+        `Running ${r} turned up ${n} changes. Choose your current version and the one you are upgrading to, paste your nginx.conf, and only the changes that matter to your configuration appear.`,
+      links: [
+        ['Paste your configuration', 'versions/'],
+        ['All changes', 'versions/changes/'],
+      ],
+    },
+  } as Record<string, { h: string; when: string; what: (n: number, r: string) => string; links: [string, string][] }>,
   notready: 'Not ready yet.',
   up: 'Upgrade',
   chs: 'Changes',
@@ -87,6 +104,18 @@ export const en = {
   newer: 'Pick a newer version to upgrade to.',
   ta: 'Paste the output of `nginx -T`, or load the configuration files. Included files are read too, so choose the whole `/etc/nginx` folder or drag it onto this box.',
   pickdir: 'Choose `/etc/nginx`',
+  howh: 'How to use',
+  how: [
+    'Choose your current version and the version you are upgrading to.',
+    'Paste the output of `nginx -T`, or choose your `/etc/nginx` folder.',
+    'Only the changes that matter to your configuration appear in the table. Each row leads to the responses before and after the change and, where it was checked, the configuration that restores the old behavior.',
+  ],
+  checkh: 'How it is checked',
+  check:
+    'The latest patch of each minor version is started from the official Docker image, and its responses to the same configuration and the same requests are compared. Every page links to the test it is built from.',
+  limitsh: 'What it does not tell',
+  limits:
+    'Only the latest patch of each minor version was run. Behavior outside the tested configurations and requests is unknown. Fixes for vulnerabilities and crashes are not covered.',
   local: 'The files are read only inside this browser; they are not sent or stored anywhere.',
   chh1: 'All changes',
   mh1: 'All messages',

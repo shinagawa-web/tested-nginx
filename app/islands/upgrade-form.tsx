@@ -85,6 +85,20 @@ export default function UpgradeForm(p: UpgradeProps) {
   return (
     <div>
       <h1 id="uh">{heading}</h1>
+      <dl class="facts">
+        <dt>{t.howh}</dt>
+        <dd>
+          <ol class="steps">
+            {t.howHtml.map((h) => (
+              <li dangerouslySetInnerHTML={{ __html: h }} />
+            ))}
+          </ol>
+        </dd>
+        <dt>{t.checkh}</dt>
+        <dd>{t.check}</dd>
+        <dt>{t.limitsh}</dt>
+        <dd>{t.limits}</dd>
+      </dl>
       <div class="row">
         <div>
           <label for="uf">{t.from}</label>
