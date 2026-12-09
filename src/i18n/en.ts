@@ -111,12 +111,14 @@ export const en = {
     absent: (d: string, w: string) => `uses \`${w}\` and does not set \`${d}\``,
     protocolRedefined:
       'Configuration where one `listen` on a port has socket parameters (such as `backlog=` or `reuseport`) and another `listen` on the same port has `ssl`, `http2` or `proxy_protocol` that the first lacks',
-    predicateLocation: 'uses a predicate location (`location $variable`)',
+    predicateLocation: (nested: boolean) =>
+      `uses a predicate location (\`location $variable\`) ${nested ? 'inside a `location`' : 'directly in `server`'}`,
     any: 'every configuration',
   },
   rq: {
     dupHeader: 'a request with the same header on several lines',
     ctlUri: 'a request with a control character in the URI',
+    chunkedExtensions: 'a chunked request body of many one-byte chunks, each with a long chunk extension',
     noColonHeader: 'a request with a header line without a colon',
     namelessCookie: 'a request with a cookie without a name (`Cookie: a; a=1`)',
     putSpace: 'a `PUT` request to a path with an encoded space (`%20`)',
