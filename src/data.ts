@@ -173,6 +173,8 @@ type TestFile = {
   servername?: string
   h2_headers?: [string, string][]
   h2_frames?: H2Frame[]
+  h2_body?: string
+  alpn?: string
   cases: Record<
     string,
     {
@@ -185,6 +187,8 @@ type TestFile = {
       servername?: string
       h2_headers?: [string, string][]
       h2_frames?: H2Frame[]
+      h2_body?: string
+      alpn?: string
     }
   >
 }
@@ -331,12 +335,21 @@ const exchangeOf = (file: string, t: TestFile): Exchange => {
   if (t.kind === 'resp') {
     const h2 = tc.h2_headers ?? t.h2_headers
     const extra = (tc.h2_frames ?? t.h2_frames ?? []).map((f) => `HTTP/2 ${f.type} stream ${f.stream}`)
+    const h2b = tc.h2_body ?? t.h2_body
     const parts = tc.request ?? t.request
     const rq =
       (typeof parts === 'object'
         ? parts.map((p) => (typeof p === 'string' ? binary(p) : `<repeat ${p.times} times>\r\n${binary(p.text)}<end repeat>\r\n`)).join('')
         : parts && binary(parts)) ??
-      (h2 ? ['HTTP/2 SETTINGS', ...extra, 'HTTP/2 HEADERS', ...h2.map(([n, v]) => `  ${n}: ${v}`)].join('\n') : bad('no request'))
+      (h2
+        ? [
+            'HTTP/2 SETTINGS',
+            ...extra,
+            'HTTP/2 HEADERS',
+            ...h2.map(([n, v]) => `  ${n}: ${v}`),
+            ...(h2b != null ? ['HTTP/2 DATA', `  ${h2b}`] : []),
+          ].join('\n')
+        : bad('no request'))
     const be = tc.backend ?? t.backend
     const n = tc.repeat ?? t.repeat ?? 1
     const crlf = (x: string) => x.replace(/\r\n/g, '\n').replace(/\n+$/, '')
@@ -381,7 +394,7 @@ const exchangeOf = (file: string, t: TestFile): Exchange => {
     }
     return {
       config,
-      client: `openssl s_client -${p} -cipher DEFAULT:@SECLEVEL=0 -connect 127.0.0.1:443 -servername ${tc.servername ?? t.servername ?? 'a'}`,
+      client: `openssl s_client -${p} -cipher DEFAULT:@SECLEVEL=0 -connect 127.0.0.1:443 -servername ${tc.servername ?? t.servername ?? 'a'}${(tc.alpn ?? t.alpn) ? ` -alpn ${tc.alpn ?? t.alpn}` : ''}`,
     }
   }
   return { config }

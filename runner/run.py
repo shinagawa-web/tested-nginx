@@ -466,12 +466,15 @@ def h2_extra(f):
     return h2_frame(H2_TYPES.index(f["type"]), f.get("flags", 0), f["stream"], payload)
 
 
-def h2_request(headers, frames=()):
+def h2_request(headers, frames=(), body=None):
     block = b""
     for name, value in headers:
         n, v = name.encode("latin-1"), value.encode("latin-1")
         block += b"\x00" + h2_int(len(n), 7) + n + h2_int(len(v), 7) + v
-    return H2_PREFACE + h2_frame(4, 0, 0, b"") + b"".join(map(h2_extra, frames)) + h2_frame(1, 0x5, 1, block)
+    out = H2_PREFACE + h2_frame(4, 0, 0, b"") + b"".join(map(h2_extra, frames))
+    if body is None:
+        return out + h2_frame(1, 0x5, 1, block)
+    return out + h2_frame(1, 0x4, 1, block) + h2_frame(0, 0x1, 1, body.encode("latin-1"))
 
 
 def h2_done(data):
@@ -721,7 +724,7 @@ def run_resume(port, protocol, first, second, request, first_request=None):
     }
 
 
-def run_tls(image, mounts, protocol, resume_from=None, servername=None, request=None, first_request=None):
+def run_tls(image, mounts, protocol, resume_from=None, servername=None, request=None, first_request=None, alpn=None):
     cid, port, err = start_server(image, mounts, 443)
     if port is None:
         stop_server(cid)
@@ -746,7 +749,8 @@ def run_tls(image, mounts, protocol, resume_from=None, servername=None, request=
             f"127.0.0.1:{port}",
             "-servername",
             servername or "a",
-        ],
+        ]
+        + (["-alpn", alpn] if alpn else []),
         input="",
         timeout=30,
     )
@@ -788,7 +792,7 @@ def main():
             cases[name] = run_mail(image, mounts, case.get("lines", t.get("lines")), t.get("port", 143))
         elif t["kind"] == "resp":
             h2 = case.get("h2_headers", t.get("h2_headers"))
-            request = h2_request(h2, case.get("h2_frames", t.get("h2_frames", []))) if h2 else case.get("request", t["request"])
+            request = h2_request(h2, case.get("h2_frames", t.get("h2_frames", [])), case.get("h2_body", t.get("h2_body"))) if h2 else case.get("request", t["request"])
             cases[name] = run_resp(
                 image,
                 mounts,
@@ -810,6 +814,7 @@ def main():
                 case.get("servername", t.get("servername")),
                 t.get("request"),
                 t.get("first_request"),
+                case.get("alpn", t.get("alpn")),
             )
     out["cases"] = cases
     print(json.dumps(out))

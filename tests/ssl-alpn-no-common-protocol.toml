@@ -1,0 +1,34 @@
+id = "ssl-alpn-no-common-protocol"
+kind = "tls"
+protocol = "tls1_2"
+alpn = "foo"
+shown = """
+server {
+    listen 443 ssl;
+}
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    server {
+        listen 443 ssl;
+        ssl_certificate     a.crt;
+        ssl_certificate_key a.key;
+    }
+}
+"""
+
+[cases.http11]
+alpn = "http/1.1"
+config = """
+events {}
+http {
+    server {
+        listen 443 ssl;
+        ssl_certificate     a.crt;
+        ssl_certificate_key a.key;
+    }
+}
+"""
