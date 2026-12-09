@@ -1,0 +1,22 @@
+{
+  "id": "fastcgi-long-param-name",
+  "since": "1.31.5",
+  "verified": true,
+  "test": {
+    "kind": "resp",
+    "file": "tests/fastcgi-long-param-name.toml"
+  },
+  "condition": {
+    "type": "longParamName",
+    "directive": "fastcgi_param"
+  },
+  "changes": {
+    "version": "1.31.5",
+    "type": "Bugfix",
+    "text": "requests to FastCGI and uwsgi backends were malformed if a parameter name was too long."
+  },
+  "summary": {
+    "en": "With a `fastcgi_param` whose name is 128 bytes or longer, nginx now encodes the name length correctly, and the client gets the FastCGI backend's `200` response. Before, the backend could not parse the parameters and closed the connection, so the client got `502 Bad Gateway` and the error log had `upstream prematurely closed connection while reading response header from upstream`. A name of 127 bytes gets the backend's response on every version.",
+    "ja": "名前が 128 バイト以上の `fastcgi_param` があると、nginx は名前の長さを正しく符号化するようになり、クライアントは FastCGI バックエンドの `200` の応答を受け取ります。以前はバックエンドがパラメータを解釈できずに接続を閉じ、クライアントは `502 Bad Gateway` を受け取り、エラーログには `upstream prematurely closed connection while reading response header from upstream` が出ていました。名前が 127 バイトなら、どのバージョンでもバックエンドの応答が届きます。"
+  }
+}
