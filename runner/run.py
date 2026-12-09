@@ -603,8 +603,8 @@ def run_resume(port, protocol, first, second, request):
     with tempfile.TemporaryDirectory() as d:
         sess = os.path.join(d, "sess.pem")
         sh(
-            ["openssl", "s_client", f"-{protocol}", "-connect", f"127.0.0.1:{port}", "-servername", first, "-sess_out", sess],
-            input="",
+            ["openssl", "s_client", f"-{protocol}", "-connect", f"127.0.0.1:{port}", "-servername", first, "-sess_out", sess, "-ign_eof"],
+            input=request,
             timeout=30,
         )
         p = sh(

@@ -50,6 +50,7 @@ export type RequestCondition =
   | { type: 'h2HostEqualAuthority' }
   | { type: 'noProxyHeader' }
   | { type: 'resumeOtherName' }
+  | { type: 'resumeTls13OtherName' }
   | { type: 'tls12OtherServer' }
   | { type: 'imapQuotedAfterLiteral' }
   | { type: 'smtpInvalidSplitCommand' }
@@ -334,7 +335,7 @@ const exchangeOf = (file: string, t: TestFile): Exchange => {
       return {
         config,
         client: [
-          `openssl s_client -${p} -connect 127.0.0.1:443 -servername ${t.resume_from} -sess_out sess.pem < /dev/null`,
+          `printf '${rq}' | openssl s_client -${p} -connect 127.0.0.1:443 -servername ${t.resume_from} -sess_out sess.pem -ign_eof`,
           `printf '${rq}' | openssl s_client -${p} -connect 127.0.0.1:443 -servername ${t.servername ?? bad('no servername')} -sess_in sess.pem -ign_eof`,
         ].join('\n'),
       }

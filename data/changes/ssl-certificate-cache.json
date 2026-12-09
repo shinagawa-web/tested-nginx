@@ -1,0 +1,24 @@
+{
+  "id": "ssl-certificate-cache",
+  "since": "1.27.4",
+  "verified": true,
+  "test": {
+    "kind": "start",
+    "file": "tests/ssl-certificate-cache.toml"
+  },
+  "condition": {
+    "type": "uses",
+    "directives": [
+      "ssl_object_cache_inheritable",
+      "ssl_certificate_cache",
+      "proxy_ssl_certificate_cache",
+      "grpc_ssl_certificate_cache",
+      "uwsgi_ssl_certificate_cache"
+    ]
+  },
+  "changes": {
+    "version": "1.27.4",
+    "type": "Feature",
+    "text": "the \"ssl_object_cache_inheritable\", \"ssl_certificate_cache\", \"proxy_ssl_certificate_cache\", \"grpc_ssl_certificate_cache\", and \"uwsgi_ssl_certificate_cache\" directives."
+  }
+}
