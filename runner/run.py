@@ -240,7 +240,7 @@ def h2_error(code):
     return H2_ERRORS[code] if code < len(H2_ERRORS) else f"0x{code:x}"
 
 
-def h2_frames(data):
+def h2_frames(data, names=()):
     lines, i = [], 0
     while i < len(data):
         if len(data) - i < 9:
@@ -257,6 +257,8 @@ def h2_frames(data):
             line += " " + h2_error(int.from_bytes(payload[0:4], "big"))
         elif kind == 1 and (status := h2_status(data[i + 4], payload)):
             line += " :status " + status
+        if kind == 1:
+            line += "".join(" " + name for name in names if h2_has(payload, name))
         lines.append(line)
         i += 9 + n
     return lines
@@ -283,6 +285,29 @@ def h2_status(flags, p):
     if b in (0x48, 0x08, 0x18) and len(p) > 1 and not p[1] & 0x80:
         return p[2:2 + p[1]].decode("latin-1")
     return None
+
+
+HUFFMAN = {"a": "00011", "b": "100011", "c": "00100", "d": "100100", "e": "00101", "f": "100101", "g": "100110",
+           "h": "100111", "i": "00110", "j": "1110100", "k": "1110101", "l": "101000", "m": "101001", "n": "101010",
+           "o": "00111", "p": "101011", "q": "1110110", "r": "101100", "s": "01000", "t": "01001", "u": "101101",
+           "v": "1110111", "w": "1111000", "x": "1111001", "y": "1111010", "z": "1111011", "-": "010110"}
+
+
+def h2_huffman(s):
+    bits = "".join(HUFFMAN[c] for c in s)
+    bits += "1" * (-len(bits) % 8)
+    return int(bits, 2).to_bytes(len(bits) // 8, "big")
+
+
+def h2_has(payload, name):
+    raw = name.encode("latin-1")
+    if h2_int(len(raw), 7) + raw in payload:
+        return True
+    if not all(c in HUFFMAN for c in name):
+        return False
+    h = h2_huffman(name)
+    n = h2_int(len(h), 7)
+    return bytes([n[0] | 0x80]) + n[1:] + h in payload
 
 
 H2_PREFACE = b"PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n"
@@ -362,10 +387,10 @@ def expand(request):
     return "".join(p if isinstance(p, str) else p["text"] * p["times"] for p in request)
 
 
-def run_resp(image, mounts, request, backend=None, repeat=1, then=None):
+def run_resp(image, mounts, request, backend=None, repeat=1, then=None, names=()):
     net, bid = start_backend(backend) if backend is not None else (None, None)
     try:
-        out = resp(image, mounts, request, net, repeat, then)
+        out = resp(image, mounts, request, net, repeat, then, names)
         if bid:
             got = [l[len("request "):] for l in sh(["docker", "logs", bid]).stdout.splitlines() if l.startswith("request ")]
             if got:
@@ -387,7 +412,7 @@ def parse_http(data):
     return {"status": status, "body": body.decode("latin-1"), "status_line": lines[0], "raw": data.decode("latin-1")}
 
 
-def resp(image, mounts, request, net, repeat, then=None):
+def resp(image, mounts, request, net, repeat, then=None, names=()):
     cid, port, err = start_server(image, mounts, 80, net)
     if port is None:
         stop_server(cid)
@@ -405,16 +430,16 @@ def resp(image, mounts, request, net, repeat, then=None):
         tdata, terr = fetch(port, then, net is None)
         after = parse_http(tdata) if tdata.startswith(b"HTTP/") else {"status": None, "raw": tdata.decode("latin-1"), "error": terr}
     log, errors = stop_with_errors(cid, skip)
-    out = {**resp_out(data, log), "error_log": errors}
+    out = {**resp_out(data, log, names), "error_log": errors}
     if after is not None:
         out["then"] = after
     return out
 
 
-def resp_out(data, log):
+def resp_out(data, log, names=()):
     if not data:
         return {"status": None, "closed": True, "raw": "", "log": log}
-    frames = None if data.startswith(b"HTTP/") else h2_frames(data)
+    frames = None if data.startswith(b"HTTP/") else h2_frames(data, names)
     if frames:
         return {"status": None, "frames": frames, "raw": "\r\n".join(frames), "log": log}
     if not data.startswith(b"HTTP/") and not is_text(data):
@@ -601,7 +626,8 @@ def main():
             request = h2_request(h2, case.get("h2_frames", t.get("h2_frames", []))) if h2 else case.get("request", t["request"])
             cases[name] = run_resp(image, mounts, expand(request),
                                    case.get("backend", t.get("backend")), case.get("repeat", t.get("repeat", 1)),
-                                   case.get("then", t.get("then")))
+                                   case.get("then", t.get("then")),
+                                   case.get("h2_names", t.get("h2_names", ())))
         elif t["kind"] == "tls":
             cases[name] = run_tls(image, mounts, case.get("protocol", t["protocol"]), t.get("resume_from"),
                                   t.get("servername"), t.get("request"))
