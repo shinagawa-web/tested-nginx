@@ -1,0 +1,35 @@
+id = "absolute-uri-query-no-path"
+kind = "resp"
+request = "GET http://a?x HTTP/1.0\r\n\r\n"
+shown = """
+location / {
+    return 200 "$args";
+}
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        location / {
+            return 200 "$args";
+        }
+    }
+}
+"""
+
+[cases.slash]
+request = "GET http://a/?x HTTP/1.0\r\n\r\n"
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        location / {
+            return 200 "$args";
+        }
+    }
+}
+"""

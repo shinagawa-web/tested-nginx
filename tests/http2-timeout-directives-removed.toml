@@ -1,0 +1,33 @@
+id = "http2-timeout-directives-removed"
+kind = "start"
+shown = """
+server {
+    listen 80;
+    http2_recv_timeout 30s;
+    http2_idle_timeout 3m;
+    http2_max_requests 1000;
+}
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        http2_recv_timeout 30s;
+        http2_idle_timeout 3m;
+        http2_max_requests 1000;
+    }
+}
+"""
+
+[cases.control]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+    }
+}
+"""
