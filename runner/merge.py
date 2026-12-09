@@ -12,10 +12,10 @@ def order(key):
 def main():
     src, dst, missing = sys.argv[1], sys.argv[2], json.loads(sys.argv[3])
     base = sys.argv[4]
-    ran = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+    ran = datetime.datetime.now(datetime.UTC).date().isoformat()
     runs_by_test = {}
     for path in sorted(glob.glob(os.path.join(src, "**", "*.jsonl"), recursive=True)):
-        key = os.path.basename(path)[:-len(".jsonl")]
+        key = os.path.basename(path)[: -len(".jsonl")]
         with open(path) as f:
             for line in f:
                 if line.strip():
