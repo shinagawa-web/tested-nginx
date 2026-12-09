@@ -1,0 +1,26 @@
+{
+  "id": "proxy-protocol-v2-many-tlvs",
+  "since": "1.23.3",
+  "verified": true,
+  "test": {
+    "kind": "resp",
+    "file": "tests/proxy-protocol-v2-many-tlvs.toml"
+  },
+  "condition": {
+    "type": "param",
+    "directive": "listen",
+    "parameter": "proxy_protocol"
+  },
+  "request": {
+    "type": "manyProxyTlvs"
+  },
+  "changes": {
+    "version": "1.23.3",
+    "type": "Bugfix",
+    "text": "an error might occur when reading PROXY protocol version 2 header with large number of TLVs."
+  },
+  "summary": {
+    "en": "On a `listen ... ssl proxy_protocol` port, a PROXY protocol v2 header of 188 bytes with 20 TLVs is now read. Before, nginx closed the connection without a response and logged `header is too large while reading PROXY protocol`. With the header followed by a plain HTTP request, nginx now answers `400` for a plain HTTP request on an HTTPS port, as it does on every version for a header with one TLV.",
+    "ja": "`listen ... ssl proxy_protocol` のポートで、TLV を 20 個含む 188 バイトの PROXY プロトコル v2 のヘッダーを読めるようになります。以前は nginx が応答せずに接続を閉じ、`header is too large while reading PROXY protocol` をログに出していました。ヘッダーの後に平文の HTTP リクエストを続けると、HTTPS のポートへの平文の HTTP リクエストとして `400` を返すようになります。TLV が 1 個のヘッダーなら、どのバージョンでも同じ `400` を返します。"
+  }
+}

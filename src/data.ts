@@ -26,6 +26,7 @@ export type Condition =
   | { type: 'ipv6Brackets'; directive: string }
   | { type: 'usesWithout'; directives: readonly string[]; without: string }
   | { type: 'streamNoHandler' }
+  | { type: 'longLocation' }
   | { type: 'together'; all: Part[] }
   | { type: 'any' }
 export type Part = { type: 'uses'; directive: string } | { type: 'usesWith'; directive: string; args: string } | { type: 'proxyPassUri' }
@@ -38,6 +39,8 @@ export type RequestCondition =
   | { type: 'chunkedBareLf' }
   | { type: 'noColonHeader' }
   | { type: 'manySmallRanges' }
+  | { type: 'gzipRange' }
+  | { type: 'manyProxyTlvs' }
   | { type: 'hostAt' }
   | { type: 'namelessCookie' }
   | { type: 'commaCookie' }
@@ -311,8 +314,8 @@ const exchangeOf = (file: string, t: TestFile): Exchange => {
     const parts = tc.request ?? t.request
     const rq =
       (typeof parts === 'object'
-        ? parts.map((p) => (typeof p === 'string' ? p : `<repeat ${p.times} times>\r\n${p.text}<end repeat>\r\n`)).join('')
-        : parts) ??
+        ? parts.map((p) => (typeof p === 'string' ? binary(p) : `<repeat ${p.times} times>\r\n${binary(p.text)}<end repeat>\r\n`)).join('')
+        : parts && binary(parts)) ??
       (h2 ? ['HTTP/2 SETTINGS', ...extra, 'HTTP/2 HEADERS', ...h2.map(([n, v]) => `  ${n}: ${v}`)].join('\n') : bad('no request'))
     const be = tc.backend ?? t.backend
     const n = tc.repeat ?? t.repeat ?? 1
@@ -526,3 +529,12 @@ export const changes: Change[] = verified
   .sort((a, b) => (b.release ?? b.since).localeCompare(a.release ?? a.since, undefined, { numeric: true }))
 
 export const findChange = (id: string) => changes.find((c) => c.id === id)
+
+function binary(s: string) {
+  const end = s.search(/[^\t\r\n\x20-\x7e][\t\r\n\x20-\x7e]*$/) + 1
+  if (end === 0) return s
+  const shown = s
+    .slice(0, end)
+    .replace(/[^\x20-\x7e]/g, (c) => (c === '\r' ? '\\r' : c === '\n' ? '\\n' : `\\x${c.charCodeAt(0).toString(16).padStart(2, '0')}`))
+  return `${shown}\r\n${s.slice(end)}`
+}
