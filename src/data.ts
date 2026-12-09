@@ -146,6 +146,9 @@ type ChangeFile = {
   release?: string
   summary?: { en: string; ja: string }
   title?: { en: string; ja: string }
+  condition_text?: { en: string; ja: string }
+  docs?: { name: string; url: string }[]
+  panel_note?: { en: string; ja: string }
   request_notes?: Record<string, Note>
 }
 export type Change = Omit<ChangeFile, 'fix'> & {

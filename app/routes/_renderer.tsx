@@ -71,7 +71,7 @@ export default jsxRenderer(({ children, lang, title, other, current, islands }) 
         <footer>
           <div class="wrap">
             <p>
-              {t.updated} {updated} · <a href={REPO}>{t.source}</a> · <a href={`${REPO}/issues/new`}>{t.report}</a>
+              {t.updated} {updated} · <a href={`${REPO}/issues/new`}>{t.report}</a>
             </p>
             <p>{t.trademark}</p>
           </div>

@@ -6,7 +6,6 @@ import { changeUrl, makeRender, upgradeUrl, url, versionsUrl } from '../src/rend
 import ChangeSearch from './islands/change-search'
 import UpgradeForm from './islands/upgrade-form'
 
-const REPO = 'https://github.com/shinagawa-web/tested-nginx'
 const other = (L: Lang): Lang => (L === 'ja' ? 'en' : 'ja')
 const plain = (s: string) => s.replace(/`/g, '')
 
@@ -14,7 +13,7 @@ const changeHandler = (L: Lang) => (c: Context) => {
   const ch = findChange(c.req.param('slug') ?? '')
   if (!ch) return c.notFound()
   const r = makeRender(L)
-  return c.render(raw(r.changePage(ch, REPO)), {
+  return c.render(raw(r.changePage(ch)), {
     lang: L,
     title: `${plain(r.title(ch))} | tested-nginx`,
     other: changeUrl(other(L), ch.id),

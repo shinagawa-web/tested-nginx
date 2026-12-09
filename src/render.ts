@@ -135,6 +135,7 @@ export const makeRender = (L: Lang) => {
       .join(t.list)
   }
   const condAll = (c: Change) => {
+    if (c.condition_text) return c.condition_text[L]
     const a = c.condition.type === 'any' && (c.request || c.backend) ? '' : condText(c)
     if (c.request && c.backend) return t.joinBe(a, rqText(c), beText(c))
     return [a, rqText(c), beText(c)].filter(Boolean).join(t.join)
@@ -218,7 +219,7 @@ export const makeRender = (L: Lang) => {
                   : x.last
                     ? t.exrespn(x.last)
                     : t.exresp,
-            `<div class="sides">${side(t.oldr(shownRange(c.before)), c.before, 'side')}${side(t.newr(shownRange(c.after)), c.after, 'side after')}</div>`,
+            `<div class="sides">${side(t.oldr(c.panel_note ? rg(c.before.from, c.before.to) : shownRange(c.before)), c.before, 'side')}${side(t.newr(c.panel_note ? rg(c.after.from, c.after.to) : shownRange(c.after)), c.after, 'side after')}</div>${c.panel_note ? `<p class="small">${fmt(c.panel_note[L])}</p>` : ''}`,
           )
     const then =
       x.then != null
@@ -239,19 +240,19 @@ export const makeRender = (L: Lang) => {
           .join('<br>')}</dd>`
       : ''
 
-  const changePage = (c: Change, repo: string) => {
+  const changePage = (c: Change) => {
     const msgs = messages(c)
     const start = c.test.kind === 'start'
     return `<h1>${fmt(title(c))}</h1>
   <dl class="facts"><dt>${esc(t.condl)}</dt><dd>${fmt(condAll(c))}</dd><dt>${esc(t.whatl)}</dt><dd>${fmt(outcome(c))}</dd></dl>
   ${c.summary ? `<p>${fmt(c.summary[L])}</p>` : ''}
-  <dl class="facts"><dt>${esc(t.kindh)}</dt><dd>${kindTag(c)}</dd><dt>${esc(t.changed)}</dt><dd><code>${esc(c.release ?? c.since)}</code></dd><dt>${esc(t.aff)}</dt><dd>${fmt(condText(c))}</dd>${c.request ? `<dt>${esc(t.rqh)}</dt><dd>${fmt(rqText(c))}</dd>` : ''}${c.backend ? `<dt>${esc(t.beh)}</dt><dd>${fmt(beText(c))}</dd>` : ''}<dt>${esc(t.oldb)}</dt><dd><code>${esc(rg(c.before.from, c.before.to))}</code></dd><dt>${esc(t.newb)}</dt><dd><code>${esc(rg(c.after.from, c.after.to))}</code></dd>${steps(c)}</dl>
+  ${c.docs ? `<p>${t.docs(c.docs.map((d) => `<a href="${esc(d.url)}"><code class="nw">${esc(d.name)}</code></a>`).join(t.list))}</p>` : ''}
+  <dl class="facts"><dt>${esc(t.kindh)}</dt><dd>${kindTag(c)}</dd><dt>${esc(t.changed)}</dt><dd><code>${esc(c.release ?? c.since)}</code></dd><dt>${esc(t.oldb)}</dt><dd><code>${esc(rg(c.before.from, c.before.to))}</code></dd><dt>${esc(t.newb)}</dt><dd><code>${esc(rg(c.after.from, c.after.to))}</code></dd>${steps(c)}</dl>
   ${start ? '' : exchangeBlock(c)}
   ${fixSection(c)}
   ${start ? exchangeBlock(c) : ''}
   ${msgs.length ? `<h2>${esc(t.msgsh)}</h2><ul class="plain">${msgs.map((m) => `<li><code>[${esc(m.level)}] ${esc(m.text)}</code> <span class="small">${esc(m.side === 'after' ? t.mafter : t.mbefore)}</span></li>`).join('')}</ul>` : ''}
-  <h2>${esc(t.log)}</h2>${c.changes ? `<blockquote><code>${esc(c.changes.version)}</code> ${esc(c.changes.type)}: ${esc(c.changes.text)}</blockquote><p class="small" style="margin-top:6px"><a href="https://nginx.org/en/CHANGES">nginx.org/en/CHANGES</a></p>` : c.commit ? `<p>${esc(t.nologc)}<a href="https://github.com/nginx/nginx/commit/${esc(c.commit)}">${esc(c.commitTitle ?? '')}</a> <code>${esc(c.commit)}</code></p>` : `<p>${esc(t.nolog)}</p>`}
-  <p class="small" style="margin-top:24px">${esc(t.tfile)} <a href="${repo}/blob/main/${esc(c.test.file)}">${esc(c.test.file)}</a></p>`
+  <h2>${esc(t.log)}</h2>${c.changes ? `<blockquote><code>${esc(c.changes.version)}</code> ${esc(c.changes.type)}: ${esc(c.changes.text)}</blockquote><p class="small" style="margin-top:6px"><a href="https://nginx.org/en/CHANGES">nginx.org/en/CHANGES</a></p>` : c.commit ? `<p>${esc(t.nologc)}<a href="https://github.com/nginx/nginx/commit/${esc(c.commit)}">${esc(c.commitTitle ?? '')}</a> <code>${esc(c.commit)}</code></p>` : `<p>${esc(t.nolog)}</p>`}`
   }
 
   const upgradeProps = (xs: Change[], a: string, b: string, otherBase: string): UpgradeProps => ({
@@ -275,7 +276,7 @@ export const makeRender = (L: Lang) => {
       cnt0: t.cnt0('{m}'),
       from: t.from,
       to: t.to,
-      taHtml: fmt(t.ta),
+      taHtml: fmt(t.ta).replace(/\n/g, '<br>'),
       pickdirHtml: fmt(t.pickdir),
       local: t.local,
       howh: t.howh,
