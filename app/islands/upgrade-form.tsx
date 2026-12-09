@@ -94,10 +94,6 @@ export default function UpgradeForm(p: UpgradeProps) {
             ))}
           </ol>
         </dd>
-        <dt>{t.checkh}</dt>
-        <dd>{t.check}</dd>
-        <dt>{t.limitsh}</dt>
-        <dd>{t.limits}</dd>
       </dl>
       <div class="row">
         <div>
