@@ -1,0 +1,506 @@
+{
+  "1.18": {
+    "tag": "1.18.0",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "status": null,
+        "frames": [
+          "HTTP/2 SETTINGS",
+          "HTTP/2 WINDOW_UPDATE",
+          "HTTP/2 SETTINGS",
+          "HTTP/2 WINDOW_UPDATE",
+          "HTTP/2 HEADERS :status 200",
+          "HTTP/2 DATA"
+        ],
+        "raw": "HTTP/2 SETTINGS\r\nHTTP/2 WINDOW_UPDATE\r\nHTTP/2 SETTINGS\r\nHTTP/2 WINDOW_UPDATE\r\nHTTP/2 HEADERS :status 200\r\nHTTP/2 DATA",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [09/Dec/2026:03:48:24 +0000] \"POST / HTTP/2.0\" 200 2 \"-\" \"-\"",
+        "error_log": [],
+        "backend_request": "POST / HTTP/1.0\r\nHost: backend:8080\r\nConnection: close\r\nContent-Length: 5"
+      },
+      "length": {
+        "status": null,
+        "frames": [
+          "HTTP/2 SETTINGS",
+          "HTTP/2 WINDOW_UPDATE",
+          "HTTP/2 SETTINGS",
+          "HTTP/2 WINDOW_UPDATE",
+          "HTTP/2 HEADERS :status 200",
+          "HTTP/2 DATA"
+        ],
+        "raw": "HTTP/2 SETTINGS\r\nHTTP/2 WINDOW_UPDATE\r\nHTTP/2 SETTINGS\r\nHTTP/2 WINDOW_UPDATE\r\nHTTP/2 HEADERS :status 200\r\nHTTP/2 DATA",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [09/Dec/2026:03:48:25 +0000] \"POST / HTTP/2.0\" 200 2 \"-\" \"-\"",
+        "error_log": [],
+        "backend_request": "POST / HTTP/1.0\r\nX-Body: hello\r\nHost: backend:8080\r\nConnection: close\r\nContent-Length: 5"
+      }
+    }
+  },
+  "1.19": {
+    "tag": "1.19.10",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "status": null,
+        "frames": [
+          "HTTP/2 SETTINGS",
+          "HTTP/2 WINDOW_UPDATE",
+          "HTTP/2 SETTINGS",
+          "HTTP/2 WINDOW_UPDATE",
+          "HTTP/2 HEADERS :status 200",
+          "HTTP/2 DATA"
+        ],
+        "raw": "HTTP/2 SETTINGS\r\nHTTP/2 WINDOW_UPDATE\r\nHTTP/2 SETTINGS\r\nHTTP/2 WINDOW_UPDATE\r\nHTTP/2 HEADERS :status 200\r\nHTTP/2 DATA",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [09/Dec/2026:03:48:28 +0000] \"POST / HTTP/2.0\" 200 2 \"-\" \"-\"",
+        "error_log": [],
+        "backend_request": "POST / HTTP/1.0\r\nHost: backend:8080\r\nConnection: close\r\nContent-Length: 5"
+      },
+      "length": {
+        "status": null,
+        "frames": [
+          "HTTP/2 SETTINGS",
+          "HTTP/2 WINDOW_UPDATE",
+          "HTTP/2 SETTINGS",
+          "HTTP/2 WINDOW_UPDATE",
+          "HTTP/2 HEADERS :status 200",
+          "HTTP/2 DATA"
+        ],
+        "raw": "HTTP/2 SETTINGS\r\nHTTP/2 WINDOW_UPDATE\r\nHTTP/2 SETTINGS\r\nHTTP/2 WINDOW_UPDATE\r\nHTTP/2 HEADERS :status 200\r\nHTTP/2 DATA",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [09/Dec/2026:03:48:29 +0000] \"POST / HTTP/2.0\" 200 2 \"-\" \"-\"",
+        "error_log": [],
+        "backend_request": "POST / HTTP/1.0\r\nX-Body: hello\r\nHost: backend:8080\r\nConnection: close\r\nContent-Length: 5"
+      }
+    }
+  },
+  "1.20": {
+    "tag": "1.20.2",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "status": null,
+        "frames": [
+          "HTTP/2 SETTINGS",
+          "HTTP/2 WINDOW_UPDATE",
+          "HTTP/2 SETTINGS",
+          "HTTP/2 WINDOW_UPDATE",
+          "HTTP/2 HEADERS :status 200",
+          "HTTP/2 DATA"
+        ],
+        "raw": "HTTP/2 SETTINGS\r\nHTTP/2 WINDOW_UPDATE\r\nHTTP/2 SETTINGS\r\nHTTP/2 WINDOW_UPDATE\r\nHTTP/2 HEADERS :status 200\r\nHTTP/2 DATA",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [09/Dec/2026:03:48:25 +0000] \"POST / HTTP/2.0\" 200 2 \"-\" \"-\"",
+        "error_log": [],
+        "backend_request": "POST / HTTP/1.0\r\nHost: backend:8080\r\nConnection: close\r\nContent-Length: 5"
+      },
+      "length": {
+        "status": null,
+        "frames": [
+          "HTTP/2 SETTINGS",
+          "HTTP/2 WINDOW_UPDATE",
+          "HTTP/2 SETTINGS",
+          "HTTP/2 WINDOW_UPDATE",
+          "HTTP/2 HEADERS :status 200",
+          "HTTP/2 DATA"
+        ],
+        "raw": "HTTP/2 SETTINGS\r\nHTTP/2 WINDOW_UPDATE\r\nHTTP/2 SETTINGS\r\nHTTP/2 WINDOW_UPDATE\r\nHTTP/2 HEADERS :status 200\r\nHTTP/2 DATA",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [09/Dec/2026:03:48:26 +0000] \"POST / HTTP/2.0\" 200 2 \"-\" \"-\"",
+        "error_log": [],
+        "backend_request": "POST / HTTP/1.0\r\nX-Body: hello\r\nHost: backend:8080\r\nConnection: close\r\nContent-Length: 5"
+      }
+    }
+  },
+  "1.21": {
+    "tag": "1.21.6",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "status": null,
+        "frames": [
+          "HTTP/2 SETTINGS",
+          "HTTP/2 WINDOW_UPDATE",
+          "HTTP/2 SETTINGS",
+          "HTTP/2 WINDOW_UPDATE",
+          "HTTP/2 HEADERS :status 200",
+          "HTTP/2 DATA"
+        ],
+        "raw": "HTTP/2 SETTINGS\r\nHTTP/2 WINDOW_UPDATE\r\nHTTP/2 SETTINGS\r\nHTTP/2 WINDOW_UPDATE\r\nHTTP/2 HEADERS :status 200\r\nHTTP/2 DATA",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [09/Dec/2026:03:48:26 +0000] \"POST / HTTP/2.0\" 200 2 \"-\" \"-\"",
+        "error_log": [],
+        "backend_request": "POST / HTTP/1.0\r\nX-Body: hello\r\nHost: backend:8080\r\nConnection: close\r\nContent-Length: 5"
+      },
+      "length": {
+        "status": null,
+        "frames": [
+          "HTTP/2 SETTINGS",
+          "HTTP/2 WINDOW_UPDATE",
+          "HTTP/2 SETTINGS",
+          "HTTP/2 WINDOW_UPDATE",
+          "HTTP/2 HEADERS :status 200",
+          "HTTP/2 DATA"
+        ],
+        "raw": "HTTP/2 SETTINGS\r\nHTTP/2 WINDOW_UPDATE\r\nHTTP/2 SETTINGS\r\nHTTP/2 WINDOW_UPDATE\r\nHTTP/2 HEADERS :status 200\r\nHTTP/2 DATA",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [09/Dec/2026:03:48:27 +0000] \"POST / HTTP/2.0\" 200 2 \"-\" \"-\"",
+        "error_log": [],
+        "backend_request": "POST / HTTP/1.0\r\nX-Body: hello\r\nHost: backend:8080\r\nConnection: close\r\nContent-Length: 5"
+      }
+    }
+  },
+  "1.22": {
+    "tag": "1.22.1",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "status": null,
+        "frames": [
+          "HTTP/2 SETTINGS",
+          "HTTP/2 WINDOW_UPDATE",
+          "HTTP/2 SETTINGS",
+          "HTTP/2 WINDOW_UPDATE",
+          "HTTP/2 HEADERS :status 200",
+          "HTTP/2 DATA"
+        ],
+        "raw": "HTTP/2 SETTINGS\r\nHTTP/2 WINDOW_UPDATE\r\nHTTP/2 SETTINGS\r\nHTTP/2 WINDOW_UPDATE\r\nHTTP/2 HEADERS :status 200\r\nHTTP/2 DATA",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [09/Dec/2026:03:48:27 +0000] \"POST / HTTP/2.0\" 200 2 \"-\" \"-\"",
+        "error_log": [],
+        "backend_request": "POST / HTTP/1.0\r\nX-Body: hello\r\nHost: backend:8080\r\nConnection: close\r\nContent-Length: 5"
+      },
+      "length": {
+        "status": null,
+        "frames": [
+          "HTTP/2 SETTINGS",
+          "HTTP/2 WINDOW_UPDATE",
+          "HTTP/2 SETTINGS",
+          "HTTP/2 WINDOW_UPDATE",
+          "HTTP/2 HEADERS :status 200",
+          "HTTP/2 DATA"
+        ],
+        "raw": "HTTP/2 SETTINGS\r\nHTTP/2 WINDOW_UPDATE\r\nHTTP/2 SETTINGS\r\nHTTP/2 WINDOW_UPDATE\r\nHTTP/2 HEADERS :status 200\r\nHTTP/2 DATA",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [09/Dec/2026:03:48:28 +0000] \"POST / HTTP/2.0\" 200 2 \"-\" \"-\"",
+        "error_log": [],
+        "backend_request": "POST / HTTP/1.0\r\nX-Body: hello\r\nHost: backend:8080\r\nConnection: close\r\nContent-Length: 5"
+      }
+    }
+  },
+  "1.23": {
+    "tag": "1.23.4",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "status": null,
+        "frames": [
+          "HTTP/2 SETTINGS",
+          "HTTP/2 WINDOW_UPDATE",
+          "HTTP/2 SETTINGS",
+          "HTTP/2 WINDOW_UPDATE",
+          "HTTP/2 HEADERS :status 200",
+          "HTTP/2 DATA"
+        ],
+        "raw": "HTTP/2 SETTINGS\r\nHTTP/2 WINDOW_UPDATE\r\nHTTP/2 SETTINGS\r\nHTTP/2 WINDOW_UPDATE\r\nHTTP/2 HEADERS :status 200\r\nHTTP/2 DATA",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [09/Dec/2026:03:48:25 +0000] \"POST / HTTP/2.0\" 200 2 \"-\" \"-\"",
+        "error_log": [],
+        "backend_request": "POST / HTTP/1.0\r\nX-Body: hello\r\nHost: backend:8080\r\nConnection: close\r\nContent-Length: 5"
+      },
+      "length": {
+        "status": null,
+        "frames": [
+          "HTTP/2 SETTINGS",
+          "HTTP/2 WINDOW_UPDATE",
+          "HTTP/2 SETTINGS",
+          "HTTP/2 WINDOW_UPDATE",
+          "HTTP/2 HEADERS :status 200",
+          "HTTP/2 DATA"
+        ],
+        "raw": "HTTP/2 SETTINGS\r\nHTTP/2 WINDOW_UPDATE\r\nHTTP/2 SETTINGS\r\nHTTP/2 WINDOW_UPDATE\r\nHTTP/2 HEADERS :status 200\r\nHTTP/2 DATA",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [09/Dec/2026:03:48:26 +0000] \"POST / HTTP/2.0\" 200 2 \"-\" \"-\"",
+        "error_log": [],
+        "backend_request": "POST / HTTP/1.0\r\nX-Body: hello\r\nHost: backend:8080\r\nConnection: close\r\nContent-Length: 5"
+      }
+    }
+  },
+  "1.24": {
+    "tag": "1.24.0",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "status": null,
+        "frames": [
+          "HTTP/2 SETTINGS",
+          "HTTP/2 WINDOW_UPDATE",
+          "HTTP/2 SETTINGS",
+          "HTTP/2 WINDOW_UPDATE",
+          "HTTP/2 HEADERS :status 200",
+          "HTTP/2 DATA"
+        ],
+        "raw": "HTTP/2 SETTINGS\r\nHTTP/2 WINDOW_UPDATE\r\nHTTP/2 SETTINGS\r\nHTTP/2 WINDOW_UPDATE\r\nHTTP/2 HEADERS :status 200\r\nHTTP/2 DATA",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [09/Dec/2026:03:48:29 +0000] \"POST / HTTP/2.0\" 200 2 \"-\" \"-\"",
+        "error_log": [],
+        "backend_request": "POST / HTTP/1.0\r\nX-Body: hello\r\nHost: backend:8080\r\nConnection: close\r\nContent-Length: 5"
+      },
+      "length": {
+        "status": null,
+        "frames": [
+          "HTTP/2 SETTINGS",
+          "HTTP/2 WINDOW_UPDATE",
+          "HTTP/2 SETTINGS",
+          "HTTP/2 WINDOW_UPDATE",
+          "HTTP/2 HEADERS :status 200",
+          "HTTP/2 DATA"
+        ],
+        "raw": "HTTP/2 SETTINGS\r\nHTTP/2 WINDOW_UPDATE\r\nHTTP/2 SETTINGS\r\nHTTP/2 WINDOW_UPDATE\r\nHTTP/2 HEADERS :status 200\r\nHTTP/2 DATA",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [09/Dec/2026:03:48:30 +0000] \"POST / HTTP/2.0\" 200 2 \"-\" \"-\"",
+        "error_log": [],
+        "backend_request": "POST / HTTP/1.0\r\nX-Body: hello\r\nHost: backend:8080\r\nConnection: close\r\nContent-Length: 5"
+      }
+    }
+  },
+  "1.25": {
+    "tag": "1.25.5",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "status": null,
+        "frames": [
+          "HTTP/2 SETTINGS",
+          "HTTP/2 WINDOW_UPDATE",
+          "HTTP/2 SETTINGS",
+          "HTTP/2 WINDOW_UPDATE",
+          "HTTP/2 HEADERS :status 200",
+          "HTTP/2 DATA"
+        ],
+        "raw": "HTTP/2 SETTINGS\r\nHTTP/2 WINDOW_UPDATE\r\nHTTP/2 SETTINGS\r\nHTTP/2 WINDOW_UPDATE\r\nHTTP/2 HEADERS :status 200\r\nHTTP/2 DATA",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [09/Dec/2026:03:48:28 +0000] \"POST / HTTP/2.0\" 200 2 \"-\" \"-\"\n2026/12/09 03:48:28 [warn] 1#1: the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4\nnginx: [warn] the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4",
+        "error_log": [],
+        "backend_request": "POST / HTTP/1.0\r\nX-Body: hello\r\nHost: backend:8080\r\nConnection: close\r\nContent-Length: 5"
+      },
+      "length": {
+        "status": null,
+        "frames": [
+          "HTTP/2 SETTINGS",
+          "HTTP/2 WINDOW_UPDATE",
+          "HTTP/2 SETTINGS",
+          "HTTP/2 WINDOW_UPDATE",
+          "HTTP/2 HEADERS :status 200",
+          "HTTP/2 DATA"
+        ],
+        "raw": "HTTP/2 SETTINGS\r\nHTTP/2 WINDOW_UPDATE\r\nHTTP/2 SETTINGS\r\nHTTP/2 WINDOW_UPDATE\r\nHTTP/2 HEADERS :status 200\r\nHTTP/2 DATA",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [09/Dec/2026:03:48:30 +0000] \"POST / HTTP/2.0\" 200 2 \"-\" \"-\"\n2026/12/09 03:48:30 [warn] 1#1: the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4\nnginx: [warn] the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4",
+        "error_log": [],
+        "backend_request": "POST / HTTP/1.0\r\nX-Body: hello\r\nHost: backend:8080\r\nConnection: close\r\nContent-Length: 5"
+      }
+    }
+  },
+  "1.26": {
+    "tag": "1.26.3",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "status": null,
+        "frames": [
+          "HTTP/2 SETTINGS",
+          "HTTP/2 WINDOW_UPDATE",
+          "HTTP/2 SETTINGS",
+          "HTTP/2 WINDOW_UPDATE",
+          "HTTP/2 HEADERS :status 200",
+          "HTTP/2 DATA"
+        ],
+        "raw": "HTTP/2 SETTINGS\r\nHTTP/2 WINDOW_UPDATE\r\nHTTP/2 SETTINGS\r\nHTTP/2 WINDOW_UPDATE\r\nHTTP/2 HEADERS :status 200\r\nHTTP/2 DATA",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [09/Dec/2026:03:48:27 +0000] \"POST / HTTP/2.0\" 200 2 \"-\" \"-\"\n2026/12/09 03:48:27 [warn] 1#1: the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4\nnginx: [warn] the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4",
+        "error_log": [],
+        "backend_request": "POST / HTTP/1.0\r\nX-Body: hello\r\nHost: backend:8080\r\nConnection: close\r\nContent-Length: 5"
+      },
+      "length": {
+        "status": null,
+        "frames": [
+          "HTTP/2 SETTINGS",
+          "HTTP/2 WINDOW_UPDATE",
+          "HTTP/2 SETTINGS",
+          "HTTP/2 WINDOW_UPDATE",
+          "HTTP/2 HEADERS :status 200",
+          "HTTP/2 DATA"
+        ],
+        "raw": "HTTP/2 SETTINGS\r\nHTTP/2 WINDOW_UPDATE\r\nHTTP/2 SETTINGS\r\nHTTP/2 WINDOW_UPDATE\r\nHTTP/2 HEADERS :status 200\r\nHTTP/2 DATA",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [09/Dec/2026:03:48:28 +0000] \"POST / HTTP/2.0\" 200 2 \"-\" \"-\"\n2026/12/09 03:48:28 [warn] 1#1: the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4\nnginx: [warn] the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4",
+        "error_log": [],
+        "backend_request": "POST / HTTP/1.0\r\nX-Body: hello\r\nHost: backend:8080\r\nConnection: close\r\nContent-Length: 5"
+      }
+    }
+  },
+  "1.27": {
+    "tag": "1.27.5",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "status": null,
+        "frames": [
+          "HTTP/2 SETTINGS",
+          "HTTP/2 WINDOW_UPDATE",
+          "HTTP/2 SETTINGS",
+          "HTTP/2 WINDOW_UPDATE",
+          "HTTP/2 HEADERS :status 200",
+          "HTTP/2 DATA"
+        ],
+        "raw": "HTTP/2 SETTINGS\r\nHTTP/2 WINDOW_UPDATE\r\nHTTP/2 SETTINGS\r\nHTTP/2 WINDOW_UPDATE\r\nHTTP/2 HEADERS :status 200\r\nHTTP/2 DATA",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [09/Dec/2026:03:48:26 +0000] \"POST / HTTP/2.0\" 200 2 \"-\" \"-\"\n2026/12/09 03:48:26 [warn] 1#1: the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4\nnginx: [warn] the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4",
+        "error_log": [],
+        "backend_request": "POST / HTTP/1.0\r\nX-Body: hello\r\nHost: backend:8080\r\nConnection: close\r\nContent-Length: 5"
+      },
+      "length": {
+        "status": null,
+        "frames": [
+          "HTTP/2 SETTINGS",
+          "HTTP/2 WINDOW_UPDATE",
+          "HTTP/2 SETTINGS",
+          "HTTP/2 WINDOW_UPDATE",
+          "HTTP/2 HEADERS :status 200",
+          "HTTP/2 DATA"
+        ],
+        "raw": "HTTP/2 SETTINGS\r\nHTTP/2 WINDOW_UPDATE\r\nHTTP/2 SETTINGS\r\nHTTP/2 WINDOW_UPDATE\r\nHTTP/2 HEADERS :status 200\r\nHTTP/2 DATA",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [09/Dec/2026:03:48:27 +0000] \"POST / HTTP/2.0\" 200 2 \"-\" \"-\"\n2026/12/09 03:48:27 [warn] 1#1: the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4\nnginx: [warn] the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4",
+        "error_log": [],
+        "backend_request": "POST / HTTP/1.0\r\nX-Body: hello\r\nHost: backend:8080\r\nConnection: close\r\nContent-Length: 5"
+      }
+    }
+  },
+  "1.28": {
+    "tag": "1.28.3",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "status": null,
+        "frames": [
+          "HTTP/2 SETTINGS",
+          "HTTP/2 WINDOW_UPDATE",
+          "HTTP/2 SETTINGS",
+          "HTTP/2 WINDOW_UPDATE",
+          "HTTP/2 HEADERS :status 200",
+          "HTTP/2 DATA"
+        ],
+        "raw": "HTTP/2 SETTINGS\r\nHTTP/2 WINDOW_UPDATE\r\nHTTP/2 SETTINGS\r\nHTTP/2 WINDOW_UPDATE\r\nHTTP/2 HEADERS :status 200\r\nHTTP/2 DATA",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [09/Dec/2026:03:48:27 +0000] \"POST / HTTP/2.0\" 200 2 \"-\" \"-\"\n2026/12/09 03:48:27 [warn] 1#1: the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4\nnginx: [warn] the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4",
+        "error_log": [],
+        "backend_request": "POST / HTTP/1.0\r\nX-Body: hello\r\nHost: backend:8080\r\nConnection: close\r\nContent-Length: 5"
+      },
+      "length": {
+        "status": null,
+        "frames": [
+          "HTTP/2 SETTINGS",
+          "HTTP/2 WINDOW_UPDATE",
+          "HTTP/2 SETTINGS",
+          "HTTP/2 WINDOW_UPDATE",
+          "HTTP/2 HEADERS :status 200",
+          "HTTP/2 DATA"
+        ],
+        "raw": "HTTP/2 SETTINGS\r\nHTTP/2 WINDOW_UPDATE\r\nHTTP/2 SETTINGS\r\nHTTP/2 WINDOW_UPDATE\r\nHTTP/2 HEADERS :status 200\r\nHTTP/2 DATA",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [09/Dec/2026:03:48:28 +0000] \"POST / HTTP/2.0\" 200 2 \"-\" \"-\"\n2026/12/09 03:48:28 [warn] 1#1: the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4\nnginx: [warn] the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4",
+        "error_log": [],
+        "backend_request": "POST / HTTP/1.0\r\nX-Body: hello\r\nHost: backend:8080\r\nConnection: close\r\nContent-Length: 5"
+      }
+    }
+  },
+  "1.29": {
+    "tag": "1.29.8",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "status": null,
+        "frames": [
+          "HTTP/2 SETTINGS",
+          "HTTP/2 WINDOW_UPDATE",
+          "HTTP/2 SETTINGS",
+          "HTTP/2 WINDOW_UPDATE",
+          "HTTP/2 HEADERS :status 200",
+          "HTTP/2 DATA"
+        ],
+        "raw": "HTTP/2 SETTINGS\r\nHTTP/2 WINDOW_UPDATE\r\nHTTP/2 SETTINGS\r\nHTTP/2 WINDOW_UPDATE\r\nHTTP/2 HEADERS :status 200\r\nHTTP/2 DATA",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [09/Dec/2026:03:48:26 +0000] \"POST / HTTP/2.0\" 200 2 \"-\" \"-\"\n2026/12/09 03:48:26 [warn] 1#1: the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4\nnginx: [warn] the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4",
+        "error_log": [],
+        "backend_request": "POST / HTTP/1.1\r\nX-Body: hello\r\nHost: backend:8080\r\nContent-Length: 5"
+      },
+      "length": {
+        "status": null,
+        "frames": [
+          "HTTP/2 SETTINGS",
+          "HTTP/2 WINDOW_UPDATE",
+          "HTTP/2 SETTINGS",
+          "HTTP/2 WINDOW_UPDATE",
+          "HTTP/2 HEADERS :status 200",
+          "HTTP/2 DATA"
+        ],
+        "raw": "HTTP/2 SETTINGS\r\nHTTP/2 WINDOW_UPDATE\r\nHTTP/2 SETTINGS\r\nHTTP/2 WINDOW_UPDATE\r\nHTTP/2 HEADERS :status 200\r\nHTTP/2 DATA",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [09/Dec/2026:03:48:27 +0000] \"POST / HTTP/2.0\" 200 2 \"-\" \"-\"\n2026/12/09 03:48:27 [warn] 1#1: the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4\nnginx: [warn] the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4",
+        "error_log": [],
+        "backend_request": "POST / HTTP/1.1\r\nX-Body: hello\r\nHost: backend:8080\r\nContent-Length: 5"
+      }
+    }
+  },
+  "1.30": {
+    "tag": "1.30.8",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "status": null,
+        "frames": [
+          "HTTP/2 SETTINGS",
+          "HTTP/2 WINDOW_UPDATE",
+          "HTTP/2 SETTINGS",
+          "HTTP/2 WINDOW_UPDATE",
+          "HTTP/2 HEADERS :status 200",
+          "HTTP/2 DATA"
+        ],
+        "raw": "HTTP/2 SETTINGS\r\nHTTP/2 WINDOW_UPDATE\r\nHTTP/2 SETTINGS\r\nHTTP/2 WINDOW_UPDATE\r\nHTTP/2 HEADERS :status 200\r\nHTTP/2 DATA",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [09/Dec/2026:03:48:26 +0000] \"POST / HTTP/2.0\" 200 2 \"-\" \"-\"\n2026/12/09 03:48:26 [warn] 1#1: the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4\nnginx: [warn] the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4",
+        "error_log": [],
+        "backend_request": "POST / HTTP/1.1\r\nX-Body: hello\r\nHost: backend:8080\r\nContent-Length: 5"
+      },
+      "length": {
+        "status": null,
+        "frames": [
+          "HTTP/2 SETTINGS",
+          "HTTP/2 WINDOW_UPDATE",
+          "HTTP/2 SETTINGS",
+          "HTTP/2 WINDOW_UPDATE",
+          "HTTP/2 HEADERS :status 200",
+          "HTTP/2 DATA"
+        ],
+        "raw": "HTTP/2 SETTINGS\r\nHTTP/2 WINDOW_UPDATE\r\nHTTP/2 SETTINGS\r\nHTTP/2 WINDOW_UPDATE\r\nHTTP/2 HEADERS :status 200\r\nHTTP/2 DATA",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [09/Dec/2026:03:48:27 +0000] \"POST / HTTP/2.0\" 200 2 \"-\" \"-\"\n2026/12/09 03:48:27 [warn] 1#1: the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4\nnginx: [warn] the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4",
+        "error_log": [],
+        "backend_request": "POST / HTTP/1.1\r\nX-Body: hello\r\nHost: backend:8080\r\nContent-Length: 5"
+      }
+    }
+  },
+  "1.31": {
+    "tag": "1.31.10",
+    "ran": "2026-12-09",
+    "cases": {
+      "test": {
+        "status": null,
+        "frames": [
+          "HTTP/2 SETTINGS",
+          "HTTP/2 WINDOW_UPDATE",
+          "HTTP/2 SETTINGS",
+          "HTTP/2 WINDOW_UPDATE",
+          "HTTP/2 HEADERS :status 200",
+          "HTTP/2 DATA"
+        ],
+        "raw": "HTTP/2 SETTINGS\r\nHTTP/2 WINDOW_UPDATE\r\nHTTP/2 SETTINGS\r\nHTTP/2 WINDOW_UPDATE\r\nHTTP/2 HEADERS :status 200\r\nHTTP/2 DATA",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [09/Dec/2026:03:48:29 +0000] \"POST / HTTP/2.0\" 200 2 \"-\" \"-\"\n2026/12/09 03:48:29 [warn] 1#1: the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4\nnginx: [warn] the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4",
+        "error_log": [],
+        "backend_request": "POST / HTTP/1.1\r\nHost: backend:8080\r\nX-Body: hello\r\nContent-Length: 5"
+      },
+      "length": {
+        "status": null,
+        "frames": [
+          "HTTP/2 SETTINGS",
+          "HTTP/2 WINDOW_UPDATE",
+          "HTTP/2 SETTINGS",
+          "HTTP/2 WINDOW_UPDATE",
+          "HTTP/2 HEADERS :status 200",
+          "HTTP/2 DATA"
+        ],
+        "raw": "HTTP/2 SETTINGS\r\nHTTP/2 WINDOW_UPDATE\r\nHTTP/2 SETTINGS\r\nHTTP/2 WINDOW_UPDATE\r\nHTTP/2 HEADERS :status 200\r\nHTTP/2 DATA",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [09/Dec/2026:03:48:30 +0000] \"POST / HTTP/2.0\" 200 2 \"-\" \"-\"\n2026/12/09 03:48:30 [warn] 1#1: the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4\nnginx: [warn] the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4",
+        "error_log": [],
+        "backend_request": "POST / HTTP/1.1\r\nHost: backend:8080\r\nX-Body: hello\r\nContent-Length: 5"
+      }
+    }
+  }
+}

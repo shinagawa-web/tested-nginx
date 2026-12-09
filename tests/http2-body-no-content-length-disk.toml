@@ -1,0 +1,42 @@
+id = "http2-body-no-content-length-disk"
+kind = "resp"
+h2_headers = [[":method", "POST"], [":scheme", "http"], [":path", "/"], [":authority", "a"]]
+h2_body = "hello"
+backend = "HTTP/1.0 200 OK\r\nContent-Length: 2\r\n\r\nok"
+observe = "backend-request"
+observe_header = "X-Body"
+shown = """
+location / {
+    proxy_set_header X-Body $request_body;
+    proxy_pass http://backend:8080;
+}
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    server {
+        listen 80 http2;
+        location / {
+            proxy_set_header X-Body $request_body;
+            proxy_pass http://backend:8080;
+        }
+    }
+}
+"""
+
+[cases.length]
+h2_headers = [[":method", "POST"], [":scheme", "http"], [":path", "/"], [":authority", "a"], ["content-length", "5"]]
+config = """
+events {}
+http {
+    server {
+        listen 80 http2;
+        location / {
+            proxy_set_header X-Body $request_body;
+            proxy_pass http://backend:8080;
+        }
+    }
+}
+"""
