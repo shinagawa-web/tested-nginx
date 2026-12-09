@@ -98,6 +98,7 @@ export const ja: Strings = {
     varName: (n) => `\`${n}\` 変数を使う設定`,
     uses: (d) => `\`${d}\` を使う設定`,
     usesWith: (d, a) => `\`${d} ${a}\` を使う設定`,
+    usesVar: (d) => `\`${d}\` に変数を使う設定`,
     fileLacks: (d, c) => `\`${d}\` に ${c} を含まないファイルを指定した設定`,
     absent: (d, w) => `\`${w}\` を使い \`${d}\` を指定しない設定`,
     protocolRedefined:
