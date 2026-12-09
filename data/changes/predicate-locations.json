@@ -14,5 +14,9 @@
     "version": "1.31.5",
     "type": "Feature",
     "text": "predicate locations."
+  },
+  "title": {
+    "en": "`location $variable` can now be used inside a `location`",
+    "ja": "`location` の中に `location $変数` を書けるようになった"
   }
 }

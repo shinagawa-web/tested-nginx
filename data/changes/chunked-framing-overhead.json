@@ -23,5 +23,9 @@
   "summary": {
     "en": "Clients that send a chunked request body whose framing is far larger than its data, such as many one-byte chunks each with a long chunk extension, now get a 400 Bad Request error page where a location that reads the body (here `proxy_pass`) used to answer. Clients that send the same one-byte chunks without extensions get the same response on every version.",
     "ja": "1 バイトのチャンクそれぞれに長いチャンク拡張を付けるなど、データよりも区切りの方がずっと大きい chunked のリクエストボディを送るクライアントは、ボディを読むロケーション（ここでは `proxy_pass`）がこれまで返していた応答の代わりに、400 Bad Request のエラーページを受け取るようになります。拡張を付けずに同じ 1 バイトのチャンクを送るクライアントは、どのバージョンでも同じ応答を受け取ります。"
+  },
+  "title": {
+    "en": "A chunked body of tiny chunks with long chunk extensions is now rejected with 400",
+    "ja": "長いチャンク拡張を付けた小さなチャンクばかりのボディを、400 で断るようになった"
   }
 }

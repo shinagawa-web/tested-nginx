@@ -14,5 +14,9 @@
     "version": "1.31.0",
     "type": "Feature",
     "text": "the \"least_time\" directive inside the \"upstream\" block."
+  },
+  "title": {
+    "en": "`least_time` can now be used in `upstream`",
+    "ja": "`upstream` で `least_time` が使えるようになった"
   }
 }
