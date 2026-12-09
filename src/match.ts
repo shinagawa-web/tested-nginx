@@ -5,6 +5,16 @@ import type { Condition, Part } from './data'
 export function matches(k: Condition | Part, conf: string): boolean {
   const listens = [...conf.replace(/#.*$/gm, '').matchAll(/(?<=^|[;{}])\s*listen\s+([^;{}]+);/gm)].map((m) => m[1].trim().split(/\s+/))
   if (k.type === 'any') return true
+  if (k.type === 'param' && k.block) {
+    const stack: string[] = []
+    for (const m of conf.replace(/#.*$/gm, '').matchAll(/([^;{}]*)([;{}])/g)) {
+      const words = m[1].trim().split(/\s+/)
+      if (m[2] === '{') stack.push(words[0])
+      else if (m[2] === '}') stack.pop()
+      else if (words[0] === k.directive && stack.includes(k.block) && words.slice(1).includes(k.parameter)) return true
+    }
+    return false
+  }
   if (k.type === 'param') {
     const c = conf.replace(/#.*$/gm, '')
     return (

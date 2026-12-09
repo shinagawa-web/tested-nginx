@@ -28,7 +28,7 @@ export const makeRender = (L: Lang) => {
     const k = c.condition
     const f = t.cond
     return k.type === 'param'
-      ? f.param(k.directive, k.parameter)
+      ? f.param(k.directive, k.parameter, k.block)
       : k.type === 'var'
         ? 'prefix' in k
           ? f.var(k.prefix)

@@ -1,0 +1,33 @@
+id = "ssl-directive-removed"
+kind = "start"
+shown = """
+server {
+    listen 443;
+    ssl on;
+}
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    server {
+        listen 443;
+        ssl on;
+        ssl_certificate     a.crt;
+        ssl_certificate_key a.key;
+    }
+}
+"""
+
+[cases.control]
+config = """
+events {}
+http {
+    server {
+        listen 443 ssl;
+        ssl_certificate     a.crt;
+        ssl_certificate_key a.key;
+    }
+}
+"""

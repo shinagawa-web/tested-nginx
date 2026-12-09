@@ -1,0 +1,32 @@
+id = "stream-listen-deferred"
+kind = "start"
+shown = """
+stream {
+    server {
+        listen 12345 deferred;
+        return ok;
+    }
+}
+"""
+
+[cases.test]
+config = """
+events {}
+stream {
+    server {
+        listen 12345 deferred;
+        return ok;
+    }
+}
+"""
+
+[cases.control]
+config = """
+events {}
+stream {
+    server {
+        listen 12345;
+        return ok;
+    }
+}
+"""
