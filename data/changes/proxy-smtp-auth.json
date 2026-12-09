@@ -1,0 +1,18 @@
+{
+  "id": "proxy-smtp-auth",
+  "since": "1.19.4",
+  "verified": true,
+  "test": {
+    "kind": "start",
+    "file": "tests/proxy-smtp-auth.toml"
+  },
+  "condition": {
+    "type": "uses",
+    "directive": "proxy_smtp_auth"
+  },
+  "changes": {
+    "version": "1.19.4",
+    "type": "Feature",
+    "text": "the \"proxy_smtp_auth\" directive in mail proxy."
+  }
+}
