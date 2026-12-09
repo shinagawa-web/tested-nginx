@@ -193,6 +193,7 @@ export const en = {
     extraData: 'a backend that sends more body than its `Content-Length`',
     contentRange: 'a backend that answers `200` with a `Content-Range` header',
     status500: 'a backend that answers `500`',
+    expiresCacheControl: 'a backend that sends a past `Expires` and then `Cache-Control: max-age`',
   },
   join: ', ',
   joinBe: (a: string, r: string, b: string) => `${a ? `${a}, ` : ''}${r}, with ${b}`,

@@ -85,6 +85,7 @@ export type BackendCondition =
   | { type: 'extraData' }
   | { type: 'contentRange' }
   | { type: 'status500' }
+  | { type: 'expiresCacheControl' }
 export type Fix = { none: true } | { diff: string; checked: { from: string; to: string }; result: Result }
 export type Side = {
   result: Result

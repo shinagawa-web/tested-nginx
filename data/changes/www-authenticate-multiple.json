@@ -1,0 +1,26 @@
+{
+  "id": "www-authenticate-multiple",
+  "since": "1.23.0",
+  "verified": true,
+  "test": {
+    "kind": "resp",
+    "file": "tests/www-authenticate-multiple.toml"
+  },
+  "condition": {
+    "type": "usesWith",
+    "directive": "proxy_intercept_errors",
+    "args": "on"
+  },
+  "backend": {
+    "type": "dupHeader"
+  },
+  "changes": {
+    "version": "1.23.0",
+    "type": "Bugfix",
+    "text": "if there were multiple \"WWW-Authenticate\" header lines in the backend response and errors with code 401 were intercepted or the \"auth_request\" directive was used, nginx only sent the first of the header lines to the client."
+  },
+  "summary": {
+    "en": "When the backend answers `401` with two `WWW-Authenticate` lines and nginx intercepts the `401` with `proxy_intercept_errors on` and `error_page 401`, the client now gets both lines. Before, only the first line reached the client. Without interception both lines are passed through on every tested version.",
+    "ja": "バックエンドが `WWW-Authenticate` を 2 行付けて `401` を返し、nginx が `proxy_intercept_errors on` と `error_page 401` でその `401` を横取りするとき、クライアントに両方の行が届くようになります。これまでは最初の 1 行だけが届いていました。横取りしない設定では、テストしたすべてのバージョンで両方の行がそのまま届きます。"
+  }
+}
