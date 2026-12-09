@@ -98,7 +98,10 @@ export const ja: Strings = {
     param: (d, p) => `\`${d}\` に \`${p}\` パラメータを指定した設定`,
     var: (p) => `\`${p}\` で始まる変数を使う設定`,
     varName: (n) => `\`${n}\` 変数を使う設定`,
-    uses: (d) => `\`${d}\` を使う設定`,
+    uses: (ds) => {
+      const q = ds.map((d) => `\`${d}\``)
+      return q.length < 3 ? `${q.join(' か ')} を使う設定` : `${q.join('、')} のいずれかを使う設定`
+    },
     usesWith: (d, a) => `\`${d} ${a}\` を使う設定`,
     usesVar: (d) => `\`${d}\` に変数を使う設定`,
     fileLacks: (d, c) => `\`${d}\` に ${c} を含まないファイルを指定した設定`,
