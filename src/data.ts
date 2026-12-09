@@ -24,6 +24,7 @@ export type RequestCondition =
   | { type: 'chunkedExtensions' }
   | { type: 'noColonHeader' }
   | { type: 'putSpace' }
+  | { type: 'copyOutsideAlias' }
   | { type: 'connectAuthority' }
   | { type: 'connectPath' }
   | { type: 'h2BadPreface' }

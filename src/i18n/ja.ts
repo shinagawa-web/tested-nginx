@@ -110,6 +110,7 @@ export const ja: Strings = {
     chunkedExtensions: '長いチャンク拡張の付いた 1 バイトのチャンクを多数並べた chunked のリクエストボディ',
     noColonHeader: 'コロンのないヘッダー行を含むリクエスト',
     putSpace: 'パスにエンコードした空白（`%20`）を含む `PUT` リクエスト',
+    copyOutsideAlias: '`Destination` が `alias` のロケーションの外を指す `COPY` リクエスト',
     connectAuthority: 'ホストとポートを指定した `CONNECT` リクエスト',
     connectPath: 'パスを指定した `CONNECT` リクエスト',
     h2BadPreface: 'HTTP/2 の接続開始の文字列（プリフェイス）ではないデータ',

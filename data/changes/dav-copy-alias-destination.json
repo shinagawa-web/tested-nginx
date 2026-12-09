@@ -1,0 +1,28 @@
+{
+  "id": "dav-copy-alias-destination",
+  "since": "1.31",
+  "verified": true,
+  "test": {
+    "kind": "resp",
+    "file": "tests/dav-copy-alias-destination.toml"
+  },
+  "condition": {
+    "type": "usesWith",
+    "directive": "dav_methods",
+    "args": "COPY"
+  },
+  "request": {
+    "type": "copyOutsideAlias"
+  },
+  "commit": "3dbce2882117",
+  "commitTitle": "Dav: destination validation for COPY and MOVE with \"alias\".",
+  "changes": {
+    "version": "1.31.7",
+    "type": "Bugfix",
+    "text": "a segmentation fault might occur in a worker process if the ngx_http_dav_module was used to handle COPY and MOVE methods in a location with the \"alias\" directive."
+  },
+  "summary": {
+    "en": "TBD",
+    "ja": "TBD"
+  }
+}
