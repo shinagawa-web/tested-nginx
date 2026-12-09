@@ -1,4 +1,15 @@
-import { type Change, type Condition, type Lang, type ObservedResult, type Result, type RespResult, V, kindOf, minor, patchOf } from './data'
+import {
+  type Change,
+  type Condition,
+  type Lang,
+  type ObservedResult,
+  type Result,
+  type RespResult,
+  V,
+  kindOf,
+  minor,
+  patchOf,
+} from './data'
 import { en, type Strings } from './i18n/en'
 import { ja } from './i18n/ja'
 
@@ -236,7 +247,8 @@ export const makeRender = (L: Lang) => {
   <p class="small" style="margin-top:24px">${esc(t.tfile)} <a href="${repo}/blob/main/${esc(c.test.file)}">${esc(c.test.file)}</a></p>`
   }
 
-  const opts = (sel: string) => V.map((v) => `<option value="${v}"${v === sel ? ' selected' : ''}>${esc(t.patch(v, patchOf[v]))}</option>`).join('')
+  const opts = (sel: string) =>
+    V.map((v) => `<option value="${v}"${v === sel ? ' selected' : ''}>${esc(t.patch(v, patchOf[v]))}</option>`).join('')
 
   const fixCell = (c: Change) =>
     kindOf(c) === 'added'

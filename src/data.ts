@@ -127,18 +127,20 @@ export const patchOf: Record<string, string> = Object.fromEntries(
   }),
 )
 
-export const updated: string = Object.entries(resultFiles)
-  .flatMap(([path, f]) =>
-    Object.entries(f).map(([m, e]) => {
-      if (typeof e.ran !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(e.ran))
-        throw new Error(`${path.slice(1)}: ${m} needs ran, the run date as YYYY-MM-DD`)
-      return e.ran
-    }),
-  )
-  .sort()
-  .pop() ?? (() => {
-  throw new Error('data/results: no run recorded')
-})()
+export const updated: string =
+  Object.entries(resultFiles)
+    .flatMap(([path, f]) =>
+      Object.entries(f).map(([m, e]) => {
+        if (typeof e.ran !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(e.ran))
+          throw new Error(`${path.slice(1)}: ${m} needs ran, the run date as YYYY-MM-DD`)
+        return e.ran
+      }),
+    )
+    .sort()
+    .pop() ??
+  (() => {
+    throw new Error('data/results: no run recorded')
+  })()
 
 const headerLines = (r: CaseRun, name: string) =>
   (r.raw ?? '')
