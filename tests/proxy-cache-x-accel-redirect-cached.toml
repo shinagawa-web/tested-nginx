@@ -1,0 +1,55 @@
+id = "proxy-cache-x-accel-redirect-cached"
+kind = "resp"
+request = "GET / HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n"
+backend = "HTTP/1.1 200 OK\r\nConnection: close\r\nX-Accel-Redirect: /internal\r\nContent-Length: 2\r\n\r\nok"
+repeat = 2
+shown = """
+proxy_cache_path /tmp/cache keys_zone=one:1m;
+server {
+    proxy_cache one;
+    proxy_cache_key k;
+    proxy_cache_valid 200 1m;
+    location / {
+        if (-f /tmp/cache/8ce4b16b22b58894aa86c421e8759df3) {
+            rewrite ^ /hit last;
+        }
+        proxy_pass http://backend:8080;
+        proxy_ignore_headers X-Accel-Redirect;
+    }
+    location /hit {
+        proxy_pass http://backend:8080;
+    }
+    location /internal {
+        internal;
+        return 200 "redirected\\n";
+    }
+}
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    proxy_cache_path /tmp/cache keys_zone=one:1m;
+    server {
+        listen 80;
+        proxy_cache one;
+        proxy_cache_key k;
+        proxy_cache_valid 200 1m;
+        location / {
+            if (-f /tmp/cache/8ce4b16b22b58894aa86c421e8759df3) {
+                rewrite ^ /hit last;
+            }
+            proxy_pass http://backend:8080;
+            proxy_ignore_headers X-Accel-Redirect;
+        }
+        location /hit {
+            proxy_pass http://backend:8080;
+        }
+        location /internal {
+            internal;
+            return 200 "redirected\\n";
+        }
+    }
+}
+"""
