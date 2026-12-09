@@ -1,0 +1,22 @@
+{
+  "id": "proxy-protocol-v2-many-tlvs",
+  "since": "1.23.3",
+  "verified": true,
+  "test": {
+    "kind": "resp",
+    "file": "tests/proxy-protocol-v2-many-tlvs.toml"
+  },
+  "condition": {
+    "type": "param",
+    "directive": "listen",
+    "parameter": "proxy_protocol"
+  },
+  "request": {
+    "type": "manyProxyTlvs"
+  },
+  "changes": {
+    "version": "1.23.3",
+    "type": "Bugfix",
+    "text": "an error might occur when reading PROXY protocol version 2 header with large number of TLVs."
+  }
+}

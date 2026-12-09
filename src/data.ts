@@ -26,6 +26,7 @@ export type Condition =
   | { type: 'ipv6Brackets'; directive: string }
   | { type: 'usesWithout'; directives: readonly string[]; without: string }
   | { type: 'streamNoHandler' }
+  | { type: 'longLocation' }
   | { type: 'together'; all: Part[] }
   | { type: 'any' }
 export type Part = { type: 'uses'; directive: string } | { type: 'usesWith'; directive: string; args: string } | { type: 'proxyPassUri' }
@@ -38,6 +39,8 @@ export type RequestCondition =
   | { type: 'chunkedBareLf' }
   | { type: 'noColonHeader' }
   | { type: 'manySmallRanges' }
+  | { type: 'gzipRange' }
+  | { type: 'manyProxyTlvs' }
   | { type: 'hostAt' }
   | { type: 'namelessCookie' }
   | { type: 'commaCookie' }

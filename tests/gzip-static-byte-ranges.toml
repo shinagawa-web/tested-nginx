@@ -1,0 +1,46 @@
+id = "gzip-static-byte-ranges"
+kind = "resp"
+request = "GET /t.txt HTTP/1.1\r\nHost: a\r\nAccept-Encoding: gzip\r\nRange: bytes=0-3\r\nConnection: close\r\n\r\n"
+shown = """
+location / {
+    root /etc/nginx;
+    gzip_static on;
+}
+"""
+
+[files]
+"t.txt" = """
+plain text file
+"""
+"t.txt.gz" = """
+gzip copy of the file
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        location / {
+            root /etc/nginx;
+            gzip_static on;
+        }
+    }
+}
+"""
+
+[cases.plain]
+request = "GET /t.txt HTTP/1.1\r\nHost: a\r\nRange: bytes=0-3\r\nConnection: close\r\n\r\n"
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        location / {
+            root /etc/nginx;
+            gzip_static on;
+        }
+    }
+}
+"""
