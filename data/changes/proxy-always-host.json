@@ -1,0 +1,26 @@
+{
+  "id": "proxy-always-host",
+  "since": "1.31.4",
+  "verified": true,
+  "test": {
+    "kind": "resp",
+    "file": "tests/proxy-always-host.toml"
+  },
+  "condition": {
+    "type": "usesWith",
+    "directive": "proxy_set_header",
+    "args": "Host \"\""
+  },
+  "fix": {
+    "none": true
+  },
+  "changes": {
+    "version": "1.31.4",
+    "type": "Change",
+    "text": "now HTTP/2 and gRPC requests to backends are always sent with the \":authority\" pseudo-header, and HTTP/1.1 requests - with the \"Host\" header."
+  },
+  "summary": {
+    "en": "In configurations that use `proxy_set_header Host \"\";`, requests to an HTTP/1.1 backend now carry a `Host` header with the host from `proxy_pass`, such as `backend:8080`, where they used to carry no `Host` header. Without `proxy_set_header Host \"\";`, the backend receives the same `Host` header on every version.",
+    "ja": "`proxy_set_header Host \"\";` を使う設定では、これまで `Host` ヘッダーなしで送っていた HTTP/1.1 のバックエンドへのリクエストに、`backend:8080` のような `proxy_pass` のホストを値とする `Host` ヘッダーが付くようになります。`proxy_set_header Host \"\";` がなければ、バックエンドはどのバージョンでも同じ `Host` ヘッダーを受け取ります。"
+  }
+}
