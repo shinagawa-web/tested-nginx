@@ -40,6 +40,7 @@ export type RequestCondition =
   | { type: 'chunkedBareLf' }
   | { type: 'noColonHeader' }
   | { type: 'lengthAndChunked' }
+  | { type: 'http10Chunked' }
   | { type: 'spaceHeaderName' }
   | { type: 'spaceHost' }
   | { type: 'manySmallRanges' }
@@ -69,6 +70,7 @@ export type RequestCondition =
   | { type: 'imapQuotedAfterLiteral' }
   | { type: 'smtpInvalidSplitCommand' }
   | { type: 'bodyPending' }
+  | { type: 'slashRedirectSpace' }
   | { type: 'keepalive100' }
 export type BackendCondition =
   | { type: 'twoLengths' }
