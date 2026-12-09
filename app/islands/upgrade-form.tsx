@@ -1,6 +1,6 @@
 import { useRef, useState } from 'hono/jsx'
 import { resolveIncludes } from '../../src/match'
-import { fill, upgradeResult, type UpgradeProps } from '../../src/upgrade'
+import { fill, securityRows, upgradeResult, type UpgradeProps } from '../../src/upgrade'
 
 type Picked = [File, string]
 
@@ -75,6 +75,7 @@ export default function UpgradeForm(p: UpgradeProps) {
   }
 
   const res = upgradeResult(p, from, to, conf)
+  const sec = securityRows(p, from, to)
   const options = (sel: string) =>
     p.versions.map(({ v, label }) => (
       <option value={v} selected={v === sel}>
@@ -167,6 +168,17 @@ export default function UpgradeForm(p: UpgradeProps) {
           </>
         )}
       </div>
+      {sec.length ? (
+        <div id="usec">
+          <h2>{t.sech}</h2>
+          <p class="small">{t.secnote}</p>
+          <ul class="plain">
+            {sec.map((s) => (
+              <li dangerouslySetInnerHTML={{ __html: s.html }} />
+            ))}
+          </ul>
+        </div>
+      ) : null}
     </div>
   )
 }
