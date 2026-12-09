@@ -51,6 +51,7 @@ export type RequestCondition =
   | { type: 'tls12OtherServer' }
   | { type: 'imapQuotedAfterLiteral' }
   | { type: 'smtpInvalidSplitCommand' }
+  | { type: 'bodyPending' }
 export type BackendCondition =
   | { type: 'twoLengths' }
   | { type: 'dupHeader' }
@@ -58,6 +59,7 @@ export type BackendCondition =
   | { type: 'accelRedirect' }
   | { type: 'upgradeHeader' }
   | { type: 'chunkedBareLf' }
+  | { type: 'readsBody' }
 export type Fix = { none: true } | { diff: string; checked: { from: string; to: string }; result: Result }
 export type Side = {
   result: Result
