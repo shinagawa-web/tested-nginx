@@ -1,0 +1,24 @@
+{
+  "id": "host-control-characters",
+  "since": "1.21.1",
+  "verified": true,
+  "test": {
+    "kind": "resp",
+    "file": "tests/host-control-characters.toml"
+  },
+  "condition": {
+    "type": "any"
+  },
+  "request": {
+    "type": "spaceHost"
+  },
+  "changes": {
+    "version": "1.21.1",
+    "type": "Change",
+    "text": "now nginx always returns an error if spaces or control characters are used in the \"Host\" request header line."
+  },
+  "summary": {
+    "en": "Clients that send a `Host` with a space, such as `a b`, now get a `400` response instead of the usual response; older versions accept it and set `$host` to `a b`. Clients that send a `Host` without spaces (`a`) get the same response on every version.",
+    "ja": "`a b` のように空白を含む `Host` を送るクライアントは、本来の応答の代わりに `400` の応答を受け取るようになります。古いバージョンはこれを受け付け、`$host` を `a b` にします。空白のない `Host`（`a`）を送るクライアントは、どのバージョンでも同じ応答を受け取ります。"
+  }
+}

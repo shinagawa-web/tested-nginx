@@ -14,7 +14,7 @@ describe('matches against the recorded changes', () => {
     expect(matches(c.condition, clean(c.exchange.config))).toBe(true)
   })
 
-  it.each(changes.filter((c) => c.condition.type !== 'any').map((c) => [c.id, c] as const))(
+  it.each(changes.filter((c) => c.condition.type !== 'any' && c.condition.type !== 'unset').map((c) => [c.id, c] as const))(
     '%s: a plain HTTP server does not match',
     (_, c) => {
       expect(matches(c.condition, clean(PLAIN))).toBe(false)
@@ -84,6 +84,15 @@ describe('matches: ssl_protocols left at the default', () => {
     expect(m(k, 'listen 443 ssl;\nssl_protocols TLSv1.2 TLSv1.3;')).toBe(false)
     expect(m(k, 'listen 443 ssl;\n# ssl_protocols TLSv1.2;')).toBe(true)
     expect(m(k, 'listen 80;')).toBe(false)
+  })
+})
+
+describe('matches: a directive left at its default', () => {
+  const k = { type: 'unset', directive: 'keepalive_requests' } as const
+  it('needs the directive not to be set', () => {
+    expect(m(k, 'server {\n    listen 80;\n}')).toBe(true)
+    expect(m(k, 'server {\n    keepalive_requests 100;\n}')).toBe(false)
+    expect(m(k, '# keepalive_requests 100;')).toBe(true)
   })
 })
 

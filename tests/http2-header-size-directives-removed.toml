@@ -1,0 +1,31 @@
+id = "http2-header-size-directives-removed"
+kind = "start"
+shown = """
+server {
+    listen 80;
+    http2_max_field_size 4k;
+    http2_max_header_size 16k;
+}
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        http2_max_field_size 4k;
+        http2_max_header_size 16k;
+    }
+}
+"""
+
+[cases.control]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+    }
+}
+"""

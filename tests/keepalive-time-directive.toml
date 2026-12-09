@@ -1,0 +1,29 @@
+id = "keepalive-time-directive"
+kind = "start"
+shown = """
+server {
+    keepalive_time 1h;
+}
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        keepalive_time 1h;
+    }
+}
+"""
+
+[cases.control]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        keepalive_timeout 75s;
+    }
+}
+"""

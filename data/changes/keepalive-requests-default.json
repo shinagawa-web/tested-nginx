@@ -1,0 +1,28 @@
+{
+  "id": "keepalive-requests-default",
+  "since": "1.19.10",
+  "verified": true,
+  "test": {
+    "kind": "resp",
+    "file": "tests/keepalive-requests-default.toml"
+  },
+  "condition": {
+    "type": "unset",
+    "directive": "keepalive_requests"
+  },
+  "request": {
+    "type": "keepalive100"
+  },
+  "fix": {
+    "diff": "  server {\n      listen 80;\n      root /usr/share/nginx/html;\n+     keepalive_requests 100;\n  }"
+  },
+  "changes": {
+    "version": "1.19.10",
+    "type": "Change",
+    "text": "the default value of the \"keepalive_requests\" directive was changed to 1000."
+  },
+  "summary": {
+    "en": "Without `keepalive_requests` in the configuration, the response to the 100th request on one keepalive connection now carries `Connection: keep-alive`. Older versions answer it with `Connection: close`, ending the connection after 100 requests. The response to the 99th request carries `Connection: keep-alive` on every version. Setting `keepalive_requests 100;` brings back `Connection: close` on the 100th response.",
+    "ja": "`keepalive_requests` を指定しない設定では、1 つのキープアライブ接続で送った 100 件目のリクエストへの応答に `Connection: keep-alive` が付くようになります。古いバージョンはこの応答に `Connection: close` を付け、100 件で接続を終えます。99 件目のリクエストへの応答には、どのバージョンでも `Connection: keep-alive` が付きます。`keepalive_requests 100;` を指定すると、100 件目の応答に再び `Connection: close` が付きます。"
+  }
+}
