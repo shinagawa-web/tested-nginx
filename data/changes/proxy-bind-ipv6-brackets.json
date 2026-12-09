@@ -1,0 +1,18 @@
+{
+  "id": "proxy-bind-ipv6-brackets",
+  "since": "1.27.3",
+  "verified": true,
+  "test": {
+    "kind": "start",
+    "file": "tests/proxy-bind-ipv6-brackets.toml"
+  },
+  "condition": {
+    "type": "ipv6Brackets",
+    "directive": "proxy_bind"
+  },
+  "changes": {
+    "version": "1.27.3",
+    "type": "Change",
+    "text": "an IPv6 address in square brackets and no port can be specified in the \"proxy_bind\", \"fastcgi_bind\", \"grpc_bind\", \"memcached_bind\", \"scgi_bind\", and \"uwsgi_bind\" directives, and as client address in ngx_http_realip_module."
+  }
+}

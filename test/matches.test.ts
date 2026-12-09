@@ -169,3 +169,30 @@ describe('matches: long parameter name', () => {
     expect(m(k, `# fastcgi_param ${'N'.repeat(128)} 1;`)).toBe(false)
   })
 })
+
+describe('matches: directive inside a block', () => {
+  const k = { type: 'inBlock', directive: 'resolver', block: 'upstream' } as const
+  it('finds the directive inside the block', () => {
+    expect(m(k, 'upstream b { resolver 127.0.0.1; server 127.0.0.1:8080; }')).toBe(true)
+    expect(m(k, 'upstream b {\n  zone b 64k;\n  resolver 10.0.0.1 valid=5s;\n}')).toBe(true)
+  })
+  it('ignores the directive outside the block, longer names and comments', () => {
+    expect(m(k, 'resolver 127.0.0.1; upstream b { server 127.0.0.1:8080; }')).toBe(false)
+    expect(m(k, 'upstream b { resolver_timeout 5s; }')).toBe(false)
+    expect(m(k, 'upstream b { # resolver 127.0.0.1;\n}')).toBe(false)
+  })
+})
+
+describe('matches: IPv6 address in square brackets', () => {
+  const k = { type: 'ipv6Brackets', directive: 'proxy_bind' } as const
+  it('finds a bracketed address with no port', () => {
+    expect(m(k, 'proxy_bind [::1];')).toBe(true)
+    expect(m(k, 'location / { proxy_bind [2001:db8::1] transparent; }')).toBe(true)
+  })
+  it('ignores a port, plain addresses, other directives and comments', () => {
+    expect(m(k, 'proxy_bind [::1]:0;')).toBe(false)
+    expect(m(k, 'proxy_bind ::1;')).toBe(false)
+    expect(m(k, 'fastcgi_bind [::1];')).toBe(false)
+    expect(m(k, '# proxy_bind [::1];')).toBe(false)
+  })
+})
