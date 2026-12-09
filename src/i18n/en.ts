@@ -112,7 +112,10 @@ export const en = {
     param: (d: string, p: string) => `\`${d}\` has the \`${p}\` parameter`,
     var: (p: string) => `uses a \`${p}\` variable`,
     varName: (n: string) => `uses the \`${n}\` variable`,
-    uses: (d: string) => `uses \`${d}\``,
+    uses: (ds: string[]) => {
+      const q = ds.map((d) => `\`${d}\``)
+      return `uses ${q.length < 2 ? q[0] : `${q.slice(0, -1).join(', ')} or ${q[q.length - 1]}`}`
+    },
     usesWith: (d: string, a: string) => `uses \`${d} ${a}\``,
     usesVar: (d: string) => `uses a variable in \`${d}\``,
     fileLacks: (d: string, c: string) => `\`${d}\` pointing at a file with no ${c}`,
