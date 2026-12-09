@@ -9,6 +9,7 @@ export type Result = string | RespResult | ObservedResult
 export type Condition =
   | { type: 'param'; directive: string; parameter: string }
   | { type: 'var'; prefix: string }
+  | { type: 'var'; name: string }
   | { type: 'absent'; directive: string; with: string }
   | { type: 'protocolRedefined' }
   | { type: 'predicateLocation'; nested: boolean }

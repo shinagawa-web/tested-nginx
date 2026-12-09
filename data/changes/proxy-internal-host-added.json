@@ -8,7 +8,7 @@
   },
   "condition": {
     "type": "var",
-    "prefix": "$proxy_internal_host"
+    "name": "$proxy_internal_host"
   },
   "commit": "90a4fc793527",
   "commitTitle": "Proxy: refactored for HTTP/2 support.",
