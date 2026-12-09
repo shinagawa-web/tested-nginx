@@ -40,6 +40,7 @@ export type RequestCondition =
   | { type: 'chunkedBareLf' }
   | { type: 'noColonHeader' }
   | { type: 'lengthAndChunked' }
+  | { type: 'http10Chunked' }
   | { type: 'spaceHeaderName' }
   | { type: 'spaceHost' }
   | { type: 'manySmallRanges' }

@@ -1,0 +1,21 @@
+{
+  "id": "proxy-uri-escape-special-chars",
+  "since": "1.21.1",
+  "verified": true,
+  "test": {
+    "kind": "resp",
+    "file": "tests/proxy-uri-escape-special-chars.toml"
+  },
+  "condition": {
+    "type": "proxyPassUri"
+  },
+  "changes": {
+    "version": "1.21.1",
+    "type": "Bugfix",
+    "text": "nginx did not escape \"\"\", \"<\", \">\", \"\\\", \"^\", \"`\", \"{\", \"|\", and \"}\" characters when proxying with changed URI."
+  },
+  "summary": {
+    "en": "With `proxy_pass` with a URI, a request for `/a/%7B%7C%7D` to `location /a/` with `proxy_pass http://127.0.0.1:8081/b/;` now reaches the backend as `/b/%7B%7C%7D`, where it used to reach it as `/b/{|}`. With `proxy_pass` without a URI, the backend receives `/a/%7B%7C%7D` on every version.",
+    "ja": "URI 付きの `proxy_pass` では、`proxy_pass http://127.0.0.1:8081/b/;` を書いた `location /a/` への `/a/%7B%7C%7D` のリクエストは、これまで `/b/{|}` としてバックエンドに届いていましたが、`/b/%7B%7C%7D` として届くようになります。URI なしの `proxy_pass` では、バックエンドはどのバージョンでも `/a/%7B%7C%7D` を受け取ります。"
+  }
+}

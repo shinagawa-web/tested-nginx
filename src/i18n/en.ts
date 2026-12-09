@@ -145,6 +145,7 @@ export const en = {
     chunkedBareLf: 'a chunked request body whose lines end with a bare LF',
     noColonHeader: 'a request with a header line without a colon',
     lengthAndChunked: 'a request with both `Content-Length` and `Transfer-Encoding: chunked`',
+    http10Chunked: 'an HTTP/1.0 request with `Transfer-Encoding: chunked`',
     spaceHeaderName: 'a request with a space in a header name',
     spaceHost: 'a request with a space in `Host`',
     gzipRange: 'a `Range` request with `Accept-Encoding: gzip` for a file that has a `.gz` copy',
