@@ -1,9 +1,10 @@
 import type { Context } from 'hono'
 import { raw } from 'hono/html'
 import { ssgParams } from 'hono/ssg'
-import { changes, findChange, type Lang } from './data'
-import { V } from './data'
-import { changeUrl, makeRender, upgradeUrl, url, versionsUrl } from './render'
+import { changes, findChange, type Lang, V } from '../src/data'
+import { changeUrl, makeRender, upgradeUrl, url, versionsUrl } from '../src/render'
+import ChangeSearch from './islands/change-search'
+import UpgradeForm from './islands/upgrade-form'
 
 const REPO = 'https://github.com/shinagawa-web/tested-nginx'
 const other = (L: Lang): Lang => (L === 'ja' ? 'en' : 'ja')
@@ -53,11 +54,12 @@ export const versionsHandler = (L: Lang) => (c: Context) => {
 const upgradeHandler = (L: Lang, pair: string, otherUrl?: string) => (c: Context) => {
   const [a, b] = pair.split('-to-')
   const r = makeRender(L)
-  return c.render(raw(r.upgradePage(changes, a, b, versionsUrl(other(L), ''))), {
+  return c.render(<UpgradeForm {...r.upgradeProps(changes, a, b, versionsUrl(other(L), ''))} />, {
     lang: L,
     title: `${r.t.uh1(a, b)} | tested-nginx`,
     other: otherUrl ?? upgradeUrl(other(L), a, b),
     current: 'upgrade',
+    islands: true,
   })
 }
 
@@ -65,10 +67,18 @@ export const upgradeIndexHandler = (L: Lang) => upgradeHandler(L, '1.18-to-1.30'
 
 export const changesHandler = (L: Lang) => (c: Context) => {
   const r = makeRender(L)
-  return c.render(raw(r.changesPage(changes)), {
-    lang: L,
-    title: `${r.t.chh1} | tested-nginx`,
-    other: versionsUrl(other(L), 'changes/'),
-    current: 'changes',
-  })
+  return c.render(
+    <>
+      <h1>{r.t.chh1}</h1>
+      <ChangeSearch {...r.searchProps(changes)} />
+      {raw(r.changeTable(changes, true))}
+    </>,
+    {
+      lang: L,
+      title: `${r.t.chh1} | tested-nginx`,
+      other: versionsUrl(other(L), 'changes/'),
+      current: 'changes',
+      islands: true,
+    },
+  )
 }

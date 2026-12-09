@@ -1,19 +1,7 @@
-import {
-  type Change,
-  type Condition,
-  type Lang,
-  type Part,
-  type ObservedResult,
-  type Result,
-  type RespResult,
-  V,
-  findChange,
-  kindOf,
-  minor,
-  patchOf,
-} from './data'
+import { type Change, type Lang, type ObservedResult, type Result, type RespResult, V, findChange, kindOf, minor, patchOf } from './data'
 import { en, type Strings } from './i18n/en'
 import { ja } from './i18n/ja'
+import type { SearchProps, UpgradeProps } from './upgrade'
 
 export const strings: Record<Lang, Strings> = { en, ja }
 
@@ -26,128 +14,6 @@ export const upgradeUrl = (L: Lang, a: string, b: string) => versionsUrl(L, `${a
 
 export const EXAMPLE_CONF =
   'server {\n    listen 443 ssl http2;\n    server_name example.com;\n    ssl_certificate     /etc/ssl/example.crt;\n    ssl_certificate_key /etc/ssl/example.key;\n\n    location /api/ {\n        proxy_pass http://app:8000/;\n        proxy_set_header X-User $http_x_user;\n    }\n}'
-
-export function matches(k: Condition | Part, conf: string): boolean {
-  const listens = [...conf.replace(/#.*$/gm, '').matchAll(/(?<=^|[;{}])\s*listen\s+([^;{}]+);/gm)].map((m) => m[1].trim().split(/\s+/))
-  if (k.type === 'any') return true
-  if (k.type === 'param') return listens.some((a) => a.slice(1).includes(k.parameter))
-  if (k.type === 'var') {
-    if ('prefix' in k) return conf.includes(k.prefix)
-    const n = k.name.slice(1)
-    return new RegExp(`\\$(?:${n}(?![A-Za-z0-9_])|\\{${n}\\})`).test(conf)
-  }
-  if (k.type === 'uses' && 'directives' in k) return k.directives.some((d) => new RegExp(`(?<=^|[;{}])\\s*${d}\\s`, 'm').test(conf))
-  if (k.type === 'uses' || k.type === 'fileLacks') return new RegExp(`(?<=^|[;{}])\\s*${k.directive}\\s`, 'm').test(conf)
-  if (k.type === 'usesWith') {
-    // These directives take a list in any order, so the arguments may be anywhere in it.
-    if (['dav_methods'].includes(k.directive)) {
-      const want = k.args.trim().split(/\s+/)
-      const uses = [...conf.matchAll(new RegExp(`(?<=^|[;{}])\\s*${k.directive}\\s+([^;{}]+);`, 'gm'))]
-      return uses.some((u) => want.every((a) => u[1].trim().split(/\s+/).includes(a)))
-    }
-    const args = k.args
-      .trim()
-      .split(/\s+/)
-      .map((a) => a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
-      .join('\\s+')
-    return new RegExp(`(?<=^|[;{}])\\s*${k.directive}\\s+${args}(?=[\\s;])`, 'm').test(conf)
-  }
-  if (k.type === 'usesVar') return new RegExp(`(?<=^|[;{}])\\s*${k.directive}\\s[^;{}]*\\$`, 'm').test(conf.replace(/#.*$/gm, ''))
-  if (k.type === 'proxyPassUri')
-    return [...conf.replace(/#.*$/gm, '').matchAll(/(?<=^|[;{}])\s*proxy_pass\s+([^;{}]+);/gm)].some((m) => {
-      const u = m[1].trim().replace(/^["']|["']$/g, '')
-      if (u.includes('$')) return false
-      const rest = u.replace(/^[a-z][a-z0-9+.-]*:\/\//i, '')
-      return /^unix:/i.test(rest) ? /^unix:[^:]*:./i.test(rest) : rest.includes('/')
-    })
-  if (k.type === 'together') {
-    const stack: { open: boolean; body: string[] }[] = []
-    for (const m of conf.replace(/#.*$/gm, '').matchAll(/([^;{}]*)([;{}])/g)) {
-      const stmt = m[1].trim()
-      if (m[2] === '{') stack.push({ open: /^(location|server)$/.test(stmt.split(/\s+/)[0]), body: [] })
-      else if (m[2] === ';') stack[stack.length - 1]?.body.push(`${stmt};`)
-      else {
-        const b = stack.pop()
-        if (b?.open && k.all.every((p) => matches(p, b.body.join('\n')))) return true
-      }
-    }
-    return false
-  }
-  if (k.type === 'absent') return listens.some((a) => a.includes('ssl')) && !new RegExp(`\\b${k.directive}\\b`).test(conf)
-  if (k.type === 'predicateLocation') {
-    const stack: string[] = []
-    for (const m of conf.replace(/#.*$/gm, '').matchAll(/([^;{}]*)([;{}])/g)) {
-      const stmt = m[1].trim()
-      if (m[2] === '{') {
-        if (/^location\s+\$/.test(stmt) && stack.includes('location') === k.nested) return true
-        stack.push(stmt.split(/\s+/)[0])
-      } else if (m[2] === '}') stack.pop()
-    }
-    return false
-  }
-  if (k.type === 'protocolRedefined') {
-    const key = (a: string) => {
-      if (a.startsWith('unix:')) return a
-      const s = /^\d+$/.test(a) ? `*:${a}` : /:\d+$/.test(a) ? a : `${a}:80`
-      return s.replace(/^0\.0\.0\.0:/, '*:')
-    }
-    const sock = (o: string) =>
-      ['reuseport', 'bind', 'deferred'].includes(o) ||
-      ['backlog=', 'rcvbuf=', 'sndbuf=', 'accept_filter=', 'setfib=', 'fastopen=', 'so_keepalive=', 'ipv6only='].some((p) =>
-        o.startsWith(p),
-      )
-    const proto = ['ssl', 'http2', 'proxy_protocol']
-    const by: Record<string, string[][]> = {}
-    for (const a of listens) (by[key(a[0])] ??= []).push(a.slice(1))
-    return Object.values(by).some((g) => g.some((x) => x.some(sock) && g.some((y) => y.some((o) => proto.includes(o) && !x.includes(o)))))
-  }
-  return false
-}
-
-export function clean(conf: string) {
-  return conf.replace(/^\s*nginx: .*$/gm, '').replace(/#.*$/gm, '')
-}
-
-export function resolveIncludes(files: { path: string; text: string }[]) {
-  const norm = (p: string) => p.replace(/\\/g, '/').replace(/^\.\//, '')
-  const fs = files.map((f) => ({ path: norm(f.path), text: f.text }))
-  const glob = (g: string) =>
-    g
-      .replace(/[.+^${}()|\\]/g, '\\$&')
-      .replace(/\*/g, '[^/]*')
-      .replace(/\?/g, '[^/]')
-  const find = (pattern: string, skip: Set<string>) => {
-    const parts = pattern
-      .replace(/^["']|["']$/g, '')
-      .replace(/^\/+/, '')
-      .split('/')
-      .filter((x) => x && x !== '.')
-    for (let i = 0; i < parts.length; i++) {
-      const re = new RegExp(`(^|/)${glob(parts.slice(i).join('/'))}$`)
-      const hit = fs.filter((f) => re.test(f.path) && !skip.has(f.path))
-      if (hit.length) return hit.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0))
-    }
-    return []
-  }
-  const incs = (text: string) => [...text.replace(/#.*$/gm, '').matchAll(/(?<=^|[;{}])\s*include\s+([^;{}\s]+)\s*;/gm)].map((m) => m[1])
-  const included = new Set<string>()
-  for (const f of fs) for (const p of incs(f.text)) for (const h of find(p, new Set([f.path]))) included.add(h.path)
-  const depth = (p: string) => p.split('/').length
-  const roots = fs
-    .filter((f) => !included.has(f.path))
-    .sort((a, b) => Number(/(^|\/)nginx\.conf$/.test(b.path)) - Number(/(^|\/)nginx\.conf$/.test(a.path)) || depth(a.path) - depth(b.path))
-  const seen = new Set<string>()
-  const out: string[] = []
-  const visit = (f: { path: string; text: string }) => {
-    if (seen.has(f.path)) return
-    seen.add(f.path)
-    out.push(`# configuration file ${f.path}:\n${f.text.replace(/\n?$/, '\n')}`)
-    for (const p of incs(f.text)) for (const h of find(p, seen)) visit(h)
-  }
-  for (const r of roots.length ? roots : fs.slice(0, 1)) visit(r)
-  for (const f of fs) visit(f)
-  return out.join('\n')
-}
 
 const vi = (v: string) => V.indexOf(v.split('.').slice(0, 2).join('.'))
 
@@ -321,9 +187,6 @@ export const makeRender = (L: Lang) => {
   <p class="small" style="margin-top:24px">${esc(t.tfile)} <a href="${repo}/blob/main/${esc(c.test.file)}">${esc(c.test.file)}</a></p>`
   }
 
-  const opts = (sel: string) =>
-    V.map((v) => `<option value="${v}"${v === sel ? ' selected' : ''}>${esc(t.patch(v, patchOf[v]))}</option>`).join('')
-
   const fixCell = (c: Change) =>
     kindOf(c) === 'added'
       ? '–'
@@ -331,59 +194,51 @@ export const makeRender = (L: Lang) => {
         ? `<a href="${changeUrl(L, c.id)}">${esc(t.fixy)}</a>`
         : esc(c.fix && 'none' in c.fix ? t.fixn : t.fixq)
 
-  const upgradeRow = (c: Change) =>
-    `<tr><td class="v">${esc(minor(c.since))}</td><td>${kindTag(c)}</td><td><a href="${changeUrl(L, c.id)}">${fmt(condAll(c))}</a></td><td>${fixCell(c)}</td></tr>`
-
-  const upgradeHead = `<div class="scroll"><table><thead><tr><th>${esc(t.ver)}</th><th>${esc(t.kindh)}</th><th>${esc(t.condh)}</th><th>${esc(t.fixc)}</th></tr></thead><tbody>`
-  const upgradeTail = '</tbody></table></div>'
-  const noneHtml = `<p class="sub">${esc(t.none)}</p>`
-
-  const inRange = (xs: Change[], a: string, b: string) => xs.filter((c) => vi(c.since) > vi(a) && vi(c.since) <= vi(b)).reverse()
-
-  const upgradeResults = (all: Change[], conf: string) => {
-    const cf = clean(conf)
-    const has = cf.trim() !== ''
-    const yes = has ? all.filter((c) => matches(c.condition, cf)) : all
-    const tbl = yes.length ? upgradeHead + yes.map(upgradeRow).join('') + upgradeTail : noneHtml
-    return `<p>${esc(has ? t.cnt(yes.length, all.length) : t.cnt0(all.length))}</p>${tbl}`
-  }
-
-  const upgradePage = (xs: Change[], a: string, b: string, otherBase: string) => {
-    const all = inRange(xs, a, b)
-    const data = {
-      base: versionsUrl(L, ''),
-      other: otherBase,
-      rows: [...xs].reverse().map((c) => ({ v: vi(c.since), c: c.condition, h: upgradeRow(c) })),
+  const upgradeProps = (xs: Change[], a: string, b: string, otherBase: string): UpgradeProps => ({
+    versions: V.map((v) => ({ v, label: t.patch(v, patchOf[v]) })),
+    from: a,
+    to: b,
+    conf: EXAMPLE_CONF,
+    rows: xs.toReversed().map((c) => ({
+      v: vi(c.since),
+      condition: c.condition,
+      minor: minor(c.since),
+      href: changeUrl(L, c.id),
+      kindHtml: kindTag(c),
+      condHtml: fmt(condAll(c)),
+      fixHtml: fixCell(c),
+    })),
+    base: versionsUrl(L, ''),
+    other: otherBase,
+    t: {
       h1: t.uh1('{a}', '{b}'),
       cnt: t.cnt('{n}', '{m}'),
       cnt0: t.cnt0('{m}'),
-      head: upgradeHead,
-      tail: upgradeTail,
-      none: noneHtml,
-      newer: `<p class="sub">${esc(t.newer)}</p>`,
-    }
-    return `<h1 id="uh">${esc(t.uh1(a, b))}</h1>
-  <div class="row"><div><label for="uf">${esc(t.from)}</label><select id="uf">${opts(a)}</select></div><div><label for="ut">${esc(t.to)}</label><select id="ut">${opts(b)}</select></div></div>
-  <div style="margin-top:16px"><label for="uc">nginx.conf</label><p class="small">${fmt(t.ta)}</p><textarea id="uc" spellcheck="false">${esc(EXAMPLE_CONF)}</textarea><div class="row" style="margin-top:8px"><button type="button" class="btn" id="udb">${fmt(t.pickdir)}</button><input type="file" id="udf" multiple webkitdirectory hidden></div><p class="small" style="margin-top:8px">${esc(t.local)}</p></div>
-  <h2>${esc(t.chs)}</h2><div id="ures">${upgradeResults(all, EXAMPLE_CONF)}</div>
-  <script type="application/json" id="udata">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>
-  <script>${upgradeScript}</script>`
-  }
+      from: t.from,
+      to: t.to,
+      taHtml: fmt(t.ta),
+      pickdirHtml: fmt(t.pickdir),
+      local: t.local,
+      chs: t.chs,
+      ver: t.ver,
+      kindh: t.kindh,
+      condh: t.condh,
+      fixc: t.fixc,
+      none: t.none,
+      newer: t.newer,
+    },
+  })
 
-  const changesPage = (xs: Change[]) => {
-    const data = {
-      none: `<li class="small">${esc(t.none)}</li>`,
-      items: xs.map((c) => ({
-        h: `<li><a href="${changeUrl(L, c.id)}">${fmt(title(c))}</a></li>`,
-        s: [title(c), c.id, c.changes?.text ?? '', c.before.output, c.after.output].join(' ').toLowerCase(),
-      })),
-    }
-    return `<h1>${esc(t.chh1)}</h1>
-  <div style="margin-bottom:16px"><input id="q" type="search" placeholder="${esc(t.findph)}" aria-label="${esc(t.find)}"><ul class="plain" id="hits"></ul></div>
-  ${changeTable(xs, true)}
-  <script type="application/json" id="qdata">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>
-  <script>${searchScript}</script>`
-  }
+  const searchProps = (xs: Change[]): SearchProps => ({
+    items: xs.map((c) => ({
+      href: changeUrl(L, c.id),
+      titleHtml: fmt(title(c)),
+      text: [title(c), c.id, c.changes?.text ?? '', c.before.output, c.after.output].join(' ').toLowerCase(),
+    })),
+    none: t.none,
+    placeholder: t.findph,
+    label: t.find,
+  })
 
   const sitePage = () =>
     `<h1>tested-nginx</h1><ul class="plain">${t.sections.map(([key, name, line]) => `<li><a href="${url(L, `${key}/`)}">${esc(name)}</a> ${esc(line)}${key === 'versions' ? '' : ` <span class="small">${esc(t.soon)}</span>`}</li>`).join('')}</ul>`
@@ -399,8 +254,8 @@ export const makeRender = (L: Lang) => {
     sitePage,
     sectionPage,
     changePage,
-    upgradePage,
-    changesPage,
+    upgradeProps,
+    searchProps,
     changeTable,
     kindOf,
     condText,
@@ -411,74 +266,3 @@ export const makeRender = (L: Lang) => {
     condAll,
   }
 }
-
-const upgradeScript = `{
-const matches=${matches.toString()};
-const clean=${clean.toString()};
-const resolveIncludes=${resolveIncludes.toString()};
-const D=JSON.parse(document.getElementById("udata").textContent);
-const $=id=>document.getElementById(id);
-const put=(s,o)=>Object.keys(o).reduce((x,k)=>x.split("{"+k+"}").join(o[k]),s);
-const show=()=>{
-  const V=[...$("uf").options].map(o=>o.value),a=$("uf").value,b=$("ut").value,i=V.indexOf(a),j=V.indexOf(b);
-  if(i>=j){$("ures").innerHTML=D.newer;return}
-  const all=D.rows.filter(r=>r.v>i&&r.v<=j);
-  const conf=clean($("uc").value),has=conf.trim()!=="";
-  const yes=has?all.filter(r=>matches(r.c,conf)):all;
-  $("ures").innerHTML="<p></p>"+(yes.length?D.head+yes.map(r=>r.h).join("")+D.tail:D.none);
-  $("ures").firstChild.textContent=has?put(D.cnt,{n:yes.length,m:all.length}):put(D.cnt0,{m:all.length});
-};
-const go=()=>{
-  const V=[...$("uf").options].map(o=>o.value),a=$("uf").value,b=$("ut").value;
-  if(V.indexOf(a)<V.indexOf(b)){
-    const h1=put(D.h1,{a,b}),p=a+"-to-"+b+"/";
-    $("uh").textContent=h1;
-    document.title=h1+" | tested-nginx";
-    history.replaceState(null,"",D.base+p);
-    const l=document.querySelector("a.lang");
-    if(l)l.href=D.other+p;
-  }
-  show();
-};
-$("uc").addEventListener("input",show);
-const read=(f,path)=>new Promise((ok,ng)=>{const r=new FileReader();r.onload=()=>ok({path,text:String(r.result)});r.onerror=()=>ng(r.error);r.readAsText(f)});
-const fill=async xs=>{
-  if(!xs.length)return;
-  $("uc").value=resolveIncludes(await Promise.all(xs.map(([f,p])=>read(f,p))));
-  show();
-};
-const entries=d=>new Promise((ok,ng)=>{const r=d.createReader(),all=[];const next=()=>r.readEntries(es=>{if(es.length){all.push(...es);next()}else ok(all)},ng);next()});
-const walk=async e=>{
-  if(e.isFile)return [[await new Promise((ok,ng)=>e.file(ok,ng)),e.fullPath.replace(/^[/]+/,"")]];
-  if(!e.isDirectory)return [];
-  return (await Promise.all((await entries(e)).map(walk))).flat();
-};
-$("udf").addEventListener("change",async e=>{
-  const xs=[...e.target.files].map(f=>[f,f.webkitRelativePath||f.name]);
-  e.target.value="";
-  await fill(xs);
-});
-$("udb").addEventListener("click",()=>$("udf").click());
-$("uc").addEventListener("dragover",e=>{if([...e.dataTransfer.types].includes("Files")){e.preventDefault();e.dataTransfer.dropEffect="copy";$("uc").classList.add("over")}});
-$("uc").addEventListener("dragleave",()=>$("uc").classList.remove("over"));
-$("uc").addEventListener("drop",async e=>{
-  $("uc").classList.remove("over");
-  if(![...e.dataTransfer.types].includes("Files"))return;
-  e.preventDefault();
-  const es=[...e.dataTransfer.items].map(i=>i.webkitGetAsEntry&&i.webkitGetAsEntry());
-  const xs=es.every(Boolean)?(await Promise.all(es.map(walk))).flat():[...e.dataTransfer.files].map(f=>[f,f.name]);
-  await fill(xs);
-});
-$("uf").addEventListener("change",go);
-$("ut").addEventListener("change",go);
-}`
-
-const searchScript = `{
-const D=JSON.parse(document.getElementById("qdata").textContent);
-const $=id=>document.getElementById(id);
-$("q").addEventListener("input",()=>{
-  const q=$("q").value.trim().toLowerCase();
-  if(!q){$("hits").innerHTML="";return}
-  $("hits").innerHTML=D.items.filter(c=>c.s.includes(q)).map(c=>c.h).join("")||D.none;
-});
-}`
