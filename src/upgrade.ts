@@ -1,7 +1,7 @@
 // What the upgrade page and the change search show, as data the islands in app/islands get as props.
 // The islands run in the browser too, so this module imports only types and src/match.
 import type { Condition } from './data'
-import { clean, matches } from './match'
+import { clean, matches, toCheck } from './match'
 
 export type UpgradeRow = {
   /** Index in the version list of the minor version the change came in. */
@@ -32,6 +32,7 @@ export type UpgradeText = {
   ch: string
   none: string
   newer: string
+  check: string
 }
 
 export type UpgradeProps = {
@@ -54,7 +55,7 @@ export type SearchProps = { items: SearchItem[]; none: string; placeholder: stri
 export const fill = (s: string, o: Record<string, string | number>) =>
   Object.entries(o).reduce((x, [k, v]) => x.split(`{${k}}`).join(String(v)), s)
 
-export type UpgradeResult = { newer: true } | { newer: false; rows: UpgradeRow[]; count: string }
+export type UpgradeResult = { newer: true } | { newer: false; rows: (UpgradeRow & { check: string[] })[]; count: string }
 
 /** The changes between two versions that a configuration is affected by. */
 export const upgradeResult = (p: Pick<UpgradeProps, 'versions' | 'rows' | 't'>, from: string, to: string, conf: string): UpgradeResult => {
@@ -64,7 +65,7 @@ export const upgradeResult = (p: Pick<UpgradeProps, 'versions' | 'rows' | 't'>, 
   const all = p.rows.filter((r) => r.v > i && r.v <= j)
   const cf = clean(conf)
   const has = cf.trim() !== ''
-  const rows = has ? all.filter((r) => matches(r.condition, cf)) : all
+  const rows = (has ? all.filter((r) => matches(r.condition, cf)) : all).map((r) => ({ ...r, check: has ? toCheck(r.condition, cf) : [] }))
   const count = has ? fill(p.t.cnt, { n: rows.length, m: all.length }) : fill(p.t.cnt0, { m: all.length })
   return { newer: false, rows, count }
 }
