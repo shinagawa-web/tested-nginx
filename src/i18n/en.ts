@@ -63,6 +63,8 @@ export const en = {
   exthen: 'Then sent',
   exthenresp: 'Response to it (status line and Content-Length)',
   exberq: 'Request the backend received',
+  exlog: 'Error log',
+  exlognone: '(no lines)',
   oldr: (r: string) => `Old behavior (${r})`,
   newr: (r: string) => `New behavior (${r})`,
   shownAt: (r: string, v: string) => `${r}, shown: ${v}`,
@@ -104,11 +106,16 @@ export const en = {
     const w = (x: boolean) => (x ? 'present' : 'absent')
     return `\`${n}\` ${w(a)}${b == null ? '' : ` → ${w(b)}`}`
   },
+  logobs: (l: string, a: boolean, b?: boolean) =>
+    b == null ? (a ? `error log shows \`${l}\`` : `no \`${l}\` in the error log`) : `error log shows \`${l}\` → ${b ? 'still shown' : 'no such line'}`,
   cond: {
     param: (d: string, p: string) => `\`${d}\` has the \`${p}\` parameter`,
     var: (p: string) => `uses a \`${p}\` variable`,
     varName: (n: string) => `uses the \`${n}\` variable`,
-    uses: (d: string) => `uses \`${d}\``,
+    uses: (ds: string[]) => {
+      const q = ds.map((d) => `\`${d}\``)
+      return `uses ${q.length < 2 ? q[0] : `${q.slice(0, -1).join(', ')} or ${q[q.length - 1]}`}`
+    },
     usesWith: (d: string, a: string) => `uses \`${d} ${a}\``,
     usesVar: (d: string) => `uses a variable in \`${d}\``,
     fileLacks: (d: string, c: string) => `\`${d}\` pointing at a file with no ${c}`,
@@ -148,6 +155,7 @@ export const en = {
     twoLengths: 'a backend that sends two different `Content-Length` values',
     dupHeader: 'a backend that sends the same header twice',
     accelExpires: 'a backend that sends `X-Accel-Expires` together with `Expires` and `Cache-Control`',
+    accelRedirect: 'a backend that sends `X-Accel-Redirect`',
   },
   join: ', ',
   col: ': ',
