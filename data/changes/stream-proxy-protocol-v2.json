@@ -1,0 +1,19 @@
+{
+  "id": "stream-proxy-protocol-v2",
+  "since": "1.31.4",
+  "verified": true,
+  "test": {
+    "kind": "start",
+    "file": "tests/stream-proxy-protocol-v2.toml"
+  },
+  "condition": {
+    "type": "usesWith",
+    "directive": "proxy_protocol",
+    "args": "v2"
+  },
+  "changes": {
+    "version": "1.31.4",
+    "type": "Feature",
+    "text": "the \"proxy_protocol\" directive in the stream and mail modules now supports the PROXY protocol version 2."
+  }
+}

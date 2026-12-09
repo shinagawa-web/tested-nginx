@@ -1,0 +1,18 @@
+id = "client-body-early-read"
+kind = "start"
+shown = """
+server {
+    client_body_early_read 1;
+}
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        client_body_early_read 1;
+    }
+}
+"""

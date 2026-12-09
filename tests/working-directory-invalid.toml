@@ -1,0 +1,19 @@
+id = "working-directory-invalid"
+kind = "start"
+shown = """
+working_directory /nonexistent;
+"""
+
+[cases.test]
+config = """
+working_directory /nonexistent;
+events {}
+http {
+    server {
+        listen 80;
+        location / {
+            return 200 "ok";
+        }
+    }
+}
+"""

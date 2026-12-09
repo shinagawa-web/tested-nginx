@@ -1,0 +1,45 @@
+id = "chunked-bare-lf"
+kind = "resp"
+request = "POST / HTTP/1.1\r\nHost: a\r\nConnection: close\r\nTransfer-Encoding: chunked\r\n\r\n1\nc\n0\n\n"
+shown = """
+location / {
+    proxy_pass http://127.0.0.1:8081;
+}
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        location / {
+            proxy_pass http://127.0.0.1:8081;
+            proxy_ignore_client_abort on;
+        }
+    }
+    server {
+        listen 8081;
+        return 200 "ok";
+    }
+}
+"""
+
+[cases.plain]
+request = "POST / HTTP/1.1\r\nHost: a\r\nConnection: close\r\nTransfer-Encoding: chunked\r\n\r\n1\r\nc\r\n0\r\n\r\n"
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        location / {
+            proxy_pass http://127.0.0.1:8081;
+            proxy_ignore_client_abort on;
+        }
+    }
+    server {
+        listen 8081;
+        return 200 "ok";
+    }
+}
+"""

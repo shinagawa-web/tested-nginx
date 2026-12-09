@@ -1,0 +1,24 @@
+{
+  "id": "connect-origin-form-405",
+  "since": "1.21.1",
+  "verified": true,
+  "test": {
+    "kind": "resp",
+    "file": "tests/connect-origin-form.toml"
+  },
+  "condition": {
+    "type": "any"
+  },
+  "request": {
+    "type": "connectPath"
+  },
+  "changes": {
+    "version": "1.21.1",
+    "type": "Change",
+    "text": "now nginx always returns an error for the CONNECT method."
+  },
+  "summary": {
+    "en": "Clients that send a `CONNECT` request with a path, such as `CONNECT /`, now get 405 Not Allowed instead of the response of the matching location. Older versions serve the request like a `GET`; from this version it is always refused with an error page.",
+    "ja": "`CONNECT /` のようにパスを指定した `CONNECT` リクエストを送るクライアントは、一致した location の応答の代わりに 405 Not Allowed を受け取るようになります。古いバージョンはこのリクエストを `GET` と同じように処理しますが、このバージョンからは常にエラーページで拒否されます。"
+  }
+}

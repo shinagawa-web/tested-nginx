@@ -4,15 +4,19 @@ import versions from '../data/versions.json'
 export type Lang = 'en' | 'ja'
 export type Kind = 'start' | 'tls' | 'resp'
 export type RespResult = { status: number; reason?: string; body?: string; header?: string[] }
-export type ObservedResult = { observed: string; present: boolean }
+export type ObservedResult = { observed: string; present: boolean; log?: true }
 export type Result = string | RespResult | ObservedResult
 export type Condition =
   | { type: 'param'; directive: string; parameter: string }
   | { type: 'var'; prefix: string }
+  | { type: 'var'; name: string }
   | { type: 'absent'; directive: string; with: string }
   | { type: 'protocolRedefined' }
+  | { type: 'predicateLocation'; nested: boolean }
   | { type: 'uses'; directive: string }
+  | { type: 'uses'; directives: string[] }
   | { type: 'usesWith'; directive: string; args: string }
+  | { type: 'usesVar'; directive: string }
   | { type: 'fileLacks'; directive: string; content: string }
   | { type: 'any' }
 export type RequestCondition =
@@ -20,28 +24,49 @@ export type RequestCondition =
   | { type: 'header'; name: string }
   | { type: 'dupHeader' }
   | { type: 'ctlUri' }
+  | { type: 'chunkedExtensions' }
+  | { type: 'chunkedBareLf' }
+  | { type: 'noColonHeader' }
+  | { type: 'namelessCookie' }
   | { type: 'putSpace' }
+  | { type: 'copyOutsideAlias' }
+  | { type: 'copySameResource' }
   | { type: 'connectAuthority' }
+  | { type: 'connectPath' }
   | { type: 'h2BadPreface' }
   | { type: 'h2ColonName' }
+  | { type: 'h2SpaceName' }
+  | { type: 'h2Connection' }
+  | { type: 'h2PseudoAfterHeader' }
   | { type: 'h2GoawayStream1' }
   | { type: 'noProxyHeader' }
   | { type: 'resumeOtherName' }
   | { type: 'imapQuotedAfterLiteral' }
   | { type: 'smtpInvalidSplitCommand' }
-export type BackendCondition = { type: 'twoLengths' } | { type: 'dupHeader' } | { type: 'accelExpires' }
+export type BackendCondition = { type: 'twoLengths' } | { type: 'dupHeader' } | { type: 'accelExpires' } | { type: 'accelRedirect' }
 export type Fix = { none: true } | { diff: string; checked: { from: string; to: string }; result: Result }
-export type Side = { result: Result; output: string; shown: string; from: string; to: string; shownAt?: string }
+export type Side = {
+  result: Result
+  output: string
+  shown: string
+  from: string
+  to: string
+  shownAt?: string
+  then?: string
+  log?: string[]
+}
 export type Exchange = {
   config: string
   request?: string
   backend?: string
   client?: string
   repeat?: number
-  observe?: 'backend-request'
+  observe?: 'backend-request' | 'error-log'
+  then?: string
 }
 type H2Frame = { type: string; stream: number }
 type MailLine = string | { send: string; then: string }
+type RequestParts = string | (string | { text: string; times: number })[]
 type ChangeFile = {
   id: string
   since: string
@@ -62,6 +87,7 @@ export type Change = Omit<ChangeFile, 'fix'> & {
   after: Side
   exchange: Exchange
   fix?: Fix
+  steps: string[]
 }
 type CaseRun = {
   result?: string
@@ -71,20 +97,24 @@ type CaseRun = {
   raw?: string
   status_line?: string
   backend_request?: string
+  error_log?: string[]
   frames?: string[]
   answers?: string[]
   closed?: boolean
+  then?: { raw?: string }
 }
 type TestFile = {
   kind: Kind
   shown?: string
-  request?: string
+  request?: RequestParts
   lines?: MailLine[]
   backend?: string
   header?: string
-  observe?: 'backend-request'
+  observe?: 'backend-request' | 'error-log'
   observe_header?: string
+  observe_log?: string
   repeat?: number
+  then?: string
   protocol?: string
   resume_from?: string
   servername?: string
@@ -94,7 +124,7 @@ type TestFile = {
     string,
     {
       config: string
-      request?: string
+      request?: RequestParts
       lines?: MailLine[]
       backend?: string
       repeat?: number
@@ -154,7 +184,14 @@ const observedOf = (r: CaseRun, name: string): ObservedResult => {
   return { observed: name, present: headerLines({ raw: r.backend_request }, name).length > 0 }
 }
 
-const resultOf = (kind: Kind, r: CaseRun, header?: string, observe?: string): Result => {
+const logOf = (r: CaseRun, pattern: string): ObservedResult => {
+  if (r.error_log == null) throw new Error(`no error log recorded`)
+  const line = r.error_log.find((l) => l.includes(pattern))
+  return { observed: pattern, present: line != null, log: true }
+}
+
+const resultOf = (kind: Kind, r: CaseRun, header?: string, observe?: string, log?: string): Result => {
+  if (log) return logOf(r, log)
   if (observe) return observedOf(r, observe)
   if (kind !== 'resp' && r.status == null) return r.result as string
   if (r.frames?.length) return r.frames.filter((f) => !f.startsWith('HTTP/2 DATA')).pop() ?? r.frames[r.frames.length - 1]
@@ -184,6 +221,10 @@ const outputOf = (kind: Kind, r: CaseRun) =>
   kind === 'resp' && r.raw != null ? r.raw.replace(/\r\n/g, '\n') : kind === 'tls' ? tlsOutput(r) : (r.output ?? '')
 
 const shownOf = (kind: Kind, r: CaseRun, result: Result) => {
+  if (typeof result === 'object' && 'observed' in result && result.log) {
+    const line = r.status_line ?? (r.raw ?? '').split('\r\n')[0]
+    return r.body != null && r.status != null && r.status >= 200 && r.status < 300 ? `${line}\n\n${r.body}` : line
+  }
   if (typeof result === 'object' && 'observed' in result) return (r.backend_request ?? '').replace(/\r\n/g, '\n')
   if (kind === 'tls') return tlsOutput(r)
   if (kind !== 'resp') return ''
@@ -193,6 +234,12 @@ const shownOf = (kind: Kind, r: CaseRun, result: Result) => {
   const head = [line, ...(typeof result === 'object' ? (result.header ?? []) : [])].join('\n')
   const body = typeof result === 'object' ? result.body : undefined
   return body != null ? `${head}\n\n${body}` : head
+}
+
+const thenOf = (r: CaseRun) => {
+  if (r.then == null) return undefined
+  const lines = (r.then.raw ?? '').split('\r\n\r\n')[0].split('\r\n')
+  return [lines[0], ...lines.slice(1).filter((l) => /^content-length:/i.test(l))].join('\n')
 }
 
 const indent = (l: string) => l.length - l.trimStart().length
@@ -230,22 +277,40 @@ const exchangeOf = (file: string, t: TestFile): Exchange => {
   if (t.kind === 'resp') {
     const h2 = tc.h2_headers ?? t.h2_headers
     const extra = (tc.h2_frames ?? t.h2_frames ?? []).map((f) => `HTTP/2 ${f.type} stream ${f.stream}`)
+    const parts = tc.request ?? t.request
     const rq =
-      tc.request ??
-      t.request ??
+      (typeof parts === 'object'
+        ? parts.map((p) => (typeof p === 'string' ? p : `<repeat ${p.times} times>\r\n${p.text}<end repeat>\r\n`)).join('')
+        : parts) ??
       (h2 ? ['HTTP/2 SETTINGS', ...extra, 'HTTP/2 HEADERS', ...h2.map(([n, v]) => `  ${n}: ${v}`)].join('\n') : bad('no request'))
     const be = tc.backend ?? t.backend
     const n = tc.repeat ?? t.repeat ?? 1
     const crlf = (x: string) => x.replace(/\r\n/g, '\n').replace(/\n+$/, '')
-    if (t.observe && t.observe !== 'backend-request') bad(`unknown observe ${String(t.observe)}`)
-    if (t.observe && !t.observe_header) bad('observe needs observe_header')
+    if (t.observe && t.observe !== 'backend-request' && t.observe !== 'error-log') bad(`unknown observe ${String(t.observe)}`)
+    if (t.observe === 'backend-request' && !t.observe_header) bad('observe needs observe_header')
+    if (t.observe === 'error-log' && !t.observe_log) bad('observe = "error-log" needs observe_log')
+    if (t.observe === 'error-log')
+      return {
+        config,
+        request: crlf(rq),
+        ...(be != null ? { backend: crlf(be) } : {}),
+        observe: t.observe,
+        ...(n > 1 ? { repeat: n } : {}),
+      }
     if (t.observe) return { config, request: crlf(rq), observe: t.observe, ...(n > 1 ? { repeat: n } : {}) }
-    return { config, request: crlf(rq), ...(be != null ? { backend: crlf(be) } : {}), ...(n > 1 ? { repeat: n } : {}) }
+    return {
+      config,
+      request: crlf(rq),
+      ...(be != null ? { backend: crlf(be) } : {}),
+      ...(n > 1 ? { repeat: n } : {}),
+      // oxlint-disable-next-line unicorn/no-thenable -- then is a string (the request sent after this one), never a function, so await would not treat it as a promise
+      ...(t.then != null ? { then: crlf(t.then) } : {}),
+    }
   }
   if (t.kind === 'tls') {
     const p = tc.protocol ?? t.protocol ?? bad('no protocol')
     if (t.resume_from) {
-      const rq = (t.request ?? bad('no request')).replace(/\r\n/g, '\\r\\n')
+      const rq = (typeof t.request === 'string' ? t.request : bad('no request')).replace(/\r\n/g, '\\r\\n')
       return {
         config,
         client: [
@@ -261,6 +326,8 @@ const exchangeOf = (file: string, t: TestFile): Exchange => {
 
 const same = (a: Result, b: Result) => JSON.stringify(a) === JSON.stringify(b)
 
+const testId = (c: ChangeFile) => c.test.file.replace(/^tests\//, '').replace(/\.toml$/, '')
+
 const fail = (id: string, msg: string): never => {
   throw new Error(`data/results/${id}.json: ${msg}`)
 }
@@ -275,8 +342,24 @@ export const kindOf = (c: { test: { kind: Kind }; before: Side; after: Side }): 
   return 'changed'
 }
 
-const build = (c: ChangeFile): Change => {
+const checkUses = (c: ChangeFile) => {
+  const k = c.condition as { type: string; directive?: unknown; directives?: unknown }
+  if (k.type !== 'uses') return
+  const at = `data/changes/${c.id}.json`
+  if ('directive' in k && 'directives' in k) throw new Error(`${at}: a uses condition takes directive or directives, not both`)
+  if (!('directives' in k)) {
+    if (typeof k.directive !== 'string' || k.directive === '') throw new Error(`${at}: a uses condition needs directive or directives`)
+    return
+  }
+  const ds = k.directives
+  if (!Array.isArray(ds) || ds.length === 0 || ds.some((d) => typeof d !== 'string' || d === ''))
+    throw new Error(`${at}: directives must be a non-empty list of directive names`)
+  if (new Set(ds).size !== ds.length) throw new Error(`${at}: directives must not repeat a directive`)
+}
+
+const build = (c: ChangeFile, group: ChangeFile[]): Change => {
   const patch = /^\d+\.\d+\.\d+$/.test(c.since)
+  checkUses(c)
   if (c.changes && !patch) throw new Error(`data/changes/${c.id}.json: since must be the patch version from the CHANGES entry`)
   if (!c.changes && !/^\d+\.\d+$/.test(c.since))
     throw new Error(`data/changes/${c.id}.json: without a CHANGES entry, since must be a minor version such as 1.23`)
@@ -288,50 +371,75 @@ const build = (c: ChangeFile): Change => {
     throw new Error(`data/changes/${c.id}.json: release must be the first nginx release with the commit, such as 1.23.4`)
   if (c.release != null && minor(c.release) !== c.since)
     throw new Error(`data/changes/${c.id}.json: release ${c.release} is not in since ${c.since}`)
-  const res = resultFiles[`/data/results/${c.id}.json`] ?? fail(c.id, 'no results for a verified change')
+  const tid = testId(c)
+  const res = resultFiles[`/data/results/${tid}.json`] ?? fail(tid, 'no results for a verified change')
   const raw = testFiles[`/${c.test.file}`] ?? fail(c.id, `test file ${c.test.file} not found`)
   const tf = parse(raw) as unknown as TestFile
   const exchange = exchangeOf(c.test.file, tf)
   const kind = c.test.kind
   const hd = tf.header
-  const ob = tf.observe ? tf.observe_header : undefined
+  const ob = tf.observe === 'backend-request' ? tf.observe_header : undefined
+  const lg = tf.observe === 'error-log' ? tf.observe_log : undefined
   const res1 = (v: string, r: CaseRun) => {
     try {
-      return resultOf(kind, r, hd, ob)
+      return resultOf(kind, r, hd, ob, lg)
     } catch (e) {
-      return fail(c.id, `${v}: ${(e as Error).message}`)
+      return fail(tid, `${v}: ${(e as Error).message}`)
     }
   }
   const runs = V.map((v) => {
     const e = res[v]
-    const r = e?.cases?.test ?? fail(c.id, `no test result for ${v}`)
+    const r = e?.cases?.test ?? fail(tid, `no test result for ${v}`)
     return { v, tag: e.tag, r, result: res1(v, r), fix: e.cases?.fix }
   })
-  const cut = runs.findIndex((x, i) => i > 0 && !same(x.result, runs[i - 1].result))
-  if (cut < 0) fail(c.id, 'the result is the same on every version')
-  const back = runs.findIndex((x, i) => i > cut && !same(x.result, runs[i - 1].result))
-  if (back > 0) fail(c.id, `the result changes more than once (at ${runs[cut].v} and ${runs[back].v})`)
-  if (runs[cut].v !== minor(c.since))
-    fail(c.id, `the result changes in ${runs[cut].v} (${runs[cut].tag}), but since is ${c.since} (minor ${minor(c.since)})`)
+  const cuts = runs.flatMap((x, i) => (i > 0 && !same(x.result, runs[i - 1].result) ? [i] : []))
+  if (!cuts.length) fail(tid, 'the result is the same on every version')
+  const sinces = group.map((g) => minor(g.since))
+  const dup = sinces.find((m, i) => sinces.indexOf(m) !== i)
+  if (dup) fail(tid, `${group.map((g) => g.id).join(', ')} share this test but have the same since ${dup}`)
+  const at = cuts.map((i) => runs[i].v)
+  const loose = at.filter((v) => !sinces.includes(v))
+  const stray = sinces.filter((m) => !at.includes(m))
+  if (loose.length || stray.length)
+    fail(tid, `the result changes in ${at.join(', ')}, but ${group.map((g) => `${g.id} has since ${g.since}`).join(', ')}`)
+  const k = at.indexOf(minor(c.since))
+  const cut = cuts[k]
+  const end = cuts[k + 1] ?? runs.length
   const b = runs[cut - 1]
   const a = runs[cut]
   const side = (x: (typeof runs)[number], range: typeof runs, from: string, to: string): Side => {
     const shown = shownOf(kind, x.r, x.result)
-    const varies = range.some((y) => shownOf(kind, y.r, y.result) !== shown)
-    return { result: x.result, output: outputOf(kind, x.r), shown, from, to, ...(varies ? { shownAt: x.v } : {}) }
+    const then = thenOf(x.r)
+    const varies = range.some((y) => shownOf(kind, y.r, y.result) !== shown || thenOf(y.r) !== then)
+    return {
+      result: x.result,
+      output: outputOf(kind, x.r),
+      shown,
+      from,
+      to,
+      ...(varies ? { shownAt: x.v } : {}),
+      // oxlint-disable-next-line unicorn/no-thenable -- then is a string (the request sent after this one), never a function, so await would not treat it as a promise
+      ...(then != null ? { then } : {}),
+      ...(lg ? { log: x.r.error_log ?? [] } : {}),
+    }
   }
-  const before = side(b, runs.slice(0, cut), V[0], b.v)
-  const after = side(a, runs.slice(cut), a.v, V[V.length - 1])
+  const start = k > 0 ? cuts[k - 1] : 0
+  const before = side(b, runs.slice(start, cut), runs[start].v, b.v)
+  const after = side(a, runs.slice(cut, end), a.v, runs[end - 1].v)
   if (c.summary && kindOf({ test: c.test, before, after }) === 'added')
     throw new Error(`data/changes/${c.id}.json: an added change must not have a summary (it only restates the title)`)
   let fix: Fix | undefined
   if (c.fix && 'diff' in c.fix) {
-    const checked = runs.slice(cut)
+    const checked = runs.slice(cut, end)
     const fr = checked.map((x) => (x.fix ? res1(x.v, x.fix) : fail(c.id, `no fix result for ${x.v}`)))
     if (fr.some((x) => !same(x, fr[0]))) fail(c.id, 'the fix gives different results on the new versions')
     fix = { diff: c.fix.diff, checked: { from: after.from, to: after.to }, result: fr[0] }
   } else if (c.fix) fix = c.fix
-  return { ...c, before, after, exchange, fix }
+  const steps = group
+    .filter((g) => g.id !== c.id)
+    .sort((x, y) => byVersion(x.since, y.since))
+    .map((g) => g.id)
+  return { ...c, before, after, exchange, fix, steps }
 }
 
 const checkSlugs = (files: Record<string, ChangeFile>) => {
@@ -348,9 +456,15 @@ const checkSlugs = (files: Record<string, ChangeFile>) => {
   return Object.values(files)
 }
 
-export const changes: Change[] = checkSlugs(changeFiles)
-  .filter((c) => c.verified)
-  .map(build)
+const verified = checkSlugs(changeFiles).filter((c) => c.verified)
+
+export const changes: Change[] = verified
+  .map((c) =>
+    build(
+      c,
+      verified.filter((g) => testId(g) === testId(c)),
+    ),
+  )
   .sort((a, b) => (b.release ?? b.since).localeCompare(a.release ?? a.since, undefined, { numeric: true }))
 
 export const findChange = (id: string) => changes.find((c) => c.id === id)
