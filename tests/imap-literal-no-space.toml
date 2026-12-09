@@ -1,0 +1,41 @@
+id = "imap-literal-no-space"
+kind = "resp"
+port = 143
+lines = ['a01 LOGIN {16+}', 'test@example.com{6+}', 'secret']
+shown = """
+mail {
+    auth_http http://backend:8080/auth;
+
+    server {
+        listen 143;
+        protocol imap;
+    }
+}
+"""
+
+[cases.test]
+config = """
+events {}
+mail {
+    auth_http http://backend:8080/auth;
+
+    server {
+        listen 143;
+        protocol imap;
+    }
+}
+"""
+
+[cases.space]
+lines = ['a01 LOGIN {16+}', 'test@example.com {6+}', 'secret']
+config = """
+events {}
+mail {
+    auth_http http://backend:8080/auth;
+
+    server {
+        listen 143;
+        protocol imap;
+    }
+}
+"""

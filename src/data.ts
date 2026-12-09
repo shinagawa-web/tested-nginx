@@ -69,6 +69,9 @@ export type RequestCondition =
   | { type: 'tls12OtherServer' }
   | { type: 'imapQuotedAfterLiteral' }
   | { type: 'imapPipelining' }
+  | { type: 'imapLiteralNoSpace' }
+  | { type: 'imapCramMd5' }
+  | { type: 'http10AbsoluteNoHost' }
   | { type: 'smtpInvalidSplitCommand' }
   | { type: 'bodyPending' }
   | { type: 'slashRedirectSpace' }
@@ -89,6 +92,7 @@ export type BackendCondition =
   | { type: 'contentRange' }
   | { type: 'status500' }
   | { type: 'expiresCacheControl' }
+  | { type: 'authWait' }
 export type Fix = { none: true } | { diff: string; checked: { from: string; to: string }; result: Result }
 export type Side = {
   result: Result

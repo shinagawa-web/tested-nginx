@@ -1,0 +1,39 @@
+id = "fastcgi-http-host"
+kind = "resp"
+backend_protocol = "fastcgi"
+request = "GET http://a/ HTTP/1.0\r\n\r\n"
+backend = "Content-Type: text/plain\r\n\r\nok"
+observe = "backend-request"
+observe_header = "HTTP_HOST"
+shown = """
+location / {
+    fastcgi_pass backend:8080;
+}
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        location / {
+            fastcgi_pass backend:8080;
+        }
+    }
+}
+"""
+
+[cases.host]
+request = "GET / HTTP/1.0\r\nHost: a\r\n\r\n"
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        location / {
+            fastcgi_pass backend:8080;
+        }
+    }
+}
+"""

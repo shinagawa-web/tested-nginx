@@ -1,0 +1,29 @@
+{
+  "id": "mail-cram-md5-auth-wait",
+  "since": "1.28.3",
+  "verified": true,
+  "test": {
+    "kind": "resp",
+    "file": "tests/mail-cram-md5-auth-wait.toml"
+  },
+  "condition": {
+    "type": "usesWith",
+    "directive": "imap_auth",
+    "args": "cram-md5"
+  },
+  "request": {
+    "type": "imapCramMd5"
+  },
+  "backend": {
+    "type": "authWait"
+  },
+  "changes": {
+    "version": "1.28.3",
+    "type": "Security",
+    "text": "a segmentation fault might occur in a worker process if the CRAM-MD5 or APOP authentication methods were used and authentication retry was enabled (CVE-2026-27651)."
+  },
+  "summary": {
+    "en": "When an IMAP client authenticates with `AUTHENTICATE CRAM-MD5` and the `auth_http` server answers `Auth-Status: WAIT` with `Auth-Wait: 0`, nginx sends the retried `auth_http` request with an empty `Auth-Pass`, and the client gets the server's answer (here `a01 NO Invalid login or password`). Before, the worker process crashed on the retry: the error log had `[alert] worker process N exited on signal 11` and the connection was closed after the `+` challenge with no tagged answer. A plain `LOGIN` gets `a01 OK login ok` on every version.",
+    "ja": "IMAP のクライアントが `AUTHENTICATE CRAM-MD5` で認証し、`auth_http` のサーバーが `Auth-Wait: 0` を付けて `Auth-Status: WAIT` と答えると、nginx は `Auth-Pass` を空にして `auth_http` への問い合わせをやり直し、クライアントはサーバーの答え（ここでは `a01 NO Invalid login or password`）を受け取ります。以前はやり直しの時にワーカープロセスがクラッシュし、エラーログに `[alert] worker process N exited on signal 11` が出て、接続は `+` のチャレンジの後、タグ付きの答えのないまま閉じられていました。通常の `LOGIN` は、どのバージョンでも `a01 OK login ok` になります。"
+  }
+}

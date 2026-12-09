@@ -60,7 +60,7 @@ def params(p):
         v, i = length(p, i)
         if i + n + v > len(p):
             raise ValueError
-        out.append([len(p[i : i + n]), p[i : i + n].decode("latin-1")])
+        out.append([p[i : i + n].decode("latin-1"), p[i + n : i + n + v].decode("latin-1")])
         i += n + v
     return out
 while True:
@@ -84,7 +84,7 @@ while True:
         print("request " + json.dumps("malformed FastCGI parameters"), flush=True)
         c.close()
         continue
-    print("request " + json.dumps("\n".join(f"{n} bytes: {k}" for n, k in names)), flush=True)
+    print("request " + json.dumps("\r\n".join(["FastCGI params"] + [f"{k}: {v}" for k, v in names])), flush=True)
     out = data
     while out:
         part, out = out[:65535], out[65535:]
@@ -118,7 +118,9 @@ def auth(c):
     for line in head.split("\r\n")[1:]:
         k, _, v = line.partition(":")
         h[k.strip().lower()] = unquote(v.strip())
-    if (h.get("auth-user"), h.get("auth-pass")) in users:
+    if h.get("auth-method") == "cram-md5" and h.get("auth-pass"):
+        reply = "Auth-Status: WAIT\r\nAuth-Wait: 0\r\n"
+    elif (h.get("auth-user"), h.get("auth-pass")) in users:
         reply = f"Auth-Status: OK\r\nAuth-Server: {ip}\r\nAuth-Port: 8143\r\n"
     else:
         reply = "Auth-Status: Invalid login or password\r\n"
@@ -639,10 +641,11 @@ def run_mail(image, mounts, lines, port):
         if hostport is None:
             stop_server(cid)
             return {"result": "nostart", "output": err}
+        skip = len(error_lines(cid))
         answers, err, closed = talk(hostport, lines)
-        log = stop_server(cid)
+        log, errors = stop_with_errors(cid, skip)
         blog = sh(["docker", "logs", bid]).stdout.splitlines()
-        out = {"status": None, "answers": answers, "raw": "".join(a + "\r\n" for a in answers), "log": log}
+        out = {"status": None, "answers": answers, "raw": "".join(a + "\r\n" for a in answers), "log": log, "error_log": errors}
         if not answers:
             out.update({"result": "error", "output": err})
         elif closed:
