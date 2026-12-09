@@ -1,0 +1,27 @@
+id = "upstream-server-resolve"
+kind = "start"
+shown = """
+resolver 127.0.0.1;
+upstream backend {
+    zone backend 64k;
+    server localhost:8080 resolve;
+}
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    resolver 127.0.0.1;
+    upstream backend {
+        zone backend 64k;
+        server localhost:8080 resolve;
+    }
+    server {
+        listen 80;
+        location / {
+            proxy_pass http://backend;
+        }
+    }
+}
+"""
