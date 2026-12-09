@@ -119,6 +119,10 @@ export const makeRender = (L: Lang) => {
     const b = c.before.result
     const a = c.after.result
     if (observed(b) && observed(a)) return b.log ? t.logobs(b.observed, b.present, a.present) : t.obs(b.observed, b.present, a.present)
+    if (c.request?.type === 'imapPipelining' && typeof b === 'string' && typeof a === 'string') {
+      const n = (r: string) => Number(r.match(/^a(\d+) /)?.[1])
+      return `${t.answered(n(b))} → ${t.answered(n(a))}`
+    }
     return `${resText(c, b)} → ${resText(c, a)}`
   }
   const title = (c: Change) => `${condAll(c)}${t.col}${outcome(c)}`

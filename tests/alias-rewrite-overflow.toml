@@ -1,0 +1,39 @@
+id = "alias-rewrite-overflow"
+kind = "resp"
+request = "GET /foo/1 HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n"
+shown = """
+location /foo/ {
+    alias /bar/;
+    rewrite ^/foo/.*$ /xxxxxxxxxx;
+    return 200 $request_filename;
+}
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        location /foo/ {
+            alias /bar/;
+            rewrite ^/foo/.*$ /xxxxxxxxxx;
+            return 200 $request_filename;
+        }
+    }
+}
+"""
+
+[cases.no_rewrite]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        location /foo/ {
+            alias /bar/;
+            return 200 $request_filename;
+        }
+    }
+}
+"""

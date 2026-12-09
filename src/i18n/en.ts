@@ -94,6 +94,8 @@ export const en = {
   start: { ok: 'Starts', warn: 'Starts with a warning', emerg: 'Does not start' } as Record<string, string>,
   tls: { ok: 'Connects', fail: 'Cannot connect' } as Record<string, string>,
   closed: 'no answer (connection closed)',
+  answered: (n: number) =>
+    n === 3 ? 'all three answered' : n === 1 ? 'only the first command answered' : `only the first ${n} commands answered`,
   status: (s: number) => `status ${s}`,
   reason: (r: string) => (r ? `reason phrase \`${r}\`` : 'no reason phrase'),
   body: (b: string) => (b === '' ? 'empty body' : `body \`${b}\``),
@@ -174,6 +176,7 @@ export const en = {
     resumeOtherNameTls13: 'a connection that tries to resume a TLSv1.3 session with another server name',
     smtpInvalidSplitCommand: 'an invalid SMTP command split across two packets, then `HELO`',
     imapQuotedAfterLiteral: 'an IMAP `LOGIN` with the user name as a literal and the password as a quoted string with backslash escapes',
+    imapPipelining: 'three IMAP commands (`NOOP`, `NOOP`, `LOGOUT`) sent in one write',
     bodyPending: 'a request whose body arrives after the headers',
     slashRedirectSpace: 'a request for a path with an encoded space (`%20`) that nginx redirects to add a trailing slash',
     keepalive100: '100 requests sent one after another on one keepalive connection',
