@@ -1,0 +1,25 @@
+id = "upstream-keepalive-local"
+kind = "start"
+shown = """
+upstream backend {
+    server 127.0.0.1:8080;
+    keepalive 16 local;
+}
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    upstream backend {
+        server 127.0.0.1:8080;
+        keepalive 16 local;
+    }
+    server {
+        listen 80;
+        location / {
+            proxy_pass http://backend;
+        }
+    }
+}
+"""

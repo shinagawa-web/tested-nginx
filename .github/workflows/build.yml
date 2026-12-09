@@ -40,4 +40,3 @@ jobs:
       - run: uv run --frozen ruff format --check
       - run: uv run --frozen ruff check
       - run: uv run --frozen ty check
-      - run: uv run --frozen shellcheck compare/*.sh

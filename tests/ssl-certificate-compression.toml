@@ -1,0 +1,18 @@
+id = "ssl-certificate-compression"
+kind = "start"
+shown = """
+server {
+    ssl_certificate_compression on;
+}
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        ssl_certificate_compression on;
+    }
+}
+"""

@@ -5,11 +5,17 @@ import type { Condition, Part } from './data'
 export function matches(k: Condition | Part, conf: string): boolean {
   const listens = [...conf.replace(/#.*$/gm, '').matchAll(/(?<=^|[;{}])\s*listen\s+([^;{}]+);/gm)].map((m) => m[1].trim().split(/\s+/))
   if (k.type === 'any') return true
-  if (k.type === 'param' && k.directive === 'listen') return listens.some((a) => a.slice(1).includes(k.parameter))
-  if (k.type === 'param')
-    return [...conf.replace(/#.*$/gm, '').matchAll(new RegExp(`(?<=^|[;{}])\\s*${k.directive}\\s[^;{}]*\\{([^{}]*)\\}`, 'gm'))].some((m) =>
-      m[1].split(';').some((s) => s.trim() === k.parameter),
+  if (k.type === 'param') {
+    const c = conf.replace(/#.*$/gm, '')
+    return (
+      [...c.matchAll(new RegExp(`(?<=^|[;{}])\\s*${k.directive}\\s+([^;{}]+);`, 'gm'))].some((m) =>
+        m[1].trim().split(/\s+/).slice(1).includes(k.parameter),
+      ) ||
+      [...c.matchAll(new RegExp(`(?<=^|[;{}])\\s*${k.directive}\\s[^;{}]*\\{([^{}]*)\\}`, 'gm'))].some((m) =>
+        m[1].split(';').some((s) => s.trim() === k.parameter),
+      )
     )
+  }
   if (k.type === 'var') {
     if ('prefix' in k) return conf.includes(k.prefix)
     const n = k.name.slice(1)
