@@ -1,5 +1,5 @@
 import type { Directive } from './config'
-import type { Condition, Part } from './data'
+import type { Condition, Part, Setting } from './data'
 
 type Node = { d: Directive; parents: Directive[] }
 
@@ -49,6 +49,78 @@ function startsWithArgs(d: Directive, args: string) {
   return d.name === 'dav_methods' ? want.every((a) => d.args.includes(a)) : want.every((a, i) => d.args[i] === a)
 }
 
+type Level = { name: string; args: string[]; block: Directive[] }
+type Place = { levels: Level[]; own: Level; module: string }
+
+const MODULES = ['http', 'stream', 'mail']
+const PLACES = ['server', 'location', 'if', 'limit_except']
+
+const isLevel = (d: Directive): d is Directive & Level => d.block !== null
+const lines = (l: Level, name: string) => l.block.filter((d) => !d.block && d.name === name)
+
+function places(tree: Directive[]): Place[] {
+  const root: Level = { name: '', args: [], block: tree }
+  const nodes = walk(tree)
+  const http = nodes.map((n) => n.d).filter((d) => d.name === 'http')
+  const found = nodes.flatMap(({ d, parents }): Place[] => {
+    if (!isLevel(d) || ![...MODULES, ...PLACES].includes(d.name)) return []
+    if (MODULES.includes(d.name) && walk(d.block).some((n) => n.d.name === 'server' && n.d.block)) return []
+    const path = [...parents, d].filter(isLevel)
+    const inModule = path.find((l) => MODULES.includes(l.name))?.name
+    const module = inModule ?? (path.some((l) => l.name === 'server' && lines(l, 'proxy_pass').length) ? 'stream' : 'http')
+    const outer = inModule || module !== 'http' ? [] : http.filter(isLevel)
+    return [{ levels: [root, ...outer, ...path], own: d, module }]
+  })
+  const whole = nodes.some(({ d }) => d.block && ['server', ...MODULES].includes(d.name))
+  return whole ? found : [{ levels: [root], own: root, module: 'http' }, ...found]
+}
+
+function inEffect({ levels }: Place, name: string): Directive[] {
+  const names = name === 'alias' ? ['alias', 'root'] : [name]
+  const location = levels.findLastIndex((l) => l.name === 'location')
+  if (name === 'proxy_pass' && location < 0 && levels.some((l) => ['server', ...MODULES].includes(l.name))) return []
+  const inherited = name === 'proxy_pass' ? levels.slice(Math.max(location, 0)) : levels
+  const level = inherited.findLast((l) => names.some((x) => lines(l, x).length))
+  if (!level || (name === 'alias' && level.args[0]?.startsWith('~'))) return []
+  return lines(level, name)
+}
+
+const excluded = (p: Place, unless: readonly Setting[] = []) =>
+  unless.some((u) => inEffect(p, u.directive).some((d) => startsWithArgs(d, u.args)))
+
+function servesRequests({ own, module }: Place) {
+  if (module !== 'http' || own.name === 'if' || own.name === 'limit_except') return false
+  if (own.name === 'location') return true
+  if (own.name === 'server' && lines(own, 'return').length) return false
+  const locations = own.block.filter((d) => d.name === 'location')
+  if (own.name === '' && locations.length && !lines(own, 'listen').length) return false
+  return !locations.some((d) => ['/', '^~ /', '^~/'].includes(d.args.join(' ')))
+}
+
+function canUseTls(p: Place) {
+  const listens = p.levels.flatMap((l) => lines(l, 'listen'))
+  return (
+    !listens.length ||
+    listens.some((d) => d.args.includes('ssl') || d.args.includes('quic')) ||
+    inEffect(p, 'ssl_certificate').length > 0 ||
+    inEffect(p, 'ssl_reject_handshake').some((d) => d.args[0] === 'on')
+  )
+}
+
+function tlsDefaultServers(tree: Directive[]): Place[] {
+  const by = new Map<string, { place: Place; options: string[] }[]>()
+  for (const place of places(tree))
+    for (const { args } of lines(place.own, 'listen')) {
+      const [address = '', ...options] = args
+      if (options.includes('quic') || options.includes('udp')) continue
+      const key = `${place.module} ${listenKey(address)}`
+      by.set(key, [...(by.get(key) ?? []), { place, options }])
+    }
+  return [...by.values()]
+    .filter((g) => g.some((x) => x.options.includes('ssl')))
+    .map((g) => (g.find((x) => x.options.includes('default_server') || x.options.includes('default')) ?? g[0]).place)
+}
+
 export function matches(k: Condition | Part, tree: Directive[]): boolean {
   const nodes = walk(tree)
   const named = (name: string) => nodes.filter((n) => n.d.name === name)
@@ -85,11 +157,17 @@ export function matches(k: Condition | Part, tree: Directive[]): boolean {
     case 'usesVar':
       return named(k.directive).some((n) => n.d.args.some((a) => a.includes('$')))
     case 'usesWithout':
-      return k.directives.every(has) && !has(k.without)
+      return places(tree).some(
+        (p) =>
+          k.directives.every((d) => inEffect(p, d).length) &&
+          !inEffect(p, k.without).length &&
+          !excluded(p, k.unless) &&
+          (!k.without.startsWith('ssl_') || canUseTls(p)),
+      )
     case 'absent':
-      return listens.some((a) => a.includes('ssl')) && !has(k.directive)
+      return tlsDefaultServers(tree).some((p) => !inEffect(p, k.directive).length)
     case 'unset':
-      return !has(k.directive)
+      return places(tree).some((p) => servesRequests(p) && !inEffect(p, k.directive).length && !excluded(p, k.unless))
     case 'includeWildcard':
       return named(k.directive).some((n) => n.d.block?.some((x) => x.name === 'include' && /[*?[]/.test(x.args[0] ?? '')))
     case 'longParamName':
@@ -114,6 +192,12 @@ export function matches(k: Condition | Part, tree: Directive[]): boolean {
     case 'proxyPassUri':
       return named('proxy_pass').some((n) => hasProxyPassUri(n.d.args[0] ?? ''))
     case 'together':
+      if (k.inherited) {
+        const { at } = k.inherited
+        return places(tree).some(
+          (p) => inEffect(p, at).length && k.all.every((x) => matches(x, inEffect(p, 'directive' in x ? x.directive : 'proxy_pass'))),
+        )
+      }
       return nodes.some(({ d }) => {
         if (!d.block || !['location', 'server'].includes(d.name)) return false
         const own = d.block.filter((x) => !x.block)

@@ -12,7 +12,17 @@
       "ssl_verify_client",
       "ssl_trusted_certificate"
     ],
-    "without": "ssl_client_certificate"
+    "without": "ssl_client_certificate",
+    "unless": [
+      {
+        "directive": "ssl_verify_client",
+        "args": "off"
+      },
+      {
+        "directive": "ssl_verify_client",
+        "args": "optional_no_ca"
+      }
+    ]
   },
   "changes": {
     "version": "1.27.2",
