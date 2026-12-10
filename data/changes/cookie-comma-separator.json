@@ -8,7 +8,8 @@
   },
   "condition": {
     "type": "var",
-    "prefix": "$cookie_"
+    "prefix": "$cookie_",
+    "orDirective": "userid"
   },
   "request": {
     "type": "commaCookie"

@@ -151,7 +151,7 @@ export const en = {
         : `no \`${l}\` in the error log → ${b ? 'shown' : 'still no such line'}`,
   cond: {
     param: (d: string, p: string, b?: string) => `\`${d}\` has the \`${p}\` parameter${b ? ` inside \`${b}\`` : ''}`,
-    var: (p: string) => `uses a \`${p}\` variable`,
+    var: (p: string, d?: string) => `uses a \`${p}\` variable${d ? ` or \`${d}\`` : ''}`,
     varName: (n: string) => `uses the \`${n}\` variable`,
     uses: (ds: string[]) => {
       const q = ds.map((d) => `\`${d}\``)

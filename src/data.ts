@@ -8,8 +8,8 @@ export type ObservedResult = { observed: string; present: boolean; log?: true }
 export type Result = string | RespResult | ObservedResult
 export type Condition =
   | { type: 'param'; directive: string; parameter: string; block?: string }
-  | { type: 'var'; prefix: string }
-  | { type: 'var'; name: string }
+  | { type: 'var'; prefix: string; except?: readonly string[]; orDirective?: string }
+  | { type: 'var'; name: string; beforeBody?: true }
   | { type: 'absent'; directive: string; with: string }
   | { type: 'unset'; directive: string; unless?: readonly Setting[] }
   | { type: 'protocolRedefined' }
@@ -29,6 +29,8 @@ export type Condition =
   | { type: 'streamNoHandler' }
   | { type: 'longLocation' }
   | { type: 'rewriteCaptures' }
+  | { type: 'rewriteEscapes' }
+  | { type: 'sharesSum100' }
   | { type: 'mapRegex' }
   | { type: 'missingDir'; directive: string }
   | { type: 'together'; all: Part[]; inherited?: { at: string } }

@@ -7,8 +7,7 @@
     "file": "tests/rewrite-escape-quote.toml"
   },
   "condition": {
-    "type": "uses",
-    "directive": "rewrite"
+    "type": "rewriteEscapes"
   },
   "commit": "fee09fc49d51",
   "commitTitle": "Core: escaping of chars not allowed in URIs per RFC 3986.",

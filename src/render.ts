@@ -47,7 +47,7 @@ export const makeRender = (L: Lang) => {
       ? f.param(k.directive, k.parameter, k.block)
       : k.type === 'var'
         ? 'prefix' in k
-          ? f.var(k.prefix)
+          ? f.var(k.prefix, k.orDirective)
           : f.varName(k.name)
         : k.type === 'absent'
           ? f.absent(k.directive, k.with)
@@ -85,25 +85,29 @@ export const makeRender = (L: Lang) => {
                                           ? f.proxyPassUri
                                           : k.type === 'rewriteCaptures'
                                             ? f.rewriteCaptures
-                                            : k.type === 'mapRegex'
-                                              ? f.mapRegex
-                                              : k.type === 'missingDir'
-                                                ? f.missingDir(k.directive)
-                                                : k.type === 'together'
-                                                  ? f.together(
-                                                      k.all.map((p) =>
-                                                        p.type === 'proxyPassUri'
-                                                          ? f.proxyPassUriPart
-                                                          : p.type === 'usesWith'
-                                                            ? `\`${p.directive} ${p.args}\``
-                                                            : `\`${p.directive}\``,
-                                                      ),
-                                                    )
-                                                  : k.type === 'http2'
-                                                    ? f.http2
-                                                    : k.type === 'mailProtocol'
-                                                      ? f.mailProtocol(k.protocol)
-                                                      : f.any
+                                            : k.type === 'rewriteEscapes'
+                                              ? f.uses(['rewrite'])
+                                              : k.type === 'sharesSum100'
+                                                ? f.uses(['split_clients'])
+                                                : k.type === 'mapRegex'
+                                                  ? f.mapRegex
+                                                  : k.type === 'missingDir'
+                                                    ? f.missingDir(k.directive)
+                                                    : k.type === 'together'
+                                                      ? f.together(
+                                                          k.all.map((p) =>
+                                                            p.type === 'proxyPassUri'
+                                                              ? f.proxyPassUriPart
+                                                              : p.type === 'usesWith'
+                                                                ? `\`${p.directive} ${p.args}\``
+                                                                : `\`${p.directive}\``,
+                                                          ),
+                                                        )
+                                                      : k.type === 'http2'
+                                                        ? f.http2
+                                                        : k.type === 'mailProtocol'
+                                                          ? f.mailProtocol(k.protocol)
+                                                          : f.any
   }
   const rqText = (c: Change) => {
     const r = c.request
