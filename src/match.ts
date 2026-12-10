@@ -204,6 +204,70 @@ function addresses(tree: Directive[]): Address[] {
   return [...by.values()]
 }
 
+const strings = (nodes: Node[]) => nodes.flatMap(({ d }) => [d.name, ...d.args])
+const usesName = (list: string[], name: string) => {
+  const re = new RegExp(`\\$(?:${name}(?![A-Za-z0-9_])|\\{${name}\\})`)
+  return list.some((s) => re.test(s))
+}
+const namesWith = (list: string[], prefix: string) => {
+  const re = new RegExp(`\\$\\{?(${prefix}[A-Za-z0-9_]*)`, 'g')
+  return list.flatMap((s) => [...s.matchAll(re)].map((m) => m[1]))
+}
+
+const CAPTURE = /\$\{?[1-9]/
+const usesCapture = (list: string[]) =>
+  list.some((s) => CAPTURE.test(s)) ||
+  list.some((s) => [...s.matchAll(/\(\?(?:P?<|')([A-Za-z_]\w*)[>']/g)].some((m) => usesName(list, m[1])))
+
+const inModule = (n: Node) => inside(n, 'http') || inside(n, 'stream')
+const isWhole = (nodes: Node[], used: Node[]) =>
+  used.every(inModule) && !nodes.some((n) => n.d.missing && inModule(n) && !/(?:^|\/)mime\.types$/.test(n.d.args[0]))
+
+const AFTER_BODY = ['fastcgi_param', 'uwsgi_param', 'scgi_param', 'log_format']
+const SUBREQUEST = /^(?:auth_request|mirror|ssi|add_before_body|add_after_body|js_\w+|perl\w*|\w+_by_lua\w*)$/
+const readsBeforeBody = ({ name, args }: Directive) =>
+  name.endsWith('_request_buffering') ? args[0] === 'off' : SUBREQUEST.test(name) && args[0] !== 'off'
+
+function classEnd(regex: string, start: number) {
+  let i = start + 1
+  if (regex[i] === '^') i++
+  if (regex[i] === ']') i++
+  while (i < regex.length && regex[i] !== ']') {
+    const posix = /^\[:\^?[a-z]+:\]/.exec(regex.slice(i, i + 12))
+    i += regex[i] === '\\' ? 2 : (posix?.[0].length ?? 1)
+  }
+  return i
+}
+
+function capturesCanOverlap(regex: string) {
+  if (/\\[Qc]|\(\*/.test(regex)) return true
+  const open: boolean[] = []
+  for (let i = 0; i < regex.length; i++) {
+    const c = regex[i]
+    if (c === '\\') i++
+    else if (c === '[') i = classEnd(regex, i)
+    else if (c === ')') open.pop()
+    else if (c === '(') {
+      const captures = !regex.startsWith('(?:', i)
+      if (captures && (regex[i + 1] === '?' || open.includes(true))) return true
+      open.push(captures)
+    }
+  }
+  return false
+}
+
+function escapesCapture({ args }: Directive) {
+  const [, to = '', flag] = args
+  if (flag === 'redirect' || flag === 'permanent' || /^(?:https?:\/\/|\$scheme)/.test(to)) return CAPTURE.test(to)
+  const query = to.includes('?') ? to.slice(to.indexOf('?') + 1) : ''
+  return CAPTURE.test(query) || (!flag && query !== '')
+}
+
+function share(percent: string) {
+  const m = /^(\d*)(?:\.(\d{0,2}))?%$/.exec(percent)
+  return m ? Number(m[1]) * 100 + Number((m[2] ?? '').padEnd(2, '0')) : NaN
+}
+
 const isOn = (p: Place, name: string) => inEffect(p, name).at(-1)?.args[0] === 'on'
 const hasStarttls = (p: Place) => ['on', 'only'].includes(inEffect(p, 'starttls').at(-1)?.args[0] ?? '')
 const hasOption = ({ listens }: Address, option: string) => listens.some((l) => l.options.includes(option))
@@ -297,11 +361,17 @@ function matchesType(k: Condition | Part, tree: Directive[]): boolean {
       )
     }
     case 'var': {
-      const strings = nodes.flatMap(({ d }) => [d.name, ...d.args])
-      if ('prefix' in k) return strings.some((s) => s.includes(k.prefix))
-      const n = k.name.slice(1)
-      const re = new RegExp(`\\$(?:${n}(?![A-Za-z0-9_])|\\{${n}\\})`)
-      return strings.some((s) => re.test(s))
+      const all = strings(nodes)
+      if ('prefix' in k)
+        return (
+          namesWith(all, k.prefix.slice(1)).some((n) => !k.except?.includes(`$${n}`)) ||
+          (k.orDirective !== undefined && named(k.orDirective).some((n) => n.d.args[0] !== 'off'))
+        )
+      const name = k.name.slice(1)
+      if (!usesName(all, name)) return false
+      if (!k.beforeBody) return true
+      const used = nodes.filter((n) => usesName(strings([n]), name))
+      return !used.every((n) => AFTER_BODY.includes(n.d.name)) || !isWhole(nodes, used) || nodes.some((n) => readsBeforeBody(n.d))
     }
     case 'uses':
       if ('directives' in k) return k.directives.some(has)
@@ -344,10 +414,21 @@ function matchesType(k: Condition | Part, tree: Directive[]): boolean {
       })
     case 'rewriteCaptures':
       return named('rewrite').some(
-        (n) => new Set([...(n.d.args[1] ?? '').matchAll(/\$(?:\{(\d)\}|(\d))/g)].map((c) => c[1] ?? c[2])).size > 1,
+        (n) =>
+          new Set([...(n.d.args[1] ?? '').matchAll(/\$(?:\{(\d)\}|(\d))/g)].map((c) => c[1] ?? c[2])).size > 1 &&
+          capturesCanOverlap(n.d.args[0] ?? ''),
       )
-    case 'mapRegex':
-      return named('map').some((n) => n.d.block?.some((x) => x.name.startsWith('~')))
+    case 'rewriteEscapes':
+      return (
+        named('rewrite').some((n) => escapesCapture(n.d)) || (has('rewrite') && named('set').some((n) => CAPTURE.test(n.d.args[1] ?? '')))
+      )
+    case 'sharesSum100':
+      return named('split_clients').some((n) => n.d.block?.reduce((sum, x) => sum + share(x.name), 0) === 10000)
+    case 'mapRegex': {
+      const maps = named('map').filter((n) => n.d.block?.some((x) => x.name.startsWith('~')))
+      if (!maps.length) return false
+      return !isWhole(nodes, maps) || maps.some((n) => n.d.block?.some((x) => x.name === 'volatile')) || usesCapture(strings(nodes))
+    }
     case 'inBlock':
       return named(k.directive).some((n) => !n.d.block && inside(n, k.block))
     case 'streamNoHandler':

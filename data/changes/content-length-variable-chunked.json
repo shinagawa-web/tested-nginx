@@ -8,7 +8,8 @@
   },
   "condition": {
     "type": "var",
-    "name": "$content_length"
+    "name": "$content_length",
+    "beforeBody": true
   },
   "request": {
     "type": "header",

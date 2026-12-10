@@ -327,7 +327,7 @@ describe('matches: rewrite with two or more captures', () => {
   const k = { type: 'rewriteCaptures' } as const
   it('finds a replacement with two different captures', () => {
     expect(m(k, 'location / { rewrite ^/((.*))$ http://127.0.0.1:8080/$1$2 redirect; }')).toBe(true)
-    expect(m(k, 'rewrite "^/(a) (b)$" /${1}x${2};')).toBe(true)
+    expect(m(k, 'rewrite "^/((a) b)$" /${1}x${2};')).toBe(true)
   })
   it('ignores one capture, captures only in the regex, other directives and comments', () => {
     expect(m(k, 'rewrite ^/(.*)$ /$1 last;')).toBe(false)
