@@ -2,11 +2,15 @@
 // The islands in app/islands run in the browser with hono/jsx/dom. These tests render them that way in jsdom,
 // and compare the first render with what the server sends.
 import { render } from 'hono/jsx/dom'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import ChangeSearch from '../app/islands/change-search'
 import UpgradeForm from '../app/islands/upgrade-form'
 import { changes, V } from '../src/data'
+import { parse } from '../src/engine-node'
 import { changeUrl, makeRender } from '../src/render'
+
+const startEngine = vi.hoisted(() => vi.fn<() => Promise<unknown>>())
+vi.mock('../src/engine', () => ({ startEngine }))
 
 const r = makeRender('en')
 const [first, last] = [V[0], V[V.length - 1]]
@@ -50,6 +54,81 @@ describe('upgrade form island', () => {
     render(<UpgradeForm {...props()} />, root)
     await tick()
   }
+  const settled = () => vi.waitFor(() => expect($('ures').textContent).not.toBe(r.t.reading))
+  const paste = async (value: string) => {
+    await type($<HTMLTextAreaElement>('uc'), value)
+    await settled()
+  }
+  const paragraphs = () => [...$('ures').querySelectorAll('p')].map((x) => x.textContent)
+  const choose = async (files: Record<string, string>) => {
+    const input = $<HTMLInputElement>('udf')
+    const value = Object.entries(files).map(([path, text]) => {
+      const f = new File([text], path.split('/').pop() ?? path)
+      Object.defineProperty(f, 'webkitRelativePath', { value: path })
+      return f
+    })
+    Object.defineProperty(input, 'files', { configurable: true, value })
+    changed(input)
+    await vi.waitFor(() => expect($<HTMLTextAreaElement>('uc').value).toContain('# configuration file'))
+    await settled()
+  }
+
+  it('says that the engine did not load, and tries again on the next paste', async () => {
+    startEngine.mockReset().mockRejectedValueOnce(new Error('offline')).mockResolvedValue(parse)
+    await mount()
+    expect(startEngine).not.toHaveBeenCalled()
+    await paste('listen 80;')
+    expect(paragraphs()).toEqual([r.t.noEngine])
+    expect(links($('ures'))).toEqual([])
+  })
+
+  it('shows only the result of the latest text while the engine loads', async () => {
+    let ready: (p: unknown) => void = () => {}
+    startEngine.mockReset().mockReturnValue(new Promise((ok) => (ready = ok)))
+    await mount()
+    const uc = $<HTMLTextAreaElement>('uc')
+    await type(uc, 'listen 80')
+    expect(paragraphs()).toEqual([r.t.reading])
+    await type(uc, '')
+    expect(links($('ures'))).toHaveLength(changes.length)
+    await type(uc, 'server {\n    listen 80;\n}')
+    expect(paragraphs()).toEqual([r.t.reading])
+    ready(parse)
+    await settled()
+    expect(links($('ures'))).toHaveLength(changes.filter((c) => c.condition.type === 'any' || c.condition.type === 'unset').length)
+    expect(startEngine).toHaveBeenCalledTimes(1)
+  })
+
+  it('shows the error and its line instead of the changes, then the changes once it is fixed', async () => {
+    await mount()
+    await paste('server {\n    listen 80\n}\n')
+    expect(paragraphs()).toEqual([r.t.unreadable, 'Line 3: unexpected "}"'])
+    expect(links($('ures'))).toEqual([])
+    await paste('server {\n    listen 80;\n}\n')
+    expect(links($('ures')).length).toBeGreaterThan(0)
+  })
+
+  it('names every file that has an error, in Japanese too', async () => {
+    const ja = makeRender('ja')
+    render(<UpgradeForm {...ja.upgradeProps(changes, first, last, '/versions/')} />, root)
+    await tick()
+    await paste('# configuration file /a/nginx.conf:\nhttp {\n}\n}\n# configuration file /a/x.conf:\nlisten 80 }\n')
+    expect(paragraphs()).toEqual([
+      '設定を読み取れませんでした。',
+      '/a/nginx.conf の 3 行目：unexpected "}"',
+      '/a/x.conf の 1 行目：unexpected "}"',
+    ])
+  })
+
+  it('reads a folder that also holds a certificate', async () => {
+    await mount()
+    await choose({
+      'nginx/nginx.conf': 'http {\n    include sites-enabled/*;\n}',
+      'nginx/ssl/a.pem': '-----BEGIN CERTIFICATE-----\nMIIB\n-----END CERTIFICATE-----\n',
+    })
+    expect($<HTMLTextAreaElement>('uc').value).not.toContain('CERTIFICATE')
+    expect(links($('ures')).length).toBeGreaterThan(0)
+  })
 
   it('first renders what the server renders', async () => {
     const server = document.createElement('div')
@@ -62,13 +141,13 @@ describe('upgrade form island', () => {
 
   it.each(changes.map((c) => [c.id, c] as const))('%s: listed when its own test config is pasted', async (_, c) => {
     await mount()
-    await type($<HTMLTextAreaElement>('uc'), c.exchange.config)
+    await paste(c.exchange.config)
     expect(links($('ures'))).toContain(changeUrl('en', c.id))
   })
 
   it('lists only the changes that affect every config or a directive left at its default when the config is plain', async () => {
     await mount()
-    await type($<HTMLTextAreaElement>('uc'), 'server {\n    listen 80;\n}')
+    await paste('server {\n    listen 80;\n}')
     const want = changes.filter((c) => c.condition.type === 'any' || c.condition.type === 'unset').map((c) => changeUrl('en', c.id))
     expect(links($('ures'))).toHaveLength(want.length)
     expect(links($('ures'))).toEqual(expect.arrayContaining(want))
@@ -80,13 +159,13 @@ describe('upgrade form island', () => {
     ['working-directory-invalid', 'working_directory /var/lib/nginx;', '/var/lib/nginx'],
   ])('%s: says to check what the config names, and is not listed without the directive', async (id, line, path) => {
     await mount()
-    await type($<HTMLTextAreaElement>('uc'), `server {\n    listen 443 ssl;\n    ${line}\n}`)
+    await paste(`server {\n    listen 443 ssl;\n    ${line}\n}`)
     const row = [...$('ures').querySelectorAll('tbody tr')].find(
       (tr) => tr.querySelector('a')?.getAttribute('href') === changeUrl('en', id),
     )
     expect(row?.querySelector('.check')?.textContent).toBe(r.t.check(path))
     expect($('ures').querySelectorAll('.check')).toHaveLength(1)
-    await type($<HTMLTextAreaElement>('uc'), 'server {\n    listen 443 ssl;\n}')
+    await paste('server {\n    listen 443 ssl;\n}')
     expect(links($('ures'))).not.toContain(changeUrl('en', id))
     expect($('ures').querySelectorAll('.check')).toHaveLength(0)
   })
@@ -111,21 +190,10 @@ describe('upgrade form island', () => {
 
   it('reads a chosen folder, follows its includes and checks the result', async () => {
     await mount()
-    const input = $<HTMLInputElement>('udf')
-    const file = (path: string, text: string) => {
-      const f = new File([text], path.split('/').pop() ?? path)
-      Object.defineProperty(f, 'webkitRelativePath', { value: path })
-      return f
-    }
-    Object.defineProperty(input, 'files', {
-      configurable: true,
-      value: [
-        file('nginx/nginx.conf', 'http {\n    include conf.d/*.conf;\n}'),
-        file('nginx/conf.d/api.conf', 'server {\n    listen 443 ssl;\n    location / { proxy_pass http://app; }\n}'),
-      ],
+    await choose({
+      'nginx/nginx.conf': 'http {\n    include conf.d/*.conf;\n}',
+      'nginx/conf.d/api.conf': 'server {\n    listen 443 ssl;\n    location / { proxy_pass http://app; }\n}',
     })
-    changed(input)
-    await new Promise((ok) => setTimeout(ok, 20))
     const conf = $<HTMLTextAreaElement>('uc').value
     expect(conf.indexOf('# configuration file nginx/nginx.conf:')).toBe(0)
     expect(conf).toContain('proxy_pass http://app;')

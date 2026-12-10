@@ -1,6 +1,7 @@
-import { parse, version } from '@shinagawa-web/twinx-engine'
+import { version } from '@shinagawa-web/twinx-engine'
 import { describe, expect, it } from 'vitest'
 import { type Directive, readConfig, splitFiles } from '../src/config'
+import { parse } from '../src/engine-node'
 import { matches } from '../src/match'
 
 const read = (conf: string) => readConfig(conf, parse)
@@ -40,7 +41,7 @@ proxy_intercept_errors on;
 `
 
 it('runs the pinned engine', () => {
-  expect(version()).toEqual({ engine: '0.10.0', nginx: '1.30.6' })
+  expect(version()).toEqual({ engine: '0.11.0', nginx: '1.30.6' })
 })
 
 describe('nginx -T output', () => {
@@ -113,6 +114,21 @@ describe('files chosen from a folder', () => {
   })
 })
 
+describe('comments and nginx -T status lines', () => {
+  it('are not read as directives', () => {
+    const c = read('nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nlisten 80; # web\n# all\n')
+    expect(c.errors).toEqual([])
+    expect(shape(c.directives)).toEqual(['listen 80'])
+  })
+  it('alone give an empty config', () => {
+    expect(read('nginx: configuration file /etc/nginx/nginx.conf test is successful\n# all\n')).toEqual({
+      directives: [],
+      errors: [],
+      missing: [],
+    })
+  })
+})
+
 describe('an include whose file was not given', () => {
   it('names the file and reads the rest', () => {
     const c = read('http {\n    include mime.types;\n    include conf.d/*.conf;\n    server { proxy_pass http://b; }\n}')
@@ -121,7 +137,7 @@ describe('an include whose file was not given', () => {
     expect(matches(uses('proxy_pass'), c.directives)).toBe(true)
   })
   it('reports an include that swallowed the next line', () => {
-    expect(read('include mime.types\nlisten 80;').errors).toEqual([{ message: 'invalid "include" directive', file: 'nginx.conf', line: 1 }])
+    expect(read('include mime.types\nlisten 80;').errors).toEqual([{ message: 'invalid "include" directive', file: null, line: 1 }])
   })
   it('leaves the word include in arguments alone', () => {
     expect(read('add_header X "a; include b";\ninclude_x on;').directives.map((d) => [d.name, ...d.args])).toEqual([
@@ -162,7 +178,8 @@ describe('a syntax error', () => {
     ['a closing brace too many', 'http {\n}\n}\n', 'unexpected "}"', 3],
     ['a missing semicolon', 'server {\n    listen 80\n}\n', 'unexpected "}"', 3],
     ['a template placeholder', 'server {\n    listen {{ port }};\n}\n', 'unexpected "{"', 2],
-  ])('%s is reported with its file and line', (_, conf, message, line) => {
-    expect(read(conf).errors).toEqual([{ message, file: 'nginx.conf', line }])
+  ])('%s is reported with its line, and no file name when none was pasted', (_, conf, message, line) => {
+    expect(read(conf).errors).toEqual([{ message, file: null, line }])
+    expect(read(`# configuration file /a/nginx.conf:\n${conf}`).errors).toEqual([{ message, file: '/a/nginx.conf', line }])
   })
 })

@@ -1,8 +1,27 @@
 import { useRef, useState } from 'hono/jsx'
-import { resolveIncludes } from '../../src/match-text'
+import { type Directive, type Parse, type ParseError, readConfig, resolveIncludes } from '../../src/config'
 import { fill, upgradeResult, type UpgradeProps } from '../../src/upgrade'
 
 type Picked = [File, string]
+type Reading = { state: 'loading' | 'failed' } | { state: 'read'; tree: Directive[] } | { state: 'unreadable'; errors: ParseError[] }
+
+let engine: Promise<Parse> | undefined
+const loadEngine = () =>
+  (engine ??= import('../../src/engine')
+    .then((m) => m.startEngine())
+    .catch((e: unknown) => {
+      engine = undefined
+      throw e
+    }))
+
+const readText = (text: string, parse: Parse): Reading => {
+  try {
+    const { directives, errors } = readConfig(text, parse)
+    return errors.length ? { state: 'unreadable', errors } : { state: 'read', tree: directives }
+  } catch {
+    return { state: 'unreadable', errors: [] }
+  }
+}
 
 const entries = (d: FileSystemDirectoryEntry) =>
   new Promise<FileSystemEntry[]>((ok, ng) => {
@@ -34,14 +53,48 @@ export default function UpgradeForm(p: UpgradeProps) {
   const [from, setFrom] = useState(p.from)
   const [to, setTo] = useState(p.to)
   const [conf, setConf] = useState(p.conf)
+  const [reading, setReading] = useState<Reading>({ state: 'read', tree: p.tree })
   const [heading, setHeading] = useState(fill(t.h1, { a: p.from, b: p.to }))
   const [over, setOver] = useState(false)
   const picker = useRef<HTMLInputElement>(null)
+  const latest = useRef(0)
+  const text = useRef(p.conf)
+  const parser = useRef<Parse>(null)
+
+  const start = () => {
+    latest.current = (latest.current ?? 0) + 1
+    return latest.current
+  }
+
+  const withEngine = async (id: number, use: (parse: Parse) => void) => {
+    if (!parser.current) {
+      setReading({ state: 'loading' })
+      try {
+        parser.current = await loadEngine()
+      } catch {
+        if (id === latest.current) setReading({ state: 'failed' })
+        return
+      }
+    }
+    if (id === latest.current) use(parser.current)
+  }
+
+  const show = (value: string) => {
+    text.current = value
+    setConf(value)
+  }
+
+  const edit = async (value: string) => {
+    const id = start()
+    show(value)
+    if (value.trim() === '') setReading({ state: 'read', tree: [] })
+    else await withEngine(id, (parse) => setReading(readText(value, parse)))
+  }
 
   const choose = (a: string, b: string) => {
     setFrom(a)
     setTo(b)
-    if (upgradeResult(p, a, b, '').newer) return
+    if (upgradeResult(p, a, b, []).newer) return
     const h1 = fill(t.h1, { a, b })
     const path = `${a}-to-${b}/`
     setHeading(h1)
@@ -51,16 +104,24 @@ export default function UpgradeForm(p: UpgradeProps) {
     if (lang) lang.href = p.other + path
   }
 
-  const load = async (xs: Picked[]) => {
-    if (!xs.length) return
-    setConf(resolveIncludes(await Promise.all(xs.map(async ([f, path]) => ({ path, text: await f.text() })))))
+  const load = async (picked: Promise<Picked[]>) => {
+    const id = start()
+    const files = await picked.then((xs) => Promise.all(xs.map(async ([f, path]) => ({ path, text: await f.text() })))).catch(() => [])
+    if (id !== latest.current) return
+    if (!files.length) return edit(text.current ?? '')
+    show(resolveIncludes(files))
+    await withEngine(id, (parse) => {
+      const joined = resolveIncludes(files, (x) => readText(x, parse).state === 'read')
+      show(joined)
+      setReading(readText(joined, parse))
+    })
   }
 
   const onPick = async (e: Event) => {
     const input = e.target as HTMLInputElement
     const xs = [...(input.files ?? [])].map((f): Picked => [f, f.webkitRelativePath || f.name])
     input.value = ''
-    await load(xs)
+    if (xs.length) await load(Promise.resolve(xs))
   }
 
   const onDrop = async (e: DragEvent) => {
@@ -68,13 +129,13 @@ export default function UpgradeForm(p: UpgradeProps) {
     if (!hasFiles(e) || !e.dataTransfer) return
     e.preventDefault()
     const es = [...e.dataTransfer.items].map((i) => i.webkitGetAsEntry())
-    const xs = es.every((x) => x !== null)
-      ? (await Promise.all(es.map(walk))).flat()
-      : [...e.dataTransfer.files].map((f): Picked => [f, f.name])
-    await load(xs)
+    const files = [...e.dataTransfer.files].map((f): Picked => [f, f.name])
+    await load(es.every((x) => x !== null) ? Promise.all(es.map(walk)).then((xs) => xs.flat()) : Promise.resolve(files))
   }
 
-  const res = upgradeResult(p, from, to, conf)
+  const res = upgradeResult(p, from, to, reading.state === 'read' ? reading.tree : [])
+  const where = ({ file, line }: ParseError) =>
+    line === null ? '' : fill(file === null ? t.errLine : t.errFile, { n: line, f: file ?? '' })
   const options = (sel: string) =>
     p.versions.map(({ v, label }) => (
       <option value={v} selected={v === sel}>
@@ -117,7 +178,7 @@ export default function UpgradeForm(p: UpgradeProps) {
           spellcheck={false}
           class={over ? 'over' : undefined}
           value={conf}
-          onInput={(e: Event) => setConf((e.target as HTMLTextAreaElement).value)}
+          onInput={(e: Event) => void edit((e.target as HTMLTextAreaElement).value)}
           onDragOver={(e: DragEvent) => {
             if (!hasFiles(e) || !e.dataTransfer) return
             e.preventDefault()
@@ -145,6 +206,20 @@ export default function UpgradeForm(p: UpgradeProps) {
       <div id="ures">
         {res.newer ? (
           <p class="sub">{t.newer}</p>
+        ) : reading.state === 'loading' ? (
+          <p class="sub">{t.reading}</p>
+        ) : reading.state === 'failed' ? (
+          <p>{t.noEngine}</p>
+        ) : reading.state === 'unreadable' ? (
+          <>
+            <p>{t.unreadable}</p>
+            {reading.errors.map((e) => (
+              <p style="overflow-wrap:anywhere">
+                {where(e)}
+                {e.message}
+              </p>
+            ))}
+          </>
         ) : (
           <>
             <p>{res.count}</p>

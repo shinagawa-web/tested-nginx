@@ -11,7 +11,7 @@
     "fmt:check": "oxfmt --check"
   },
   "dependencies": {
-    "@shinagawa-web/twinx-engine": "https://github.com/shinagawa-web/twinx/releases/download/v0.10.0/twinx-engine-wasm-0.10.0.tgz",
+    "@shinagawa-web/twinx-engine": "https://github.com/shinagawa-web/twinx/releases/download/v0.11.0/twinx-engine-wasm-0.11.0.tgz",
     "hono": "^4.13.24",
     "honox": "^0.1.63",
     "smol-toml": "^1.9.1"

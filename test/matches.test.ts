@@ -1,9 +1,8 @@
-import { parse } from '@shinagawa-web/twinx-engine'
 import { describe, expect, it } from 'vitest'
-import { readConfig } from '../src/config'
+import { readConfig, resolveIncludes } from '../src/config'
 import { changes } from '../src/data'
+import { parse } from '../src/engine-node'
 import { matches, toCheck } from '../src/match'
-import { resolveIncludes } from '../src/match-text'
 
 const tree = (conf: string) => {
   const { directives, errors } = readConfig(conf, parse)
@@ -149,6 +148,36 @@ describe('resolveIncludes', () => {
       { path: 'nginx\\conf.d\\x.conf', text: 'return 407;' },
     ])
     expect(out.indexOf('nginx/nginx.conf')).toBeLessThan(out.indexOf('nginx/conf.d/x.conf'))
+  })
+})
+
+describe('resolveIncludes with a check for readable files', () => {
+  const readable = (text: string) => readConfig(text, parse).errors.length === 0
+  const PEM = '-----BEGIN CERTIFICATE-----\nMIIB\n-----END CERTIFICATE-----\n'
+  const main = { path: 'nginx/nginx.conf', text: 'http { include /etc/nginx/sites-enabled/*; include conf.d/*.conf; }' }
+  const paths = (files: { path: string; text: string }[]) =>
+    [...resolveIncludes(files, readable).matchAll(/^# configuration file (.+):$/gm)].map((x) => x[1])
+  it('leaves out a file that nginx.conf does not include and that is not a config', () => {
+    const files = [
+      main,
+      { path: 'nginx/ssl/a.pem', text: PEM },
+      { path: 'nginx/sites-available/a', text: 'server { proxy_pass http://b; }' },
+    ]
+    expect(paths(files)).toEqual(['nginx/nginx.conf', 'nginx/sites-available/a'])
+    expect(m({ type: 'uses', directive: 'proxy_pass' }, resolveIncludes(files, readable))).toBe(true)
+  })
+  it('keeps a broken file that nginx.conf includes', () => {
+    expect(paths([main, { path: 'nginx/conf.d/a.conf', text: 'server { listen 80 }' }])).toEqual([
+      'nginx/nginx.conf',
+      'nginx/conf.d/a.conf',
+    ])
+  })
+  it('keeps every file when there is no nginx.conf', () => {
+    const files = [
+      { path: 'conf.d/a.conf', text: 'listen 80;' },
+      { path: 'conf.d/b.conf', text: 'listen 80' },
+    ]
+    expect(paths(files)).toEqual(['conf.d/a.conf', 'conf.d/b.conf'])
   })
 })
 
