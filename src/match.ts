@@ -44,11 +44,13 @@ function hasProxyPassUri(url: string) {
   return /^unix:/i.test(rest) ? /^unix:[^:]*:./i.test(rest) : rest.includes('/')
 }
 
+const LISTS = ['dav_methods', 'error_page', 'imap_auth', 'proxy_ignore_headers']
+
 function hasArgs(d: Directive, args: string) {
   const want = words(args).map((a) => a.replace(/^(["'])(.*)\1$/, '$2'))
-  if (d.name === 'dav_methods') return want.every((a) => d.args.includes(a))
-  if (d.name === 'error_page') return want.every((a) => d.args.slice(0, -1).includes(a))
-  return want.every((a, i) => d.args[i] === a)
+  if (!LISTS.includes(d.name)) return want.every((a, i) => d.args[i] === a)
+  const list = (d.name === 'error_page' ? d.args.slice(0, -1) : d.args).map((a) => a.toLowerCase())
+  return want.every((a) => list.includes(a.toLowerCase()))
 }
 
 type Level = { name: string; args: string[]; block: Directive[] }
@@ -137,7 +139,9 @@ export function matches(k: Condition | Part, tree: Directive[]): boolean {
       const { block } = k
       if (block) return named(k.directive).some((n) => !n.d.block && inside(n, block) && n.d.args.some(hit))
       return named(k.directive).some(({ d }) =>
-        d.block ? d.block.some((x) => !x.block && [x.name, ...x.args].join(' ') === k.parameter) : d.args.slice(1).some(hit),
+        d.block
+          ? d.block.some((x) => !x.block && [x.name, ...x.args].join(' ') === k.parameter)
+          : d.args.slice(d.name === 'resolver' ? 0 : 1).some(hit),
       )
     }
     case 'var': {
