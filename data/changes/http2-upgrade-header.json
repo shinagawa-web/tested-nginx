@@ -7,7 +7,8 @@
     "file": "tests/http2-upgrade-header.toml"
   },
   "condition": {
-    "type": "http2"
+    "type": "http2",
+    "only": "httpPass"
   },
   "request": {
     "type": "h2Get"
