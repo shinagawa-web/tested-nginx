@@ -196,13 +196,82 @@ describe('nginx -T output copied from a terminal', () => {
     'user@mac ~ % ',
     'user@host:/etc/nginx$ sudo systemctl reload nginx',
     '[root@host ~]# nginx -v',
+    '/ # ',
+    '/ $ ',
+    '/ #',
+    '/etc/nginx # ',
+    '~ $ ',
+    'bash-5.1$ ',
+    'bash-5.1# ',
+    'sh-4.4$ ',
+    '$ ',
+    '$',
+  ]
+  const COMMANDS = [
+    '/ $ nginx -T',
+    '/ # nginx -T',
+    '/etc/nginx # nginx -T',
+    '~ # nginx -T',
+    '$ nginx -T',
+    '$ nginx -T ',
+    '$ sudo nginx -T',
+    '$ sudo -u root nginx -T',
+    'bash-5.1$ nginx -T',
+    'bash-5.1# nginx -T',
+    'sh-4.4$ nginx -T',
+    '$ /usr/sbin/nginx -T',
+    '/ # nginx -c /etc/nginx/nginx.conf -T',
+    '$ sudo nginx -T 2>&1 | less',
+    '$ docker exec web nginx -T',
+    '$ sudo docker exec -it web /usr/sbin/nginx -T',
+    '$ docker compose -f compose.yml exec -T web nginx -T',
+    '$ docker-compose exec web nginx -T',
+    '$ podman exec web nginx -T',
+    '$ kubectl -n prod exec -it web -c web -- nginx -T',
+    'user@host:~$ docker exec web nginx -T',
+    'user@host:~$ kubectl exec web -- nginx -T',
+  ]
+  const DEFAULTED = 'Defaulted container "web" out of: web, init (init)\n'
+  const NOT_COMMANDS = [
+    '/ # ',
+    '$ ',
+    '/data # nginx',
+    '/data # the nginx -T output',
+    '/data # nginx -T;',
+    '/data; # nginx -T',
+    '/data/$host # nginx -T',
+    '$host nginx -T',
+    '$ nginx -T }',
+    '$ nginx -t',
+    '$ ls',
+    '$ docker exec web cat nginx.conf',
+    '  /data # nginx -T',
+    'bash-5.1 nginx -T',
+    'proxy_pass http://b; # $ nginx -T',
+    'Defaulted container "web" out of: web;',
+    'Defaulted container',
   ]
   const NOT_PROMPTS = [
     '}',
     'listen 80',
     'listen 80 }',
     "local s = '$ '",
-    '$ ',
+    '$host',
+    '$ }',
+    '$ 1;',
+    '$ nginx',
+    '  $ ',
+    '/data',
+    '/data; # ',
+    '/data # files',
+    '/data/$host #',
+    '} # $ ',
+    '# ',
+    '#',
+    'bash-5.1',
+    'a-5.1$ ',
+    'a / # ',
+    DEFAULTED.trimEnd(),
     'user@host',
     'user@host:~$ }',
     'user@host:~$ 1;',
@@ -218,6 +287,11 @@ describe('nginx -T output copied from a terminal', () => {
     ['a command and log lines', `user@host:~$ sudo nginx -T\n${LOG}`],
     ['a comment', '# nginx -T\n'],
     ['a byte order mark and a command', '\uFEFFuser@host:~$ sudo nginx -T\n'],
+    ['a byte order mark and a short prompt', '\uFEFF$ nginx -T\n'],
+    ['the default container of kubectl', DEFAULTED],
+    ['a command and the default container of kubectl', `$ kubectl exec web -- nginx -T\n${DEFAULTED}${LOG}`],
+    ['a comment, a blank line and a command', '# web\n\n/ # nginx -T\n'],
+    ...COMMANDS.map((c) => [c, `${c}\n`]),
   ])('is read without %s before it', (_, before) => {
     expect(pasted(before + DUMP)).toEqual(read(DUMP))
     expect(pasted((before + DUMP).replaceAll('\n', '\r\n'))).toEqual(read(DUMP))
@@ -231,6 +305,28 @@ describe('nginx -T output copied from a terminal', () => {
   })
   it.each([...NOT_PROMPTS, '# user@host:~$ ', '# end', 'gzip on;'])('keeps the last line %j', (line) => {
     for (const end of ['', '\n']) expect(splitFiles(dropTerminalLines(DUMP + line + end))).toEqual(splitFiles(DUMP + line + end))
+  })
+  it.each(NOT_COMMANDS)('keeps the line %j before it', (line) => {
+    expect(dropTerminalLines(`${line}\n${DUMP}`).split('\n')[0]).toBe(line)
+    expect(dropTerminalLines(`${line}\n${DUMP}`.replaceAll('\n', '\r\n')).split('\n')[0]).toBe(line)
+  })
+  it('keeps an argument that looks like a short prompt after typed config', () => {
+    const conf = `root\n/data # nginx -T\n;\n# configuration file /a/nginx.conf:\nlisten 80;\n`
+    expect(dropTerminalLines(conf)).toBe(conf)
+    expect(shape(pasted(conf).directives)).toContain('root /data')
+  })
+  it.each(['/ # ', 'bash-5.1$ ', '$ '])('keeps the lines of errors with the prompt %j', (prompt) => {
+    const conf = '# configuration file /a/nginx.conf:\nhttp {\n}\n}\n# configuration file /a/x.conf:\nserver {\n    listen 80;\n'
+    const { errors } = read(conf)
+    expect(errors).toHaveLength(2)
+    const copied = `${prompt}nginx -T\n${DEFAULTED}${conf}${prompt}`
+    expect(pasted(copied).errors).toEqual(errors)
+    expect(pasted(copied.replaceAll('\n', '\r\n')).errors).toEqual(errors)
+    expect(pasted(`${prompt}nginx -T\nlisten 80;\n}\n${DUMP}`).errors).toEqual([{ message: 'unexpected "}"', file: null, line: 3 }])
+  })
+  it('keeps a short prompt that is not at the end', () => {
+    const conf = '# configuration file /a/nginx.conf:\n$ \n/ # \nlisten 80;\n'
+    expect(dropTerminalLines(conf)).toBe(conf)
   })
   it('keeps a prompt that is not at the end', () => {
     const conf = '# configuration file /a/nginx.conf:\nuser@host:~$ \nlisten 80;\n'
@@ -254,10 +350,14 @@ describe('nginx -T output copied from a terminal', () => {
     ])
     expect(pasted(`listen 80\n${DUMP}`).errors).toHaveLength(1)
   })
-  it.each(['user@host:~$ cat nginx.conf\r\nlisten 80;\r\nuser@host:~$ ', `${LOG}listen 80;\n`, '# all\n', ''])(
-    'changes nothing when no file is named: %j',
-    (conf) => {
-      expect(dropTerminalLines(conf)).toBe(conf)
-    },
-  )
+  it.each([
+    'user@host:~$ cat nginx.conf\r\nlisten 80;\r\nuser@host:~$ ',
+    `${LOG}listen 80;\n`,
+    '$ nginx -T\r\nlisten 80;\r\n$ ',
+    `${DEFAULTED}/ # `,
+    '# all\n',
+    '',
+  ])('changes nothing when no file is named: %j', (conf) => {
+    expect(dropTerminalLines(conf)).toBe(conf)
+  })
 })
