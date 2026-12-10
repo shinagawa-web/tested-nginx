@@ -89,26 +89,8 @@ function inEffect({ levels }: Place, name: string): Directive[] {
 
 const excluded = (p: Place, unless: readonly Setting[] = []) => unless.some((u) => inEffect(p, u.directive).some((d) => hasArgs(d, u.args)))
 
-const fileName = (path: string) => path.slice(path.lastIndexOf('/') + 1)
-
-function mayInclude(block: Directive[]) {
-  return block.some((d, i) => {
-    if (d.name !== 'include') return false
-    const wanted = fileName(d.args[0] ?? '')
-    if (wanted === 'mime.types') return false
-    const next = block[i + 1]?.at.file
-    if (!next || next === d.at.file) return true
-    const glob = wanted
-      .replace(/[.+^${}()|\\]/g, '\\$&')
-      .replace(/\*/g, '.*')
-      .replace(/\?/g, '.')
-    try {
-      return !new RegExp(`^${glob}$`).test(fileName(next))
-    } catch {
-      return true
-    }
-  })
-}
+const isMissing = (d: Directive) => d.missing === true && !/(^|\/)mime\.types$/.test(d.args[0] ?? '')
+const mayInclude = (block: Directive[]) => block.some(isMissing)
 
 function surelySet({ levels }: Place, { directive, args }: Setting) {
   const at = levels.findLastIndex((l) => lines(l, directive).length)
@@ -202,9 +184,7 @@ function canUseTls(p: Place) {
 
 export const mayBeElsewhere = (tree: Directive[], blocks: string[] = ['http', 'server']) =>
   !tree.some((d) => d.name === 'http' && d.block) ||
-  walk(tree).some(
-    ({ d, parents }) => d.missing && blocks.includes(parents.at(-1)?.name ?? '') && !/(^|\/)mime\.types$/.test(d.args[0] ?? ''),
-  )
+  walk(tree).some(({ d, parents }) => isMissing(d) && blocks.includes(parents.at(-1)?.name ?? ''))
 
 type Listen = { place: Place; options: string[] }
 type Address = { module: string; transport: string; listens: Listen[] }
