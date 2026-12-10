@@ -120,6 +120,27 @@ describe('upgrade form island', () => {
     ])
   })
 
+  it('lists the changes for nginx -T output copied with its prompts', async () => {
+    await mount()
+    const dump = '# configuration file /a/nginx.conf:\nserver {\n    listen 80;\n}\n'
+    await paste(dump)
+    const want = links($('ures'))
+    expect(want.length).toBeGreaterThan(0)
+    await paste(`user@host:~$ sudo nginx -T\n${dump}\nuser@host:~$ `)
+    expect(links($('ures'))).toEqual(want)
+  })
+
+  it('leaves out a saved terminal copy of nginx -T in a folder', async () => {
+    await mount()
+    await choose({
+      'nginx/nginx.conf': 'http {\n}',
+      'nginx/dump.txt': 'user@host:~$ sudo nginx -T\n# configuration file /a/nginx.conf:\nhttp {\n}\nuser@host:~$ ',
+      'nginx/other.conf': 'server {\n    listen 80;\n}',
+    })
+    expect($<HTMLTextAreaElement>('uc').value).not.toContain('user@host')
+    expect(links($('ures')).length).toBeGreaterThan(0)
+  })
+
   it('reads a folder that also holds a certificate', async () => {
     await mount()
     await choose({

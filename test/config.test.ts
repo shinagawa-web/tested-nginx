@@ -1,6 +1,6 @@
 import { version } from '@shinagawa-web/twinx-engine'
 import { describe, expect, it } from 'vitest'
-import { type Directive, readConfig, splitFiles } from '../src/config'
+import { type Directive, dropTerminalLines, readConfig, splitFiles } from '../src/config'
 import { parse } from '../src/engine-node'
 import { matches } from '../src/match'
 
@@ -182,4 +182,82 @@ describe('a syntax error', () => {
     expect(read(conf).errors).toEqual([{ message, file: null, line }])
     expect(read(`# configuration file /a/nginx.conf:\n${conf}`).errors).toEqual([{ message, file: '/a/nginx.conf', line }])
   })
+})
+
+describe('nginx -T output copied from a terminal', () => {
+  const pasted = (conf: string) => read(dropTerminalLines(conf))
+  const LOG = '2026/12/10 10:00:00 [warn] 1#1: the "listen ... http2" directive is deprecated, use the "http2" directive instead in /a:1\n'
+  const PROMPTS = [
+    'user@host:~$ ',
+    'user@host:~$',
+    'root@3f2a1b:/# ',
+    '[root@host ~]# ',
+    '[user@host nginx]$ ',
+    'user@mac ~ % ',
+    'user@host:/etc/nginx$ sudo systemctl reload nginx',
+    '[root@host ~]# nginx -v',
+  ]
+  const NOT_PROMPTS = [
+    '}',
+    'listen 80',
+    'listen 80 }',
+    "local s = '$ '",
+    '$ ',
+    'user@host',
+    'user@host:~$ }',
+    'user@host:~$ 1;',
+    'a@b:80 x;',
+  ]
+
+  it.each([
+    ['a command', 'user@host:~$ sudo nginx -T\n'],
+    ['a command of root', '[root@host ~]# nginx -T\n'],
+    ['a command on macOS', 'user@mac ~ % nginx -T\n'],
+    ['a command and a password question', 'user@host:~$ sudo nginx -T\n[sudo] password for user: \n'],
+    ['log lines', LOG + LOG],
+    ['a command and log lines', `user@host:~$ sudo nginx -T\n${LOG}`],
+    ['a comment', '# nginx -T\n'],
+    ['a byte order mark and a command', '\uFEFFuser@host:~$ sudo nginx -T\n'],
+  ])('is read without %s before it', (_, before) => {
+    expect(pasted(before + DUMP)).toEqual(read(DUMP))
+    expect(pasted((before + DUMP).replaceAll('\n', '\r\n'))).toEqual(read(DUMP))
+    expect(splitFiles(dropTerminalLines(before + DUMP))[0].path).toBe('/etc/nginx/nginx.conf')
+  })
+  it.each(PROMPTS)('is read without the prompt %j after it', (prompt) => {
+    for (const end of ['', '\n', '\n\n  \n', `\n${prompt}\n`]) {
+      expect(pasted(DUMP + prompt + end)).toEqual(read(DUMP))
+      expect(pasted((DUMP + prompt + end).replaceAll('\n', '\r\n'))).toEqual(read(DUMP))
+    }
+  })
+  it.each([...NOT_PROMPTS, '# user@host:~$ ', '# end', 'gzip on;'])('keeps the last line %j', (line) => {
+    for (const end of ['', '\n']) expect(splitFiles(dropTerminalLines(DUMP + line + end))).toEqual(splitFiles(DUMP + line + end))
+  })
+  it('keeps a prompt that is not at the end', () => {
+    const conf = '# configuration file /a/nginx.conf:\nuser@host:~$ \nlisten 80;\n'
+    expect(dropTerminalLines(conf)).toBe(conf)
+  })
+  it('keeps the lines of errors', () => {
+    const conf = '# configuration file /a/nginx.conf:\nhttp {\n}\n}\n# configuration file /a/x.conf:\nserver {\n    listen 80;\n'
+    const { errors } = read(conf)
+    expect(errors.map((e) => [e.file, e.line])).toEqual([
+      ['/a/nginx.conf', 3],
+      ['/a/x.conf', 2],
+    ])
+    expect(pasted(`user@host:~$ sudo nginx -T\n${LOG}${conf}user@host:~$ \n`).errors).toEqual(errors)
+  })
+  it('keeps config typed before the first file name, and its lines', () => {
+    const c = pasted(`user@host:~$ sudo nginx -T\n${LOG}proxy_pass http://b;\n${DUMP}`)
+    expect(c.errors).toEqual([])
+    expect(matches(uses('proxy_pass'), c.directives)).toBe(true)
+    expect(pasted(`user@host:~$ sudo nginx -T\nlisten 80;\n}\n${DUMP}`).errors).toEqual([
+      { message: 'unexpected "}"', file: null, line: 3 },
+    ])
+    expect(pasted(`listen 80\n${DUMP}`).errors).toHaveLength(1)
+  })
+  it.each(['user@host:~$ cat nginx.conf\r\nlisten 80;\r\nuser@host:~$ ', `${LOG}listen 80;\n`, '# all\n', ''])(
+    'changes nothing when no file is named: %j',
+    (conf) => {
+      expect(dropTerminalLines(conf)).toBe(conf)
+    },
+  )
 })

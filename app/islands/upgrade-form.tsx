@@ -1,5 +1,5 @@
 import { useRef, useState } from 'hono/jsx'
-import { type Directive, type Parse, type ParseError, readConfig, resolveIncludes } from '../../src/config'
+import { type Directive, type Parse, type ParseError, dropTerminalLines, readConfig, resolveIncludes } from '../../src/config'
 import { fill, upgradeResult, type UpgradeProps } from '../../src/upgrade'
 
 type Picked = [File, string]
@@ -88,7 +88,7 @@ export default function UpgradeForm(p: UpgradeProps) {
     const id = start()
     show(value)
     if (value.trim() === '') setReading({ state: 'read', tree: [] })
-    else await withEngine(id, (parse) => setReading(readText(value, parse)))
+    else await withEngine(id, (parse) => setReading(readText(dropTerminalLines(value), parse)))
   }
 
   const choose = (a: string, b: string) => {
