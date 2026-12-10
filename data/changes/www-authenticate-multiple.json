@@ -19,7 +19,10 @@
         "directive": "error_page",
         "args": "401"
       }
-    ]
+    ],
+    "inherited": {
+      "at": "proxy_pass"
+    }
   },
   "backend": {
     "type": "dupHeader"
