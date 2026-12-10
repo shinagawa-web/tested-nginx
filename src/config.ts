@@ -18,24 +18,38 @@ const restore = (d: Directive): Directive => ({
 
 const MARKER = /^\s*# configuration file (.+):\s*$/
 const PROMPT = /^(?:[\w.-]+@[\w.-]+(?::[~/][^\s;{}"']*[$#]| [^\s;{}"']+ %)|\[[\w.-]+@[\w.-]+ [^\];{}"']+\][$#])(?:\s+\S.*)?$/
+const SHORT = String.raw`(?:(?:~|~?/[^\s;{}"'$#]*) [$#]|(?:ba)?sh-\d+\.\d+[$#]|\$)`
+const WORDS = `[^;{}"'#]*`
+const SUDO = String.raw`(?:sudo (?:-u [\w-]+ |-[\w-]+ )*)?`
+const EXEC = `(?:(?:docker|docker-compose|podman|kubectl) (?:${WORDS} )?exec ${WORDS} )?`
+const SHORT_PROMPT = new RegExp(`^${SHORT}$`)
+const SHORT_COMMAND = new RegExp(String.raw`^${SHORT} ${SUDO}${EXEC}(?:/[\w./-]*/|/)?nginx(?: ${WORDS})? -T(?: ${WORDS})?$`)
+const COMMENT = /^\s*(?:#|$)/
 const OUTPUT = [
   /^\s*nginx: /,
   /^\d{4}\/\d\d\/\d\d \d\d:\d\d:\d\d \[(?:debug|info|notice|warn|error|crit|alert|emerg)\] /,
   /^\[sudo\b[^\]]*\] .*[:：]$/,
+  /^Defaulted container "[\w.-]+" out of: [\w.-]+(?: \([\w -]+\))?(?:, [\w.-]+(?: \([\w -]+\))?)*$/,
 ]
 const isPrompt = (line: string) => PROMPT.test(line.trimEnd()) && !/[;{}]\s*$/.test(line)
+const isLastPrompt = (line: string) => isPrompt(line) || SHORT_PROMPT.test(line.trimEnd())
 const isTerminal = (line: string) => isPrompt(line) || OUTPUT.some((re) => re.test(line.trimEnd()))
 
 export function dropTerminalLines(pasted: string): string {
   const lines = pasted.replace(/^﻿/, '').split(/\r?\n/)
   const first = lines.findIndex((l) => MARKER.test(l))
   if (first < 0) return pasted
-  const before = lines.slice(0, first).map((l) => (isTerminal(l) ? '' : l))
+  let typed = false
+  const before = lines.slice(0, first).map((l) => {
+    if (isTerminal(l) || (!typed && SHORT_COMMAND.test(l.trimEnd()))) return ''
+    typed ||= !COMMENT.test(l)
+    return l
+  })
   const files = lines.slice(first)
   let end = files.length
-  for (let i = end - 1; files[i].trim() === '' || isPrompt(files[i]); i--) if (isPrompt(files[i])) end = i
+  for (let i = end - 1; files[i].trim() === '' || isLastPrompt(files[i]); i--) if (isLastPrompt(files[i])) end = i
   if (end < files.length) files.splice(end, files.length, '')
-  return [...(before.every((l) => /^\s*(?:#|$)/.test(l)) ? [] : before), ...files].join('\n')
+  return [...(typed ? before : []), ...files].join('\n')
 }
 
 export function splitFiles(pasted: string): PastedFile[] {
