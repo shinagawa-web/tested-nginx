@@ -22,8 +22,8 @@
   "commitTitle": "Remove Proxy-Connection HTTP upstream header",
   "release": "1.31.0",
   "summary": {
-    "en": "In configurations that use `proxy_pass`, a `Proxy-Connection` header sent by the client is no longer passed on to the backend, so a backend that reads it now finds no such header. Requests without `Proxy-Connection` are not affected. Adding `proxy_set_header Proxy-Connection $http_proxy_connection;` passes the header to the backend again.",
-    "ja": "`proxy_pass` を使う設定では、クライアントが送った `Proxy-Connection` ヘッダーがバックエンドに渡されなくなり、このヘッダーを読むバックエンドからは見えなくなります。`Proxy-Connection` を送らないリクエストには影響しません。`proxy_set_header Proxy-Connection $http_proxy_connection;` を加えると、再びバックエンドに渡されます。"
+    "en": "`Proxy-Connection` is a non-standard header that some old clients send to a proxy. It is about the connection between the client and the proxy, and backends normally do not use it. Only a backend that reads its value is affected.",
+    "ja": "`Proxy-Connection` は、一部の古いクライアントがプロキシに送る、標準にはないヘッダーです。クライアントとプロキシの間の接続のためのもので、ふつうはバックエンドでは使いません。バックエンドでこの値を読んでいる場合だけ、影響があります。"
   },
   "title": {
     "en": "`proxy_pass` no longer passes the client's `Proxy-Connection` header to the backend",
@@ -32,5 +32,9 @@
   "panel_note": {
     "ja": "1.28 までは、別の変更により `HTTP/1.0` で送られ、`Connection: close` も付いています。",
     "en": "Up to 1.28, the request is sent over `HTTP/1.0` with `Connection: close`, because of a separate change."
+  },
+  "condition_text": {
+    "en": "uses `proxy_pass` in `http`, a request with a `Proxy-Connection` header",
+    "ja": "`http` で `proxy_pass` を使う設定で、`Proxy-Connection` ヘッダーのあるリクエスト"
   }
 }

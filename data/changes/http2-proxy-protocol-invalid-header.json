@@ -25,5 +25,9 @@
   "title": {
     "en": "On a plain-text `listen ... http2 proxy_protocol` port, a connection without a PROXY protocol header is now closed without a reply instead of getting a GOAWAY",
     "ja": "平文の `http2 proxy_protocol` のポートで、PROXY ヘッダーのない接続を黙って閉じるようになった"
+  },
+  "condition_text": {
+    "en": "HTTP/2 and `proxy_protocol` on a port without `ssl`, a connection that does not start with a PROXY protocol header",
+    "ja": "`ssl` のないポートで HTTP/2 と `proxy_protocol` を使う設定に、PROXY プロトコルのヘッダーを付けずに接続するクライアント"
   }
 }

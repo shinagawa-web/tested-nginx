@@ -39,5 +39,9 @@
   "title": {
     "en": "Responses with a past `Expires` followed by `Cache-Control: max-age` are now cached",
     "ja": "過去の `Expires` のあとに `Cache-Control: max-age` がある応答を、キャッシュするようになった"
+  },
+  "condition_text": {
+    "en": "uses `proxy_cache` and ignores neither `Expires` nor `Cache-Control` with `proxy_ignore_headers`, a backend that sends a past `Expires` and then `Cache-Control: max-age`",
+    "ja": "`proxy_cache` を使い、`Expires` も `Cache-Control` も `proxy_ignore_headers` で無視していない設定で、過去の日時の `Expires` ヘッダーと、その後に `Cache-Control: max-age` ヘッダーを返すバックエンド"
   }
 }

@@ -45,7 +45,6 @@ export type UpgradeProps = {
   to: string
   conf: string
   tree: Directive[]
-  /** Oldest first. */
   rows: UpgradeRow[]
   /** The upgrade pages' URL prefix in this language and in the other one. */
   base: string

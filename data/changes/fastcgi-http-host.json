@@ -31,5 +31,9 @@
   "title": {
     "en": "For an HTTP/1.0 request with an absolute URI and no `Host` header, nginx now passes `HTTP_HOST` to FastCGI",
     "ja": "`Host` のない HTTP/1.0 の絶対 URI のリクエストでも、FastCGI に `HTTP_HOST` を渡すようになった"
+  },
+  "condition_text": {
+    "en": "uses `fastcgi_pass` and does not set `HTTP_HOST` with `fastcgi_param`, an HTTP/1.0 request with a URL starting with `http://` in the request line and no `Host` header",
+    "ja": "`fastcgi_pass` を使い、`fastcgi_param` で `HTTP_HOST` を設定していない設定で、リクエスト行に `http://` で始まる URL を書き、`Host` ヘッダーを付けない HTTP/1.0 のリクエスト"
   }
 }

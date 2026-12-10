@@ -65,7 +65,6 @@ export const ja: Strings = {
   fixh: '対処方法',
   goalwarn: '警告をなくす設定の変更',
   goalold: '変更前の動作に戻す設定の変更',
-  fixres: (r) => `この変更を加えたときの結果（${r}）`,
   fixnone: '設定では不可',
   fixtodo: '未確認',
   excfg: '設定',

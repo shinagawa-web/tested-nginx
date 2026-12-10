@@ -24,5 +24,9 @@
   "title": {
     "en": "A backend response that repeats `Content-Length` with a different value now gives 502 Bad Gateway",
     "ja": "バックエンドが値の違う `Content-Length` を重ねて返すと、502 を返すようになった"
+  },
+  "condition_text": {
+    "en": "uses `proxy_pass` in `http`, a backend that sends two different `Content-Length` values",
+    "ja": "`http` で `proxy_pass` を使う設定で、値の違う `Content-Length` ヘッダーを 2 つ返すバックエンド"
   }
 }

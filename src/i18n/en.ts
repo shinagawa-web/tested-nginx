@@ -63,7 +63,6 @@ export const en = {
   fixh: 'How to fix',
   goalwarn: 'Configuration change that removes the warning',
   goalold: 'Configuration change that restores the old behavior',
-  fixres: (r: string) => `Result with this change (${r})`,
   fixok: (a: string, b: string) => `Checked on ${a} – ${b}: same result as before the change, no warning.`,
   fixnone: 'Not possible in configuration',
   fixtodo: 'Not checked yet',

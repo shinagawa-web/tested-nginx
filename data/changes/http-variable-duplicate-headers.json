@@ -33,5 +33,9 @@
   "title": {
     "en": "When a request header comes on several lines, `$http_...` now joins all the values with commas instead of giving the first",
     "ja": "同じ名前のヘッダーが複数行あると、`$http_...` 変数が最初の値でなく全部をカンマでつなぐようになった"
+  },
+  "condition_text": {
+    "en": "uses a `$http_` variable other than `$http_host`, `$http_cookie` and `$http_x_forwarded_for`, a request with the same header on several lines",
+    "ja": "`$http_` で始まる変数（`$http_host`、`$http_cookie`、`$http_x_forwarded_for` を除く）を使う設定で、同じヘッダーが複数行あるリクエスト"
   }
 }

@@ -122,7 +122,7 @@ export type BackendCondition =
   | { type: 'authWait' }
   | { type: 'statusEmptyReason' }
   | { type: 'shortBody' }
-export type Fix = { none: true } | { diff: string; checked: { from: string; to: string }; result: Result }
+export type Fix = { none: true } | { diff: string }
 export type Side = {
   result: Result
   output: string
@@ -609,7 +609,7 @@ const build = (c: ChangeFile, group: ChangeFile[]): Change => {
     const checked = runs.slice(cut, end)
     const fr = checked.map((x) => (x.fix ? res1(x.v, x.fix) : fail(c.id, `no fix result for ${x.v}`)))
     if (fr.some((x) => !same(x, fr[0]))) fail(c.id, 'the fix gives different results on the new versions')
-    fix = { diff: c.fix.diff, checked: { from: after.from, to: after.to }, result: fr[0] }
+    fix = { diff: c.fix.diff }
   } else if (c.fix) fix = c.fix
   const steps = group
     .filter((g) => g.id !== c.id)
