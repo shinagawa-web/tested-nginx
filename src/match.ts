@@ -221,7 +221,7 @@ const usesCapture = (list: string[]) =>
 
 const inModule = (n: Node) => inside(n, 'http') || inside(n, 'stream')
 const isWhole = (nodes: Node[], used: Node[]) =>
-  used.every(inModule) && !nodes.some((n) => n.d.missing && inModule(n) && !/(?:^|\/)mime\.types$/.test(n.d.args[0]))
+  used.every(inModule) && !nodes.some((n) => isMissing(n.d) && inModule(n))
 
 const AFTER_BODY = ['fastcgi_param', 'uwsgi_param', 'scgi_param', 'log_format']
 const SUBREQUEST = /^(?:auth_request|mirror|ssi|add_before_body|add_after_body|js_\w+|perl\w*|\w+_by_lua\w*)$/
