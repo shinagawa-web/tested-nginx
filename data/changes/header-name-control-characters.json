@@ -18,11 +18,11 @@
     "text": "now nginx always returns an error if spaces or control characters are used in a header name."
   },
   "summary": {
-    "en": "Clients that send a header whose name contains a space, such as `X Foo: 1`, now get a `400` response instead of the usual response. Clients that send a name without spaces (`X-Foo: 1`) get the same response on every version.",
-    "ja": "`X Foo: 1` のように、名前に空白を含むヘッダーを送るクライアントは、本来の応答の代わりに `400` の応答を受け取るようになります。空白のない名前（`X-Foo: 1`）で送るクライアントは、どのバージョンでも同じ応答を受け取ります。"
+    "en": "A header name cannot contain a space. nginx used to answer a request with such a header without an error.",
+    "ja": "ヘッダーの名前に、空白は使えません。以前の nginx は、こうしたヘッダーがあっても、エラーにせずに応答していました。"
   },
   "title": {
-    "en": "Requests with a space in a header name, such as `X Foo: 1`, are now rejected with 400",
-    "ja": "`X Foo: 1` のように名前に空白があるヘッダーを含むリクエストを、400 で断るようになった"
+    "en": "A header with a space in its name, as in `X Foo: 1`, is now rejected with 400",
+    "ja": "`X Foo: 1` のように、名前に空白があるヘッダーを 400 で断るようになった"
   }
 }

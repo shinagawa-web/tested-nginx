@@ -27,12 +27,12 @@
     "text": "now nginx combines arbitrary header lines with identical names when sending to FastCGI, SCGI, and uwsgi backends, in the $r->header_in() method of the ngx_http_perl_module, and during lookup of the \"$http_...\", \"$sent_http_...\", \"$sent_trailer_...\", \"$upstream_http_...\", and \"$upstream_trailer_...\" variables."
   },
   "summary": {
-    "en": "In configurations that read a request header through a `$http_...` variable, when a header with the same name is sent on several lines, the value of the variable changes from the value of the first line to the values of all lines joined by commas. Requests that send the header once are not affected.",
-    "ja": "`$http_...` 変数でリクエストヘッダーを読んでいる設定では、同じ名前のヘッダーが複数行で送られたとき、変数の値が最初の行の値から、すべての行の値をカンマでつないだものに変わります。ヘッダーを 1 行だけ送るリクエストには影響しません。"
+    "en": "Before, it held only the first value. Now it holds all the values joined with commas, as in `1, 2`.",
+    "ja": "以前は、最初の 1 つの値だけが入っていました。今は、`1, 2` のように、すべての値をカンマでつないだものになります。"
   },
   "title": {
-    "en": "When a request header comes on several lines, `$http_...` now joins all the values with commas instead of giving the first",
-    "ja": "同じ名前のヘッダーが複数行あると、`$http_...` 変数が最初の値でなく全部をカンマでつなぐようになった"
+    "en": "When a header is sent more than once, the `$http_...` variable now holds all the values",
+    "ja": "同じ名前のヘッダーが複数あると、`$http_...` 変数に全部の値が入るようになった"
   },
   "condition_text": {
     "en": "uses a `$http_` variable other than `$http_host`, `$http_cookie` and `$http_x_forwarded_for`, a request with the same header on several lines",

@@ -24,11 +24,11 @@
     "text": "a segmentation fault might occur in a worker process if the \"try_files\" directive and \"proxy_pass\" with a URI were used."
   },
   "summary": {
-    "en": "In a location with `try_files` and `proxy_pass` with a URI, a request for which `try_files` picks a file whose URI is shorter than the location prefix (here `/50x.html` in `location /upgrades/`) is now passed to the backend as `/`, and the client gets the backend's response. Before, the worker process crashed: the connection was closed with no answer and the error log showed `[alert] worker process N exited on signal 11`.",
-    "ja": "`try_files` と URI 付きの `proxy_pass` があるロケーションで、`try_files` が選んだファイルの URI がロケーションのプレフィックスより短いリクエスト（ここでは `location /upgrades/` の `/50x.html`）は、バックエンドに `/` として渡され、クライアントはバックエンドの応答を受け取るようになります。以前はワーカープロセスがクラッシュし、接続は応答なしで閉じられ、エラーログに `[alert] worker process N exited on signal 11` が出ていました。"
+    "en": "When `proxy_pass` has a path, as in `proxy_pass http://backend:8080/;`, nginx replaces the `location` part of the URL (`/upgrades/` in this example) with that path. Before, if the path of the file chosen by `try_files` was shorter than the `location`, the worker process crashed and no response was sent.",
+    "ja": "`proxy_pass http://backend:8080/;` のようにパスを付けると、nginx は URL の `location` の部分（この例では `/upgrades/`）を、そのパスに置き換えて送ります。以前は、`try_files` が選んだファイルのパスが `location` より短いと、ワーカープロセスが落ち、応答が返りませんでした。"
   },
   "title": {
-    "en": "When `try_files` picks a file shorter than the location prefix and `proxy_pass` has a URI, the worker no longer crashes",
-    "ja": "URI 付き `proxy_pass` と `try_files` で、location より短いパスを選んでも落ちなくなった"
+    "en": "Using `try_files` together with a `proxy_pass` that has a path no longer crashes the worker process",
+    "ja": "`try_files` とパス付きの `proxy_pass` を一緒に使っても、ワーカープロセスが落ちなくなった"
   }
 }

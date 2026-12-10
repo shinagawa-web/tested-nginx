@@ -19,12 +19,12 @@
   "commitTitle": "HTTP/2: \"http2\" directive.",
   "release": "1.25.1",
   "summary": {
-    "en": "On a plain-text `listen ... http2 proxy_protocol` port, a connection that starts with something other than a PROXY protocol header is now closed without nginx sending a single byte. Before, nginx answered with HTTP/2 frames that end with a GOAWAY frame with `PROTOCOL_ERROR`.",
-    "ja": "平文の `listen ... http2 proxy_protocol` のポートで、PROXY プロトコルのヘッダーで始まらない接続は、nginx が 1 バイトも送らずに閉じるようになります。以前は `PROTOCOL_ERROR` の GOAWAY フレームで終わる HTTP/2 のフレームを返していました。"
+    "en": "With `proxy_protocol` in `listen`, a connection must start with a PROXY protocol header, which tells the address of the client. Before, when this header was missing, nginx returned an error in the HTTP/2 format (GOAWAY).",
+    "ja": "`listen` に `proxy_protocol` を付けると、接続は、接続元のアドレスを伝える PROXY プロトコルのヘッダーで始まる必要があります。以前は、このヘッダーがないと、HTTP/2 の形式でエラー（GOAWAY）を返していました。"
   },
   "title": {
-    "en": "On a plain-text `listen ... http2 proxy_protocol` port, a connection without a PROXY protocol header is now closed without a reply instead of getting a GOAWAY",
-    "ja": "平文の `http2 proxy_protocol` のポートで、PROXY ヘッダーのない接続を黙って閉じるようになった"
+    "en": "On an HTTP/2 port without TLS, a connection without the PROXY header is now closed without a response",
+    "ja": "TLS なしの HTTP/2 のポートで、PROXY ヘッダーのない接続を、何も返さず閉じるようになった"
   },
   "condition_text": {
     "en": "HTTP/2 and `proxy_protocol` on a port without `ssl`, a connection that does not start with a PROXY protocol header",

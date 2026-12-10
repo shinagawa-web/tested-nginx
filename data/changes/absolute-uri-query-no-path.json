@@ -18,11 +18,11 @@
     "text": "nginx returned the 400 response on requests like \"GET http://example.com?args HTTP/1.0\"."
   },
   "summary": {
-    "en": "Clients that send an absolute URI with a query and no path, such as `GET http://a?x HTTP/1.0`, used to get a `400` response and now get the usual response, with the query in `$args`. With a path (`http://a/?x`) the response is the same on every version.",
-    "ja": "`GET http://a?x HTTP/1.0` のように、パスがなくクエリがある絶対 URI を送るクライアントは、これまで `400` の応答を受け取っていましたが、本来の応答を受け取るようになり、クエリは `$args` に入ります。パスがある場合（`http://a/?x`）は、どのバージョンでも同じ応答です。"
+    "en": "`http://a?x` is `http://a/?x` without the `/`, and it is a valid URL. nginx used to return an error when the `/` was missing.",
+    "ja": "`http://a?x` は、`http://a/?x` の `/` を省いた書き方で、URL として正しいものです。以前の nginx は、`/` がないとエラーにしていました。"
   },
   "title": {
-    "en": "Requests with an absolute URI that has a query but no path, such as `GET http://a?x`, are no longer rejected with 400",
-    "ja": "`GET http://a?x` のようにパスがなくクエリのある絶対 URI を、400 で断らなくなった"
+    "en": "A URL with a query and no path, as in `GET http://a?x`, is no longer rejected with 400",
+    "ja": "`GET http://a?x` のように、パスがなくクエリだけの URL を、400 で断らなくなった"
   }
 }

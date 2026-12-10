@@ -21,11 +21,11 @@
     "text": "in the $content_length variable when using chunked transfer encoding."
   },
   "summary": {
-    "en": "When `$content_length` is read before a chunked request body arrives (here by `set`), it now gives the body length once the body has been read: `add_header X-Len \"[$content_length]\"` after `proxy_pass` sends `X-Len: [5]`. Before, the empty value from the first read was kept and `X-Len: []` was sent. Without the earlier `set`, `X-Len: [5]` is sent on every tested version.",
-    "ja": "chunked のリクエストボディが届く前に `$content_length` を読むと (ここでは `set`)、ボディを読んだ後にはボディの長さが得られるようになりました。`proxy_pass` の後の `add_header X-Len \"[$content_length]\"` は `X-Len: [5]` を送ります。以前は最初に読んだときの空の値が残り、`X-Len: []` が送られていました。先に `set` で読まない設定では、テストしたすべてのバージョンで `X-Len: [5]` が送られます。"
+    "en": "For a chunked request, which sends the body in small pieces, `$content_length` gets the length after the body has been read. Before, if the variable was used earlier, as with `set` in this example, it stayed empty.",
+    "ja": "本文を小分けにして送る chunked のリクエストでは、本文を読み終えてから、その長さが `$content_length` に入ります。以前は、この例の `set` のように、読む前に一度使うと、空の値がそのまま残っていました。"
   },
   "title": {
-    "en": "`$content_length` now gives the length of a chunked request body even when it was first read before the body arrived",
-    "ja": "chunked のボディが届く前に `$content_length` を読んでも、後でボディの長さを返すようになった"
+    "en": "`$content_length` now holds the body length later even if it was used before the body arrived",
+    "ja": "本文が届く前に `$content_length` を使っていても、後で本文の長さが入るようになった"
   }
 }

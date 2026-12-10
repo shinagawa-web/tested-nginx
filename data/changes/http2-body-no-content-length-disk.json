@@ -20,12 +20,12 @@
     "text": "when using HTTP/2 client request body was always written to disk if the \"Content-Length\" header line was not present in the request."
   },
   "summary": {
-    "en": "For an HTTP/2 `POST` with a 5-byte body (`hello`) and no `content-length` header, `$request_body` now holds the body, so `proxy_set_header X-Body $request_body;` passes `X-Body: hello` to the backend. Before, the body was written to a temporary file, `$request_body` was empty and the backend got no `X-Body` header. The same request with `content-length: 5` passes `X-Body: hello` on every tested version. The client gets the backend's `200` on every version.",
-    "ja": "5 バイトのボディ（`hello`）があり `content-length` ヘッダーのない HTTP/2 の `POST` で、`$request_body` にボディが入るようになり、`proxy_set_header X-Body $request_body;` がバックエンドに `X-Body: hello` を渡します。以前はボディが一時ファイルに書かれて `$request_body` が空になり、バックエンドには `X-Body` ヘッダーが届きませんでした。同じリクエストに `content-length: 5` があれば、テストしたすべてのバージョンで `X-Body: hello` が渡ります。クライアントはどのバージョンでもバックエンドの `200` を受け取ります。"
+    "en": "`$request_body` holds the body only when it was read into memory. Before, without a `content-length` header, nginx wrote even a short body to a temporary file, so `$request_body` was empty.",
+    "ja": "`$request_body` に入るのは、メモリに読み込んだ本文だけです。以前は、`content-length` ヘッダーがないと、短い本文でも一時ファイルに書いていたので、`$request_body` が空になっていました。"
   },
   "title": {
-    "en": "For HTTP/2 requests without `content-length`, `$request_body` now holds the request body",
-    "ja": "HTTP/2 で `content-length` がなくても、ボディが `$request_body` に入るようになった"
+    "en": "`$request_body` now holds the body of an HTTP/2 request without `content-length` too",
+    "ja": "`content-length` のない HTTP/2 のリクエストでも、`$request_body` に本文が入るようになった"
   },
   "panel_note": {
     "ja": "1.29 からは、別の変更により `HTTP/1.1` で送られ、`Connection: close` は付きません。",

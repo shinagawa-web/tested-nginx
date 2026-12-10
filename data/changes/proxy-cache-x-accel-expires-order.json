@@ -27,12 +27,12 @@
   "commitTitle": "Upstream: fixed X-Accel-Expires/Cache-Control/Expires handling.",
   "release": "1.23.0",
   "summary": {
-    "en": "When the backend sends `X-Accel-Expires` after a past `Expires` and `Cache-Control: no-cache`, nginx now caches the response and answers the repeat request from the cache. Before, such a response was not cached, so the repeat request went to the backend again.",
-    "ja": "バックエンドが過去の `Expires` と `Cache-Control: no-cache` の後に `X-Accel-Expires` を送ると、その応答がキャッシュされ、同じリクエストにはキャッシュから応答するようになります。これまではキャッシュされず、2 回目のリクエストもバックエンドに送られていました。"
+    "en": "`X-Accel-Expires` is a header with which the backend tells nginx how many seconds to cache the response, and it takes priority over `Expires` and `Cache-Control`. Before, when a past `Expires` and `Cache-Control: no-cache` came first, the `X-Accel-Expires: 60` after them had no effect.",
+    "ja": "`X-Accel-Expires` は、キャッシュする秒数をバックエンドが nginx に伝えるヘッダーで、`Expires` や `Cache-Control` より優先されます。以前は、過去の `Expires` と `Cache-Control: no-cache` が先にあると、後の `X-Accel-Expires: 60` が効きませんでした。"
   },
   "title": {
-    "en": "A backend response with `X-Accel-Expires` after a past `Expires` and `Cache-Control: no-cache` is now cached",
-    "ja": "過去の `Expires` と `no-cache` の後に `X-Accel-Expires` が来る応答を、キャッシュするようになった"
+    "en": "A response is now cached even when `X-Accel-Expires` comes after the other headers",
+    "ja": "`X-Accel-Expires` がほかのヘッダーより後にあっても、キャッシュするようになった"
   },
   "condition_text": {
     "en": "uses `proxy_cache` and does not ignore `X-Accel-Expires` with `proxy_ignore_headers`, a backend that sends `X-Accel-Expires` together with `Expires` and `Cache-Control`",

@@ -20,12 +20,12 @@
     "text": "now the \"ssl_protocols\" directive works in a virtual server different from the default server when using OpenSSL 1.1.1 or newer."
   },
   "summary": {
-    "en": "When a client names a server that is not the default server on the same port, nginx used to apply the `ssl_protocols` of the default server, so a TLSv1.2 client could connect to a server that sets only `ssl_protocols TLSv1.3`. Now the `ssl_protocols` of the named server applies and that handshake fails with a protocol version alert. Clients that name the default server are not affected.",
-    "ja": "同じポートのデフォルト以外のサーバーをクライアントがサーバー名で指定したとき、これまではデフォルトのサーバーの `ssl_protocols` が使われ、`ssl_protocols TLSv1.3` だけを指定したサーバーにも TLSv1.2 のクライアントが接続できていました。これからは指定したサーバーの `ssl_protocols` が使われ、このハンドシェイクは protocol version のアラートで失敗します。デフォルトのサーバーを指定するクライアントには影響しません。"
+    "en": "Before, when several `server` blocks shared a port, the `ssl_protocols` of the first one (or the one with `default_server`) was used for all of them, and the values in the others were ignored. In this example, `ssl_protocols TLSv1.3;` in `b` now takes effect, and clients can no longer connect to `b` with TLSv1.2.",
+    "ja": "以前は、同じポートに `server` が複数あると、最初の `server`（`default_server` があればそれ）の `ssl_protocols` が全部に使われ、ほかの `server` に書いた値は無視されていました。この例では、`b` に書いた `ssl_protocols TLSv1.3;` が効くようになり、TLSv1.2 では `b` に接続できなくなります。"
   },
   "title": {
-    "en": "`ssl_protocols` of a server that is not the default server on the port now applies when a client names that server",
-    "ja": "SNI で既定以外の server を指すと、その server の `ssl_protocols` が効くようになった"
+    "en": "Each `server` on the same port can now use a different `ssl_protocols`",
+    "ja": "同じポートの `server` ごとに、違う `ssl_protocols` を使えるようになった"
   },
   "condition_text": {
     "en": "servers on the same port with different `ssl_protocols`, a TLSv1.2 client that names a `server` other than the default one",

@@ -18,12 +18,12 @@
   "commitTitle": "Upstream: duplicate headers ignored or properly linked.",
   "release": "1.23.0",
   "summary": {
-    "en": "When the backend sends `ETag` twice, clients now get only the first line and the second is dropped. The status stays 200 and nothing is written to the error log.",
-    "ja": "バックエンドが `ETag` を 2 回送ると、クライアントには最初の 1 行だけが届き、2 行目は捨てられます。ステータスは 200 のままで、エラーログにも何も出ません。"
+    "en": "Before, the client got both. The status does not change, and nothing is written to the error log.",
+    "ja": "以前は、2 つともクライアントに届いていました。ステータスは変わらず、エラーログにも何も出ません。"
   },
   "title": {
-    "en": "When the backend sends `ETag` twice, clients now get only the first one",
-    "ja": "バックエンドが `ETag` を 2 回送ると、クライアントには最初の 1 つだけを送るようになった"
+    "en": "When the backend returns two `ETag` headers, only the first one is now sent to the client",
+    "ja": "バックエンドが `ETag` を 2 つ返すと、最初の 1 つだけをクライアントに送るようになった"
   },
   "condition_text": {
     "en": "uses `proxy_pass` in `http`, a backend that sends the same header twice",

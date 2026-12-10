@@ -20,12 +20,12 @@
     "text": "SSL handshake always failed when using TLSv1.3 with OpenSSL and client certificates and resuming a session with a different SNI value; the bug had appeared in 1.27.4."
   },
   "summary": {
-    "en": "When a TLSv1.3 client gets a session from a server without `ssl_verify_client` and offers it with the server name of an `ssl_verify_client on` server on the same port, nginx used to reject the handshake with a `tlsv1 alert access denied` alert. It now runs a full new handshake instead of resuming the session, and the request is answered.",
-    "ja": "TLSv1.3 のクライアントが `ssl_verify_client` を使わないサーバーで得たセッションを、同じポートの `ssl_verify_client on` のサーバーのサーバー名で使おうとすると、これまではハンドシェイクが `tlsv1 alert access denied` アラートで拒否されていました。これからはセッションを再開せずに最初からハンドシェイクをし直し、リクエストに応答が返ります。"
+    "en": "In TLS, a client can reuse data from an earlier connection (a session) to make the next connection with fewer steps. Before, connecting to `b`, which has `ssl_verify_client`, with a session from `a` was refused. Now nginx does not reuse the session and makes the connection with all the steps.",
+    "ja": "TLS では、前の接続の情報（セッション）を使い回して、次の接続を短い手順で済ませることができます。以前は、`a` のセッションを使って `ssl_verify_client` のある `b` に接続しようとすると、断られていました。今は、セッションを使い回さずに最初からの手順で接続します。"
   },
   "title": {
-    "en": "A TLSv1.3 session from another server offered to an `ssl_verify_client on` server on the same port now gets a full new handshake instead of being rejected",
-    "ja": "`ssl_verify_client` の server で、他 server の TLSv1.3 セッションを断らず新規接続にするようになった"
+    "en": "Using a TLSv1.3 session with another `server` that has `ssl_verify_client` is no longer refused",
+    "ja": "TLSv1.3 のセッションを `ssl_verify_client` のある別の `server` で使っても、接続を断らなくなった"
   },
   "condition_text": {
     "en": "`ssl_verify_client` set to a value other than `off`, a TLSv1.3 connection that tries to reuse an earlier session under a different server name",

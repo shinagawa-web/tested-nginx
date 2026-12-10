@@ -16,11 +16,11 @@
     "text": "HTTP/2 server push support has been removed."
   },
   "summary": {
-    "en": "Configurations that use `http2_push` still start, but `nginx -t` now prints the warning `the \"http2_push\" directive is obsolete, ignored`, and the directive no longer does anything.",
-    "ja": "`http2_push` を使う設定は引き続き起動しますが、`nginx -t` が `the \"http2_push\" directive is obsolete, ignored` という警告を出すようになり、このディレクティブは何もしなくなります。"
+    "en": "The configuration still starts, but with a warning. HTTP/2 server push itself (sending files before the client asks for them) was removed from nginx.",
+    "ja": "設定はそのまま起動しますが、警告が出ます。HTTP/2 のサーバープッシュ（求められる前にファイルを送る機能）そのものが、nginx からなくなりました。"
   },
   "title": {
-    "en": "`http2_push` is now ignored with a warning that it is obsolete",
-    "ja": "`http2_push` が警告つきで無視されるようになった"
+    "en": "`http2_push` was removed and is now ignored",
+    "ja": "`http2_push` が廃止され、書いても無視されるようになった"
   }
 }

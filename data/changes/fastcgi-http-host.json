@@ -25,12 +25,12 @@
     "text": "fixed setting HTTP_HOST when proxying to FastCGI, SCGI, and uwsgi backends."
   },
   "summary": {
-    "en": "For an HTTP/1.0 request with an absolute URI (`GET http://a/`) and no `Host` header, nginx now passes `HTTP_HOST: a` to the FastCGI backend, taken from the request line. Before, `HTTP_HOST` was built only from the `Host` header, so the backend got no `HTTP_HOST` at all. The client gets the backend's `200` on every version, and a request with `Host: a` passes `HTTP_HOST: a` on every version. Only FastCGI was tested, not SCGI or uwsgi.",
-    "ja": "絶対 URI（`GET http://a/`）で `Host` ヘッダーのない HTTP/1.0 のリクエストに対して、nginx はリクエスト行から取った `HTTP_HOST: a` を FastCGI のバックエンドに渡すようになります。以前は `HTTP_HOST` を `Host` ヘッダーだけから作っていたため、バックエンドには `HTTP_HOST` がまったく届きませんでした。クライアントはどのバージョンでもバックエンドの `200` を受け取り、`Host: a` のあるリクエストはどのバージョンでも `HTTP_HOST: a` を渡します。試したのは FastCGI だけで、SCGI と uwsgi は試していません。"
+    "en": "Some clients write the whole URL in the first line of the request, as in `GET http://a/`. Before, when such a request came over HTTP/1.0 without a `Host` header, `HTTP_HOST` was not passed to the backend. Now the host name in the URL (`a` in this example) is passed.",
+    "ja": "リクエストの 1 行目に、`GET http://a/` のように URL 全体を書くクライアントがあります。HTTP/1.0 で `Host` ヘッダーを付けずにこう送ると、以前は `HTTP_HOST` がバックエンドに渡りませんでした。今は、URL のホスト名（この例では `a`）が渡ります。"
   },
   "title": {
-    "en": "For an HTTP/1.0 request with an absolute URI and no `Host` header, nginx now passes `HTTP_HOST` to FastCGI",
-    "ja": "`Host` のない HTTP/1.0 の絶対 URI のリクエストでも、FastCGI に `HTTP_HOST` を渡すようになった"
+    "en": "Without a `Host` header, the host name in the URL is now passed to FastCGI as `HTTP_HOST`",
+    "ja": "`Host` ヘッダーがなくても、URL のホスト名を FastCGI に `HTTP_HOST` として渡すようになった"
   },
   "condition_text": {
     "en": "uses `fastcgi_pass` and does not set `HTTP_HOST` with `fastcgi_param`, an HTTP/1.0 request with a URL starting with `http://` in the request line and no `Host` header",

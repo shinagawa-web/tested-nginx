@@ -17,12 +17,12 @@
   "commitTitle": "HTTP/2: \"http2\" directive.",
   "release": "1.25.1",
   "summary": {
-    "en": "On a plain-text `listen ... http2` port, clients that send bytes that are not the HTTP/2 client preface now get an HTTP/1.1 `400 Bad Request` error page instead of HTTP/2 frames that end with a GOAWAY frame with `PROTOCOL_ERROR`. No HTTP/2 frame is sent at all any more, so a client that reads the answer as HTTP/2 finds no GOAWAY.",
-    "ja": "平文の `listen ... http2` のポートで、HTTP/2 の接続開始の文字列（プリフェイス）ではないデータを送るクライアントは、`PROTOCOL_ERROR` の GOAWAY フレームで終わる HTTP/2 のフレームの代わりに、HTTP/1.1 の `400 Bad Request` のエラーページを受け取るようになります。HTTP/2 のフレームは 1 つも送られなくなるため、応答を HTTP/2 として読むクライアントには GOAWAY が届きません。"
+    "en": "An HTTP/2 connection starts with a fixed string. Before, when invalid data came instead, nginx returned an error in the HTTP/2 format (GOAWAY).",
+    "ja": "HTTP/2 の接続は、決まった文字列で始まります。以前は、代わりに不正なデータが来ると、HTTP/2 の形式でエラー（GOAWAY）を返していました。"
   },
   "title": {
-    "en": "On a plain-text `http2` port, a connection that does not start with the HTTP/2 preface now gets a 400 error page instead of a GOAWAY",
-    "ja": "平文の `http2` ポートで、プリフェイスの不正な接続に GOAWAY でなく 400 を返すようになった"
+    "en": "Invalid data on an HTTP/2 port without TLS now gets an HTTP/1.1 400",
+    "ja": "TLS なしの HTTP/2 のポートに不正なデータが来ると、HTTP/1.1 の 400 を返すようになった"
   },
   "condition_text": {
     "en": "HTTP/2 turned on for a port without `ssl`, a client that starts an HTTP/2 connection with other bytes instead of the fixed opening string",

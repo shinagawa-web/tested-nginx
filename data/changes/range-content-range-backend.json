@@ -29,12 +29,12 @@
     "text": "while returning byte ranges nginx did not remove the \"Content-Range\" header line if it was present in the original backend response."
   },
   "summary": {
-    "en": "When a backend answers `200` with a `Content-Range` header and nginx returns a byte range of it, the response now carries only the `Content-Range` that nginx made. Before, the backend's `Content-Range: bytes 0-9/10` was sent too, next to nginx's `Content-Range: bytes 0-3/10`. A backend without a `Content-Range` header gets one `Content-Range` on every tested version.",
-    "ja": "バックエンドが `Content-Range` ヘッダー付きの `200` を返し、nginx がその一部をバイト範囲で返すとき、応答には nginx が作った `Content-Range` だけが付くようになります。以前はバックエンドの `Content-Range: bytes 0-9/10` も、nginx の `Content-Range: bytes 0-3/10` と並んで送られていました。`Content-Range` ヘッダーを送らないバックエンドでは、テストしたすべてのバージョンで `Content-Range` は 1 つです。"
+    "en": "With `proxy_force_ranges`, nginx cuts the requested range out of the backend response. Before, if the backend also sent `Content-Range`, the client got it together with the one from nginx. Now the client gets only the one from nginx.",
+    "ja": "`proxy_force_ranges` を使うと、nginx がバックエンドの応答から、求められた範囲だけを切り出して返します。以前は、バックエンドも `Content-Range` を付けていると、nginx が付けるものと 2 つ並んで届いていました。今は、nginx のものだけが届きます。"
   },
   "title": {
-    "en": "With `proxy_force_ranges`, a byte-range response no longer also carries the backend's own `Content-Range`",
-    "ja": "`proxy_force_ranges` の範囲応答に、バックエンドの `Content-Range` が混ざらなくなった"
+    "en": "A response with `proxy_force_ranges` no longer has two `Content-Range` headers",
+    "ja": "`proxy_force_ranges` の応答に、`Content-Range` が 2 つ付かなくなった"
   },
   "condition_text": {
     "en": "uses `proxy_force_ranges on`, a request with a `Range` header, with a backend that answers `200` with a `Content-Range` header",

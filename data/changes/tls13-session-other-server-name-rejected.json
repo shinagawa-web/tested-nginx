@@ -20,12 +20,12 @@
     "text": "insufficient check in virtual servers handling with TLSv1.3 SNI allowed to reuse SSL sessions in a different virtual server, to bypass client SSL certificates verification (CVE-2025-23419)."
   },
   "summary": {
-    "en": "When a TLSv1.3 client gets a session from a server without `ssl_verify_client` and offers it with the server name of an `ssl_verify_client on` server on the same port, nginx used to resume the session and answer the request, although the client sent no certificate. It now rejects the handshake with a `tlsv1 alert access denied` alert (SSL alert number 49). This is the fix for CVE-2025-23419.",
-    "ja": "TLSv1.3 のクライアントが `ssl_verify_client` を使わないサーバーで得たセッションを、同じポートの `ssl_verify_client on` のサーバーのサーバー名で使おうとすると、これまではクライアント証明書を送っていないのにセッションが再開され、リクエストに応答が返っていました。これからはハンドシェイクが `tlsv1 alert access denied` アラート（SSL alert number 49）で拒否されます。CVE-2025-23419 の修正です。"
+    "en": "In TLS, a client can reuse data from an earlier connection (a session) to make the next connection with fewer steps. Before, a client with a session from `a` could connect to `b`, which needs a client certificate, without a certificate. Since 1.29.2, nginx does not refuse the connection but makes it with all the steps.",
+    "ja": "TLS では、前の接続の情報（セッション）を使い回して、次の接続を短い手順で済ませることができます。以前は、`a` のセッションを使うと、クライアント証明書が必要な `b` にも、証明書なしで接続できていました。1.29.2 からは、断らずに最初からの手順で接続します。"
   },
   "title": {
-    "en": "A TLSv1.3 session from another server name, offered to an `ssl_verify_client on` server, is now rejected in the handshake instead of being resumed",
-    "ja": "TLSv1.3 で別名のセッションを `ssl_verify_client` のサーバーで再開すると、断るようになった"
+    "en": "Using a TLSv1.3 session with another `server` that has `ssl_verify_client` is now refused",
+    "ja": "TLSv1.3 のセッションを `ssl_verify_client` のある別の `server` で使うと、接続を断るようになった"
   },
   "condition_text": {
     "en": "`ssl_verify_client` set to a value other than `off`, a TLSv1.3 connection that tries to reuse an earlier session under a different server name",

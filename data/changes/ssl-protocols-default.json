@@ -22,12 +22,12 @@
     "text": "now TLSv1.3 protocol is enabled by default."
   },
   "summary": {
-    "en": "Servers that do not set `ssl_protocols` now accept TLSv1.3, so clients that offer only TLSv1.3 can connect where their handshake used to fail. Configurations that set `ssl_protocols` themselves are not affected.",
-    "ja": "`ssl_protocols` を指定していないサーバーで TLSv1.3 が使えるようになり、TLSv1.3 しか提示しないクライアントも接続できるようになります。`ssl_protocols` を自分で指定している設定には影響しません。"
+    "en": "Clients can now connect with TLSv1.3 to a `server` without `ssl_protocols` too. Nothing changes if you set `ssl_protocols` yourself.",
+    "ja": "`ssl_protocols` を書いていない `server` にも、TLSv1.3 で接続できるようになります。`ssl_protocols` を自分で書いていれば、変わりません。"
   },
   "title": {
-    "en": "Servers without `ssl_protocols` now accept TLSv1.3 connections",
-    "ja": "`ssl_protocols` を書いていない server が、TLSv1.3 の接続を受けるようになった"
+    "en": "TLSv1.3 was added to the default of `ssl_protocols`",
+    "ja": "`ssl_protocols` の既定値に、TLSv1.3 が加わった"
   },
   "condition_text": {
     "en": "a `server` that uses TLS and does not set `ssl_protocols`, a client connecting with TLSv1.3",

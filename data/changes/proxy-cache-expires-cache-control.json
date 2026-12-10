@@ -33,12 +33,12 @@
     "text": "nginx did not cache the response if the \"Expires\" response header line disabled caching, but following \"Cache-Control\" header line enabled caching."
   },
   "summary": {
-    "en": "When the backend sends an `Expires` date in the past followed by `Cache-Control: max-age=60`, nginx now caches the response and answers the repeat request from the cache (`X-Cache: HIT`). Before, the past `Expires` kept the response out of the cache, so the repeat request went to the backend again (`MISS`). With only `Cache-Control: max-age=60` the repeat request is a `HIT` on every tested version.",
-    "ja": "バックエンドが過去の日付の `Expires` の後に `Cache-Control: max-age=60` を送るとき、その応答がキャッシュされ、同じリクエストの 2 回目にはキャッシュから応答する (`X-Cache: HIT`) ようになります。これまでは過去の `Expires` によってキャッシュされず、2 回目もバックエンドに送られていました (`MISS`)。`Cache-Control: max-age=60` だけの場合は、テストしたすべてのバージョンで 2 回目が `HIT` になります。"
+    "en": "A past `Expires` means \"do not cache\", and `Cache-Control: max-age=60` means \"may be cached for 60 seconds\". Before, when `Expires` came first, nginx did not cache the response even if `Cache-Control` followed.",
+    "ja": "過去の `Expires` は「キャッシュしない」、`Cache-Control: max-age=60` は「60 秒キャッシュしてよい」という意味です。以前は、`Expires` が先にあると、後に `Cache-Control` があってもキャッシュしませんでした。"
   },
   "title": {
-    "en": "Responses with a past `Expires` followed by `Cache-Control: max-age` are now cached",
-    "ja": "過去の `Expires` のあとに `Cache-Control: max-age` がある応答を、キャッシュするようになった"
+    "en": "A response with a past `Expires` is now cached if `Cache-Control: max-age` follows it",
+    "ja": "過去の `Expires` があっても、後に `Cache-Control: max-age` があればキャッシュするようになった"
   },
   "condition_text": {
     "en": "uses `proxy_cache` and ignores neither `Expires` nor `Cache-Control` with `proxy_ignore_headers`, a backend that sends a past `Expires` and then `Cache-Control: max-age`",
