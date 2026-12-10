@@ -44,9 +44,11 @@ function hasProxyPassUri(url: string) {
   return /^unix:/i.test(rest) ? /^unix:[^:]*:./i.test(rest) : rest.includes('/')
 }
 
-function startsWithArgs(d: Directive, args: string) {
+function hasArgs(d: Directive, args: string) {
   const want = words(args).map((a) => a.replace(/^(["'])(.*)\1$/, '$2'))
-  return d.name === 'dav_methods' ? want.every((a) => d.args.includes(a)) : want.every((a, i) => d.args[i] === a)
+  if (d.name === 'dav_methods') return want.every((a) => d.args.includes(a))
+  if (d.name === 'error_page') return want.every((a) => d.args.slice(0, -1).includes(a))
+  return want.every((a, i) => d.args[i] === a)
 }
 
 type Level = { name: string; args: string[]; block: Directive[] }
@@ -85,8 +87,7 @@ function inEffect({ levels }: Place, name: string): Directive[] {
   return lines(level, name)
 }
 
-const excluded = (p: Place, unless: readonly Setting[] = []) =>
-  unless.some((u) => inEffect(p, u.directive).some((d) => startsWithArgs(d, u.args)))
+const excluded = (p: Place, unless: readonly Setting[] = []) => unless.some((u) => inEffect(p, u.directive).some((d) => hasArgs(d, u.args)))
 
 function servesRequests({ own, module }: Place) {
   if (module !== 'http' || own.name === 'if' || own.name === 'limit_except') return false
@@ -153,7 +154,7 @@ export function matches(k: Condition | Part, tree: Directive[]): boolean {
     case 'missingDir':
       return has(k.directive)
     case 'usesWith':
-      return named(k.directive).some((n) => startsWithArgs(n.d, k.args))
+      return named(k.directive).some((n) => hasArgs(n.d, k.args))
     case 'usesVar':
       return named(k.directive).some((n) => n.d.args.some((a) => a.includes('$')))
     case 'usesWithout':

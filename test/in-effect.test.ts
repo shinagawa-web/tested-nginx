@@ -4,6 +4,28 @@ import { changes } from '../src/data'
 import { parse } from '../src/engine-node'
 import { matches } from '../src/match'
 
+const errorPages = (code: string, around: (line: string) => string) => {
+  const each = (o: Record<string, string>) => Object.fromEntries(Object.entries(o).map(([name, line]) => [name, around(line)]))
+  return {
+    match: each({
+      'the only code': `error_page ${code} /x;`,
+      'code first': `error_page ${code} 403 404 /x;`,
+      'code in the middle': `error_page 403 ${code} 404 /x;`,
+      'code last before the URI': `error_page 403 ${code} /x;`,
+      'code last before =200': `error_page 403 ${code} =200 /x;`,
+      'code last before =': `error_page 403 ${code} = @x;`,
+      'code in the first of two error_page lines': `error_page 403 ${code} /x; error_page 404 /y;`,
+      'code in the second of two error_page lines': `error_page 404 /y; error_page 403 ${code} /x;`,
+    }),
+    not: each({
+      'code only as the response code': `error_page 404 =${code} /x;`,
+      'code only in the URI': `error_page 404 /${code};`,
+      'code only as the whole URI': `error_page 404 ${code};`,
+    }),
+  }
+}
+const intercepted = errorPages('401', (line) => `location / { proxy_pass http://b; proxy_intercept_errors on; ${line} }`)
+
 const cases: Record<string, { match: Record<string, string>; not: Record<string, string> }> = {
   'keepalive-requests-default': {
     match: {
@@ -88,10 +110,16 @@ const cases: Record<string, { match: Record<string, string>; not: Record<string,
       'error_page in if': 'location / { proxy_pass http://b; proxy_intercept_errors on; if ($a) { error_page 401 /d; } }',
       'proxy_pass in limit_except':
         'server { error_page 401 /d; location / { proxy_intercept_errors on; limit_except GET { proxy_pass http://b; } } }',
+      'code after another one, in server':
+        'server { error_page 403 401 /d; location / { proxy_pass http://b; proxy_intercept_errors on; } }',
+      ...intercepted.match,
     },
     not: {
       'another error_page in the location':
         'http { proxy_intercept_errors on; server { error_page 401 /d; location / { proxy_pass http://b; error_page 404 /n; } } }',
+      'code after another one, replaced in the location':
+        'server { error_page 403 401 /d; location / { proxy_pass http://b; proxy_intercept_errors on; error_page 404 /n; } }',
+      ...intercepted.not,
       'turned off in the location':
         'http { proxy_intercept_errors on; error_page 401 /d; server { location / { proxy_pass http://b; proxy_intercept_errors off; } } }',
       'in two locations':
@@ -101,6 +129,7 @@ const cases: Record<string, { match: Record<string, string>; not: Record<string,
         'http { proxy_intercept_errors on; error_page 401 /d; server { listen 80; } } stream { server { listen 1; proxy_pass b; } }',
     },
   },
+  'proxy-discarded-body-hang': errorPages('413', (line) => `server { ${line} location / { proxy_pass http://b; } }`),
   'dav-copy-alias-destination': {
     match: {
       'dav_methods in server': 'server { dav_methods PUT COPY; location /a/ { alias /b/; } }',
