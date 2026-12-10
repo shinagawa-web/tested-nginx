@@ -16,10 +16,32 @@ const restore = (d: Directive): Directive => ({
   block: d.block?.map(restore) ?? null,
 })
 
+const MARKER = /^\s*# configuration file (.+):\s*$/
+const PROMPT = /^(?:[\w.-]+@[\w.-]+(?::[~/][^\s;{}"']*[$#]| [^\s;{}"']+ %)|\[[\w.-]+@[\w.-]+ [^\];{}"']+\][$#])(?:\s+\S.*)?$/
+const OUTPUT = [
+  /^\s*nginx: /,
+  /^\d{4}\/\d\d\/\d\d \d\d:\d\d:\d\d \[(?:debug|info|notice|warn|error|crit|alert|emerg)\] /,
+  /^\[sudo\b[^\]]*\] .*[:：]$/,
+]
+const isPrompt = (line: string) => PROMPT.test(line.trimEnd()) && !/[;{}]\s*$/.test(line)
+const isTerminal = (line: string) => isPrompt(line) || OUTPUT.some((re) => re.test(line.trimEnd()))
+
+export function dropTerminalLines(pasted: string): string {
+  const lines = pasted.replace(/^﻿/, '').split(/\r?\n/)
+  const first = lines.findIndex((l) => MARKER.test(l))
+  if (first < 0) return pasted
+  const before = lines.slice(0, first).map((l) => (isTerminal(l) ? '' : l))
+  const files = lines.slice(first)
+  let end = files.length
+  for (let i = end - 1; files[i].trim() === '' || isPrompt(files[i]); i--) if (isPrompt(files[i])) end = i
+  if (end < files.length) files.splice(end, files.length, '')
+  return [...(before.every((l) => /^\s*(?:#|$)/.test(l)) ? [] : before), ...files].join('\n')
+}
+
 export function splitFiles(pasted: string): PastedFile[] {
   const files: { path: string; named: boolean; lines: string[] }[] = [{ path: 'nginx.conf', named: false, lines: [] }]
   for (const line of pasted.replace(/^﻿/, '').split(/\r?\n/)) {
-    const path = /^\s*# configuration file (.+):\s*$/.exec(line)?.[1]
+    const path = MARKER.exec(line)?.[1]
     if (path) files.push({ path, named: true, lines: [] })
     else files[files.length - 1].lines.push(/^\s*nginx: /.test(line) ? '' : line)
   }
