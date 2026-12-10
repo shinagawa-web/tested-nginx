@@ -8,7 +8,8 @@
   },
   "condition": {
     "type": "uses",
-    "directive": "proxy_pass"
+    "directive": "proxy_pass",
+    "module": "http"
   },
   "request": {
     "type": "header",

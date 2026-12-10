@@ -8,7 +8,21 @@
   },
   "condition": {
     "type": "uses",
-    "directive": "proxy_cache"
+    "directive": "proxy_cache",
+    "unless": [
+      {
+        "directive": "proxy_cache",
+        "args": "off"
+      },
+      {
+        "directive": "proxy_ignore_headers",
+        "args": "Cache-Control"
+      },
+      {
+        "directive": "proxy_ignore_headers",
+        "args": "Expires"
+      }
+    ]
   },
   "backend": {
     "type": "expiresCacheControl"

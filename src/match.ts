@@ -72,17 +72,96 @@ function places(tree: Directive[]): Place[] {
   return whole ? found : [{ levels: [root], own: root, module: 'http' }, ...found]
 }
 
+const fromLocation = (levels: Level[]) => {
+  const location = levels.findLastIndex((l) => l.name === 'location')
+  return location < 0 ? levels : levels.slice(location)
+}
+
 function inEffect({ levels }: Place, name: string): Directive[] {
   const names = name === 'alias' ? ['alias', 'root'] : [name]
-  const location = levels.findLastIndex((l) => l.name === 'location')
-  if (name === 'proxy_pass' && location < 0 && levels.some((l) => ['server', ...MODULES].includes(l.name))) return []
-  const inherited = name === 'proxy_pass' ? levels.slice(Math.max(location, 0)) : levels
+  const isPass = name.endsWith('_pass')
+  const inherited = isPass ? fromLocation(levels) : levels
+  if (isPass && inherited.some((l) => ['server', ...MODULES].includes(l.name))) return []
   const level = inherited.findLast((l) => names.some((x) => lines(l, x).length))
   if (!level || (name === 'alias' && level.args[0]?.startsWith('~'))) return []
   return lines(level, name)
 }
 
 const excluded = (p: Place, unless: readonly Setting[] = []) => unless.some((u) => inEffect(p, u.directive).some((d) => hasArgs(d, u.args)))
+
+const isMissing = (d: Directive) => d.missing === true && !/(^|\/)mime\.types$/.test(d.args[0] ?? '')
+const mayInclude = (block: Directive[]) => block.some(isMissing)
+
+function surelySet({ levels }: Place, { directive, args }: Setting) {
+  const at = levels.findLastIndex((l) => lines(l, directive).length)
+  return at >= 0 && lines(levels[at], directive).some((d) => hasArgs(d, args)) && !levels.slice(at + 1).some((l) => mayInclude(l.block))
+}
+
+function usedUnless(tree: Directive[], name: string, unless: readonly Setting[]) {
+  const nodes = walk(tree)
+  const pass = `${name.split('_')[0]}_pass`
+  const noPass = !nodes.some((n) => n.d.name === pass)
+  const root: Level = { name: '', args: [], block: tree }
+  const http = nodes.map((n) => n.d).filter((d): d is Directive & Level => d.name === 'http' && isLevel(d))
+  const seen = ({ own, levels }: Place) => (['if', 'limit_except'].includes(own.name) ? fromLocation(levels) : [own])
+  const live = (p: Place) => noPass || inEffect(p, pass).length > 0 || seen(p).some((l) => mayInclude(l.block))
+  const affected = (p: Place) => inEffect(p, name).length > 0 && !unless.some((u) => surelySet(p, u))
+  const outside = [
+    ...(!http.length || nodes.some((n) => n.d.block && mayInclude(n.d.block)) || mayInclude(tree)
+      ? [{ levels: [root], own: root, module: 'http' }]
+      : []),
+    ...http.filter((h) => mayInclude(h.block)).map((h) => ({ levels: [root, h], own: h, module: 'http' })),
+  ]
+  return places(tree).some((p) => live(p) && affected(p)) || outside.some(affected)
+}
+
+function isHttp(n: Node) {
+  if (inside(n, 'stream') || inside(n, 'mail')) return false
+  const parent = n.parents.at(-1)
+  return inside(n, 'http') || parent?.name !== 'server' || n.d.name !== 'proxy_pass' || (n.d.args[0] ?? '').includes('://')
+}
+
+const NOT_HTTP =
+  /^(user|pid|lock_file|error_log|events|env|daemon|master_process|worker_\w+|load_module|pcre_jit|thread_pool|timer_resolution|working_directory|debug_points|ssl_engine|stream|mail|upstream)$/
+
+function isStreamOrMailServer(d: Directive) {
+  if (d.name !== 'server' || !d.block || d.block.some((x) => x.name === 'location')) return false
+  return d.block.some(
+    (x) =>
+      (x.name === 'proxy_pass' && !x.args[0]?.includes('://')) || (x.name === 'protocol' && ['imap', 'pop3', 'smtp'].includes(x.args[0])),
+  )
+}
+
+const onlyStreamOrMail = (tree: Directive[]) =>
+  tree.some((d) => (d.block && ['stream', 'mail'].includes(d.name)) || isStreamOrMailServer(d)) &&
+  tree.every((d) => NOT_HTTP.test(d.name) || isStreamOrMailServer(d))
+
+const CHANGES_URI = /^(include|rewrite|try_files)$|lua|perl|^js_/
+
+function leavesNoUri({ parents }: Node) {
+  const location = parents.at(-1)
+  if (location?.name !== 'location' || !location.block) return false
+  const [first = '', second] = location.args
+  const path = first === '=' ? second : first.startsWith('=') ? first.slice(1) : undefined
+  return path !== undefined && /^[\w/.~-]+$/.test(path) && !walk(location.block).some((n) => CHANGES_URI.test(n.d.name))
+}
+
+const LEADS_ON =
+  /_pass$|^(include|rewrite|try_files|error_page|recursive_error_pages|auth_request|mirror|ssi|add_before_body|add_after_body)$|lua|perl|^js_/
+
+function staysLocal({ d, parents }: Node, tree: Directive[]) {
+  const target = d.args.at(-1) ?? ''
+  if (!/^[/@$]/.test(target)) return true
+  if (!target.startsWith('@') || target.includes('$')) return false
+  const blocks = [tree, ...parents.map((p) => p.block ?? [])]
+  const at = blocks.findLastIndex((b) => b.some((x) => x.name === 'location' && x.args[0] === target))
+  if (at < 0) return false
+  const location = blocks[at].find((x) => x.name === 'location' && x.args[0] === target)
+  const around = blocks.slice(0, at + 1).flatMap((b) => b.filter((x) => x.name !== 'error_page' && x.name !== 'include'))
+  const answers = location?.block?.some((x) => x.name === 'return' && (x.args.length > 1 || /^[23]\d\d$/.test(x.args[0] ?? '')))
+  const unseen = !answers && blocks.slice(0, at + 1).some(mayInclude)
+  return !unseen && ![...around, ...walk(location?.block ?? []).map((n) => n.d)].some((x) => LEADS_ON.test(x.name))
+}
 
 function servesRequests({ own, module }: Place) {
   if (module !== 'http' || own.name === 'if' || own.name === 'limit_except') return false
@@ -105,9 +184,7 @@ function canUseTls(p: Place) {
 
 export const mayBeElsewhere = (tree: Directive[], blocks: string[] = ['http', 'server']) =>
   !tree.some((d) => d.name === 'http' && d.block) ||
-  walk(tree).some(
-    ({ d, parents }) => d.missing && blocks.includes(parents.at(-1)?.name ?? '') && !/(^|\/)mime\.types$/.test(d.args[0] ?? ''),
-  )
+  walk(tree).some(({ d, parents }) => isMissing(d) && blocks.includes(parents.at(-1)?.name ?? ''))
 
 type Listen = { place: Place; options: string[] }
 type Address = { module: string; transport: string; listens: Listen[] }
@@ -143,8 +220,7 @@ const usesCapture = (list: string[]) =>
   list.some((s) => [...s.matchAll(/\(\?(?:P?<|')([A-Za-z_]\w*)[>']/g)].some((m) => usesName(list, m[1])))
 
 const inModule = (n: Node) => inside(n, 'http') || inside(n, 'stream')
-const isWhole = (nodes: Node[], used: Node[]) =>
-  used.every(inModule) && !nodes.some((n) => n.d.missing && inModule(n) && !/(?:^|\/)mime\.types$/.test(n.d.args[0]))
+const isWhole = (nodes: Node[], used: Node[]) => used.every(inModule) && !nodes.some((n) => isMissing(n.d) && inModule(n))
 
 const AFTER_BODY = ['fastcgi_param', 'uwsgi_param', 'scgi_param', 'log_format']
 const SUBREQUEST = /^(?:auth_request|mirror|ssi|add_before_body|add_after_body|js_\w+|perl\w*|\w+_by_lua\w*)$/
@@ -272,7 +348,7 @@ function matchesType(k: Condition | Part, tree: Directive[]): boolean {
 
   switch (k.type) {
     case 'any':
-      return true
+      return !onlyStreamOrMail(tree)
     case 'param': {
       const hit = (w: string) => (k.parameter.endsWith('=') ? w.startsWith(k.parameter) : w === k.parameter)
       const { block } = k
@@ -297,7 +373,11 @@ function matchesType(k: Condition | Part, tree: Directive[]): boolean {
       return !used.every((n) => AFTER_BODY.includes(n.d.name)) || !isWhole(nodes, used) || nodes.some((n) => readsBeforeBody(n.d))
     }
     case 'uses':
-      return 'directives' in k ? k.directives.some(has) : has(k.directive)
+      if ('directives' in k) return k.directives.some(has)
+      if (k.unless) return usedUnless(tree, k.directive, k.unless)
+      return k.module === 'http' ? named(k.directive).some(isHttp) : has(k.directive)
+    case 'errorPageToBackend':
+      return named('error_page').some((n) => hasArgs(n.d, k.code) && !staysLocal(n, tree))
     case 'fileLacks':
     case 'fileHas':
     case 'missingDir':
@@ -355,7 +435,7 @@ function matchesType(k: Condition | Part, tree: Directive[]): boolean {
     case 'ipv6Brackets':
       return named(k.directive).some((n) => /^\[[^\]\s]*\]$/.test(n.d.args[0] ?? ''))
     case 'proxyPassUri':
-      return named('proxy_pass').some((n) => hasProxyPassUri(n.d.args[0] ?? ''))
+      return named('proxy_pass').some((n) => hasProxyPassUri(n.d.args[0] ?? '') && !leavesNoUri(n))
     case 'together':
       if (k.inherited) {
         const { at } = k.inherited
