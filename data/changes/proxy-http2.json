@@ -19,5 +19,11 @@
   "title": {
     "en": "`proxy_http_version 2` can now be used",
     "ja": "`proxy_http_version 2` が使えるようになった"
-  }
+  },
+  "docs": [
+    {
+      "name": "proxy_http_version",
+      "url": "https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_http_version"
+    }
+  ]
 }

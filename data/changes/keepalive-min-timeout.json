@@ -18,5 +18,11 @@
   "title": {
     "en": "`keepalive_min_timeout` can now be used",
     "ja": "`keepalive_min_timeout` が使えるようになった"
-  }
+  },
+  "docs": [
+    {
+      "name": "keepalive_min_timeout",
+      "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#keepalive_min_timeout"
+    }
+  ]
 }

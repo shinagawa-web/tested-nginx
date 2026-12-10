@@ -18,5 +18,11 @@
   "title": {
     "en": "`least_time` can now be used in `upstream`",
     "ja": "`upstream` で `least_time` が使えるようになった"
-  }
+  },
+  "docs": [
+    {
+      "name": "least_time",
+      "url": "https://nginx.org/en/docs/http/ngx_http_upstream_module.html#least_time"
+    }
+  ]
 }

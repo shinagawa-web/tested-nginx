@@ -22,5 +22,11 @@
   "title": {
     "en": "When `gzip_static` serves the `.gz` file, a request with `Range` now gets 206 instead of the whole file with 200",
     "ja": "`gzip_static` の `.gz` ファイルへの `Range` 付きリクエストに、206 で答えるようになった"
-  }
+  },
+  "docs": [
+    {
+      "name": "gzip_static",
+      "url": "https://nginx.org/en/docs/http/ngx_http_gzip_static_module.html#gzip_static"
+    }
+  ]
 }

@@ -220,7 +220,7 @@ export const ja: Strings = {
     dupHeader: '同じ名前のヘッダーを 2 つ返すバックエンド',
     accelExpires: '`X-Accel-Expires`、`Expires`、`Cache-Control` の 3 つのヘッダーを一緒に返すバックエンド',
     accelRedirect: '`X-Accel-Redirect` ヘッダーを返すバックエンド',
-    upgradeHeader: '`Upgrade: websocket` ヘッダーを返すバックエンド',
+    upgradeHeader: '`Upgrade` ヘッダーを返すバックエンド',
     hugeMaxAge: '64 ビットの整数に収まらないほど大きな秒数の `Cache-Control: max-age` を返すバックエンド',
     chunkedBareLf: 'chunked（分割）で返す本文の行末が、CRLF でなく LF だけのバックエンド',
     readsBody: 'リクエストボディを読み込むバックエンド',

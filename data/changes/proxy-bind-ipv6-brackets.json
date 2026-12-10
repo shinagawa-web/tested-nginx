@@ -18,5 +18,11 @@
   "title": {
     "en": "`proxy_bind` now accepts an IPv6 address in square brackets without a port, such as `[::1]`",
     "ja": "`proxy_bind` に `[::1]` のような角括弧付きでポートなしの IPv6 アドレスを書けるようになった"
-  }
+  },
+  "docs": [
+    {
+      "name": "proxy_bind",
+      "url": "https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_bind"
+    }
+  ]
 }

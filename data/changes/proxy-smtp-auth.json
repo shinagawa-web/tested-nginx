@@ -18,5 +18,11 @@
   "title": {
     "en": "`proxy_smtp_auth` can now be used in `mail`",
     "ja": "`mail` で `proxy_smtp_auth` が使えるようになった"
-  }
+  },
+  "docs": [
+    {
+      "name": "proxy_smtp_auth",
+      "url": "https://nginx.org/en/docs/mail/ngx_mail_proxy_module.html#proxy_smtp_auth"
+    }
+  ]
 }

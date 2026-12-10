@@ -8,7 +8,10 @@
   },
   "condition": {
     "type": "uses",
-    "directives": ["proxy_socket_sndbuf", "proxy_socket_rcvbuf"]
+    "directives": [
+      "proxy_socket_sndbuf",
+      "proxy_socket_rcvbuf"
+    ]
   },
   "changes": {
     "version": "1.31.3",
@@ -18,5 +21,15 @@
   "title": {
     "en": "`proxy_socket_sndbuf` and `proxy_socket_rcvbuf` can now be used",
     "ja": "`proxy_socket_sndbuf` と `proxy_socket_rcvbuf` が使えるようになった"
-  }
+  },
+  "docs": [
+    {
+      "name": "proxy_socket_sndbuf",
+      "url": "https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_socket_sndbuf"
+    },
+    {
+      "name": "proxy_socket_rcvbuf",
+      "url": "https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_socket_rcvbuf"
+    }
+  ]
 }

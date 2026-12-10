@@ -19,5 +19,11 @@
   "title": {
     "en": "`volatile` can now be used in a `geo` block",
     "ja": "`geo` ブロックで `volatile` が使えるようになった"
-  }
+  },
+  "docs": [
+    {
+      "name": "geo",
+      "url": "https://nginx.org/en/docs/http/ngx_http_geo_module.html#geo"
+    }
+  ]
 }

@@ -18,5 +18,11 @@
   "title": {
     "en": "`proxy_pass_trailers` can now be used",
     "ja": "`proxy_pass_trailers` が使えるようになった"
-  }
+  },
+  "docs": [
+    {
+      "name": "proxy_pass_trailers",
+      "url": "https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_pass_trailers"
+    }
+  ]
 }

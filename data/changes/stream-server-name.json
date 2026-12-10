@@ -19,5 +19,11 @@
   "title": {
     "en": "`server_name` can now be used in `stream`",
     "ja": "`stream` で `server_name` が使えるようになった"
-  }
+  },
+  "docs": [
+    {
+      "name": "server_name",
+      "url": "https://nginx.org/en/docs/stream/ngx_stream_core_module.html#server_name"
+    }
+  ]
 }

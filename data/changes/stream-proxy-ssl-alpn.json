@@ -18,5 +18,11 @@
   "title": {
     "en": "`proxy_ssl_alpn` can now be used in `stream`",
     "ja": "`stream` で `proxy_ssl_alpn` が使えるようになった"
-  }
+  },
+  "docs": [
+    {
+      "name": "proxy_ssl_alpn",
+      "url": "https://nginx.org/en/docs/stream/ngx_stream_proxy_module.html#proxy_ssl_alpn"
+    }
+  ]
 }

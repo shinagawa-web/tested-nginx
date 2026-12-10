@@ -24,8 +24,8 @@
     "text": "nginx might send the \"Upgrade\" header line in HTTP/2 and HTTP/3 responses."
   },
   "summary": {
-    "en": "On a `listen ... http2` port, when the `proxy_pass` backend sends an `Upgrade: websocket` header, the HTTP/2 response no longer carries an `upgrade` header. Earlier versions pass it on to the client. The status stays `200` on every version.",
-    "ja": "`listen ... http2` のポートで、`proxy_pass` のバックエンドが `Upgrade: websocket` ヘッダーを送っても、HTTP/2 の応答に `upgrade` ヘッダーが含まれなくなります。以前のバージョンはこのヘッダーをクライアントにそのまま渡します。ステータスはどのバージョンでも `200` のままです。"
+    "en": "HTTP/2 does not allow the `Upgrade` header. Up to 1.30, nginx passed an `Upgrade` header from the backend on to the client as it was.",
+    "ja": "HTTP/2 では、`Upgrade` ヘッダーを送ってはいけない決まりです。1.30 までは、バックエンドが返した `Upgrade` ヘッダーを、そのままクライアントに渡していました。"
   },
   "title": {
     "en": "HTTP/2 responses no longer pass on the backend's `Upgrade` header",

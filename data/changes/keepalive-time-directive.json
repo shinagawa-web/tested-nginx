@@ -18,5 +18,11 @@
   "title": {
     "en": "`keepalive_time` can now be used",
     "ja": "`keepalive_time` が使えるようになった"
-  }
+  },
+  "docs": [
+    {
+      "name": "keepalive_time",
+      "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#keepalive_time"
+    }
+  ]
 }

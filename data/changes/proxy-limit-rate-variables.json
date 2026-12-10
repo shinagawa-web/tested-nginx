@@ -18,5 +18,11 @@
   "title": {
     "en": "`proxy_limit_rate` now accepts variables",
     "ja": "`proxy_limit_rate` に変数が使えるようになった"
-  }
+  },
+  "docs": [
+    {
+      "name": "proxy_limit_rate",
+      "url": "https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_limit_rate"
+    }
+  ]
 }

@@ -18,5 +18,11 @@
   "title": {
     "en": "Variables can now be used in `proxy_ssl_certificate` and `proxy_ssl_certificate_key`",
     "ja": "`proxy_ssl_certificate` と鍵の指定に変数が使えるようになった"
-  }
+  },
+  "docs": [
+    {
+      "name": "proxy_ssl_certificate",
+      "url": "https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_ssl_certificate"
+    }
+  ]
 }

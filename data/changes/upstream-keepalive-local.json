@@ -19,5 +19,11 @@
   "title": {
     "en": "The `local` parameter of `keepalive` can now be used in `upstream`",
     "ja": "`upstream` の `keepalive` で `local` パラメーターが使えるようになった"
-  }
+  },
+  "docs": [
+    {
+      "name": "keepalive",
+      "url": "https://nginx.org/en/docs/http/ngx_http_upstream_module.html#keepalive"
+    }
+  ]
 }

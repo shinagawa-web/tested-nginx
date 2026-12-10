@@ -19,5 +19,11 @@
   "title": {
     "en": "The `ipv4=off` parameter of `resolver` can now be used",
     "ja": "`resolver` の `ipv4=off` パラメーターが使えるようになった"
-  }
+  },
+  "docs": [
+    {
+      "name": "resolver",
+      "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#resolver"
+    }
+  ]
 }

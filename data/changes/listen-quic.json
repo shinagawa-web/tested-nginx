@@ -19,5 +19,11 @@
   "title": {
     "en": "The `quic` parameter of `listen` can now be used",
     "ja": "`listen` の `quic` パラメーターが使えるようになった"
-  }
+  },
+  "docs": [
+    {
+      "name": "listen",
+      "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#listen"
+    }
+  ]
 }

@@ -18,5 +18,11 @@
   "title": {
     "en": "`include` inside a `geo` block now accepts wildcards such as `geo-*.conf`",
     "ja": "`geo` ブロック内の `include` で、`geo-*.conf` のようなワイルドカードが使えるようになった"
-  }
+  },
+  "docs": [
+    {
+      "name": "geo",
+      "url": "https://nginx.org/en/docs/http/ngx_http_geo_module.html#geo"
+    }
+  ]
 }

@@ -18,8 +18,8 @@
     "text": "now nginx always returns an error if spaces or control characters are used in a header name."
   },
   "summary": {
-    "en": "On a `listen ... http2` port, an HTTP/2 request with a space in a header name, such as `x y`, is now cut off with a RST_STREAM frame with `PROTOCOL_ERROR` and no response, instead of getting the response of the matching location. The access log line for the request changes from status `200` with 2 bytes to `000` with 0 bytes.",
-    "ja": "`listen ... http2` のポートで、`x y` のようにヘッダー名に空白を含む HTTP/2 のリクエストは、一致した location の応答を受け取る代わりに、`PROTOCOL_ERROR` の RST_STREAM フレームで応答なしに打ち切られるようになります。アクセスログのそのリクエストの行は、ステータス `200`・2 バイトから `000`・0 バイトに変わります。"
+    "en": "A name with a space, such as `x y`, is not allowed for an HTTP/2 header. Up to 1.20, nginx accepted the request and answered it. Since 1.23, nginx returns 400 instead of cutting the request off.",
+    "ja": "`x y` のように空白を含む名前は、HTTP/2 のヘッダーには使えません。1.20 までは、そのまま受け付けて応答していました。1.23 からは、打ち切らずに 400 を返します。"
   },
   "title": {
     "en": "HTTP/2 requests with a space in a header name are now cut off with RST_STREAM and get no response",

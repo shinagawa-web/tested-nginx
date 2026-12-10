@@ -16,8 +16,8 @@
   "commitTitle": "HTTP/2: finalize request as bad if header validation fails.",
   "release": "1.23.4",
   "summary": {
-    "en": "On a `listen ... http2` port, an HTTP/2 request with a colon in a header name now gets a `400` response, a HEADERS frame with `:status 400` followed by a DATA frame, instead of a RST_STREAM frame with `PROTOCOL_ERROR` and no response. The access log line for the request changes from status `000` with 0 bytes to `400` with 157 bytes.",
-    "ja": "`listen ... http2` のポートで、ヘッダー名にコロンを含む HTTP/2 のリクエストは、`PROTOCOL_ERROR` の RST_STREAM フレームで応答なしに打ち切られる代わりに、`:status 400` の HEADERS フレームと続く DATA フレームで `400` の応答を受け取るようになります。アクセスログのそのリクエストの行は、ステータス `000`・0 バイトから `400`・157 バイトに変わります。"
+    "en": "Up to 1.22, nginx cut the request off without returning a status (RST_STREAM).",
+    "ja": "1.22 までは、ステータスを返さずに、そのリクエストを打ち切っていました（RST_STREAM）。"
   },
   "title": {
     "en": "HTTP/2 requests with a colon in a header name now get a 400 response instead of a stream reset",

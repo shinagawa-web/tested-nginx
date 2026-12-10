@@ -19,5 +19,11 @@
   "title": {
     "en": "`proxy_protocol v2` can now be used in `stream`",
     "ja": "`stream` で `proxy_protocol v2` が使えるようになった"
-  }
+  },
+  "docs": [
+    {
+      "name": "proxy_protocol",
+      "url": "https://nginx.org/en/docs/stream/ngx_stream_proxy_module.html#proxy_protocol"
+    }
+  ]
 }

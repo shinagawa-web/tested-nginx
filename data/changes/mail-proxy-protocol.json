@@ -20,5 +20,11 @@
   "title": {
     "en": "The `proxy_protocol` parameter of `listen` can now be used in `mail`",
     "ja": "`mail` の `listen` で `proxy_protocol` パラメータが使えるようになった"
-  }
+  },
+  "docs": [
+    {
+      "name": "listen",
+      "url": "https://nginx.org/en/docs/mail/ngx_mail_core_module.html#listen"
+    }
+  ]
 }
