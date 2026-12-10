@@ -20,11 +20,11 @@
     "text": "a segmentation fault might occur in a worker process or \"request count is zero\" alerts might appear in logs if the \"X-Accel-Redirect\" header line was cached and the cached response was then served to a client."
   },
   "summary": {
-    "en": "When a response with `X-Accel-Redirect` is cached by a location with `proxy_ignore_headers X-Accel-Redirect` and later served from the cache by a location that handles `X-Accel-Redirect`, nginx no longer logs `[alert] http request count is zero while closing request`. The client gets the same answer on every version: the redirect is followed and the response is `200`.",
-    "ja": "`proxy_ignore_headers X-Accel-Redirect` を使うロケーションでキャッシュされた `X-Accel-Redirect` 付きの応答を、`X-Accel-Redirect` を処理するロケーションがキャッシュから返すとき、エラーログに `[alert] http request count is zero while closing request` が出なくなります。クライアントが受け取る応答はどのバージョンでも同じで、リダイレクト先の `200` です。"
+    "en": "`X-Accel-Redirect` is a header with which the backend tells nginx to return the content of another path instead. Before, when a location that ignores this header with `proxy_ignore_headers` had cached the response and another location that does not ignore it served that response, nginx wrote `[alert] http request count is zero while closing request` to the error log. The response to the client is the same.",
+    "ja": "`X-Accel-Redirect` は、バックエンドが「代わりにこのパスの中身を返して」と nginx に伝えるヘッダーです。`proxy_ignore_headers` でこのヘッダーを無視する location がキャッシュした応答を、無視しない別の location が返すと、以前はエラーログに `[alert] http request count is zero while closing request` が出ていました。クライアントへの応答は変わりません。"
   },
   "title": {
-    "en": "Serving a cached response that has `X-Accel-Redirect` no longer logs the `http request count is zero` alert",
-    "ja": "キャッシュした `X-Accel-Redirect` 応答を返すとき、alert がログに出なくなった"
+    "en": "Following `X-Accel-Redirect` from a cached response no longer writes a needless `[alert]` to the error log",
+    "ja": "キャッシュした応答の `X-Accel-Redirect` に従うとき、エラーログに余計な `[alert]` が出なくなった"
   }
 }
