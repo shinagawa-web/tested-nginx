@@ -20,5 +20,11 @@
   "title": {
     "en": "The `deferred` parameter of `listen` can now be used in `stream`",
     "ja": "`stream` の `listen` で `deferred` が使えるようになった"
-  }
+  },
+  "docs": [
+    {
+      "name": "listen",
+      "url": "https://nginx.org/en/docs/stream/ngx_stream_core_module.html#listen"
+    }
+  ]
 }

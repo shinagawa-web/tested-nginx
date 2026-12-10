@@ -8,7 +8,10 @@
   },
   "condition": {
     "type": "uses",
-    "directives": ["add_header_inherit", "add_trailer_inherit"]
+    "directives": [
+      "add_header_inherit",
+      "add_trailer_inherit"
+    ]
   },
   "changes": {
     "version": "1.29.3",
@@ -18,5 +21,15 @@
   "title": {
     "en": "`add_header_inherit` and `add_trailer_inherit` can now be used",
     "ja": "`add_header_inherit` と `add_trailer_inherit` が使えるようになった"
-  }
+  },
+  "docs": [
+    {
+      "name": "add_header_inherit",
+      "url": "https://nginx.org/en/docs/http/ngx_http_headers_module.html#add_header_inherit"
+    },
+    {
+      "name": "add_trailer_inherit",
+      "url": "https://nginx.org/en/docs/http/ngx_http_headers_module.html#add_trailer_inherit"
+    }
+  ]
 }

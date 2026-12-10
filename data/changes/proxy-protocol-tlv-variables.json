@@ -18,5 +18,11 @@
   "title": {
     "en": "The `$proxy_protocol_tlv_...` variables can now be used",
     "ja": "`$proxy_protocol_tlv_...` 変数が使えるようになった"
-  }
+  },
+  "docs": [
+    {
+      "name": "$proxy_protocol_tlv_name",
+      "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_proxy_protocol_tlv_"
+    }
+  ]
 }

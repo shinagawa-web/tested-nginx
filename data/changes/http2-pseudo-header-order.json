@@ -21,11 +21,11 @@
     "text": "now nginx rejects HTTP/2 requests with out-of-order pseudo-headers."
   },
   "summary": {
-    "en": "On a `listen ... http2` port, an HTTP/2 request with the `:authority` pseudo-header after a regular header now gets a `400` response instead of the usual `200` response. The access log line for the request changes from `200` with 2 bytes to `400` with 158 bytes. HTTP/2 requests with all pseudo-headers first get the same response on every version.",
-    "ja": "`listen ... http2` のポートで、通常のヘッダーの後に `:authority` 疑似ヘッダーを置く HTTP/2 のリクエストは、本来の `200` の応答の代わりに `400` の応答を受け取るようになります。アクセスログのそのリクエストの行は、ステータス `200`・2 バイトから `400`・158 バイトに変わります。疑似ヘッダーをすべて先に置く HTTP/2 のリクエストは、どのバージョンでも同じ応答を受け取ります。"
+    "en": "In HTTP/2, headers that start with `:`, such as `:method` and `:authority`, must come before regular headers. Up to 1.30, nginx accepted a request with `:authority` after a regular header. Requests that follow the order get the same response on every version.",
+    "ja": "HTTP/2 では、`:method` や `:authority` のように `:` で始まるヘッダーを、通常のヘッダーより先に並べる決まりです。1.30 までは、`:authority` が後ろにあっても受け付けていました。決まりどおりに並べたリクエストは、どのバージョンでも同じ応答になります。"
   },
   "title": {
-    "en": "HTTP/2 requests with a pseudo-header after a regular header are now rejected with 400",
-    "ja": "通常のヘッダーの後に疑似ヘッダーを置く HTTP/2 リクエストを、400 で断るようになった"
+    "en": "HTTP/2 requests with `:authority` after a regular header are now rejected with 400",
+    "ja": "`:authority` を通常のヘッダーより後に置いた HTTP/2 リクエストを、400 で断るようになった"
   }
 }

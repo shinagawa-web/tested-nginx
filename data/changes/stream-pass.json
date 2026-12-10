@@ -19,5 +19,11 @@
   "title": {
     "en": "`pass` can now be used in `stream`",
     "ja": "`stream` で `pass` が使えるようになった"
-  }
+  },
+  "docs": [
+    {
+      "name": "pass",
+      "url": "https://nginx.org/en/docs/stream/ngx_stream_pass_module.html#pass"
+    }
+  ]
 }

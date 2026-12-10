@@ -19,5 +19,11 @@
   "title": {
     "en": "`ssl_stapling` can now be used in `stream`",
     "ja": "`stream` で `ssl_stapling` が使えるようになった"
-  }
+  },
+  "docs": [
+    {
+      "name": "ssl_stapling",
+      "url": "https://nginx.org/en/docs/stream/ngx_stream_ssl_module.html#ssl_stapling"
+    }
+  ]
 }

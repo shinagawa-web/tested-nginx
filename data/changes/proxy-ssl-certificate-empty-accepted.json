@@ -17,5 +17,11 @@
   "title": {
     "en": "Configurations that cancel an inherited certificate with `proxy_ssl_certificate \"\"` start again",
     "ja": "`proxy_ssl_certificate \"\"` で引き継いだ証明書を打ち消す設定が、再び起動するようになった"
-  }
+  },
+  "docs": [
+    {
+      "name": "proxy_ssl_certificate",
+      "url": "https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_ssl_certificate"
+    }
+  ]
 }

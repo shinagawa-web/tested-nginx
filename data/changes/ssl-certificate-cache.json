@@ -24,5 +24,11 @@
   "title": {
     "en": "`ssl_certificate_cache`, `ssl_object_cache_inheritable` and the other certificate cache directives can now be used",
     "ja": "`ssl_certificate_cache` などの証明書キャッシュの設定が使えるようになった"
-  }
+  },
+  "docs": [
+    {
+      "name": "ssl_certificate_cache",
+      "url": "https://nginx.org/en/docs/http/ngx_http_ssl_module.html#ssl_certificate_cache"
+    }
+  ]
 }

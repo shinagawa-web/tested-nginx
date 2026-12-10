@@ -18,5 +18,15 @@
   "title": {
     "en": "The `$request_port` and `$is_request_port` variables can now be used",
     "ja": "`$request_port` と `$is_request_port` 変数が使えるようになった"
-  }
+  },
+  "docs": [
+    {
+      "name": "$request_port",
+      "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_request_port"
+    },
+    {
+      "name": "$is_request_port",
+      "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_is_request_port"
+    }
+  ]
 }

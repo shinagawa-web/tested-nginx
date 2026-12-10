@@ -18,5 +18,11 @@
   "title": {
     "en": "`userid_flags` can now be used",
     "ja": "`userid_flags` が使えるようになった"
-  }
+  },
+  "docs": [
+    {
+      "name": "userid_flags",
+      "url": "https://nginx.org/en/docs/http/ngx_http_userid_module.html#userid_flags"
+    }
+  ]
 }

@@ -19,5 +19,11 @@
   "title": {
     "en": "The `min_free` parameter of `proxy_cache_path` can now be used",
     "ja": "`proxy_cache_path` の `min_free` パラメータが使えるようになった"
-  }
+  },
+  "docs": [
+    {
+      "name": "proxy_cache_path",
+      "url": "https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_cache_path"
+    }
+  ]
 }

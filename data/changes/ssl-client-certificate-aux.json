@@ -19,5 +19,11 @@
   "title": {
     "en": "`ssl_client_certificate` now accepts a `BEGIN TRUSTED CERTIFICATE` file",
     "ja": "`ssl_client_certificate` に TRUSTED CERTIFICATE 形式が使えるようになった"
-  }
+  },
+  "docs": [
+    {
+      "name": "ssl_client_certificate",
+      "url": "https://nginx.org/en/docs/http/ngx_http_ssl_module.html#ssl_client_certificate"
+    }
+  ]
 }

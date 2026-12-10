@@ -241,7 +241,7 @@ export const en = {
     dupHeader: 'a backend that sends the same header twice',
     accelExpires: 'a backend that sends `X-Accel-Expires` together with `Expires` and `Cache-Control`',
     accelRedirect: 'a backend that sends `X-Accel-Redirect`',
-    upgradeHeader: 'a backend that answers with an `Upgrade: websocket` header',
+    upgradeHeader: 'a backend that answers with an `Upgrade` header',
     hugeMaxAge: 'a backend that sends a `Cache-Control: max-age` too large for a 64-bit integer',
     chunkedBareLf: 'a backend that answers with a chunked body whose lines end with a bare LF',
     readsBody: 'a backend that reads the body',

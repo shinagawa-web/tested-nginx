@@ -18,5 +18,11 @@
   "title": {
     "en": "`max_headers` can now be used",
     "ja": "`max_headers` が使えるようになった"
-  }
+  },
+  "docs": [
+    {
+      "name": "max_headers",
+      "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#max_headers"
+    }
+  ]
 }

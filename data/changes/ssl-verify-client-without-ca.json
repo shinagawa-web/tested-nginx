@@ -8,7 +8,10 @@
   },
   "condition": {
     "type": "usesWithout",
-    "directives": ["ssl_verify_client", "ssl_trusted_certificate"],
+    "directives": [
+      "ssl_verify_client",
+      "ssl_trusted_certificate"
+    ],
     "without": "ssl_client_certificate"
   },
   "changes": {
@@ -19,5 +22,15 @@
   "title": {
     "en": "`ssl_verify_client` can now be used with only `ssl_trusted_certificate`, without `ssl_client_certificate`",
     "ja": "`ssl_trusted_certificate` だけで `ssl_verify_client` が使えるようになった"
-  }
+  },
+  "docs": [
+    {
+      "name": "ssl_verify_client",
+      "url": "https://nginx.org/en/docs/http/ngx_http_ssl_module.html#ssl_verify_client"
+    },
+    {
+      "name": "ssl_trusted_certificate",
+      "url": "https://nginx.org/en/docs/http/ngx_http_ssl_module.html#ssl_trusted_certificate"
+    }
+  ]
 }

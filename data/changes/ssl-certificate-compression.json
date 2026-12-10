@@ -18,5 +18,11 @@
   "title": {
     "en": "`ssl_certificate_compression` can now be used",
     "ja": "`ssl_certificate_compression` が使えるようになった"
-  }
+  },
+  "docs": [
+    {
+      "name": "ssl_certificate_compression",
+      "url": "https://nginx.org/en/docs/http/ngx_http_ssl_module.html#ssl_certificate_compression"
+    }
+  ]
 }

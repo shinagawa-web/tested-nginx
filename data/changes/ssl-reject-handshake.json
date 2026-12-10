@@ -18,5 +18,11 @@
   "title": {
     "en": "`ssl_reject_handshake` can now be used",
     "ja": "`ssl_reject_handshake` が使えるようになった"
-  }
+  },
+  "docs": [
+    {
+      "name": "ssl_reject_handshake",
+      "url": "https://nginx.org/en/docs/http/ngx_http_ssl_module.html#ssl_reject_handshake"
+    }
+  ]
 }

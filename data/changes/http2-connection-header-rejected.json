@@ -21,8 +21,8 @@
     "text": "now nginx rejects HTTP/2 and HTTP/3 requests with the \"Connection\", \"Proxy-Connection\", \"Keep-Alive\", \"Transfer-Encoding\", \"Upgrade\" header lines, and \"TE\" with any value other than \"trailers\"."
   },
   "summary": {
-    "en": "On a `listen ... http2` port, an HTTP/2 request with a `Connection: keep-alive` header now gets a `400` response instead of the usual `200` response. The access log line for the request changes from `200` with 2 bytes to `400` with 158 bytes. HTTP/2 requests without the header get the same response on every version.",
-    "ja": "`listen ... http2` のポートで、`Connection: keep-alive` ヘッダーを含む HTTP/2 のリクエストは、本来の `200` の応答の代わりに `400` の応答を受け取るようになります。アクセスログのそのリクエストの行は、ステータス `200`・2 バイトから `400`・158 バイトに変わります。このヘッダーを含まない HTTP/2 のリクエストは、どのバージョンでも同じ応答を受け取ります。"
+    "en": "HTTP/2 does not allow the `Connection` header. Up to 1.30, nginx accepted a request with `Connection: keep-alive`. Requests without the header get the same response on every version.",
+    "ja": "HTTP/2 では、`Connection` ヘッダーを送らない決まりです。1.30 までは、`Connection: keep-alive` が付いていても受け付けていました。付いていないリクエストは、どのバージョンでも同じ応答になります。"
   },
   "title": {
     "en": "HTTP/2 requests with a `Connection` header are now rejected with 400",

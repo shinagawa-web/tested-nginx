@@ -18,5 +18,11 @@
   "title": {
     "en": "`sticky` can now be used in `upstream`",
     "ja": "`upstream` で `sticky` が使えるようになった"
-  }
+  },
+  "docs": [
+    {
+      "name": "sticky",
+      "url": "https://nginx.org/en/docs/http/ngx_http_upstream_module.html#sticky"
+    }
+  ]
 }

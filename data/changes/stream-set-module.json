@@ -19,5 +19,11 @@
   "title": {
     "en": "`set` can now be used in `stream`",
     "ja": "`stream` で `set` が使えるようになった"
-  }
+  },
+  "docs": [
+    {
+      "name": "set",
+      "url": "https://nginx.org/en/docs/stream/ngx_stream_set_module.html#set"
+    }
+  ]
 }

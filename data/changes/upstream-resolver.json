@@ -19,5 +19,11 @@
   "title": {
     "en": "`resolver` can now be used inside an `upstream` block",
     "ja": "`upstream` ブロックの中で `resolver` が使えるようになった"
-  }
+  },
+  "docs": [
+    {
+      "name": "resolver",
+      "url": "https://nginx.org/en/docs/http/ngx_http_upstream_module.html#resolver"
+    }
+  ]
 }

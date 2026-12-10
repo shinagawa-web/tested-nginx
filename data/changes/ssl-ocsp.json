@@ -18,5 +18,11 @@
   "title": {
     "en": "`ssl_ocsp` can now be used",
     "ja": "`ssl_ocsp` が使えるようになった"
-  }
+  },
+  "docs": [
+    {
+      "name": "ssl_ocsp",
+      "url": "https://nginx.org/en/docs/http/ngx_http_ssl_module.html#ssl_ocsp"
+    }
+  ]
 }

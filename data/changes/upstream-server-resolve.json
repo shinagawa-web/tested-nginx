@@ -19,5 +19,11 @@
   "title": {
     "en": "The `resolve` parameter of `server` can now be used in `upstream`",
     "ja": "`upstream` の `server` で `resolve` が使えるようになった"
-  }
+  },
+  "docs": [
+    {
+      "name": "server",
+      "url": "https://nginx.org/en/docs/http/ngx_http_upstream_module.html#server"
+    }
+  ]
 }

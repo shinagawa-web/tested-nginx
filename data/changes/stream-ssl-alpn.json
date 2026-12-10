@@ -19,5 +19,11 @@
   "title": {
     "en": "`ssl_alpn` can now be used in `stream`",
     "ja": "`stream` で `ssl_alpn` が使えるようになった"
-  }
+  },
+  "docs": [
+    {
+      "name": "ssl_alpn",
+      "url": "https://nginx.org/en/docs/stream/ngx_stream_ssl_module.html#ssl_alpn"
+    }
+  ]
 }

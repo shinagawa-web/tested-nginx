@@ -18,5 +18,11 @@
   "title": {
     "en": "`max_errors` can now be used in `mail`",
     "ja": "`mail` で `max_errors` が使えるようになった"
-  }
+  },
+  "docs": [
+    {
+      "name": "max_errors",
+      "url": "https://nginx.org/en/docs/mail/ngx_mail_core_module.html#max_errors"
+    }
+  ]
 }

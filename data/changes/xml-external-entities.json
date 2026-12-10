@@ -19,11 +19,11 @@
     "text": "loading of external entities is now disabled in the ngx_http_xslt_filter_module."
   },
   "summary": {
-    "en": "When a backend's XML response declares an external entity that refers to a local file, such as `<!ENTITY e SYSTEM \"/etc/nginx/e.txt\">`, `xslt_stylesheet` no longer puts the file's content into the document. With a file that contains `secret` and a stylesheet that prints the root element's text in brackets, older versions answer `[secret]`; now the answer is `[]`. An internal entity, `<!ENTITY e \"secret\">`, still gives `[secret]` on every version.",
-    "ja": "バックエンドの XML の応答が `<!ENTITY e SYSTEM \"/etc/nginx/e.txt\">` のようにローカルのファイルを指す外部エンティティを宣言していても、`xslt_stylesheet` はそのファイルの中身を文書に入れなくなります。`secret` と書いたファイルと、ルート要素のテキストを角かっこで囲んで出すスタイルシートでは、古いバージョンは `[secret]` を返し、今は `[]` を返します。内部エンティティ（`<!ENTITY e \"secret\">`）は、どのバージョンでも `[secret]` になります。"
+    "en": "XML can embed the content of another file with a line such as `<!ENTITY e SYSTEM \"/etc/nginx/e.txt\">` (an external entity). Up to 1.30, nginx read the file and embedded it when the XML from the backend had such a line. Since 1.31.3, it reads the file only with `xml_external_entities on;`.",
+    "ja": "XML には、`<!ENTITY e SYSTEM \"/etc/nginx/e.txt\">` のように、別のファイルの中身を埋め込む書き方（外部エンティティ）があります。1.30 までは、バックエンドの XML にこの指定があると、nginx がファイルを読んで埋め込んでいました。1.31.3 からは、`xml_external_entities on;` を書いたときだけ読み込みます。"
   },
   "title": {
-    "en": "`xslt_stylesheet` no longer reads local files through external entities in the XML",
-    "ja": "`xslt_stylesheet` が、XML の外部エンティティでローカルのファイルを読まなくなった"
+    "en": "`xslt_stylesheet` no longer reads files on the server that the XML refers to",
+    "ja": "`xslt_stylesheet` が、XML に書かれた指定でサーバー上のファイルを読み込まなくなった"
   }
 }

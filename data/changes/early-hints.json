@@ -18,5 +18,11 @@
   "title": {
     "en": "`early_hints` can now be used",
     "ja": "`early_hints` が使えるようになった"
-  }
+  },
+  "docs": [
+    {
+      "name": "early_hints",
+      "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#early_hints"
+    }
+  ]
 }
