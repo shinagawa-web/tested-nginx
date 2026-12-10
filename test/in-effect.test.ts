@@ -26,6 +26,36 @@ const errorPages = (code: string, around: (line: string) => string) => {
 }
 const intercepted = errorPages('401', (line) => `location / { proxy_pass http://b; proxy_intercept_errors on; ${line} }`)
 
+const anywhere = (name: string, value: string, others: [string, string], similar: string[], around: (line: string) => string) => {
+  const line = (...args: string[]) => around(`${name} ${args.join(' ')};`)
+  const [a, b] = others
+  return {
+    match: {
+      'the only value': line(value),
+      'value first': line(value, a, b),
+      'value in the middle': line(a, value, b),
+      'value last': line(a, b, value),
+    },
+    not: {
+      'only other values': line(a, b),
+      ...Object.fromEntries(similar.map((s) => [`similar value ${s}`, line(a, s, b)])),
+    },
+  }
+}
+const anyCase = (name: string, value: string, others: [string, string], similar: string[], around: (line: string) => string) => {
+  const { match, not } = anywhere(name, value, others, similar, around)
+  const [a, b] = others
+  return {
+    match: {
+      ...match,
+      'value in lower case': around(`${name} ${a} ${value.toLowerCase()} ${b};`),
+      'value in upper case': around(`${name} ${a} ${value.toUpperCase()} ${b};`),
+    },
+    not,
+  }
+}
+const inLocation = (line: string) => `location / { ${line} }`
+
 const cases: Record<string, { match: Record<string, string>; not: Record<string, string> }> = {
   'keepalive-requests-default': {
     match: {
@@ -130,6 +160,23 @@ const cases: Record<string, { match: Record<string, string>; not: Record<string,
     },
   },
   'proxy-discarded-body-hang': errorPages('413', (line) => `server { ${line} location / { proxy_pass http://b; } }`),
+  'proxy-cache-x-accel-redirect': anyCase(
+    'proxy_ignore_headers',
+    'X-Accel-Redirect',
+    ['Expires', 'Vary'],
+    ['X-Accel-Expires', 'X-Accel-Redirects'],
+    inLocation,
+  ),
+  'mail-cram-md5-auth-wait': anyCase(
+    'imap_auth',
+    'cram-md5',
+    ['plain', 'login'],
+    ['external', 'cram-md'],
+    (line) => `mail { server { listen 143; ${line} } }`,
+  ),
+  'dav-put-location-escape': anyCase('dav_methods', 'PUT', ['DELETE', 'MKCOL'], ['MOVE', 'PUTS'], inLocation),
+  'dav-copy-same-resource': anyCase('dav_methods', 'COPY', ['DELETE', 'MKCOL'], ['MOVE', 'COPYS'], inLocation),
+  'resolver-ipv4-off': anywhere('resolver', 'ipv4=off', ['127.0.0.1', 'valid=5s'], ['ipv6=off', 'IPV4=off'], (line) => `http { ${line} }`),
   'dav-copy-alias-destination': {
     match: {
       'dav_methods in server': 'server { dav_methods PUT COPY; location /a/ { alias /b/; } }',
