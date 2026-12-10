@@ -8,7 +8,12 @@
   },
   "condition": {
     "type": "var",
-    "prefix": "$http_"
+    "prefix": "$http_",
+    "except": [
+      "$http_host",
+      "$http_cookie",
+      "$http_x_forwarded_for"
+    ]
   },
   "request": {
     "type": "dupHeader"

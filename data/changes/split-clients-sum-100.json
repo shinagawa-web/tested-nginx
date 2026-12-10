@@ -7,8 +7,7 @@
     "file": "tests/split-clients-sum-100.toml"
   },
   "condition": {
-    "type": "uses",
-    "directive": "split_clients"
+    "type": "sharesSum100"
   },
   "fix": {
     "none": true
