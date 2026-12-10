@@ -76,6 +76,13 @@ describe('matches: directives', () => {
     expect(m(put, 'dav_methods off;')).toBe(false)
   })
 
+  it('keeps the order of the arguments of other directives', () => {
+    const host = { type: 'usesWith', directive: 'proxy_set_header', args: 'Host ""' } as const
+    expect(m(host, 'proxy_set_header Host "";')).toBe(true)
+    expect(m(host, 'proxy_set_header "" Host;')).toBe(false)
+    expect(m(r407, 'return 302 407;')).toBe(false)
+  })
+
   it('finds $http_ variables but not $https', () => {
     const v = { type: 'var', prefix: '$http_' } as const
     expect(m(v, 'proxy_set_header X-User $http_x_user;')).toBe(true)
