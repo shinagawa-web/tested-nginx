@@ -8,7 +8,8 @@
   },
   "condition": {
     "type": "var",
-    "name": "$request_body"
+    "name": "$request_body",
+    "only": "http2"
   },
   "request": {
     "type": "h2BodyNoLength"

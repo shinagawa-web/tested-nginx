@@ -9,7 +9,8 @@
   "condition": {
     "type": "param",
     "directive": "listen",
-    "parameter": "proxy_protocol"
+    "parameter": "proxy_protocol",
+    "only": "plainHttp2ProxyProtocol"
   },
   "request": {
     "type": "noProxyHeader"

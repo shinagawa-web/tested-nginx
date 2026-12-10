@@ -1,5 +1,5 @@
 export type At = { file: string | null; line: number | null }
-export type Directive = { name: string; args: string[]; block: Directive[] | null; at: At }
+export type Directive = { name: string; args: string[]; block: Directive[] | null; at: At; missing?: true }
 export type ParseError = { message: string } & At
 export type Parse = (files: Record<string, string>, main: string) => { directives: Directive[] } | { error: ParseError }
 export type Config = { directives: Directive[]; errors: ParseError[]; missing: string[] }
@@ -120,7 +120,8 @@ export function readConfig(pasted: string, parse: Parse): Config {
     list.flatMap((d) => {
       if (d.name !== 'include') return [d.block ? { ...d, block: expand(d.block, open) } : d]
       if (d.block || d.args.length !== 1) return [d]
-      return [d, ...findIncluded(files, main, d.args[0]).flatMap((f) => visit(f, open))]
+      const hit = findIncluded(files, main, d.args[0])
+      return hit.length ? [d, ...hit.flatMap((f) => visit(f, open))] : [{ ...d, missing: true }]
     })
   const visit = (f: PastedFile, open: PastedFile[]): Directive[] => {
     if (open.includes(f)) return []

@@ -7,7 +7,8 @@
     "file": "tests/http2-invalid-preface.toml"
   },
   "condition": {
-    "type": "http2"
+    "type": "http2",
+    "only": "plainHttp2"
   },
   "request": {
     "type": "h2BadPreface"
