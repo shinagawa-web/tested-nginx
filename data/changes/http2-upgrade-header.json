@@ -31,5 +31,9 @@
   "title": {
     "en": "HTTP/2 responses no longer pass on the backend's `Upgrade` header",
     "ja": "バックエンドの `Upgrade` ヘッダーを、HTTP/2 の応答に含めなくなった"
+  },
+  "condition_text": {
+    "en": "HTTP/2 turned on, and requests passed to a backend (such as with `proxy_pass`), an HTTP/2 `GET` request, with a backend that answers with an `Upgrade` header",
+    "ja": "HTTP/2 を有効にし、`proxy_pass` などでバックエンドに転送する設定と、`Upgrade` ヘッダーを返すバックエンドで、HTTP/2 の `GET` リクエスト"
   }
 }

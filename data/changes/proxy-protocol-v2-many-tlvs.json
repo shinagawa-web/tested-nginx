@@ -37,5 +37,9 @@
       "en": "One TLV (type 0x04 = NOOP, length 5, five zero bytes)",
       "ja": "TLV 1 個（種類 0x04 = NOOP、長さ 5、値は 0 が 5 バイト）"
     }
+  },
+  "condition_text": {
+    "en": "`listen` has the `ssl` and `proxy_protocol` parameters, a connection that starts with a PROXY protocol v2 header carrying many extra fields (TLVs)",
+    "ja": "`listen` に `ssl` と `proxy_protocol` を指定した設定で、PROXY プロトコル v2 のヘッダーで始まり、そのヘッダーに追加情報の項目（TLV）を多数含む接続"
   }
 }

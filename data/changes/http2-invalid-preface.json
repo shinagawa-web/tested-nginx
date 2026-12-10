@@ -23,5 +23,9 @@
   "title": {
     "en": "On a plain-text `http2` port, a connection that does not start with the HTTP/2 preface now gets a 400 error page instead of a GOAWAY",
     "ja": "平文の `http2` ポートで、プリフェイスの不正な接続に GOAWAY でなく 400 を返すようになった"
+  },
+  "condition_text": {
+    "en": "HTTP/2 turned on for a port without `ssl`, a client that starts an HTTP/2 connection with other bytes instead of the fixed opening string",
+    "ja": "`ssl` のないポートで HTTP/2 を有効にした設定で、HTTP/2 の接続の最初に、決まった開始の文字列の代わりに別のデータを送るクライアント"
   }
 }

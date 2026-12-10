@@ -24,5 +24,9 @@
   "title": {
     "en": "When the backend sends `ETag` twice, clients now get only the first one",
     "ja": "バックエンドが `ETag` を 2 回送ると、クライアントには最初の 1 つだけを送るようになった"
+  },
+  "condition_text": {
+    "en": "uses `proxy_pass` in `http`, a backend that sends the same header twice",
+    "ja": "`http` で `proxy_pass` を使う設定で、同じ名前のヘッダーを 2 つ返すバックエンド"
   }
 }

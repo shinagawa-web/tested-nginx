@@ -35,5 +35,9 @@
   "title": {
     "en": "Responses are now cached even when the backend's `Cache-Control: max-age` is too large for 64 bits",
     "ja": "バックエンドの `max-age` が 64 ビットに収まらない値でも、キャッシュするようになった"
+  },
+  "condition_text": {
+    "en": "uses `proxy_cache` and does not ignore `Cache-Control` with `proxy_ignore_headers`, a backend that sends a `Cache-Control: max-age` too large for a 64-bit integer",
+    "ja": "`proxy_cache` を使い、`Cache-Control` を `proxy_ignore_headers` で無視していない設定で、64 ビットの整数に収まらないほど大きな秒数の `Cache-Control: max-age` を返すバックエンド"
   }
 }

@@ -28,5 +28,9 @@
   "title": {
     "en": "`proxy_pass` without `proxy_http_version` now sends requests to the backend over HTTP/1.1",
     "ja": "`proxy_http_version` を書かない `proxy_pass` が、HTTP/1.1 でバックエンドに送るようになった"
+  },
+  "condition_text": {
+    "en": "a `proxy_pass` without `proxy_http_version`",
+    "ja": "`proxy_http_version` を指定していない `proxy_pass` がある設定"
   }
 }

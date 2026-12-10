@@ -28,5 +28,9 @@
   "title": {
     "en": "Servers without `ssl_protocols` now accept TLSv1.3 connections",
     "ja": "`ssl_protocols` を書いていない server が、TLSv1.3 の接続を受けるようになった"
+  },
+  "condition_text": {
+    "en": "a `server` that uses TLS and does not set `ssl_protocols`, a client connecting with TLSv1.3",
+    "ja": "TLS を使い、`ssl_protocols` を書いていない `server` がある設定で、TLSv1.3 で接続するクライアント"
   }
 }

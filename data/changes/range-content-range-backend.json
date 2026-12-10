@@ -35,5 +35,9 @@
   "title": {
     "en": "With `proxy_force_ranges`, a byte-range response no longer also carries the backend's own `Content-Range`",
     "ja": "`proxy_force_ranges` の範囲応答に、バックエンドの `Content-Range` が混ざらなくなった"
+  },
+  "condition_text": {
+    "en": "uses `proxy_force_ranges on`, a request with a `Range` header, with a backend that answers `200` with a `Content-Range` header",
+    "ja": "`proxy_force_ranges on` を使う設定と、ステータス `200` に `Content-Range` ヘッダーを付けて返すバックエンドで、`Range` ヘッダーのあるリクエスト"
   }
 }

@@ -40,5 +40,9 @@
       "en": "Empty line (end of the request)",
       "ja": "空行（リクエストの終わり）"
     }
+  },
+  "condition_text": {
+    "en": "a `server` or `location` without `keepalive_requests`, 100 requests sent one after another on one keepalive connection",
+    "ja": "`keepalive_requests` の指定がない `server` や `location` がある設定で、1 つのキープアライブ接続で続けて送る 100 件のリクエスト"
   }
 }

@@ -26,5 +26,9 @@
   "title": {
     "en": "When a backend sends more body than its `Content-Length` says, the extra bytes are now dropped",
     "ja": "バックエンドが `Content-Length` より長い本文を送ると、余分なバイトを捨てるようになった"
+  },
+  "condition_text": {
+    "en": "uses `proxy_pass` in `http`, a backend that sends more body than its `Content-Length`",
+    "ja": "`http` で `proxy_pass` を使う設定で、`Content-Length` の値より長い本文を返すバックエンド"
   }
 }

@@ -30,5 +30,9 @@
   "title": {
     "en": "TLSv1.1 clients can no longer connect to servers that do not set `ssl_protocols`",
     "ja": "`ssl_protocols` を書いていないサーバーに、TLSv1.1 のクライアントがつながらなくなった"
+  },
+  "condition_text": {
+    "en": "a `server` that uses TLS and does not set `ssl_protocols`, a client connecting with TLSv1.1",
+    "ja": "TLS を使い、`ssl_protocols` を書いていない `server` がある設定で、TLSv1.1 で接続するクライアント"
   }
 }

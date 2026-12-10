@@ -26,5 +26,9 @@
   "title": {
     "en": "A TLSv1.3 session from another server offered to an `ssl_verify_client on` server on the same port now gets a full new handshake instead of being rejected",
     "ja": "`ssl_verify_client` の server で、他 server の TLSv1.3 セッションを断らず新規接続にするようになった"
+  },
+  "condition_text": {
+    "en": "`ssl_verify_client` set to a value other than `off`, a TLSv1.3 connection that tries to reuse an earlier session under a different server name",
+    "ja": "`ssl_verify_client` を `off` 以外にした設定で、TLSv1.3 で前の接続のセッションを使い回そうとし、前とは別のサーバー名を指定する接続"
   }
 }

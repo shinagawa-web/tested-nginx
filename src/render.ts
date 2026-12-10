@@ -135,13 +135,6 @@ export const makeRender = (L: Lang) => {
     return p.join(t.list)
   }
   const resText = (c: Change, r: Result) => resPart(c, r, r === c.before.result ? c.after.result : c.before.result)
-  const resFull = (c: Change, r: Result) => {
-    if (c.test.kind !== 'resp' || observed(r) || typeof r === 'string') return resText(c, r)
-    const a = r
-    return [t.status(a.status), a.header ? t.header(bare(a.header)) : '', a.body != null ? t.body(vis(a.body)) : '']
-      .filter(Boolean)
-      .join(t.list)
-  }
   const condAll = (c: Change) => {
     if (c.condition_text) return c.condition_text[L]
     const a = c.condition.type === 'any' && (c.request || c.backend) ? '' : condText(c)
@@ -191,7 +184,7 @@ export const makeRender = (L: Lang) => {
         .split('\n')
         .map((l) => `<span class="${l[0] === '+' ? 'add' : l[0] === '-' ? 'del' : ''}">${esc(l)}</span>`)
         .join('\n')
-      body = `<p class="small">${esc(c.test.kind === 'start' ? t.goalwarn : t.goalold)}</p><pre class="diff">${lines}</pre><p style="margin-top:8px">${esc(t.fixres(rg(f.checked.from, f.checked.to)))}${t.col}${fmt(resFull(c, f.result))}</p>`
+      body = `<p class="small">${esc(c.test.kind === 'start' ? t.goalwarn : t.goalold)}</p><pre class="diff">${lines}</pre>`
     } else {
       body = `<p>${esc(f && 'none' in f ? t.fixnone : t.fixtodo)}</p>`
     }
@@ -251,15 +244,16 @@ export const makeRender = (L: Lang) => {
   const changePage = (c: Change) => {
     const msgs = messages(c)
     const start = c.test.kind === 'start'
+    const warns = msgs.some((m) => m.side === 'after')
     return `<h1>${fmt(title(c))}</h1>
-  <dl class="facts"><dt>${esc(t.condl)}</dt><dd>${fmt(condAll(c))}</dd><dt>${esc(t.whatl)}</dt><dd>${fmt(outcome(c))}</dd></dl>
+  ${kindOf(c) === 'added' && !warns ? '' : `<dl class="facts"><dt>${esc(t.condl)}</dt><dd>${fmt(condAll(c))}</dd><dt>${esc(t.whatl)}</dt><dd>${fmt(outcome(c))}</dd></dl>`}
   ${c.summary ? `<p>${fmt(c.summary[L])}</p>` : ''}
   ${c.docs ? `<p>${t.docs(c.docs.map((d) => `<a href="${esc(d.url)}"><code class="nw">${esc(d.name)}</code></a>`).join(t.list))}</p>` : ''}
   <dl class="facts"><dt>${esc(t.kindh)}</dt><dd>${kindTag(c)}</dd><dt>${esc(t.changed)}</dt><dd><code>${esc(c.release ?? c.since)}</code></dd><dt>${esc(t.oldb)}</dt><dd><code>${esc(rg(c.before.from, c.before.to))}</code></dd><dt>${esc(t.newb)}</dt><dd><code>${esc(rg(c.after.from, c.after.to))}</code></dd>${steps(c)}</dl>
   ${start ? '' : exchangeBlock(c)}
   ${fixSection(c)}
   ${start ? exchangeBlock(c) : ''}
-  ${msgs.some((m) => m.side === 'after') ? `<h2>${esc(t.msgsh)}</h2><ul class="plain">${msgs.map((m) => `<li><code>[${esc(m.level)}] ${esc(m.text)}</code> <span class="small">${esc(m.side === 'after' ? t.mafter : t.mbefore)}</span></li>`).join('')}</ul>` : ''}
+  ${warns ? `<h2>${esc(t.msgsh)}</h2><ul class="plain">${msgs.map((m) => `<li><code>[${esc(m.level)}] ${esc(m.text)}</code> <span class="small">${esc(m.side === 'after' ? t.mafter : t.mbefore)}</span></li>`).join('')}</ul>` : ''}
   <h2>${esc(t.log)}</h2>${c.changes ? `<blockquote><code>${esc(c.changes.version)}</code> ${esc(c.changes.type)}: ${esc(c.changes.text)}</blockquote><p class="small" style="margin-top:6px"><a href="https://nginx.org/en/CHANGES">nginx.org/en/CHANGES</a></p>` : c.commit ? `<p>${esc(t.nologc)}<a href="https://github.com/nginx/nginx/commit/${esc(c.commit)}">${esc(c.commitTitle ?? '')}</a> <code>${esc(c.commit)}</code></p>` : `<p>${esc(t.nolog)}</p>`}`
   }
 
@@ -269,7 +263,7 @@ export const makeRender = (L: Lang) => {
     to: b,
     conf: EXAMPLE_CONF,
     tree: EXAMPLE_TREE,
-    rows: xs.toReversed().map((c) => ({
+    rows: xs.map((c) => ({
       v: vi(c.since),
       condition: c.condition,
       minor: minor(c.since),
@@ -349,7 +343,6 @@ export const makeRender = (L: Lang) => {
     rqText,
     beText,
     resText,
-    resFull,
     condAll,
   }
 }

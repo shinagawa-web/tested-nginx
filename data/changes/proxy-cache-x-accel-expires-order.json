@@ -33,5 +33,9 @@
   "title": {
     "en": "A backend response with `X-Accel-Expires` after a past `Expires` and `Cache-Control: no-cache` is now cached",
     "ja": "過去の `Expires` と `no-cache` の後に `X-Accel-Expires` が来る応答を、キャッシュするようになった"
+  },
+  "condition_text": {
+    "en": "uses `proxy_cache` and does not ignore `X-Accel-Expires` with `proxy_ignore_headers`, a backend that sends `X-Accel-Expires` together with `Expires` and `Cache-Control`",
+    "ja": "`proxy_cache` を使い、`X-Accel-Expires` を `proxy_ignore_headers` で無視していない設定で、`X-Accel-Expires`、`Expires`、`Cache-Control` の 3 つのヘッダーを一緒に返すバックエンド"
   }
 }

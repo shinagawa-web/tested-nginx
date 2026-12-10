@@ -19,5 +19,9 @@
   "title": {
     "en": "`rewrite` redirects now keep a `\"` that the client sent as `%22` encoded in `Location`",
     "ja": "`rewrite` のリダイレクトで、`%22` で来た `\"` を `Location` に `%22` のまま返すようになった"
+  },
+  "condition_text": {
+    "en": "uses `rewrite` with a capture (such as `$1`) in a redirect or after `?`",
+    "ja": "リダイレクトか `?` の後ろで、`$1` などのキャプチャを使う `rewrite` がある設定"
   }
 }

@@ -24,5 +24,9 @@
   "title": {
     "en": "A TLSv1.2 session from an `ssl_verify_client` server, offered with another server's name, no longer resumes into 421; that server now answers after a full handshake",
     "ja": "`ssl_verify_client` の TLSv1.2 セッションを別名で再開しても、421 にならなくなった"
+  },
+  "condition_text": {
+    "en": "`ssl_verify_client` set to a value other than `off`, a TLSv1.2 connection that tries to reuse an earlier session under a different server name",
+    "ja": "`ssl_verify_client` を `off` 以外にした設定で、TLSv1.2 で前の接続のセッションを使い回そうとし、前とは別のサーバー名を指定する接続"
   }
 }

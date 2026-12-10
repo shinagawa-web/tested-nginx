@@ -24,5 +24,9 @@
   "title": {
     "en": "TLS clients that offer only ALPN protocols nginx does not support are now rejected in the handshake",
     "ja": "ALPN で対応しないプロトコルだけを示す TLS クライアントを、ハンドシェイクで断るようになった"
+  },
+  "condition_text": {
+    "en": "uses TLS, a TLS client that offers only a protocol nginx does not support (`foo`) in ALPN",
+    "ja": "TLS を使う設定に、使いたいプロトコルとして nginx が対応していない `foo` だけを伝えて（ALPN）接続するクライアント"
   }
 }

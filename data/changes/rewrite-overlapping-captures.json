@@ -24,5 +24,9 @@
   "title": {
     "en": "A `rewrite` with overlapping captures no longer crashes the worker process on a long URI and sends the redirect",
     "ja": "捕捉が重なる `rewrite` に長い URI が来ても、ワーカープロセスが落ちずにリダイレクトするようになった"
+  },
+  "condition_text": {
+    "en": "uses `rewrite` with nested groups (such as `((.*))`) and two or more captures (such as `$1$2`) in the replacement, a request with a long URI",
+    "ja": "`((.*))` のように括弧が入れ子の正規表現で、キャプチャを 2 つ以上（`$1$2` など）使う `rewrite` がある設定で、長い URI のリクエスト"
   }
 }

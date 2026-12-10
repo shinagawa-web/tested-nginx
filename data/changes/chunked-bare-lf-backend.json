@@ -29,5 +29,9 @@
   "title": {
     "en": "When the backend sends a chunked body whose lines end with a bare LF, nginx now closes the connection without a response",
     "ja": "バックエンドが行末を LF だけにした chunked の応答を返すと、何も返さず接続を閉じるようになった"
+  },
+  "condition_text": {
+    "en": "uses `proxy_pass` in `http`, a backend that answers with a chunked body whose lines end with a bare LF",
+    "ja": "`http` で `proxy_pass` を使う設定で、chunked（分割）で返す本文の行末が、CRLF でなく LF だけのバックエンド"
   }
 }
