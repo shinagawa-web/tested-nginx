@@ -1,7 +1,6 @@
-// What the upgrade page and the change search show, as data the islands in app/islands get as props.
-// The islands run in the browser too, so this module imports only types and src/match-text.
+import type { Directive } from './config'
 import type { Condition } from './data'
-import { clean, matches, toCheck } from './match-text'
+import { matches, toCheck } from './match'
 
 export type UpgradeRow = {
   /** Index in the version list of the minor version the change came in. */
@@ -33,6 +32,11 @@ export type UpgradeText = {
   none: string
   newer: string
   check: string
+  reading: string
+  noEngine: string
+  unreadable: string
+  errFile: string
+  errLine: string
 }
 
 export type UpgradeProps = {
@@ -40,6 +44,7 @@ export type UpgradeProps = {
   from: string
   to: string
   conf: string
+  tree: Directive[]
   /** Oldest first. */
   rows: UpgradeRow[]
   /** The upgrade pages' URL prefix in this language and in the other one. */
@@ -58,14 +63,21 @@ export const fill = (s: string, o: Record<string, string | number>) =>
 export type UpgradeResult = { newer: true } | { newer: false; rows: (UpgradeRow & { check: string[] })[]; count: string }
 
 /** The changes between two versions that a configuration is affected by. */
-export const upgradeResult = (p: Pick<UpgradeProps, 'versions' | 'rows' | 't'>, from: string, to: string, conf: string): UpgradeResult => {
+export const upgradeResult = (
+  p: Pick<UpgradeProps, 'versions' | 'rows' | 't'>,
+  from: string,
+  to: string,
+  tree: Directive[],
+): UpgradeResult => {
   const i = p.versions.findIndex((x) => x.v === from)
   const j = p.versions.findIndex((x) => x.v === to)
   if (i >= j) return { newer: true }
   const all = p.rows.filter((r) => r.v > i && r.v <= j)
-  const cf = clean(conf)
-  const has = cf.trim() !== ''
-  const rows = (has ? all.filter((r) => matches(r.condition, cf)) : all).map((r) => ({ ...r, check: has ? toCheck(r.condition, cf) : [] }))
+  const has = tree.length > 0
+  const rows = (has ? all.filter((r) => matches(r.condition, tree)) : all).map((r) => ({
+    ...r,
+    check: has ? toCheck(r.condition, tree) : [],
+  }))
   const count = has ? fill(p.t.cnt, { n: rows.length, m: all.length }) : fill(p.t.cnt0, { m: all.length })
   return { newer: false, rows, count }
 }

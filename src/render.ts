@@ -1,3 +1,4 @@
+import { readConfig } from './config'
 import {
   type Change,
   type Exchange,
@@ -12,6 +13,7 @@ import {
   minor,
   patchOf,
 } from './data'
+import { parse } from './engine-node'
 import { en, type Strings } from './i18n/en'
 import { ja } from './i18n/ja'
 import type { SearchProps, UpgradeProps } from './upgrade'
@@ -27,6 +29,7 @@ export const upgradeUrl = (L: Lang, a: string, b: string) => versionsUrl(L, `${a
 
 export const EXAMPLE_CONF =
   'server {\n    listen 443 ssl http2;\n    server_name example.com;\n    ssl_certificate     /etc/ssl/example.crt;\n    ssl_certificate_key /etc/ssl/example.key;\n\n    location /api/ {\n        proxy_pass http://app:8000/;\n        proxy_set_header X-User $http_x_user;\n    }\n}'
+const EXAMPLE_TREE = readConfig(EXAMPLE_CONF, parse).directives
 
 const vi = (v: string) => V.indexOf(v.split('.').slice(0, 2).join('.'))
 
@@ -260,6 +263,7 @@ export const makeRender = (L: Lang) => {
     from: a,
     to: b,
     conf: EXAMPLE_CONF,
+    tree: EXAMPLE_TREE,
     rows: xs.toReversed().map((c) => ({
       v: vi(c.since),
       condition: c.condition,
@@ -288,6 +292,11 @@ export const makeRender = (L: Lang) => {
       none: t.none,
       newer: t.newer,
       check: t.check('{f}'),
+      reading: t.reading,
+      noEngine: t.noEngine,
+      unreadable: t.unreadable,
+      errFile: t.errAt('{f}', '{n}'),
+      errLine: t.errAt(null, '{n}'),
     },
   })
 
