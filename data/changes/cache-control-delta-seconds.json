@@ -29,12 +29,12 @@
     "text": "in delta-seconds processing in the \"Cache-Control\" backend response header line."
   },
   "summary": {
-    "en": "When the backend sends `Cache-Control: max-age=18446744073709551616`, a value too large for a 64-bit integer, nginx now caches the response and answers the repeat request from the cache (`X-Cache: HIT`). Before, the repeat request also went to the backend (`X-Cache: MISS`).",
-    "ja": "バックエンドが 64 ビットの整数に収まらない `Cache-Control: max-age=18446744073709551616` を送ると、その応答がキャッシュされ、同じリクエストにはキャッシュから応答するようになります（`X-Cache: HIT`）。これまでは 2 回目のリクエストもバックエンドに送られていました（`X-Cache: MISS`）。"
+    "en": "`Cache-Control: max-age` is the number of seconds a response may be cached. Before, nginx did not cache the response when the value did not fit in a 64-bit integer.",
+    "ja": "`Cache-Control: max-age` は、応答をキャッシュしてよい秒数です。以前は、値が 64 ビットの整数に収まらないと、応答をキャッシュしませんでした。"
   },
   "title": {
-    "en": "Responses are now cached even when the backend's `Cache-Control: max-age` is too large for 64 bits",
-    "ja": "バックエンドの `max-age` が 64 ビットに収まらない値でも、キャッシュするようになった"
+    "en": "A backend response is now cached even when its `max-age` is too large a number",
+    "ja": "バックエンドの `max-age` が大きすぎる値でも、キャッシュするようになった"
   },
   "condition_text": {
     "en": "uses `proxy_cache` and does not ignore `Cache-Control` with `proxy_ignore_headers`, a backend that sends a `Cache-Control: max-age` too large for a 64-bit integer",

@@ -21,11 +21,11 @@
     "text": "now a single LF used as a line terminator in a chunked request or response body is considered an error."
   },
   "summary": {
-    "en": "Clients that send a chunked request body whose chunk-size lines, chunk data and last chunk end with a bare LF instead of CRLF now get a 400 Bad Request error page where a location that reads the body (here `proxy_pass`) used to answer. Clients that send the same body with CRLF line endings get the same response on every version.",
-    "ja": "チャンクサイズの行、チャンクのデータ、最後のチャンクの行末を CRLF ではなく LF だけで終える chunked のリクエストボディを送るクライアントは、ボディを読むロケーション（ここでは `proxy_pass`）がこれまで返していた応答の代わりに、400 Bad Request のエラーページを受け取るようになります。同じボディを CRLF の行末で送るクライアントは、どのバージョンでも同じ応答を受け取ります。"
+    "en": "Chunked is a format that sends the body in small pieces. Lines must end with CRLF (`\\r\\n`), but nginx used to accept only LF (`\\n`) too.",
+    "ja": "chunked は、本文を小分けにして送る形式です。行末は CRLF（`\\r\\n`）と決まっていますが、以前の nginx は LF（`\\n`）だけでも受け付けていました。"
   },
   "title": {
-    "en": "Chunked request bodies whose lines end with a bare LF instead of CRLF are now rejected with 400",
-    "ja": "行末が CRLF でなく LF だけの chunked リクエストボディを、400 で断るようになった"
+    "en": "A chunked request body that ends lines with only LF is now rejected with 400",
+    "ja": "chunked のリクエストボディの行末が LF だけだと、400 で断るようになった"
   }
 }

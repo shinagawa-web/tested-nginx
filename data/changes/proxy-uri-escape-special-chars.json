@@ -15,11 +15,11 @@
     "text": "nginx did not escape \"\"\", \"<\", \">\", \"\\\", \"^\", \"`\", \"{\", \"|\", and \"}\" characters when proxying with changed URI."
   },
   "summary": {
-    "en": "With `proxy_pass` with a URI, a request for `/a/%7B%7C%7D` to `location /a/` with `proxy_pass http://127.0.0.1:8081/b/;` now reaches the backend as `/b/%7B%7C%7D`, where it used to reach it as `/b/{|}`. With `proxy_pass` without a URI, the backend receives `/a/%7B%7C%7D` on every version.",
-    "ja": "URI 付きの `proxy_pass` では、`proxy_pass http://127.0.0.1:8081/b/;` を書いた `location /a/` への `/a/%7B%7C%7D` のリクエストは、これまで `/b/{|}` としてバックエンドに届いていましたが、`/b/%7B%7C%7D` として届くようになります。URI なしの `proxy_pass` では、バックエンドはどのバージョンでも `/a/%7B%7C%7D` を受け取ります。"
+    "en": "When `proxy_pass` has a path, as in `proxy_pass http://127.0.0.1:8081/b/;`, nginx rewrites the URL before it sends the request to the backend. Before, `%7B%7C%7D` was turned back into `{|}` and sent like that. Nothing changes for a `proxy_pass` without a path.",
+    "ja": "`proxy_pass http://127.0.0.1:8081/b/;` のようにパスを付けると、nginx は URL を書き換えてバックエンドに送ります。以前は、`%7B%7C%7D` が書き換えのときに `{|}` に戻り、そのまま送られていました。パスを付けない `proxy_pass` では、変わりません。"
   },
   "title": {
-    "en": "With a URI in `proxy_pass`, characters such as `{`, `|` and `}` now reach the backend escaped",
-    "ja": "URI 付きの `proxy_pass` で、`{` `|` `}` などをエスケープしてバックエンドに送るようになった"
+    "en": "A `proxy_pass` with a path now sends characters such as `{` and `|` encoded",
+    "ja": "パス付きの `proxy_pass` で、`{` や `|` などの記号をエンコードして送るようになった"
   }
 }

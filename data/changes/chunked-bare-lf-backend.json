@@ -23,12 +23,12 @@
     "text": "now a single LF used as a line terminator in a chunked request or response body is considered an error."
   },
   "summary": {
-    "en": "Sites whose backend answers with a chunked body whose chunk-size lines, chunk data and last chunk end with a bare LF instead of CRLF now have the connection closed with no response at all, where the client used to get the backend's 200 response. The error log has `upstream sent invalid chunked response while reading upstream`. A backend that sends the same body with CRLF line endings gets the same response to the client on every version.",
-    "ja": "チャンクサイズの行、チャンクのデータ、最後のチャンクの行末を CRLF ではなく LF だけで終える chunked のボディで応答するバックエンドのサイトでは、これまでクライアントに届いていたバックエンドの 200 の応答の代わりに、何も返さずに接続が閉じられるようになります。エラーログには `upstream sent invalid chunked response while reading upstream` が出ます。同じボディを CRLF の行末で送るバックエンドでは、どのバージョンでもクライアントに同じ応答が届きます。"
+    "en": "Chunked is a format that sends the body in small pieces. Lines must end with CRLF (`\\r\\n`), but nginx used to accept only LF (`\\n`) too. Now it writes `upstream sent invalid chunked response while reading upstream` to the error log.",
+    "ja": "chunked は、本文を小分けにして送る形式です。行末は CRLF（`\\r\\n`）と決まっていますが、以前の nginx は LF（`\\n`）だけでも受け付けていました。今は、エラーログに `upstream sent invalid chunked response while reading upstream` と出します。"
   },
   "title": {
-    "en": "When the backend sends a chunked body whose lines end with a bare LF, nginx now closes the connection without a response",
-    "ja": "バックエンドが行末を LF だけにした chunked の応答を返すと、何も返さず接続を閉じるようになった"
+    "en": "When a chunked response from the backend ends lines with only LF, nginx now closes the connection without a response",
+    "ja": "バックエンドの chunked の応答の行末が LF だけだと、何も返さず接続を閉じるようになった"
   },
   "condition_text": {
     "en": "uses `proxy_pass` in `http`, a backend that answers with a chunked body whose lines end with a bare LF",

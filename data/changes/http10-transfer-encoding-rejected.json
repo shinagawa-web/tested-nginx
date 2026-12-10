@@ -18,11 +18,11 @@
     "text": "now nginx rejects HTTP/1.0 requests with the \"Transfer-Encoding\" header line."
   },
   "summary": {
-    "en": "Clients that send an HTTP/1.0 request with `Transfer-Encoding: chunked` now get a `400` response instead of the usual response. Clients that send the same request as HTTP/1.1 get the same response on every version.",
-    "ja": "HTTP/1.0 のリクエストに `Transfer-Encoding: chunked` を付けて送るクライアントは、本来の応答の代わりに `400` の応答を受け取るようになります。同じリクエストを HTTP/1.1 で送るクライアントは、どのバージョンでも同じ応答を受け取ります。"
+    "en": "`Transfer-Encoding: chunked` is a format that sends the body in small pieces, and it was added in HTTP/1.1. nginx used to accept it in an HTTP/1.0 request too.",
+    "ja": "`Transfer-Encoding: chunked` は、本文を小分けにして送る形式で、HTTP/1.1 で加わりました。以前の nginx は、HTTP/1.0 のリクエストに付いていても受け付けていました。"
   },
   "title": {
-    "en": "HTTP/1.0 requests with `Transfer-Encoding: chunked` are now rejected with 400",
-    "ja": "`Transfer-Encoding: chunked` 付きの HTTP/1.0 のリクエストを、400 で断るようになった"
+    "en": "An HTTP/1.0 request with `Transfer-Encoding: chunked` is now rejected with 400",
+    "ja": "HTTP/1.0 のリクエストに `Transfer-Encoding: chunked` があると、400 で断るようになった"
   }
 }

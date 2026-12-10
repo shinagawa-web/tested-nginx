@@ -33,11 +33,11 @@
     "text": "if there were multiple \"WWW-Authenticate\" header lines in the backend response and errors with code 401 were intercepted or the \"auth_request\" directive was used, nginx only sent the first of the header lines to the client."
   },
   "summary": {
-    "en": "When the backend answers `401` with two `WWW-Authenticate` lines and nginx intercepts the `401` with `proxy_intercept_errors on` and `error_page 401`, the client now gets both lines. Before, only the first line reached the client. Without interception both lines are passed through on every tested version.",
-    "ja": "バックエンドが `WWW-Authenticate` を 2 行付けて `401` を返し、nginx が `proxy_intercept_errors on` と `error_page 401` でその `401` を横取りするとき、クライアントに両方の行が届くようになります。これまでは最初の 1 行だけが届いていました。横取りしない設定では、テストしたすべてのバージョンで両方の行がそのまま届きます。"
+    "en": "`WWW-Authenticate` tells the client which authentication methods it can use, and a response can have more than one. Before, when `proxy_intercept_errors on` and `error_page 401` replaced the 401 page of the backend, only the first one reached the client.",
+    "ja": "`WWW-Authenticate` は、使える認証の方式を伝えるヘッダーで、複数付けられます。以前は、`proxy_intercept_errors on` と `error_page 401` でバックエンドの 401 のページを差し替えると、最初の 1 つしか届きませんでした。"
   },
   "title": {
-    "en": "When a 401 is intercepted with `proxy_intercept_errors` and `error_page`, all `WWW-Authenticate` lines now reach the client",
-    "ja": "横取りした 401 でも、バックエンドの `WWW-Authenticate` が全部届くようになった"
+    "en": "With `error_page 401`, all `WWW-Authenticate` headers from the backend now reach the client",
+    "ja": "`error_page 401` を使っても、バックエンドの `WWW-Authenticate` が全部届くようになった"
   }
 }

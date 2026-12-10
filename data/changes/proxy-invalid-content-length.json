@@ -18,12 +18,12 @@
   "commitTitle": "Upstream: header handlers can now return parsing errors.",
   "release": "1.23.0",
   "summary": {
-    "en": "Sites whose backend repeats `Content-Length` with a different value now get a 502 Bad Gateway error page where the backend's response used to reach the client. The error log names the header and both values, starting with `upstream sent duplicate header line`.",
-    "ja": "バックエンドが値の違う `Content-Length` を重ねて送るサイトでは、これまでクライアントに届いていた応答が 502 Bad Gateway のエラーページに変わります。エラーログには `upstream sent duplicate header line` で始まる行が出て、ヘッダーと 2 つの値が記録されます。"
+    "en": "`Content-Length` is the length of the body, so with two different values it is not clear which one is right. nginx used to return the response to the client anyway. Now it also writes a line that starts with `upstream sent duplicate header line` to the error log.",
+    "ja": "`Content-Length` は本文の長さなので、違う値が 2 つあると、どちらが正しいか分かりません。以前の nginx は、それでもクライアントに応答を返していました。今は、エラーログに `upstream sent duplicate header line` で始まる行も出ます。"
   },
   "title": {
-    "en": "A backend response that repeats `Content-Length` with a different value now gives 502 Bad Gateway",
-    "ja": "バックエンドが値の違う `Content-Length` を重ねて返すと、502 を返すようになった"
+    "en": "When the backend returns two `Content-Length` headers with different values, nginx now returns 502",
+    "ja": "バックエンドが値の違う `Content-Length` を 2 つ返すと、502 を返すようになった"
   },
   "condition_text": {
     "en": "uses `proxy_pass` in `http`, a backend that sends two different `Content-Length` values",

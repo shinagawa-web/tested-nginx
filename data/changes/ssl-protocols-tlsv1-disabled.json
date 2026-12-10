@@ -24,12 +24,12 @@
     "text": "now TLSv1 and TLSv1.1 protocols are disabled by default."
   },
   "summary": {
-    "en": "Old clients that can only speak TLSv1.1 can no longer connect to servers that do not set `ssl_protocols`. Configurations that set `ssl_protocols` themselves are not affected.",
-    "ja": "`ssl_protocols` を指定していないサーバーに、TLSv1.1 しか使えない古いクライアントが接続できなくなります。`ssl_protocols` を自分で指定している設定には影響しません。"
+    "en": "Old clients that support only up to TLSv1.1 can no longer connect to a `server` without `ssl_protocols`. Nothing changes if you set `ssl_protocols` yourself.",
+    "ja": "`ssl_protocols` を書いていない `server` に、TLSv1.1 までしか使えない古いクライアントが接続できなくなります。`ssl_protocols` を自分で書いていれば、変わりません。"
   },
   "title": {
-    "en": "TLSv1.1 clients can no longer connect to servers that do not set `ssl_protocols`",
-    "ja": "`ssl_protocols` を書いていないサーバーに、TLSv1.1 のクライアントがつながらなくなった"
+    "en": "TLSv1 and TLSv1.1 were removed from the default of `ssl_protocols`",
+    "ja": "`ssl_protocols` の既定値から、TLSv1 と TLSv1.1 が外れた"
   },
   "condition_text": {
     "en": "a `server` that uses TLS and does not set `ssl_protocols`, a client connecting with TLSv1.1",

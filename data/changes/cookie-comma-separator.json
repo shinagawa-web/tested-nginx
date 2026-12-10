@@ -20,8 +20,8 @@
     "text": "nginx treated a comma as separator in the \"Cookie\" request header line when evaluating \"$cookie_...\" variables."
   },
   "summary": {
-    "en": "In configurations that read a cookie through a `$cookie_...` variable, when the `Cookie` header separates cookies with a comma, as in `Cookie: a=1,b=2` read through `$cookie_b`, the value of the variable changes from the value after the comma (`2`) to empty. Cookies separated with a semicolon (`Cookie: a=1; b=2`) are read the same on every version.",
-    "ja": "`$cookie_...` 変数でクッキーを読んでいる設定では、`$cookie_b` で読む `Cookie: a=1,b=2` のように、`Cookie` ヘッダーでクッキーをカンマで区切っているとき、変数の値がカンマのあとの値（`2`）から空に変わります。セミコロンで区切ったクッキー（`Cookie: a=1; b=2`）は、どのバージョンでも同じように読まれます。"
+    "en": "The correct separator for cookies is a semicolon (`Cookie: a=1; b=2`), but nginx used to treat a comma as a separator too. Browsers use a semicolon, so only clients that separate cookies with a comma are affected.",
+    "ja": "クッキーの正しい区切りはセミコロン（`Cookie: a=1; b=2`）ですが、以前の nginx はカンマも区切りとして扱っていました。ブラウザはセミコロンで区切るので、影響を受けるのは、カンマで区切って送るクライアントだけです。"
   },
   "title": {
     "en": "`$cookie_b` is now empty when cookies are separated by a comma, as in `Cookie: a=1,b=2`",

@@ -18,11 +18,11 @@
   "commitTitle": "Location header escaping in redirects (ticket #882).",
   "release": "1.21.0",
   "summary": {
-    "en": "When a `PUT` creates a file whose path has an encoded space (`%20`), the `Location` header of the `201 Created` response now keeps `%20`, where it used to carry a raw space. Clients that take the new file's URL from this header are affected, and the status stays 201. A `PUT` to a path without a space gets the same `Location` on every version.",
-    "ja": "エンコードした空白（`%20`）を含むパスに `PUT` してファイルを作ると、`201 Created` の応答の `Location` ヘッダーに、これまでの生の空白の代わりに `%20` がそのまま残るようになります。影響を受けるのは、このヘッダーから新しいファイルの URL を取るクライアントで、ステータスは 201 のままです。空白のないパスへの `PUT` は、どのバージョンでも同じ `Location` を受け取ります。"
+    "en": "`PUT` is a WebDAV request that puts a file on the server. For a new file, nginx returns its URL in the `Location` header. Before, that URL contained a raw space, which is not allowed in a URL.",
+    "ja": "`PUT` は、サーバーにファイルを置く WebDAV のリクエストです。新しいファイルを置くと、nginx はその URL を `Location` ヘッダーで返します。以前は、URL に使えない空白がそのまま入っていました。"
   },
   "title": {
-    "en": "When a `PUT` creates a file whose path has an encoded space, `Location` now keeps `%20` instead of a raw space",
-    "ja": "空白を含むパスに `PUT` すると、`Location` が空白でなく `%20` のまま返るようになった"
+    "en": "After a `PUT` to a path with a space, the space in `Location` is now returned as `%20`",
+    "ja": "空白を含むパスに `PUT` したとき、`Location` の空白を `%20` で返すようになった"
   }
 }

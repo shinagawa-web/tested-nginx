@@ -18,8 +18,8 @@
     "text": "now nginx always returns an error for the CONNECT method."
   },
   "summary": {
-    "en": "Clients that send a `CONNECT` request with a path, such as `CONNECT /`, now get 405 Not Allowed instead of the response of the matching location. Older versions serve the request like a `GET`; from this version it is always refused with an error page.",
-    "ja": "`CONNECT /` のようにパスを指定した `CONNECT` リクエストを送るクライアントは、一致した location の応答の代わりに 405 Not Allowed を受け取るようになります。古いバージョンはこのリクエストを `GET` と同じように処理しますが、このバージョンからは常にエラーページで拒否されます。"
+    "en": "nginx used to handle `CONNECT /` in the same way as `GET /` and return the response of the `location`. Since 1.29.3, it returns 400 instead of 405.",
+    "ja": "以前の nginx は、`CONNECT /` を `GET /` と同じように処理し、`location` の応答を返していました。1.29.3 からは、405 でなく 400 を返します。"
   },
   "title": {
     "en": "`CONNECT` requests with a path, such as `CONNECT /`, are now rejected with 405",

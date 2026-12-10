@@ -17,11 +17,11 @@
   "commitTitle": "Mail: fixed handling of invalid SMTP commands split between reads.",
   "release": "1.21.0",
   "summary": {
-    "en": "When an SMTP client sends an invalid command in two packets, such as `FOO B` and then `AR`, nginx answers `500 5.5.1 Invalid command` on every version, but it used to answer the next valid command, `HELO example.com`, with the same 500. It now answers `HELO` with `250`. When the same invalid command is sent in one packet, `HELO` gets `250` on every version, and so does a `HELO` that is itself split in two packets.",
-    "ja": "SMTP のクライアントが `FOO B` と `AR` のように不正なコマンドを 2 つのパケットに分けて送ると、nginx はどのバージョンでも `500 5.5.1 Invalid command` を返しますが、これまでは次の正しいコマンド `HELO example.com` にも同じ 500 を返していました。これからは `HELO` に `250` を返します。同じ不正なコマンドを 1 つのパケットで送った場合は、どのバージョンでも `HELO` に `250` が返り、`HELO` 自体を 2 つのパケットに分けて送った場合も同じです。"
+    "en": "A command can be split on the network and arrive in two parts. Before, when an invalid command arrived like that, nginx returned `500 5.5.1 Invalid command` to the valid `HELO` after it too.",
+    "ja": "1 つのコマンドが、通信の途中で 2 つに分かれて届くことがあります。以前は、不正なコマンドが分かれて届くと、次に正しい `HELO` が来ても、`500 5.5.1 Invalid command` を返していました。"
   },
   "title": {
-    "en": "After an invalid SMTP command split across two packets, the next `HELO` now gets 250 instead of 500",
-    "ja": "SMTP で不正なコマンドが 2 つのパケットに分かれて届いても、次の `HELO` に 250 で答えるようになった"
+    "en": "After an invalid SMTP command that arrives in two parts, the next command now gets the right answer",
+    "ja": "SMTP で不正なコマンドが 2 つに分かれて届いても、次のコマンドに正しく答えるようになった"
   }
 }

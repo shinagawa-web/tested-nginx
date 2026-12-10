@@ -15,11 +15,11 @@
   "commitTitle": "Proxy authentication definitions.",
   "release": "1.29.7",
   "summary": {
-    "en": "Configurations that answer with `return 407;` now send the reason phrase `Proxy Authentication Required` in the status line and an HTML error page as the body, where they used to send no reason phrase and an empty body. With `return 407 \"text\";` the body is the given text on every version, and only the reason phrase is added. Other codes such as `return 401;` send the same status line on every version.",
-    "ja": "`return 407;` で応答する設定では、これまで理由句のないステータス行と空の本文を送っていたのが、ステータス行に `Proxy Authentication Required` が付き、本文が HTML のエラーページに変わります。`return 407 \"text\";` のように本文を指定すると、本文はどのバージョンでも指定した文字列のままで、理由句だけが加わります。`return 401;` など他のコードのステータス行は、どのバージョンでも同じです。"
+    "en": "Before, the first line of the response was only `HTTP/1.1 407`, and the body was empty. If you give a body, as in `return 407 \"text\";`, the body does not change.",
+    "ja": "以前は、応答の 1 行目が `HTTP/1.1 407` だけで、本文は空でした。`return 407 \"text\";` のように本文を指定している場合、本文は変わりません。"
   },
   "title": {
-    "en": "`return 407;` now sends the reason phrase `Proxy Authentication Required` and an error page",
-    "ja": "`return 407;` が理由句とエラーページを返すようになった"
+    "en": "The response of `return 407;` now has `Proxy Authentication Required` and an error page",
+    "ja": "`return 407;` の応答に、`Proxy Authentication Required` とエラーページが付くようになった"
   }
 }

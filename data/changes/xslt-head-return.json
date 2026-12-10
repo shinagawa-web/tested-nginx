@@ -28,11 +28,11 @@
     "text": "HEAD requests were handled incorrectly if the \"return\" directive was used with the \"image_filter\" or \"xslt_stylesheet\" directives."
   },
   "summary": {
-    "en": "When a `HEAD` request goes to a location that uses `xslt_stylesheet` and `return 200`, nginx now answers `200` with the headers of the transformed response (`Content-Length: 3`). Before, it closed the connection without sending anything. A `GET` to the same location, and a `HEAD` without `xslt_stylesheet`, are answered on every version. Only `xslt_stylesheet` was tested, not `image_filter`.",
-    "ja": "`xslt_stylesheet` と `return 200` を使う location に `HEAD` リクエストが来ると、nginx は変換後のレスポンスのヘッダー（`Content-Length: 3`）を付けて `200` で応答するようになります。以前は何も送らずに接続を閉じていました。同じ location への `GET` と、`xslt_stylesheet` のない場合の `HEAD` には、どのバージョンでも応答します。試したのは `xslt_stylesheet` だけで、`image_filter` は試していません。"
+    "en": "`HEAD` is a request for only the headers of a response, without the body. Before, nginx closed the connection without a response. It has always answered `GET`.",
+    "ja": "`HEAD` は、本文なしで、応答のヘッダーだけを求めるリクエストです。以前は、何も返さずに接続を閉じていました。`GET` には、前から応答しています。"
   },
   "title": {
-    "en": "`HEAD` requests to a location with `xslt_stylesheet` and `return` now get 200 instead of a closed connection",
-    "ja": "`xslt_stylesheet` と `return` を使う location で、`HEAD` に 200 で答えるようになった"
+    "en": "A `location` with `xslt_stylesheet` and `return` now answers `HEAD` too",
+    "ja": "`xslt_stylesheet` と `return` を使う `location` で、`HEAD` にも応答するようになった"
   }
 }

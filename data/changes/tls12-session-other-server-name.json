@@ -18,12 +18,12 @@
   "commitTitle": "SNI: using the ClientHello callback.",
   "release": "1.29.2",
   "summary": {
-    "en": "When a TLSv1.2 client gets a session from one `ssl_verify_client` server and offers it with the server name of another server on the same port, nginx used to resume the session and answer 421 Misdirected Request. It now runs a full handshake with the server the client names and answers from that server. This happens with `ssl_verify_client optional` and no client certificate at all.",
-    "ja": "TLSv1.2 のクライアントが `ssl_verify_client` を使うサーバーで得たセッションを、同じポートの別のサーバーのサーバー名で使おうとすると、これまではセッションが再開されて 421 Misdirected Request が返っていました。これからは指定したサーバー名のサーバーと最初からハンドシェイクをし直し、そのサーバーが応答します。`ssl_verify_client optional` でクライアント証明書をまったく送らない場合でも起こります。"
+    "en": "A session lets a client use data from an earlier connection to make the next TLS connection with fewer steps. When two `server` blocks with `ssl_verify_client` share a port, connecting to `b` with a session from `a` used to return `421 Misdirected Request`. Now the connection to `b` is made with all the steps, so `b` answers normally.",
+    "ja": "セッションは、前の接続の情報を使って、次の TLS の接続を短い手順で済ませる仕組みです。`ssl_verify_client` を使う `server` が同じポートに 2 つあるとき、`a` のセッションで `b` に接続すると、以前は `421 Misdirected Request` が返っていました。今は、`b` と最初から手順を踏んで接続するので、普通に応答が返ります。"
   },
   "title": {
-    "en": "A TLSv1.2 session from an `ssl_verify_client` server, offered with another server's name, no longer resumes into 421; that server now answers after a full handshake",
-    "ja": "`ssl_verify_client` の TLSv1.2 セッションを別名で再開しても、421 にならなくなった"
+    "en": "Connecting with a TLSv1.2 session from another `server` no longer gives a 421 error",
+    "ja": "別の `server` で得た TLSv1.2 のセッションで接続しても、421 エラーにならなくなった"
   },
   "condition_text": {
     "en": "`ssl_verify_client` set to a value other than `off`, a TLSv1.2 connection that tries to reuse an earlier session under a different server name",

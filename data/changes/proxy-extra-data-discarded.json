@@ -20,12 +20,12 @@
     "text": "now extra data sent by a backend are always discarded."
   },
   "summary": {
-    "en": "When a backend sends more body than its `Content-Length` says, the extra bytes used to reach the client after the body; now nginx drops them and the client gets only the `Content-Length` bytes. A backend whose body matches its `Content-Length` gets the same response on every tested version.",
-    "ja": "バックエンドが `Content-Length` より長いボディを送ると、これまでは余分なバイトがボディの後ろに続いてクライアントに届いていましたが、nginx が捨てるようになり、クライアントには `Content-Length` 分だけが届きます。ボディが `Content-Length` と一致するバックエンドでは、テストしたすべてのバージョンで同じ応答になります。"
+    "en": "Before, the extra part reached the client too. Now the client gets only as much as `Content-Length` says.",
+    "ja": "以前は、余分な部分もクライアントに届いていました。今は、`Content-Length` の長さまでが届きます。"
   },
   "title": {
-    "en": "When a backend sends more body than its `Content-Length` says, the extra bytes are now dropped",
-    "ja": "バックエンドが `Content-Length` より長い本文を送ると、余分なバイトを捨てるようになった"
+    "en": "When the backend body is longer than `Content-Length`, the extra part is now discarded",
+    "ja": "バックエンドの本文が `Content-Length` より長いと、余分な部分を捨てるようになった"
   },
   "condition_text": {
     "en": "uses `proxy_pass` in `http`, a backend that sends more body than its `Content-Length`",

@@ -19,11 +19,11 @@
     "text": "in IMAP command literal argument parsing."
   },
   "summary": {
-    "en": "When an IMAP client sends `LOGIN` with the user name as a literal (`{16+}`) followed directly by the password as another literal (`{6+}`), with no space between them, nginx now answers `a01 BAD invalid command` and does not ask `auth_http`. Before, it accepted the two arguments and the login succeeded with `a01 OK login ok`. With a space between the two literals the login succeeds on every version.",
-    "ja": "IMAP のクライアントが `LOGIN` でユーザー名をリテラル（`{16+}`）で送り、その直後に空白なしでパスワードを別のリテラル（`{6+}`）で送ると、nginx は `a01 BAD invalid command` と答え、`auth_http` に問い合わせなくなります。以前は 2 つの引数として受け付け、`a01 OK login ok` でログインできていました。2 つのリテラルの間に空白があれば、どのバージョンでもログインできます。"
+    "en": "In IMAP, a client can send the user name and the password by giving the length first, as in `{6+}`. A space is needed between the two in this form too, but nginx used to accept the login without it.",
+    "ja": "IMAP では、`{6+}` のように先に長さを伝えてから、ユーザー名やパスワードを送る書き方があります。この書き方でも 2 つの間には空白が必要ですが、以前の nginx は空白がなくてもログインを受け付けていました。"
   },
   "title": {
-    "en": "IMAP `LOGIN` with two literal arguments and no space between them is now rejected with `BAD`",
-    "ja": "IMAP の `LOGIN` で 2 つのリテラル引数を空白なしで続けると、`BAD` で断るようになった"
+    "en": "IMAP `LOGIN` with no space between the user name and the password is now rejected",
+    "ja": "IMAP の `LOGIN` で、ユーザー名とパスワードの間に空白がないと断るようになった"
   }
 }

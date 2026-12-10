@@ -21,12 +21,12 @@
     "text": "an error might occur when reading PROXY protocol version 2 header with large number of TLVs."
   },
   "summary": {
-    "en": "On a `listen ... ssl proxy_protocol` port, a PROXY protocol v2 header of 188 bytes with 20 TLVs is now read. Before, nginx closed the connection without a response and logged `header is too large while reading PROXY protocol`. With the header followed by a plain HTTP request, nginx now answers `400` for a plain HTTP request on an HTTPS port, as it does on every version for a header with one TLV.",
-    "ja": "`listen ... ssl proxy_protocol` のポートで、TLV を 20 個含む 188 バイトの PROXY プロトコル v2 のヘッダーを読めるようになります。以前は nginx が応答せずに接続を閉じ、`header is too large while reading PROXY protocol` をログに出していました。ヘッダーの後に平文の HTTP リクエストを続けると、HTTPS のポートへの平文の HTTP リクエストとして `400` を返すようになります。TLV が 1 個のヘッダーなら、どのバージョンでも同じ `400` を返します。"
+    "en": "PROXY protocol v2 is a header with which a load balancer, for example, tells nginx the address of the client. It can also carry extra data called TLVs. Before, nginx closed the connection when there were many TLVs. The response after the change is 400 because this test sends a request without TLS to an HTTPS port.",
+    "ja": "PROXY プロトコル v2 は、ロードバランサーなどが接続元のアドレスを nginx に伝えるヘッダーで、TLV という追加情報も付けられます。以前は、TLV が多いと接続を閉じていました。変更後の応答が 400 なのは、このテストで HTTPS のポートに TLS なしのリクエストを送っているためです。"
   },
   "title": {
-    "en": "A PROXY protocol v2 header with 20 TLVs (188 bytes) is now read instead of the connection being closed",
-    "ja": "TLV が 20 個ある 188 バイトの PROXY protocol v2 ヘッダーを、切断せずに読むようになった"
+    "en": "A PROXY protocol v2 header with a lot of extra data is now read instead of closing the connection",
+    "ja": "追加情報の多い PROXY プロトコル v2 のヘッダーも、接続を閉じずに読むようになった"
   },
   "request_notes": {
     "\\r\\n\\r\\n\\x00\\r\\nQUIT\\n!\\x11\\x00\\xac\\xc0\\x00\\x02\\x01\\xc0\\x00\\x02\\x02\\x04\\xd2\\x01\\xbb": {

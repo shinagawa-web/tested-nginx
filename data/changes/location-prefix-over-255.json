@@ -15,11 +15,11 @@
     "text": "incorrect location might be chosen to process a request if a prefix location longer than 255 characters was used in the configuration."
   },
   "summary": {
-    "en": "With a prefix `location` longer than 255 characters, nginx now picks the right location. With `location /` and a `location` of `/` followed by 257 `a`s, a request for `/a` now gets the response of `location /`; before, it got the response of the long location. With a prefix of 255 characters, `/a` gets the response of `location /` on every version.",
-    "ja": "255 文字より長いプレフィックスの `location` があっても、nginx は正しい location を選ぶようになります。`location /` と、`/` に `a` を 257 個続けた `location` があると、`/a` へのリクエストは `location /` の応答を受け取るようになります。以前は長い location の応答を受け取っていました。プレフィックスが 255 文字なら、`/a` はどのバージョンでも `location /` の応答を受け取ります。"
+    "en": "Before, when a `location` had a path longer than 255 characters, it could be used for unrelated requests too. In this example, a request for `/a` was answered by the `location` with `/` followed by 257 `a` characters.",
+    "ja": "以前は、255 文字より長いパスの `location` があると、関係のないリクエストにもその `location` が使われることがありました。この例では、`/a` へのリクエストに、`/` の後に `a` が 257 個続く `location` が応答していました。"
   },
   "title": {
-    "en": "With a prefix `location` longer than 255 characters, nginx now picks the right location",
-    "ja": "255 文字を超えるプレフィックスの `location` があっても、正しい `location` を選ぶようになった"
+    "en": "nginx now chooses the right `location` even when one is longer than 255 characters",
+    "ja": "255 文字を超える `location` があっても、正しい `location` を選ぶようになった"
   }
 }
