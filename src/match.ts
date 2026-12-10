@@ -220,8 +220,7 @@ const usesCapture = (list: string[]) =>
   list.some((s) => [...s.matchAll(/\(\?(?:P?<|')([A-Za-z_]\w*)[>']/g)].some((m) => usesName(list, m[1])))
 
 const inModule = (n: Node) => inside(n, 'http') || inside(n, 'stream')
-const isWhole = (nodes: Node[], used: Node[]) =>
-  used.every(inModule) && !nodes.some((n) => isMissing(n.d) && inModule(n))
+const isWhole = (nodes: Node[], used: Node[]) => used.every(inModule) && !nodes.some((n) => isMissing(n.d) && inModule(n))
 
 const AFTER_BODY = ['fastcgi_param', 'uwsgi_param', 'scgi_param', 'log_format']
 const SUBREQUEST = /^(?:auth_request|mirror|ssi|add_before_body|add_after_body|js_\w+|perl\w*|\w+_by_lua\w*)$/
