@@ -6,11 +6,21 @@ export type Kind = 'start' | 'tls' | 'resp'
 export type RespResult = { status: number; reason?: string; body?: string; header?: string[] }
 export type ObservedResult = { observed: string; present: boolean; log?: true }
 export type Result = string | RespResult | ObservedResult
-export type Condition =
+export type Only =
+  | 'http2'
+  | 'httpPass'
+  | 'outsideStream'
+  | 'plainHttp2'
+  | 'plainHttp2ProxyProtocol'
+  | 'smallProxyProtocolBuffer'
+  | 'sslProtocolsDiffer'
+  | 'verifiesClients'
+export type Condition = { only?: Only } & (
   | { type: 'param'; directive: string; parameter: string; block?: string }
   | { type: 'var'; prefix: string }
   | { type: 'var'; name: string }
-  | { type: 'absent'; directive: string; with: string }
+  | { type: 'absent'; directive: string; with: string; sslOn?: true }
+  | { type: 'tlsServer' }
   | { type: 'unset'; directive: string; unless?: readonly Setting[] }
   | { type: 'protocolRedefined' }
   | { type: 'predicateLocation'; nested: boolean }
@@ -36,6 +46,7 @@ export type Condition =
   | { type: 'http2' }
   | { type: 'mailProtocol'; protocol: 'imap' | 'smtp' }
   | { type: 'any' }
+)
 export type Setting = { directive: string; args: string }
 export type Part =
   | { type: 'uses'; directive: string; module?: undefined; unless?: undefined }

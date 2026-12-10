@@ -8,7 +8,8 @@
   },
   "condition": {
     "type": "uses",
-    "directive": "ssl_ocsp"
+    "directive": "ssl_ocsp",
+    "only": "outsideStream"
   },
   "changes": {
     "version": "1.19.0",

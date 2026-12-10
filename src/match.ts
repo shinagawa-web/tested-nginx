@@ -1,5 +1,5 @@
 import type { Directive } from './config'
-import type { Condition, Part, Setting } from './data'
+import type { Condition, Only, Part, Setting } from './data'
 
 type Node = { d: Directive; parents: Directive[] }
 
@@ -19,14 +19,7 @@ function listenKey(address: string) {
   return s.replace(/^0\.0\.0\.0:/, '*:')
 }
 
-function protocolRedefined(listens: string[][]) {
-  const isSocket = (o: string) => SOCKET_FLAGS.includes(o) || SOCKET_VALUES.some((p) => o.startsWith(p))
-  const by = new Map<string, string[][]>()
-  for (const [address = '', ...options] of listens) by.set(listenKey(address), [...(by.get(listenKey(address)) ?? []), options])
-  return [...by.values()].some((g) =>
-    g.some((x) => x.some(isSocket) && g.some((y) => y.some((o) => PROTOCOLS.includes(o) && !x.includes(o)))),
-  )
-}
+const isSocket = (o: string) => SOCKET_FLAGS.includes(o) || SOCKET_VALUES.some((p) => o.startsWith(p))
 
 function mailProtocol(server: Node) {
   const own = server.d.block ?? []
@@ -207,25 +200,107 @@ function canUseTls(p: Place) {
   )
 }
 
-function tlsDefaultServers(tree: Directive[]): Place[] {
-  const by = new Map<string, { place: Place; options: string[] }[]>()
+export const mayBeElsewhere = (tree: Directive[], blocks: string[] = ['http', 'server']) =>
+  !tree.some((d) => d.name === 'http' && d.block) ||
+  walk(tree).some(
+    ({ d, parents }) => d.missing && blocks.includes(parents.at(-1)?.name ?? '') && !/(^|\/)mime\.types$/.test(d.args[0] ?? ''),
+  )
+
+type Listen = { place: Place; options: string[] }
+type Address = { module: string; transport: string; listens: Listen[] }
+
+function addresses(tree: Directive[]): Address[] {
+  const by = new Map<string, Address>()
   for (const place of places(tree))
     for (const { args } of lines(place.own, 'listen')) {
       const [address = '', ...options] = args
-      if (options.includes('quic') || options.includes('udp')) continue
-      const key = `${place.module} ${listenKey(address)}`
-      by.set(key, [...(by.get(key) ?? []), { place, options }])
+      const { module } = place
+      const transport = ['quic', 'udp'].find((o) => options.includes(o)) ?? 'tcp'
+      const key = `${module} ${transport} ${listenKey(address)}`
+      const found = by.get(key) ?? { module, transport, listens: [] }
+      found.listens.push({ place, options })
+      by.set(key, found)
     }
   return [...by.values()]
-    .filter((g) => g.some((x) => x.options.includes('ssl')))
-    .map((g) => (g.find((x) => x.options.includes('default_server') || x.options.includes('default')) ?? g[0]).place)
 }
 
-export function matches(k: Condition | Part, tree: Directive[]): boolean {
+const isOn = (p: Place, name: string) => inEffect(p, name).at(-1)?.args[0] === 'on'
+const hasStarttls = (p: Place) => ['on', 'only'].includes(inEffect(p, 'starttls').at(-1)?.args[0] ?? '')
+const hasOption = ({ listens }: Address, option: string) => listens.some((l) => l.options.includes(option))
+const defaultServer = ({ listens }: Address) =>
+  (listens.find((l) => l.options.includes('default_server') || l.options.includes('default')) ?? listens[0]).place
+const isTls = (a: Address) => hasOption(a, 'ssl') || isOn(defaultServer(a), 'ssl')
+const isHttp2 = (a: Address) => hasOption(a, 'http2') || a.listens.some((l) => isOn(l.place, 'http2'))
+const isPlainHttp = (a: Address) => a.module === 'http' && a.transport === 'tcp' && !isTls(a)
+
+const tlsDefaultServers = (tree: Directive[], sslOn = false) =>
+  addresses(tree)
+    .filter((a) => a.transport === 'tcp')
+    .filter((a) => hasOption(a, 'ssl') || hasStarttls(defaultServer(a)) || (sslOn && isTls(a)))
+    .map(defaultServer)
+
+function protocolRedefined({ listens }: Address) {
+  const mask = (options: string[]) => PROTOCOLS.reduce((m, o, i) => (options.includes(o) ? m | (1 << i) : m), 0)
+  const [first, ...rest] = listens.map(({ options }) => ({ now: mask(options), socket: options.some(isSocket) }))
+  let all = first.now
+  let socketSet = first.socket
+  let last: number | null = null
+  let changed = false
+  let warned = false
+  for (const { now, socket } of rest) {
+    const added = (now | all) !== all
+    const removed = (now | all) !== now
+    if (added) warned ||= (socketSet && !socket) || changed || removed
+    else warned ||= (socket && (removed || changed)) || (last !== null && now !== last)
+    last = added ? all : now
+    changed ||= added || removed
+    all |= now
+    socketSet ||= socket
+  }
+  return warned
+}
+
+const http2Elsewhere = (tree: Directive[]) =>
+  mayBeElsewhere(tree) &&
+  [tree, ...tree.filter((d) => d.name === 'http').map((d) => d.block ?? [])].some(
+    (block) => block.findLast((d) => d.name === 'http2')?.args[0] === 'on',
+  )
+const http2Servers = (tree: Directive[]) => places(tree).filter((p) => p.module === 'http' && p.own.name === 'server' && isOn(p, 'http2'))
+const usesHttp2 = (tree: Directive[]) =>
+  walk(tree).some(({ d }) => d.name === 'listen' && d.args.includes('http2')) || http2Servers(tree).length > 0 || http2Elsewhere(tree)
+
+const protocolsOf = (p: Place) => [...new Set(inEffect(p, 'ssl_protocols').flatMap((d) => d.args))].sort().join(' ')
+
+const ONLY: Record<Only, (tree: Directive[]) => boolean> = {
+  http2: (tree) => usesHttp2(tree) || mayBeElsewhere(tree),
+  httpPass: (tree) =>
+    walk(tree).some((n) => n.d.name.endsWith('_pass') && !inside(n, 'stream') && n.parents.at(-1)?.name !== 'server') ||
+    mayBeElsewhere(tree, ['http', ...PLACES]),
+  outsideStream: (tree) => walk(tree).some((n) => n.d.name === 'ssl_ocsp' && !inside(n, 'stream')),
+  plainHttp2: (tree) =>
+    http2Elsewhere(tree) ||
+    http2Servers(tree).some((p) => !lines(p.own, 'listen').length) ||
+    addresses(tree).some((a) => isPlainHttp(a) && isHttp2(a)),
+  plainHttp2ProxyProtocol: (tree) =>
+    addresses(tree).some((a) => isPlainHttp(a) && hasOption(a, 'proxy_protocol') && (isHttp2(a) || mayBeElsewhere(tree))),
+  smallProxyProtocolBuffer: (tree) =>
+    addresses(tree).some((a) => hasOption(a, 'proxy_protocol') && (a.module !== 'http' || isTls(a) || mayBeElsewhere(tree))),
+  sslProtocolsDiffer: (tree) =>
+    walk(tree).some((n) => n.d.name === 'ssl_protocols' && !inside(n, 'mail')) &&
+    (mayBeElsewhere(tree, ['http', 'stream', 'server']) ||
+      addresses(tree).some(
+        (a) => a.module !== 'mail' && (a.transport === 'quic' || isTls(a)) && new Set(a.listens.map((l) => protocolsOf(l.place))).size > 1,
+      )),
+  verifiesClients: (tree) => walk(tree).some(({ d }) => d.name === 'ssl_verify_client' && d.args[0] !== 'off'),
+}
+
+export const matches = (k: Condition | Part, tree: Directive[]): boolean =>
+  matchesType(k, tree) && (!('only' in k) || !k.only || ONLY[k.only](tree))
+
+function matchesType(k: Condition | Part, tree: Directive[]): boolean {
   const nodes = walk(tree)
   const named = (name: string) => nodes.filter((n) => n.d.name === name)
   const has = (name: string) => nodes.some((n) => n.d.name === name)
-  const listens = named('listen').map((n) => n.d.args)
   const servers = named('server').filter((n) => n.d.block)
 
   switch (k.type) {
@@ -271,7 +346,11 @@ export function matches(k: Condition | Part, tree: Directive[]): boolean {
           (!k.without.startsWith('ssl_') || canUseTls(p)),
       )
     case 'absent':
-      return tlsDefaultServers(tree).some((p) => !inEffect(p, k.directive).length)
+      return tlsDefaultServers(tree, k.sslOn).some((p) => !inEffect(p, k.directive).length)
+    case 'tlsServer':
+      return places(tree).some(
+        (p) => p.module !== 'stream' && (lines(p.own, 'listen').some((d) => d.args.includes('ssl')) || isOn(p, 'ssl') || hasStarttls(p)),
+      )
     case 'unset':
       return places(tree).some((p) => servesRequests(p) && !inEffect(p, k.directive).length && !excluded(p, k.unless))
     case 'includeWildcard':
@@ -312,19 +391,9 @@ export function matches(k: Condition | Part, tree: Directive[]): boolean {
     case 'predicateLocation':
       return named('location').some((n) => n.d.args[0]?.startsWith('$') && inside(n, 'location') === k.nested)
     case 'protocolRedefined':
-      return protocolRedefined(listens)
-    case 'http2': {
-      const value = (list: Directive[]) => list.findLast((d) => d.name === 'http2')?.args[0]
-      return (
-        listens.some((a) => a.includes('http2')) ||
-        servers.some(
-          (n) =>
-            !inside(n, 'mail') &&
-            !inside(n, 'stream') &&
-            (value(n.d.block ?? []) ?? value(n.parents[n.parents.length - 1]?.block ?? tree)) === 'on',
-        )
-      )
-    }
+      return addresses(tree).some((a) => a.module === 'http' && a.transport === 'tcp' && protocolRedefined(a))
+    case 'http2':
+      return usesHttp2(tree)
     case 'mailProtocol':
       return tree.findLast((d) => d.name === 'protocol')?.args[0] === k.protocol || servers.some((n) => mailProtocol(n) === k.protocol)
   }
