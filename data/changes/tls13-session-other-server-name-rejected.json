@@ -8,7 +8,8 @@
   },
   "condition": {
     "type": "uses",
-    "directive": "ssl_verify_client"
+    "directive": "ssl_verify_client",
+    "only": "verifiesClients"
   },
   "request": {
     "type": "resumeOtherNameTls13"

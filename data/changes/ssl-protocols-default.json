@@ -9,7 +9,8 @@
   "condition": {
     "type": "absent",
     "directive": "ssl_protocols",
-    "with": "listen ... ssl"
+    "with": "listen ... ssl",
+    "sslOn": true
   },
   "request": {
     "type": "tls",

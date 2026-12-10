@@ -43,6 +43,7 @@ export const makeRender = (L: Lang) => {
   const condText = (c: Change) => {
     const k = c.condition
     const f = t.cond
+    if (k.type === 'tlsServer') return f.param('listen', 'ssl')
     return k.type === 'param'
       ? f.param(k.directive, k.parameter, k.block)
       : k.type === 'var'

@@ -7,9 +7,7 @@
     "file": "tests/ssl-alpn-no-common-protocol.toml"
   },
   "condition": {
-    "type": "param",
-    "directive": "listen",
-    "parameter": "ssl"
+    "type": "tlsServer"
   },
   "request": {
     "type": "alpnUnknown"
