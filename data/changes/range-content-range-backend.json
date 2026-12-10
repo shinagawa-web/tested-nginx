@@ -8,7 +8,13 @@
   },
   "condition": {
     "type": "uses",
-    "directive": "proxy_force_ranges"
+    "directive": "proxy_force_ranges",
+    "unless": [
+      {
+        "directive": "proxy_force_ranges",
+        "args": "off"
+      }
+    ]
   },
   "request": {
     "type": "header",

@@ -59,8 +59,8 @@ export const makeRender = (L: Lang) => {
                 ? f.predicateLocation(k.nested)
                 : k.type === 'uses'
                   ? f.uses('directives' in k ? k.directives : [k.directive])
-                  : k.type === 'usesWith'
-                    ? f.usesWith(k.directive, k.args)
+                  : k.type === 'usesWith' || k.type === 'errorPageToBackend'
+                    ? f.usesWith('directive' in k ? k.directive : 'error_page', 'args' in k ? k.args : k.code)
                     : k.type === 'usesVar'
                       ? f.usesVar(k.directive)
                       : k.type === 'fileLacks'

@@ -14,8 +14,9 @@ export type Condition =
   | { type: 'unset'; directive: string; unless?: readonly Setting[] }
   | { type: 'protocolRedefined' }
   | { type: 'predicateLocation'; nested: boolean }
-  | { type: 'uses'; directive: string }
+  | { type: 'uses'; directive: string; module?: 'http'; unless?: readonly Setting[] }
   | { type: 'uses'; directives: string[] }
+  | { type: 'errorPageToBackend'; code: string }
   | { type: 'usesWith'; directive: string; args: string }
   | { type: 'usesVar'; directive: string }
   | { type: 'fileLacks'; directive: string; content: string }
@@ -36,7 +37,10 @@ export type Condition =
   | { type: 'mailProtocol'; protocol: 'imap' | 'smtp' }
   | { type: 'any' }
 export type Setting = { directive: string; args: string }
-export type Part = { type: 'uses'; directive: string } | { type: 'usesWith'; directive: string; args: string } | { type: 'proxyPassUri' }
+export type Part =
+  | { type: 'uses'; directive: string; module?: undefined; unless?: undefined }
+  | { type: 'usesWith'; directive: string; args: string }
+  | { type: 'proxyPassUri' }
 export type RequestCondition =
   | { type: 'tls'; protocol: string }
   | { type: 'header'; name: string }

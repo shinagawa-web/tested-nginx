@@ -8,7 +8,17 @@
   },
   "condition": {
     "type": "uses",
-    "directive": "proxy_cache"
+    "directive": "proxy_cache",
+    "unless": [
+      {
+        "directive": "proxy_cache",
+        "args": "off"
+      },
+      {
+        "directive": "proxy_ignore_headers",
+        "args": "X-Accel-Expires"
+      }
+    ]
   },
   "backend": {
     "type": "accelExpires"

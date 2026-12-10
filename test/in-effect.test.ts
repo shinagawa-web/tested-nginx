@@ -56,7 +56,113 @@ const anyCase = (name: string, value: string, others: [string, string], similar:
 }
 const inLocation = (line: string) => `location / { ${line} }`
 
-const cases: Record<string, { match: Record<string, string>; not: Record<string, string> }> = {
+type Cases = { match: Record<string, string>; not: Record<string, string> }
+
+const httpProxy: Cases = {
+  match: {
+    'proxy_pass in http': 'http { server { listen 80; location / { proxy_pass http://b; } } }',
+    'proxy_pass in http and in stream':
+      'http { server { location / { proxy_pass http://b; } } } stream { server { listen 1; proxy_pass b:1; } }',
+    'a lone location': 'location / { proxy_pass http://b; }',
+    'a lone location with a variable': 'location / { proxy_pass $b; }',
+    'a lone proxy_pass': 'proxy_pass http://b;',
+    'a lone https proxy_pass': 'proxy_pass https://b;',
+    'a server without http': 'server { listen 80; location / { if ($a) { proxy_pass http://b; } } }',
+    'a scheme directly in a server without http': 'server { listen 80; proxy_pass http://b; }',
+  },
+  not: {
+    'only in stream': 'stream { server { listen 1; proxy_pass b:1; } }',
+    'only in stream, next to http': 'http { server { listen 80; root /a; } } stream { server { listen 1; proxy_pass b:1; } }',
+    'a stream server without stream': 'upstream b { server 127.0.0.1:1; } server { listen 1; proxy_pass b; }',
+    'a stream server without stream, with a variable': 'server { listen 1; proxy_pass $b; }',
+  },
+}
+
+const cached = (ignored: string[], others: string[]): Cases => ({
+  match: {
+    'a lone proxy_cache': 'proxy_cache z;',
+    'a lone location': 'location / { proxy_pass http://b; proxy_cache z; }',
+    'a zone from a variable': 'location / { proxy_pass http://b; proxy_cache $z; }',
+    'off in another location':
+      'server { proxy_cache z; location /a { proxy_pass http://b; proxy_cache off; } location /b { proxy_pass http://b; } }',
+    'turned on again in a nested location':
+      'server { proxy_cache off; location / { proxy_pass http://b; location /a { proxy_pass http://b; proxy_cache z; } } }',
+    'on in if': 'location / { proxy_pass http://b; proxy_cache off; if ($a) { proxy_cache z; } }',
+    'on in http, with servers in an include':
+      'http { proxy_cache z; include conf.d/*.conf; server { proxy_cache off; location / { proxy_pass http://b; } } }',
+    'on above a server without http': 'proxy_cache z; server { location / { proxy_pass http://b; proxy_cache off; } }',
+    'on in a server with locations in an include':
+      'server { proxy_cache z; include l/*.conf; location / { proxy_pass http://b; proxy_cache off; } }',
+    'proxy_pass in an include':
+      'server { location /a { proxy_cache z; include proxy.conf; } location /b { proxy_pass http://b; proxy_cache off; } }',
+    'another header ignored': `location / { proxy_pass http://b; proxy_cache z; proxy_ignore_headers ${others.join(' ')}; }`,
+    ...Object.fromEntries(
+      ignored.flatMap((h) => [
+        [
+          `${h} ignored in server, another header in the location`,
+          `server { proxy_ignore_headers ${h}; location / { proxy_pass http://b; proxy_cache z; proxy_ignore_headers Vary; } }`,
+        ],
+        [
+          `${h} ignored in server, an include in the location`,
+          `server { proxy_ignore_headers ${h}; location / { proxy_pass http://b; proxy_cache z; include proxy.conf; } }`,
+        ],
+        [
+          `${h} ignored in another location`,
+          `server { proxy_cache z; location /a { proxy_pass http://b; proxy_ignore_headers ${h}; } location /b { proxy_pass http://b; } }`,
+        ],
+      ]),
+    ),
+  },
+  not: {
+    'off in the location': 'location / { proxy_pass http://b; proxy_cache off; }',
+    'a lone proxy_cache off': 'proxy_cache off;',
+    'off in every location with proxy_pass':
+      'http { include mime.types; proxy_cache z; server { location / { proxy_pass http://b; proxy_cache off; } location /s { root /a; } } }',
+    ...Object.fromEntries(
+      ignored.flatMap((h) => [
+        [
+          `${h} ignored in the location`,
+          `location / { proxy_pass http://b; proxy_cache z; proxy_ignore_headers Vary ${h.toLowerCase()}; }`,
+        ],
+        [
+          `${h} ignored on the second of two lines`,
+          `location / { proxy_pass http://b; proxy_cache z; proxy_ignore_headers Vary; proxy_ignore_headers ${h}; }`,
+        ],
+        [`${h} ignored in http`, `http { proxy_ignore_headers ${h}; server { proxy_cache z; location / { proxy_pass http://b; } } }`],
+        [
+          `${h} ignored, proxy_cache in server`,
+          `server { listen 80; proxy_cache z; location / { proxy_pass http://b; proxy_ignore_headers ${h}; } }`,
+        ],
+      ]),
+    ),
+  },
+})
+
+const anyHttp: Cases = {
+  match: {
+    'a server': 'server { listen 80; }',
+    'a lone directive': 'sendfile on;',
+    'main directives only': 'worker_processes 1; events { }',
+    'http next to stream': 'http { } stream { server { listen 1; proxy_pass b:1; } }',
+    'an include next to stream': 'include sites/*.conf; stream { server { listen 1; proxy_pass b:1; } }',
+    'an HTTP server next to stream': 'server { listen 80; } stream { server { listen 1; proxy_pass b:1; } }',
+    'a location next to mail': 'location / { root /a; } mail { server { listen 143; } }',
+    'a scheme directly in a server': 'server { listen 80; proxy_pass http://b; }',
+    'an HTTP server next to a stream server': 'server { listen 1; proxy_pass b:1; } server { listen 80; root /a; }',
+    'a lone upstream': 'upstream b { server 127.0.0.1:1; }',
+  },
+  not: {
+    'only stream': 'worker_processes 1; events { } stream { server { listen 1; proxy_pass b:1; } }',
+    'only mail': 'events { } mail { server { listen 143; protocol imap; } }',
+    'stream and mail': 'stream { include s/*.conf; } mail { server { listen 143; } }',
+    'a stream server without stream': 'upstream b { server 127.0.0.1:1; } server { listen 1; proxy_pass b; }',
+    'a mail server without mail': 'server { listen 143; protocol imap; }',
+  },
+}
+
+const pages413 = errorPages('413', (line) => `server { ${line} location / { proxy_pass http://b; } }`)
+
+const cases: Record<string, Cases> = {
   'keepalive-requests-default': {
     match: {
       'set in one location only': 'http { server { listen 80; location / { root /a; } location /b { keepalive_requests 5; } } }',
@@ -159,7 +265,104 @@ const cases: Record<string, { match: Record<string, string>; not: Record<string,
         'http { proxy_intercept_errors on; error_page 401 /d; server { listen 80; } } stream { server { listen 1; proxy_pass b; } }',
     },
   },
-  'proxy-discarded-body-hang': errorPages('413', (line) => `server { ${line} location / { proxy_pass http://b; } }`),
+  'proxy-discarded-body-hang': {
+    match: {
+      ...pages413.match,
+      'a lone error_page': 'error_page 413 @e;',
+      'a named location with proxy_pass': 'server { error_page 413 @e; location @e { proxy_pass http://b; } }',
+      'a named location with proxy_pass in if': 'server { error_page 413 @e; location @e { if ($a) { proxy_pass http://b; } } }',
+      'a named location with an include': 'server { error_page 413 @e; location @e { include e.conf; } }',
+      'a named location with try_files':
+        'server { error_page 413 @e; location @e { try_files /a @b; } location @b { proxy_pass http://b; } }',
+      'a named location that is not pasted': 'server { error_page 413 @e; include l/*.conf; }',
+      'a named location of another server': 'server { error_page 413 @e; } server { location @e { return 200 a; } }',
+      'a named location that returns only a code, next to an include':
+        'server { include a.conf; error_page 413 @e; location @e { return 404; } }',
+      'error_page in http': 'http { error_page 413 @e; server { location @e { return 200 a; } } }',
+      'auth_request in server':
+        'server { auth_request /a; error_page 413 @e; location @e { root /b; } location /a { proxy_pass http://b; } }',
+      'a target from a variable': 'server { error_page 413 $e; }',
+      'one of two targets is a backend':
+        'server { error_page 413 @e; location @e { return 200 a; } location /b { error_page 413 @b; } location @b { proxy_pass http://b; } }',
+    },
+    not: {
+      ...pages413.not,
+      'another site': 'server { error_page 413 https://example.com/e; location / { proxy_pass http://b; } }',
+      'a named location that returns': 'server { error_page 413 @e; location @e { return 200 a; } location / { proxy_pass http://b; } }',
+      'error_page in a location': 'server { location / { proxy_pass http://b; error_page 413 = @e; } location @e { return 200 a; } }',
+      'a named location that returns a text, next to an include':
+        'server { include a.conf; error_page 413 @e; location @e { return 413 a; } }',
+      'a fragment of a server': 'error_page 413 @e; location @e { internal; root /a; }',
+    },
+  },
+  'range-content-range-backend': {
+    match: {
+      'on in the location': 'location / { proxy_pass http://b; proxy_force_ranges on; }',
+      'a lone directive': 'proxy_force_ranges on;',
+      'on in http': 'http { proxy_force_ranges on; server { location / { proxy_pass http://b; } } }',
+      'off in another location':
+        'server { proxy_force_ranges on; location /a { proxy_pass http://b; proxy_force_ranges off; } location /b { proxy_pass http://b; } }',
+      'off in server, an include in the location':
+        'server { proxy_force_ranges off; location / { proxy_pass http://b; include proxy.conf; } }',
+    },
+    not: {
+      'off in the location': 'location / { proxy_pass http://b; proxy_force_ranges off; }',
+      'a lone off': 'proxy_force_ranges off;',
+      'on in server, off in the location': 'server { proxy_force_ranges on; location / { proxy_pass http://b; proxy_force_ranges off; } }',
+    },
+  },
+  'fastcgi-http-host': {
+    match: {
+      'a lone fastcgi_pass': 'fastcgi_pass b:1;',
+      'an include that may set it': 'location / { include fastcgi_params; fastcgi_pass b:1; }',
+      'another parameter': 'location / { fastcgi_pass b:1; fastcgi_param HTTP_HOSTS $host; }',
+      'other parameters in the location': 'server { fastcgi_param HTTP_HOST $host; location / { fastcgi_pass b:1; fastcgi_param A a; } }',
+      'an include in the location': 'server { fastcgi_param HTTP_HOST $host; location / { include fastcgi_params; fastcgi_pass b:1; } }',
+      'set in another location':
+        'server { location /a { fastcgi_pass b:1; fastcgi_param HTTP_HOST $host; } location /b { fastcgi_pass b:1; } }',
+      'other parameters in if': 'location / { fastcgi_pass b:1; fastcgi_param HTTP_HOST $host; if ($a) { fastcgi_param A a; } }',
+    },
+    not: {
+      'set in the location': 'location / { fastcgi_pass b:1; fastcgi_param HTTP_HOST $host; }',
+      'set next to an include': 'location / { include fastcgi_params; fastcgi_param HTTP_HOST $host; fastcgi_pass b:1; }',
+      'set in server': 'server { fastcgi_param HTTP_HOST $host; location / { fastcgi_pass b:1; } }',
+      'set next to a nested location without fastcgi_pass':
+        'location / { fastcgi_pass b:1; fastcgi_param HTTP_HOST $host; location /a { fastcgi_param A a; } }',
+      'set in an included file that is pasted':
+        '# configuration file nginx.conf:\nhttp { server { fastcgi_param HTTP_HOST $host; location / { include f.conf; } } }\n# configuration file f.conf:\nfastcgi_pass b:1;',
+    },
+  },
+  'proxy-uri-escape-special-chars': {
+    match: {
+      'a prefix location': 'location /a/ { proxy_pass http://b/c/; }',
+      'a lone proxy_pass': 'proxy_pass http://b/c;',
+      'rewrite in a = location': 'location = /a { rewrite ^ /d$arg_a break; proxy_pass http://b/c; }',
+      'rewrite in if in a = location': 'location = /a { if ($a) { rewrite ^ /d$arg_a break; } proxy_pass http://b/c; }',
+      'an include in a = location': 'location = /a { include proxy.conf; proxy_pass http://b/c; }',
+      'try_files in a = location': 'location = /a { try_files /d$arg_a =404; proxy_pass http://b/c; }',
+      'a = location with a character that is escaped': 'location = "/a{b}" { proxy_pass http://b/c; }',
+      'a prefix location next to a = location':
+        'server { location = /a { proxy_pass http://b/c; } location /d { proxy_pass http://b/c; } }',
+    },
+    not: {
+      'a = location': 'location = /a { proxy_pass http://b/c; }',
+      'a = location without a space': 'server { location =/a.html { proxy_pass http://b/c; } }',
+      'a = location, rewrite in another one': 'server { location = /a { proxy_pass http://b/c; } location /d { rewrite ^ /a last; } }',
+    },
+  },
+  'cache-control-delta-seconds': cached(['Cache-Control'], ['Expires', 'X-Accel-Expires']),
+  'proxy-cache-expires-cache-control': cached(['Cache-Control', 'Expires'], ['X-Accel-Expires', 'Set-Cookie']),
+  'proxy-cache-x-accel-expires-order': cached(['X-Accel-Expires'], ['Expires', 'Cache-Control']),
+  ...Object.fromEntries(
+    [
+      'chunked-bare-lf-backend',
+      'proxy-connection-dropped',
+      'proxy-duplicate-single-headers',
+      'proxy-extra-data-discarded',
+      'proxy-invalid-content-length',
+    ].map((id) => [id, httpProxy]),
+  ),
+  ...Object.fromEntries(changes.filter((c) => c.condition.type === 'any').map((c) => [c.id, anyHttp])),
   'proxy-cache-x-accel-redirect': anyCase(
     'proxy_ignore_headers',
     'X-Accel-Redirect',

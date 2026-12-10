@@ -7,9 +7,8 @@
     "file": "tests/proxy-discarded-body-hang.toml"
   },
   "condition": {
-    "type": "usesWith",
-    "directive": "error_page",
-    "args": "413"
+    "type": "errorPageToBackend",
+    "code": "413"
   },
   "request": {
     "type": "bodyPending"

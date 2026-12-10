@@ -8,7 +8,13 @@
   },
   "condition": {
     "type": "uses",
-    "directive": "fastcgi_pass"
+    "directive": "fastcgi_pass",
+    "unless": [
+      {
+        "directive": "fastcgi_param",
+        "args": "HTTP_HOST"
+      }
+    ]
   },
   "request": {
     "type": "http10AbsoluteNoHost"
