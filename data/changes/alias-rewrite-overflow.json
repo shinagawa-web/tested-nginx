@@ -25,11 +25,11 @@
     "text": "a buffer overflow might occur in a worker process when using the \"alias\" directive if the request URI was changed by the \"rewrite\" directive and was then mapped to a file path (CVE-2026-15176)."
   },
   "summary": {
-    "en": "In `location /foo/` with `alias /bar/;`, `rewrite ^/foo/.*$ /xxxxxxxxxx;` (no `break` or `last`) and `return 200 $request_filename;`, a request for `/foo/1` now gets `200` with an empty body, and the error log has `[alert] \"alias\" cannot be used in location \"/foo/\" where URI was rewritten`. Before, `$request_filename` was `/bar/xxxxxx`, a path made from the rewritten URI as if it still started with `/foo/`. Without the `rewrite`, `/foo/1` gets `/bar/1` on every version.",
-    "ja": "`alias /bar/;`、`rewrite ^/foo/.*$ /xxxxxxxxxx;`（`break` も `last` もなし）、`return 200 $request_filename;` がある `location /foo/` で、`/foo/1` へのリクエストは本文が空の `200` になり、エラーログに `[alert] \"alias\" cannot be used in location \"/foo/\" where URI was rewritten` が出るようになります。以前の `$request_filename` は `/bar/xxxxxx` で、書き換え後の URI がまだ `/foo/` で始まるものとして作ったパスでした。`rewrite` がなければ、`/foo/1` はどのバージョンでも `/bar/1` です。"
+    "en": "`alias` makes the file path by replacing the start of the URL (`/foo/` in this example) with another path. Before, even when `rewrite` had changed the URL so that it no longer started with `/foo/`, nginx cut off the first 5 characters and made a wrong path such as `/bar/xxxxxx`. Since 1.30.6, it makes no path and writes `\"alias\" cannot be used in location \"/foo/\" where URI was rewritten` to the error log.",
+    "ja": "`alias` は、URL の先頭（この例では `/foo/`）を別のパスに置き換えて、ファイルのパスを作るディレクティブです。以前は、`rewrite` で URL が `/foo/` で始まらなくなっても、先頭の 5 文字を削ってつなぎ、`/bar/xxxxxx` のような間違ったパスを作っていました。1.30.6 からはパスを作らず、エラーログに `\"alias\" cannot be used in location \"/foo/\" where URI was rewritten` と出します。"
   },
   "title": {
-    "en": "In an `alias` location, a URI changed by `rewrite` is no longer turned into a file path, and nginx logs an alert instead",
-    "ja": "`alias` の location で `rewrite` が URI を変えると、そこからファイルのパスを作らなくなった"
+    "en": "In an `alias` location, `rewrite` no longer leads to a wrong file path; nginx logs an error instead",
+    "ja": "`alias` の location で `rewrite` すると、間違ったファイルのパスを作らず、エラーをログに出すようになった"
   }
 }
