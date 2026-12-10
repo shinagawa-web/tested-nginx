@@ -18,7 +18,10 @@
         "directive": "dav_methods",
         "args": "COPY"
       }
-    ]
+    ],
+    "inherited": {
+      "at": "alias"
+    }
   },
   "request": {
     "type": "copyOutsideAlias"

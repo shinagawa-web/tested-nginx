@@ -11,7 +11,7 @@ export type Condition =
   | { type: 'var'; prefix: string }
   | { type: 'var'; name: string }
   | { type: 'absent'; directive: string; with: string }
-  | { type: 'unset'; directive: string }
+  | { type: 'unset'; directive: string; unless?: readonly Setting[] }
   | { type: 'protocolRedefined' }
   | { type: 'predicateLocation'; nested: boolean }
   | { type: 'uses'; directive: string }
@@ -25,16 +25,17 @@ export type Condition =
   | { type: 'longParamName'; directive: string }
   | { type: 'inBlock'; directive: string; block: string }
   | { type: 'ipv6Brackets'; directive: string }
-  | { type: 'usesWithout'; directives: readonly string[]; without: string }
+  | { type: 'usesWithout'; directives: readonly string[]; without: string; unless?: readonly Setting[] }
   | { type: 'streamNoHandler' }
   | { type: 'longLocation' }
   | { type: 'rewriteCaptures' }
   | { type: 'mapRegex' }
   | { type: 'missingDir'; directive: string }
-  | { type: 'together'; all: Part[] }
+  | { type: 'together'; all: Part[]; inherited?: { at: string } }
   | { type: 'http2' }
   | { type: 'mailProtocol'; protocol: 'imap' | 'smtp' }
   | { type: 'any' }
+export type Setting = { directive: string; args: string }
 export type Part = { type: 'uses'; directive: string } | { type: 'usesWith'; directive: string; args: string } | { type: 'proxyPassUri' }
 export type RequestCondition =
   | { type: 'tls'; protocol: string }
