@@ -2,7 +2,7 @@
 
 How nginx behaves, checked by running real nginx.
 
-**Status: work in progress.** Nothing here is ready to use yet.
+The site: https://shinagawa-web.github.io/tested-nginx/
 
 ## What this will be
 
