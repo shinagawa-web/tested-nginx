@@ -98,7 +98,7 @@ MAIL_BACKEND = r"""
 import json, re, socket, threading
 from urllib.parse import unquote
 ip = socket.gethostbyname(socket.gethostname())
-users = {("test@example.com", "secret"), ('te\\"st@example.com', 'se\\"cret')}
+users = {("test@example.com", "secret"), ('EXAMPLE\\alice', 'Tr0ub"4dor')}
 def listen(port):
     s = socket.socket()
     s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)

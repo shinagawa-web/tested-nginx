@@ -222,7 +222,7 @@ export const en = {
     resumeOtherNameTls13: 'a TLSv1.3 connection that tries to reuse an earlier session under a different server name',
     smtpInvalidSplitCommand: 'an invalid SMTP command sent in two parts, then `EHLO`',
     imapQuotedAfterLiteral:
-      'an IMAP `LOGIN` that sends the user name length-first (`{18+}`, then the name) and the password as a quoted string with `\\` escapes',
+      'an IMAP `LOGIN` that sends the user name length-first (`{13+}`, then the name) and the password as a quoted string with `\\` escapes',
     imapLiteralNoSpace:
       'an IMAP `LOGIN` that sends both user name and password length-first (`{16+}`, then the value) with no space between them',
     imapCramMd5: 'an IMAP `AUTHENTICATE CRAM-MD5`',

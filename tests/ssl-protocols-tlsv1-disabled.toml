@@ -4,6 +4,7 @@ protocol = "tls1_1"
 shown = """
 server {
     listen 443 ssl;
+    ssl_ciphers DEFAULT:@SECLEVEL=0;
 }
 """
 
