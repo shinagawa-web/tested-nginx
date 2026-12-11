@@ -2,10 +2,10 @@ id = "fastcgi-short-response"
 kind = "resp"
 backend_protocol = "fastcgi"
 observe = "responses"
-request = "GET /1 HTTP/1.1\r\nHost: a\r\n\r\nGET /2 HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n"
-backend = "Content-Type: text/plain\r\nContent-Length: 10\r\n\r\nabc"
+request = "GET /report.php HTTP/1.1\r\nHost: example.com\r\n\r\nGET /index.php HTTP/1.1\r\nHost: example.com\r\nConnection: close\r\n\r\n"
+backend = "Content-Type: text/html; charset=UTF-8\r\nContent-Length: 1024\r\n\r\n<!DOCTYPE html>\n<html>\n<head><title>Sales report</title></head>\n<body>\n<h1>Sales report</h1>\n<table>\n<tr><td>"
 shown = """
-location / {
+location ~ \\.php$ {
     fastcgi_pass backend:8080;
 }
 """
@@ -16,7 +16,7 @@ events {}
 http {
     server {
         listen 80;
-        location / {
+        location ~ \\.php$ {
             fastcgi_pass backend:8080;
         }
     }
@@ -24,13 +24,13 @@ http {
 """
 
 [cases.full-length]
-backend = "Content-Type: text/plain\r\nContent-Length: 3\r\n\r\nabc"
+backend = "Content-Type: text/html; charset=UTF-8\r\nContent-Length: 137\r\n\r\n<!DOCTYPE html>\n<html>\n<head><title>Sales report</title></head>\n<body>\n<h1>Sales report</h1>\n<p>No sales this month.</p>\n</body>\n</html>\n"
 config = """
 events {}
 http {
     server {
         listen 80;
-        location / {
+        location ~ \\.php$ {
             fastcgi_pass backend:8080;
         }
     }

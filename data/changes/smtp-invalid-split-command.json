@@ -17,8 +17,8 @@
   "commitTitle": "Mail: fixed handling of invalid SMTP commands split between reads.",
   "release": "1.21.0",
   "summary": {
-    "en": "A command can be split on the network and arrive in two parts. Before, when an invalid command arrived like that, nginx returned `500 5.5.1 Invalid command` to the valid `HELO` after it too.",
-    "ja": "1 つのコマンドが、通信の途中で 2 つに分かれて届くことがあります。以前は、不正なコマンドが分かれて届くと、次に正しい `HELO` が来ても、`500 5.5.1 Invalid command` を返していました。"
+    "en": "A command can be split on the network and arrive in two parts. Before, when an invalid command arrived like that, nginx returned `500 5.5.1 Invalid command` to the valid `EHLO` after it too.",
+    "ja": "1 つのコマンドが、通信の途中で 2 つに分かれて届くことがあります。以前は、不正なコマンドが分かれて届くと、次に正しい `EHLO` が来ても、`500 5.5.1 Invalid command` を返していました。"
   },
   "title": {
     "en": "After an invalid SMTP command that arrives in two parts, the next command now gets the right answer",

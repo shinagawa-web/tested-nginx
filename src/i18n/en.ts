@@ -220,7 +220,7 @@ export const en = {
     tls12OtherServer: 'a TLSv1.2 client that names a `server` other than the default one',
     resumeOtherName: 'a TLSv1.2 connection that tries to reuse an earlier session under a different server name',
     resumeOtherNameTls13: 'a TLSv1.3 connection that tries to reuse an earlier session under a different server name',
-    smtpInvalidSplitCommand: 'an invalid SMTP command sent in two parts, then `HELO`',
+    smtpInvalidSplitCommand: 'an invalid SMTP command sent in two parts, then `EHLO`',
     imapQuotedAfterLiteral:
       'an IMAP `LOGIN` that sends the user name length-first (`{18+}`, then the name) and the password as a quoted string with `\\` escapes',
     imapLiteralNoSpace:
@@ -233,7 +233,7 @@ export const en = {
     keepalive100: '100 requests sent one after another on one keepalive connection',
     longUri: 'a request with a long URI',
     longArg: 'a request with a long query argument',
-    alpnUnknown: 'a TLS client that offers only a protocol nginx does not support (`foo`) in ALPN',
+    alpnUnknown: 'a client such as a gRPC client that offers only `h2` in ALPN, to a server without HTTP/2',
     h2BodyNoLength: 'an HTTP/2 request with a body and no `content-length` header',
     headRequest: 'a `HEAD` request',
     smtpPipelinedOverBuffer: 'SMTP commands sent together without waiting for answers, longer in total than `smtp_client_buffer`',

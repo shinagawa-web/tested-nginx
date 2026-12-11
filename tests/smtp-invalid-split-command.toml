@@ -1,7 +1,7 @@
 id = "smtp-invalid-split-command"
 kind = "resp"
 port = 25
-lines = [{send = "FOO B", then = "AR"}, "HELO example.com"]
+lines = [{send = "GET ", then = "/ HTTP/1.0"}, "EHLO mail.example.com"]
 shown = """
 mail {
     auth_http http://backend:8080/auth;
@@ -28,7 +28,7 @@ mail {
 """
 
 [cases.unsplit]
-lines = ["FOO BAR", "HELO example.com"]
+lines = ["GET / HTTP/1.0", "EHLO mail.example.com"]
 config = """
 events {}
 mail {
@@ -43,7 +43,7 @@ mail {
 """
 
 [cases.split-valid]
-lines = [{send = "HEL", then = "O example.com"}]
+lines = [{send = "EH", then = "LO mail.example.com"}]
 config = """
 events {}
 mail {

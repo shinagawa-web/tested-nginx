@@ -199,7 +199,7 @@ export const ja: Strings = {
     tls12OtherServer: 'TLSv1.2 で、デフォルトではない `server` のサーバー名を指定して接続するクライアント',
     resumeOtherName: 'TLSv1.2 で前の接続のセッションを使い回そうとし、前とは別のサーバー名を指定する接続',
     resumeOtherNameTls13: 'TLSv1.3 で前の接続のセッションを使い回そうとし、前とは別のサーバー名を指定する接続',
-    smtpInvalidSplitCommand: '不正な SMTP コマンドを 2 回に分けて送り、続けて `HELO` を送る接続',
+    smtpInvalidSplitCommand: '不正な SMTP コマンドを 2 回に分けて送り、続けて `EHLO` を送る接続',
     imapQuotedAfterLiteral:
       'IMAP の `LOGIN` で、ユーザー名を先に長さを伝える形（`{18+}` のあとに本体）で、パスワードを `\\` のエスケープを含む引用符付きの文字列で送るもの',
     imapLiteralNoSpace:
@@ -212,7 +212,7 @@ export const ja: Strings = {
     keepalive100: '1 つのキープアライブ接続で続けて送る 100 件のリクエスト',
     longUri: '長い URI のリクエスト',
     longArg: 'クエリに長い引数を付けたリクエスト',
-    alpnUnknown: 'TLS の接続時に、使いたいプロトコルとして nginx が対応していない `foo` だけを伝える（ALPN）クライアント',
+    alpnUnknown: 'HTTP/2 を有効にしていないサーバーに、TLS の接続時に使いたいプロトコルとして `h2` だけを伝える（ALPN）gRPC などのクライアント',
     h2BodyNoLength: 'ボディがあり `content-length` ヘッダーのない HTTP/2 のリクエスト',
     headRequest: '`HEAD` リクエスト',
     smtpPipelinedOverBuffer: '応答を待たずにまとめて送った、合わせて `smtp_client_buffer` より長い SMTP コマンド',
