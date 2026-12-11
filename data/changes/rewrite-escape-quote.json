@@ -13,8 +13,8 @@
   "commitTitle": "Core: escaping of chars not allowed in URIs per RFC 3986.",
   "release": "1.21.1",
   "summary": {
-    "en": "Before, even when the client sent `%22`, it was turned back into `\"` in the `Location` header. After the `?` of the new URL, `\\` and `|` are now returned as `%5C` and `%7C` too.",
-    "ja": "以前は、クライアントが `%22` と送っても、`Location` ヘッダーでは `\"` に戻っていました。リダイレクト先の `?` より後ろでは、`\\` と `|` も `%5C` と `%7C` で返すようになります。"
+    "en": "Before, even when the client sent `%22`, it was turned back into `\"` in the `Location` header. After the `?` of the new URL, `|` is now returned as `%7C` too.",
+    "ja": "以前は、クライアントが `%22` と送っても、`Location` ヘッダーでは `\"` に戻っていました。リダイレクト先の `?` より後ろでは、`|` も `%7C` で返すようになります。"
   },
   "title": {
     "en": "A `rewrite` redirect now keeps `\"` as `%22` in the new URL",

@@ -18,8 +18,8 @@
     "text": "a variable defined by the \"split_clients\" directive might be empty if all percentages were specified explicitly and summed up to 100%."
   },
   "summary": {
-    "en": "`split_clients` divides requests by percentage, for example for A/B testing. Up to 1.30, even with shares that add up to 100%, such as `50% a; 50% b;`, a request in rare cases got none of them and the variable was empty. Since 1.31.2, it gets the last value (`b`) in that case.",
-    "ja": "`split_clients` は、A/B テストなどのために、アクセスを割合で振り分けるディレクティブです。1.30 までは、`50% a; 50% b;` のように合計を 100% にしても、ごくまれにどれにも振り分けられず、変数が空になっていました。1.31.2 からは、その場合も最後の値（`b`）になります。"
+    "en": "`split_clients` divides requests by percentage, for example for A/B testing. Up to 1.30, even with shares that add up to 100%, such as `50% \"checkout_v2\"; 50% \"checkout_v1\";`, a request in rare cases got none of them and the variable was empty. Since 1.31.2, it gets the last value (`checkout_v1`) in that case.",
+    "ja": "`split_clients` は、A/B テストなどのために、アクセスを割合で振り分けるディレクティブです。1.30 までは、`50% \"checkout_v2\"; 50% \"checkout_v1\";` のように合計を 100% にしても、ごくまれにどれにも振り分けられず、変数が空になっていました。1.31.2 からは、その場合も最後の値（`checkout_v1`）になります。"
   },
   "title": {
     "en": "`split_clients` no longer leaves the variable empty in rare cases when the shares add up to 100%",

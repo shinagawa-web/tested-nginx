@@ -1,10 +1,10 @@
 id = "rewrite-escape-quote"
 kind = "resp"
-request = "GET /rd/a%22b HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n"
+request = "GET /blog/what-%22zero-downtime%22-really-means HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n"
 header = "Location"
 shown = """
-location /rd/ {
-    rewrite ^/rd/(.*)$ http://example.com/$1 redirect;
+location /blog/ {
+    rewrite ^/blog/(.*)$ https://blog.example.com/$1 permanent;
 }
 """
 
@@ -14,50 +14,50 @@ events {}
 http {
     server {
         listen 80;
-        location /rd/ {
-            rewrite ^/rd/(.*)$ http://example.com/$1 redirect;
+        location /blog/ {
+            rewrite ^/blog/(.*)$ https://blog.example.com/$1 permanent;
         }
     }
 }
 """
 
 [cases.plain]
-request = "GET /rd/ab HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n"
+request = "GET /blog/what-zero-downtime-really-means HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n"
 config = """
 events {}
 http {
     server {
         listen 80;
-        location /rd/ {
-            rewrite ^/rd/(.*)$ http://example.com/$1 redirect;
+        location /blog/ {
+            rewrite ^/blog/(.*)$ https://blog.example.com/$1 permanent;
         }
     }
 }
 """
 
 [cases.args]
-request = "GET /rd/a%5C%7Cb HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n"
+request = "GET /search/red%7Cblue HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n"
 config = """
 events {}
 http {
     server {
         listen 80;
-        location /rd/ {
-            rewrite ^/rd/(.*)$ http://example.com/?a=$1 redirect;
+        location /search/ {
+            rewrite ^/search/(.*)$ https://example.com/search?q=$1 redirect;
         }
     }
 }
 """
 
 [cases.local]
-request = "GET /rd/a%22b HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n"
+request = "GET /blog/what-%22zero-downtime%22-really-means HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n"
 config = """
 events {}
 http {
     server {
         listen 80;
-        location /rd/ {
-            rewrite ^/rd/(.*)$ /to/$1 permanent;
+        location /blog/ {
+            rewrite ^/blog/(.*)$ /articles/$1 permanent;
         }
     }
 }

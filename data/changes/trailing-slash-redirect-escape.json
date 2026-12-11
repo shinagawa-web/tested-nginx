@@ -18,8 +18,8 @@
     "text": "special characters were not escaped during automatic redirect with appended trailing slash."
   },
   "summary": {
-    "en": "When a request without the `/` at the end comes for `location \"/a b/\"` in this example, nginx redirects it to the URL with the `/`. Before, that URL contained a raw space.",
-    "ja": "この例の `location \"/a b/\"` に、末尾の `/` がないリクエストが来ると、nginx は `/` を足した URL にリダイレクトします。以前は、その URL に空白がそのまま入っていました。"
+    "en": "When a request without the `/` at the end comes for `location \"/User Guide/\"` in this example, nginx redirects it to the URL with the `/`. Before, that URL contained a raw space.",
+    "ja": "この例の `location \"/User Guide/\"` に、末尾の `/` がないリクエストが来ると、nginx は `/` を足した URL にリダイレクトします。以前は、その URL に空白がそのまま入っていました。"
   },
   "title": {
     "en": "A redirect that adds a `/` at the end now returns a space in `Location` as `%20`",
