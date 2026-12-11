@@ -212,7 +212,8 @@ export const ja: Strings = {
     keepalive100: '1 つのキープアライブ接続で続けて送る 100 件のリクエスト',
     longUri: '長い URI のリクエスト',
     longArg: 'クエリに長い引数を付けたリクエスト',
-    alpnUnknown: 'HTTP/2 を有効にしていないサーバーに、TLS の接続時に使いたいプロトコルとして `h2` だけを伝える（ALPN）gRPC などのクライアント',
+    alpnUnknown:
+      'HTTP/2 を有効にしていないサーバーに、TLS の接続時に使いたいプロトコルとして `h2` だけを伝える（ALPN）gRPC などのクライアント',
     h2BodyNoLength: 'ボディがあり `content-length` ヘッダーのない HTTP/2 のリクエスト',
     headRequest: '`HEAD` リクエスト',
     smtpPipelinedOverBuffer: '応答を待たずにまとめて送った、合わせて `smtp_client_buffer` より長い SMTP コマンド',
