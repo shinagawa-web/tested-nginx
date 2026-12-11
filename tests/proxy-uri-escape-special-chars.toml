@@ -1,9 +1,9 @@
 id = "proxy-uri-escape-special-chars"
 kind = "resp"
-request = "GET /a/%7B%7C%7D HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n"
+request = "GET /api/users/auth0%7C5f7c8ec7c33c6c004bbafe82 HTTP/1.1\r\nHost: example.com\r\nConnection: close\r\n\r\n"
 shown = """
-location /a/ {
-    proxy_pass http://127.0.0.1:8081/b/;
+location /api/ {
+    proxy_pass http://127.0.0.1:8081/v1/;
 }
 """
 
@@ -13,8 +13,8 @@ events {}
 http {
     server {
         listen 80;
-        location /a/ {
-            proxy_pass http://127.0.0.1:8081/b/;
+        location /api/ {
+            proxy_pass http://127.0.0.1:8081/v1/;
         }
     }
     server {
@@ -32,7 +32,7 @@ events {}
 http {
     server {
         listen 80;
-        location /a/ {
+        location /api/ {
             proxy_pass http://127.0.0.1:8081;
         }
     }
