@@ -2,8 +2,13 @@ id = "ssl-reject-handshake"
 kind = "start"
 shown = """
 server {
-    listen 443 ssl;
+    listen 443 ssl default_server;
     ssl_reject_handshake on;
+}
+
+server {
+    listen 443 ssl;
+    server_name example.com;
 }
 """
 
@@ -12,10 +17,15 @@ config = """
 events {}
 http {
     server {
+        listen 443 ssl default_server;
+        ssl_reject_handshake on;
+    }
+
+    server {
         listen 443 ssl;
+        server_name example.com;
         ssl_certificate     a.crt;
         ssl_certificate_key a.key;
-        ssl_reject_handshake on;
     }
 }
 """
@@ -26,6 +36,7 @@ events {}
 http {
     server {
         listen 443 ssl;
+        server_name example.com;
         ssl_certificate     a.crt;
         ssl_certificate_key a.key;
     }

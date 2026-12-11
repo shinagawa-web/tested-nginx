@@ -4,29 +4,30 @@ shown = """
 server {
     listen 443 ssl;
     ssl_verify_client on;
-    ssl_client_certificate trusted.pem;
+    ssl_client_certificate client-ca.pem;
 }
 """
 
 [files]
-"trusted.pem" = """
+"client-ca.pem" = """
 -----BEGIN TRUSTED CERTIFICATE-----
-MIIC2jCCAcKgAwIBAgIULBuis0qW3Bf2ZJdiMiahnkCd1QYwDQYJKoZIhvcNAQEL
-BQAwDDEKMAgGA1UEAwwBdDAgFw0yNjEyMDkwMjMxMjJaGA8yMTI2MTExNTAyMzEy
-MlowDDEKMAgGA1UEAwwBdDCCASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEB
-ALlj8+jraD/I/OlxMDYQBsc0+oDGQmite9QLrjz3yuDMQ7D6MyyjcAUerEAUMkMT
-xKNFL8d4To579AtVg4rV3/gUAjijyxsA03mt3Tw9MivtML2Qgj3VO4d4xliRW4ad
-HD6DlpC61YNj/oKmj3kXtxprvZY73YefgKzi+yzqH5D7zjjvAylTNSIF/EMFA1GJ
-1iVQgm1/8YRp+wIa2u93PFwazC9AP72B+7NZXh+X0XcggT59ydGEq765LE9qylDc
-DVvLwxE92fPSbT5CyNWUcT3aZ5mx6nhVL6PFyIRwWj/H1cD5cr3Pa3GWR6rJLgv/
-MpEqLPuKjsCBUduoNSRUr6ECAwEAAaMyMDAwHQYDVR0OBBYEFI1N3AVmunYtNOhV
-6tQePA0uUNgGMA8GA1UdEwEB/wQFMAMBAf8wDQYJKoZIhvcNAQELBQADggEBAA/U
-WeL3dP9uqvv+Ny0xMRuiwYen7jv5/4B3GjvNXYcLrsWN5El/rpvgzKnL6PoaJZvP
-Y67IGp6Mb2LIlrWvO4JTAmSIhmTfd4mesrajQBjbTF//0AyJ8WyX6PlJW4t+hCJ3
-ck0rm4I3wuVJsN9FVOVikW+rp2nK+Nh7zWCVeH/JApQf7D/4SMpKGto7sm99/TQN
-ThOfADX85BFUu+ftxlhV6icmw9LgEp5SOmyttGXiAEJ9Z1vchPVVOpDCAXGuJGMe
-v97gh7SS63uzOKfOyW7p2LHW2t8xsOzJUmlt8yEUzIWIHfIHTpnsDE9hbbxZcoZk
-cqSYX1IJz8Nwr+Fb2JcwDDAKBggrBgEFBQcDAg==
+MIIDDDCCAfSgAwIBAgIUG6DGlx5ZWYz6DmscldLqb1xYqh4wDQYJKoZIhvcNAQEL
+BQAwJTEjMCEGA1UEAwwaRXhhbXBsZSBJbnRlcm5hbCBDbGllbnQgQ0EwIBcNMjYx
+MjExMDczOTEzWhgPMjEyNjExMTcwNzM5MTNaMCUxIzAhBgNVBAMMGkV4YW1wbGUg
+SW50ZXJuYWwgQ2xpZW50IENBMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKC
+AQEAqPiH07bR9hkDlzsHEvWQdnsnP5u5oFvQObzL6ma/bRmziY6aOODbVSSd5gfu
+LXH2IfV/FqKmNV5FaIPLWkBCbdD0aOPg7kbsir+zTNCp81dpP2uLt9+L6FxH+/nN
+1qBB2M5JtUfCXyvdah0wPxnOdDv7lRI23CqZQYLiLUQ699jk3GHe5cAIsheM5Czm
+Yjn50UjJaw935yWNIINdw0Bl9VgJTB4f/eVDjWvSUad4ZZe/i01CQn0gFapOhxaf
+tVVgrQUiYbyQ+UyKyg3ld8ULKV0+t3XujitR+SVRXNHdkQMbkVOWCZu2KVYtGXex
+EOjU7uwAwz7BOPp+1UY5YxPjQwIDAQABozIwMDAdBgNVHQ4EFgQUDGb/GHvRSn+v
+UgNgF7Q55+4zO/gwDwYDVR0TAQH/BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOCAQEA
+F6ycZO5w8T5R1M/TX0dSIgIGKkvlKi672ZTHtiTUmx6WVv8NYXT62rV6pg2ZDHNu
+qDj6okZvrDNyC06Wk6QM7YgW31nsj00VtKO5lp0UpYs8sNAODNjBR3ZQkGtom1Ek
+5dTo30Oos9WHeuFmco0dmM/HbkhSKa6rTH++BXniRx5LK5sf5AmqYfGyXZQvfVHk
+yGVitwIOleslpdpN9Fx87ryb3Idd36JA15wq43aPmpsAM2eniLBH7WStdTB7atwE
+Qfh5ef4Qeo8OO4AUckSC4laXRAN8ZWsPhUPj6+DVOuHABPZyT/MgrsZU0BpX7ph3
+B0F787b4cvmzAL7ib2XcpjAMMAoGCCsGAQUFBwMC
 -----END TRUSTED CERTIFICATE-----
 """
 
@@ -39,7 +40,7 @@ http {
         ssl_certificate     a.crt;
         ssl_certificate_key a.key;
         ssl_verify_client on;
-        ssl_client_certificate trusted.pem;
+        ssl_client_certificate client-ca.pem;
     }
 }
 """

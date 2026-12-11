@@ -26,7 +26,7 @@
     "ja": "nginx が対応していないプロトコルだけを求める TLS の接続を、断るようになった"
   },
   "condition_text": {
-    "en": "uses TLS, a TLS client that offers only a protocol nginx does not support (`foo`) in ALPN",
-    "ja": "TLS を使う設定に、使いたいプロトコルとして nginx が対応していない `foo` だけを伝えて（ALPN）接続するクライアント"
+    "en": "uses TLS without HTTP/2, a client such as a gRPC client that offers only `h2` in ALPN",
+    "ja": "HTTP/2 を有効にしていない TLS の設定に、使いたいプロトコルとして `h2` だけを伝えて（ALPN）接続する gRPC などのクライアント"
   }
 }

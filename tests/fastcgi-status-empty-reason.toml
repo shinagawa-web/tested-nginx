@@ -1,8 +1,8 @@
 id = "fastcgi-status-empty-reason"
 kind = "resp"
 backend_protocol = "fastcgi"
-request = "GET / HTTP/1.0\r\nHost: a\r\n\r\n"
-backend = "Status: 404 \r\nContent-Type: text/plain\r\n\r\nnf"
+request = "GET /products/discontinued-item HTTP/1.0\r\nHost: example.com\r\n\r\n"
+backend = "Status: 404 \r\nContent-Type: text/html; charset=UTF-8\r\n\r\n<h1>Page not found</h1>"
 shown = """
 location / {
     fastcgi_pass backend:8080;
@@ -23,7 +23,7 @@ http {
 """
 
 [cases.reason]
-backend = "Status: 404 Not Found\r\nContent-Type: text/plain\r\n\r\nnf"
+backend = "Status: 404 Not Found\r\nContent-Type: text/html; charset=UTF-8\r\n\r\n<h1>Page not found</h1>"
 config = """
 events {}
 http {

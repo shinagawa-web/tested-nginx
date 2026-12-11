@@ -1,7 +1,7 @@
 id = "ssl-alpn-no-common-protocol"
 kind = "tls"
 protocol = "tls1_2"
-alpn = "foo"
+alpn = "h2"
 shown = """
 server {
     listen 443 ssl;

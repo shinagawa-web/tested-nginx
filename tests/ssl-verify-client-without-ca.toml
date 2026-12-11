@@ -4,8 +4,31 @@ shown = """
 server {
     listen 443 ssl;
     ssl_verify_client on;
-    ssl_trusted_certificate a.crt;
+    ssl_trusted_certificate client-ca.crt;
 }
+"""
+
+[files]
+"client-ca.crt" = """
+-----BEGIN CERTIFICATE-----
+MIIDDDCCAfSgAwIBAgIUG6DGlx5ZWYz6DmscldLqb1xYqh4wDQYJKoZIhvcNAQEL
+BQAwJTEjMCEGA1UEAwwaRXhhbXBsZSBJbnRlcm5hbCBDbGllbnQgQ0EwIBcNMjYx
+MjExMDczOTEzWhgPMjEyNjExMTcwNzM5MTNaMCUxIzAhBgNVBAMMGkV4YW1wbGUg
+SW50ZXJuYWwgQ2xpZW50IENBMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKC
+AQEAqPiH07bR9hkDlzsHEvWQdnsnP5u5oFvQObzL6ma/bRmziY6aOODbVSSd5gfu
+LXH2IfV/FqKmNV5FaIPLWkBCbdD0aOPg7kbsir+zTNCp81dpP2uLt9+L6FxH+/nN
+1qBB2M5JtUfCXyvdah0wPxnOdDv7lRI23CqZQYLiLUQ699jk3GHe5cAIsheM5Czm
+Yjn50UjJaw935yWNIINdw0Bl9VgJTB4f/eVDjWvSUad4ZZe/i01CQn0gFapOhxaf
+tVVgrQUiYbyQ+UyKyg3ld8ULKV0+t3XujitR+SVRXNHdkQMbkVOWCZu2KVYtGXex
+EOjU7uwAwz7BOPp+1UY5YxPjQwIDAQABozIwMDAdBgNVHQ4EFgQUDGb/GHvRSn+v
+UgNgF7Q55+4zO/gwDwYDVR0TAQH/BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOCAQEA
+F6ycZO5w8T5R1M/TX0dSIgIGKkvlKi672ZTHtiTUmx6WVv8NYXT62rV6pg2ZDHNu
+qDj6okZvrDNyC06Wk6QM7YgW31nsj00VtKO5lp0UpYs8sNAODNjBR3ZQkGtom1Ek
+5dTo30Oos9WHeuFmco0dmM/HbkhSKa6rTH++BXniRx5LK5sf5AmqYfGyXZQvfVHk
+yGVitwIOleslpdpN9Fx87ryb3Idd36JA15wq43aPmpsAM2eniLBH7WStdTB7atwE
+Qfh5ef4Qeo8OO4AUckSC4laXRAN8ZWsPhUPj6+DVOuHABPZyT/MgrsZU0BpX7ph3
+B0F787b4cvmzAL7ib2Xcpg==
+-----END CERTIFICATE-----
 """
 
 [cases.test]
@@ -17,7 +40,7 @@ http {
         ssl_certificate     a.crt;
         ssl_certificate_key a.key;
         ssl_verify_client on;
-        ssl_trusted_certificate a.crt;
+        ssl_trusted_certificate client-ca.crt;
     }
 }
 """
@@ -31,7 +54,7 @@ http {
         ssl_certificate     a.crt;
         ssl_certificate_key a.key;
         ssl_verify_client on;
-        ssl_client_certificate a.crt;
+        ssl_client_certificate client-ca.crt;
     }
 }
 """
