@@ -3,8 +3,9 @@ kind = "start"
 shown = """
 upstream backend {
     zone backend 64k;
-    server 127.0.0.1:8080;
-    sticky cookie srv_id;
+    server 10.0.0.11:8080;
+    server 10.0.0.12:8080;
+    sticky cookie srv_id expires=1h path=/;
 }
 """
 
@@ -14,8 +15,9 @@ events {}
 http {
     upstream backend {
         zone backend 64k;
-        server 127.0.0.1:8080;
-        sticky cookie srv_id;
+        server 10.0.0.11:8080;
+        server 10.0.0.12:8080;
+        sticky cookie srv_id expires=1h path=/;
     }
     server {
         listen 80;

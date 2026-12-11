@@ -3,9 +3,9 @@ kind = "start"
 shown = """
 stream {
     server {
-        listen 12345;
-        set $a ok;
-        return $a;
+        listen 5432;
+        set $backend 10.0.0.5:5432;
+        proxy_pass $backend;
     }
 }
 """
@@ -15,9 +15,9 @@ config = """
 events {}
 stream {
     server {
-        listen 12345;
-        set $a ok;
-        return $a;
+        listen 5432;
+        set $backend 10.0.0.5:5432;
+        proxy_pass $backend;
     }
 }
 """
@@ -27,8 +27,8 @@ config = """
 events {}
 stream {
     server {
-        listen 12345;
-        return ok;
+        listen 5432;
+        proxy_pass 10.0.0.5:5432;
     }
 }
 """

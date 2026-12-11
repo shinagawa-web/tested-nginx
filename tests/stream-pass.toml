@@ -1,14 +1,18 @@
 id = "stream-pass"
 kind = "start"
 shown = """
+http {
+    server {
+        listen 127.0.0.1:8000;
+        location / {
+            root html;
+        }
+    }
+}
 stream {
     server {
-        listen 12345;
-        pass 127.0.0.1:12346;
-    }
-    server {
-        listen 12346;
-        return ok;
+        listen 443 ssl;
+        pass 127.0.0.1:8000;
     }
 }
 """
@@ -16,14 +20,20 @@ stream {
 [cases.test]
 config = """
 events {}
+http {
+    server {
+        listen 127.0.0.1:8000;
+        location / {
+            root html;
+        }
+    }
+}
 stream {
     server {
-        listen 12345;
-        pass 127.0.0.1:12346;
-    }
-    server {
-        listen 12346;
-        return ok;
+        listen 443 ssl;
+        ssl_certificate     a.crt;
+        ssl_certificate_key a.key;
+        pass 127.0.0.1:8000;
     }
 }
 """
@@ -31,14 +41,20 @@ stream {
 [cases.control]
 config = """
 events {}
+http {
+    server {
+        listen 127.0.0.1:8000;
+        location / {
+            root html;
+        }
+    }
+}
 stream {
     server {
-        listen 12345;
-        proxy_pass 127.0.0.1:12346;
-    }
-    server {
-        listen 12346;
-        return ok;
+        listen 443 ssl;
+        ssl_certificate     a.crt;
+        ssl_certificate_key a.key;
+        proxy_pass 127.0.0.1:8000;
     }
 }
 """
