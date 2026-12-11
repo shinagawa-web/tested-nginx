@@ -1,13 +1,15 @@
 id = "content-length-variable-chunked"
 kind = "resp"
-request = "POST / HTTP/1.1\r\nHost: a\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n5\r\nhello\r\n0\r\n\r\n"
+request = "POST /upload HTTP/1.1\r\nHost: example.com\r\nContent-Type: application/json\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n11\r\n{\"query\":\"nginx\"}\r\n0\r\n\r\n"
 backend = "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Length: 2\r\n\r\nok"
-header = "X-Len"
+header = "X-Request-Length"
 shown = """
-location / {
-    set $len $content_length;
+location /upload {
+    if ($content_length = "") {
+        set $upload chunked;
+    }
     proxy_pass http://backend:8080;
-    add_header X-Len "[$content_length]";
+    add_header X-Request-Length $content_length;
 }
 """
 
@@ -17,10 +19,12 @@ events {}
 http {
     server {
         listen 80;
-        location / {
-            set $len $content_length;
+        location /upload {
+            if ($content_length = "") {
+                set $upload chunked;
+            }
             proxy_pass http://backend:8080;
-            add_header X-Len "[$content_length]";
+            add_header X-Request-Length $content_length;
         }
     }
 }
@@ -32,9 +36,9 @@ events {}
 http {
     server {
         listen 80;
-        location / {
+        location /upload {
             proxy_pass http://backend:8080;
-            add_header X-Len "[$content_length]";
+            add_header X-Request-Length $content_length;
         }
     }
 }

@@ -1,12 +1,14 @@
 id = "working-directory-invalid"
 kind = "start"
 shown = """
-working_directory /nonexistent;
+worker_rlimit_core 500m;
+working_directory /var/lib/nginx/cores;
 """
 
 [cases.test]
 config = """
-working_directory /nonexistent;
+worker_rlimit_core 500m;
+working_directory /var/lib/nginx/cores;
 events {}
 http {
     server {
@@ -20,6 +22,7 @@ http {
 
 [cases.fix]
 config = """
+worker_rlimit_core 500m;
 working_directory /tmp;
 events {}
 http {

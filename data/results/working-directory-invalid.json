@@ -214,7 +214,7 @@
       "test": {
         "result": "emerg",
         "exit": 1,
-        "output": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\n2026/12/11 03:13:47 [emerg] 1#1: stat() \"/nonexistent\" failed (2: No such file or directory)\nnginx: [emerg] stat() \"/nonexistent\" failed (2: No such file or directory)\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+        "output": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\n2026/12/11 07:54:27 [emerg] 1#1: stat() \"/var/lib/nginx/cores\" failed (2: No such file or directory)\nnginx: [emerg] stat() \"/var/lib/nginx/cores\" failed (2: No such file or directory)\nnginx: configuration file /etc/nginx/nginx.conf test failed"
       },
       "fix": {
         "result": "ok",

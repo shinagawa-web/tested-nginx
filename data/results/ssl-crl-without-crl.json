@@ -150,7 +150,7 @@
       "test": {
         "result": "emerg",
         "exit": 1,
-        "output": "2026/12/11 03:13:50 [emerg] 1#1: cannot load CRL \"/etc/nginx/a.crt\": PEM_read_bio_X509_CRL() failed (SSL: error:0480006C:PEM routines::no start line:Expecting: X509 CRL)\nnginx: [emerg] cannot load CRL \"/etc/nginx/a.crt\": PEM_read_bio_X509_CRL() failed (SSL: error:0480006C:PEM routines::no start line:Expecting: X509 CRL)\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+        "output": "2026/12/11 08:03:46 [emerg] 1#1: cannot load CRL \"/etc/nginx/ca.crt\": PEM_read_bio_X509_CRL() failed (SSL: error:0480006C:PEM routines::no start line:Expecting: X509 CRL)\nnginx: [emerg] cannot load CRL \"/etc/nginx/ca.crt\": PEM_read_bio_X509_CRL() failed (SSL: error:0480006C:PEM routines::no start line:Expecting: X509 CRL)\nnginx: configuration file /etc/nginx/nginx.conf test failed"
       },
       "fix": {
         "result": "ok",
@@ -166,7 +166,7 @@
       "test": {
         "result": "emerg",
         "exit": 1,
-        "output": "2026/12/11 03:13:45 [emerg] 1#1: cannot load CRL \"/etc/nginx/a.crt\": PEM_read_bio_X509_CRL() failed (SSL: error:0480006C:PEM routines::no start line:Expecting: X509 CRL)\nnginx: [emerg] cannot load CRL \"/etc/nginx/a.crt\": PEM_read_bio_X509_CRL() failed (SSL: error:0480006C:PEM routines::no start line:Expecting: X509 CRL)\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+        "output": "2026/12/11 08:03:41 [emerg] 1#1: cannot load CRL \"/etc/nginx/ca.crt\": PEM_read_bio_X509_CRL() failed (SSL: error:0480006C:PEM routines::no start line:Expecting: X509 CRL)\nnginx: [emerg] cannot load CRL \"/etc/nginx/ca.crt\": PEM_read_bio_X509_CRL() failed (SSL: error:0480006C:PEM routines::no start line:Expecting: X509 CRL)\nnginx: configuration file /etc/nginx/nginx.conf test failed"
       },
       "fix": {
         "result": "ok",
@@ -182,7 +182,7 @@
       "test": {
         "result": "emerg",
         "exit": 1,
-        "output": "2026/12/11 03:13:59 [emerg] 1#1: cannot load CRL \"/etc/nginx/a.crt\": PEM_read_bio_X509_CRL() failed (SSL: error:0480006C:PEM routines::no start line:Expecting: X509 CRL)\nnginx: [emerg] cannot load CRL \"/etc/nginx/a.crt\": PEM_read_bio_X509_CRL() failed (SSL: error:0480006C:PEM routines::no start line:Expecting: X509 CRL)\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+        "output": "2026/12/11 08:03:43 [emerg] 1#1: cannot load CRL \"/etc/nginx/ca.crt\": PEM_read_bio_X509_CRL() failed (SSL: error:0480006C:PEM routines::no start line:Expecting: X509 CRL)\nnginx: [emerg] cannot load CRL \"/etc/nginx/ca.crt\": PEM_read_bio_X509_CRL() failed (SSL: error:0480006C:PEM routines::no start line:Expecting: X509 CRL)\nnginx: configuration file /etc/nginx/nginx.conf test failed"
       },
       "fix": {
         "result": "ok",
@@ -198,7 +198,7 @@
       "test": {
         "result": "emerg",
         "exit": 1,
-        "output": "2026/12/11 03:13:44 [emerg] 1#1: cannot load CRL \"/etc/nginx/a.crt\": PEM_read_bio_X509_CRL() failed (SSL: error:0480006C:PEM routines::no start line:Expecting: X509 CRL)\nnginx: [emerg] cannot load CRL \"/etc/nginx/a.crt\": PEM_read_bio_X509_CRL() failed (SSL: error:0480006C:PEM routines::no start line:Expecting: X509 CRL)\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+        "output": "2026/12/11 08:04:05 [emerg] 1#1: cannot load CRL \"/etc/nginx/ca.crt\": PEM_read_bio_X509_CRL() failed (SSL: error:0480006C:PEM routines::no start line:Expecting: X509 CRL)\nnginx: [emerg] cannot load CRL \"/etc/nginx/ca.crt\": PEM_read_bio_X509_CRL() failed (SSL: error:0480006C:PEM routines::no start line:Expecting: X509 CRL)\nnginx: configuration file /etc/nginx/nginx.conf test failed"
       },
       "fix": {
         "result": "ok",
@@ -214,7 +214,7 @@
       "test": {
         "result": "emerg",
         "exit": 1,
-        "output": "2026/12/11 03:13:45 [emerg] 1#1: cannot load CRL \"/etc/nginx/a.crt\": PEM_read_bio_X509_CRL() failed (SSL: error:0480006C:PEM routines::no start line:Expecting: X509 CRL)\nnginx: [emerg] cannot load CRL \"/etc/nginx/a.crt\": PEM_read_bio_X509_CRL() failed (SSL: error:0480006C:PEM routines::no start line:Expecting: X509 CRL)\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+        "output": "2026/12/11 08:03:45 [emerg] 1#1: cannot load CRL \"/etc/nginx/ca.crt\": PEM_read_bio_X509_CRL() failed (SSL: error:0480006C:PEM routines::no start line:Expecting: X509 CRL)\nnginx: [emerg] cannot load CRL \"/etc/nginx/ca.crt\": PEM_read_bio_X509_CRL() failed (SSL: error:0480006C:PEM routines::no start line:Expecting: X509 CRL)\nnginx: configuration file /etc/nginx/nginx.conf test failed"
       },
       "fix": {
         "result": "ok",

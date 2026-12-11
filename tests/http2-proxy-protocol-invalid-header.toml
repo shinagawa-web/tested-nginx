@@ -1,6 +1,6 @@
 id = "http2-proxy-protocol-invalid-header"
 kind = "resp"
-request = "BOGUS TCP4 192.0.2.1 192.0.2.2 1234 5678\r\n"
+request = "PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n"
 shown = """
 server {
     listen 80 http2 proxy_protocol;
