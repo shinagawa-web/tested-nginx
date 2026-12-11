@@ -15,7 +15,7 @@ export const en = {
       h: 'What changes when you upgrade',
       when: 'you worry an upgrade will break something, or nginx behaves differently after an upgrade',
       what: (n: number, r: string) =>
-        `Changes in nginx ${r}, including ${n} that CHANGES does not list. Choose your current version and the one you are moving to, paste your nginx.conf, and only the changes that affect that configuration are shown.`,
+        `Changes in nginx ${r}, including ${n} that you would miss by reading CHANGES alone. Choose your current version and the one you are moving to, paste your nginx.conf, and only the changes that affect that configuration are shown.`,
       links: [
         ['Paste your configuration', 'versions/'],
         ['All changes', 'versions/changes/'],
