@@ -16,7 +16,7 @@ import {
 import { parse } from './engine-node'
 import { en, type Strings } from './i18n/en'
 import { ja } from './i18n/ja'
-import type { SearchProps, UpgradeProps } from './upgrade'
+import type { ChangeListProps, UpgradeProps } from './upgrade'
 
 export const strings: Record<Lang, Strings> = { en, ja }
 
@@ -170,11 +170,6 @@ export const makeRender = (L: Lang) => {
     return out
   }
 
-  const changeTable = (xs: Change[], cols = false) => {
-    if (!xs.length) return `<p class="sub">${esc(t.none)}</p>`
-    return `<div class="scroll"><table><thead><tr><th>${esc(t.ver)}</th><th>${esc(t.kindh)}</th><th>${esc(t.ch)}</th>${cols ? `<th>${esc(t.inlog)}</th>` : ''}</tr></thead><tbody>${xs.map((c) => `<tr><td class="v">${esc(minor(c.since))}</td><td>${kindTag(c)}</td><td><a href="${changeUrl(L, c.id)}">${fmt(title(c))}</a></td>${cols ? `<td>${esc(c.changes ? t.yes : t.no)}</td>` : ''}</tr>`).join('')}</tbody></table></div>`
-  }
-
   const fixSection = (c: Change) => {
     if (kindOf(c) === 'added') return ''
     const f = c.fix
@@ -299,15 +294,33 @@ export const makeRender = (L: Lang) => {
     },
   })
 
-  const searchProps = (xs: Change[]): SearchProps => ({
-    items: xs.map((c) => ({
+  const directives = (c: Change) => {
+    const k = c.condition as { directive?: string; directives?: readonly string[] }
+    return [k.directive ?? '', ...(k.directives ?? [])]
+  }
+
+  const changeListProps = (xs: Change[]): ChangeListProps => ({
+    versions: V,
+    rows: xs.map((c) => ({
+      minor: minor(c.since),
+      kindHtml: kindTag(c),
       href: changeUrl(L, c.id),
       titleHtml: fmt(title(c)),
-      text: [title(c), sentence(c), c.id, c.changes?.text ?? '', c.before.output, c.after.output].join(' ').toLowerCase(),
+      inlog: Boolean(c.changes),
+      text: [title(c), sentence(c), c.id, ...directives(c), c.changes?.text ?? '', c.before.output, c.after.output].join(' ').toLowerCase(),
     })),
-    none: t.none,
-    placeholder: t.findph,
-    label: t.find,
+    t: {
+      word: t.word,
+      wordph: t.wordph,
+      ver: t.ver,
+      kindh: t.kindh,
+      ch: t.ch,
+      inlog: t.inlog,
+      all: t.all,
+      yes: t.yes,
+      no: t.no,
+      nomatch: t.nomatch,
+    },
   })
 
   const homeBlock = (key: string) => {
@@ -336,8 +349,7 @@ export const makeRender = (L: Lang) => {
     sectionPage,
     changePage,
     upgradeProps,
-    searchProps,
-    changeTable,
+    changeListProps,
     kindOf,
     condText,
     rqText,

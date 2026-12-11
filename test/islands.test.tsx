@@ -3,11 +3,12 @@
 // and compare the first render with what the server sends.
 import { render } from 'hono/jsx/dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import ChangeSearch from '../app/islands/change-search'
+import ChangeList from '../app/islands/change-list'
 import UpgradeForm from '../app/islands/upgrade-form'
 import { changes, V } from '../src/data'
 import { parse } from '../src/engine-node'
 import { changeUrl, makeRender } from '../src/render'
+import { filterChanges } from '../src/upgrade'
 
 const startEngine = vi.hoisted(() => vi.fn<() => Promise<unknown>>())
 vi.mock('../src/engine', () => ({ startEngine }))
@@ -228,17 +229,45 @@ describe('upgrade form island', () => {
   })
 })
 
-describe('change search island', () => {
-  it('finds a change by its id and clears when the box is empty', async () => {
-    render(<ChangeSearch {...r.searchProps(changes)} />, root)
+describe('change list island', () => {
+  const p = r.changeListProps(changes)
+  const shown = () => [...document.querySelectorAll('#clist tbody a')].map((a) => a.getAttribute('href'))
+
+  it('sends every change in the table before any script runs', async () => {
+    const server = document.createElement('div')
+    server.innerHTML = await serverHtml(<ChangeList {...p} />)
+    expect(links(server)).toEqual(changes.map((c) => changeUrl('en', c.id)))
+  })
+
+  it('filters the table rows by word, version and CHANGES entry together', async () => {
+    render(<ChangeList {...p} />, root)
     await tick()
-    const c = changes[0]
-    const q = $<HTMLInputElement>('q')
-    await type(q, c.id)
-    expect([...$('hits').querySelectorAll('a')].map((a) => a.getAttribute('href'))).toContain(changeUrl('en', c.id))
-    await type(q, 'no-such-change-anywhere')
-    expect($('hits').textContent).toBe(r.t.none)
-    await type(q, '')
-    expect($('hits').innerHTML).toBe('')
+    expect(shown()).toHaveLength(changes.length)
+    const c = changes.find((x) => x.changes)!
+    await type($<HTMLInputElement>('cq'), c.id)
+    expect(shown()).toContain(changeUrl('en', c.id))
+    await pick($<HTMLSelectElement>('cv'), p.rows.find((x) => x.href === changeUrl('en', c.id))!.minor)
+    expect(shown()).toContain(changeUrl('en', c.id))
+    await pick($<HTMLSelectElement>('cl'), 'no')
+    expect(shown()).toHaveLength(0)
+    expect($('cnone').textContent).toBe(r.t.nomatch)
+    await pick($<HTMLSelectElement>('cl'), 'yes')
+    await type($<HTMLInputElement>('cq'), '')
+    await pick($<HTMLSelectElement>('cv'), '')
+    expect(shown()).toHaveLength(changes.filter((x) => x.changes).length)
+  })
+})
+
+describe('filterChanges', () => {
+  const rows = r.changeListProps(changes).rows
+  it('matches directive names and keeps every row with no filter', () => {
+    expect(filterChanges(rows, { q: '', v: '', log: '' })).toHaveLength(rows.length)
+    expect(filterChanges(rows, { q: 'proxy_pass', v: '', log: '' }).length).toBeGreaterThan(0)
+  })
+  it('narrows by version and by CHANGES entry', () => {
+    const v = rows[0].minor
+    expect(filterChanges(rows, { q: '', v, log: '' }).every((x) => x.minor === v)).toBe(true)
+    expect(filterChanges(rows, { q: '', v: '', log: 'no' }).every((x) => !x.inlog)).toBe(true)
+    expect(filterChanges(rows, { q: 'no-such-change-anywhere', v: '', log: '' })).toHaveLength(0)
   })
 })
