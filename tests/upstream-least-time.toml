@@ -3,7 +3,8 @@ kind = "start"
 shown = """
 upstream backend {
     least_time header;
-    server 127.0.0.1:8080;
+    server 10.0.0.11:8080;
+    server 10.0.0.12:8080;
 }
 """
 
@@ -13,7 +14,8 @@ events {}
 http {
     upstream backend {
         least_time header;
-        server 127.0.0.1:8080;
+        server 10.0.0.11:8080;
+        server 10.0.0.12:8080;
     }
     server {
         listen 80;

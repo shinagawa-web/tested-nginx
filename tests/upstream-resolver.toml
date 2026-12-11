@@ -2,8 +2,9 @@ id = "upstream-resolver"
 kind = "start"
 shown = """
 upstream backend {
-    resolver 127.0.0.1;
-    server 127.0.0.1:8080;
+    zone backend 64k;
+    resolver 10.0.0.2 valid=10s;
+    server app.internal:8080 resolve;
 }
 """
 
@@ -12,8 +13,9 @@ config = """
 events {}
 http {
     upstream backend {
-        resolver 127.0.0.1;
-        server 127.0.0.1:8080;
+        zone backend 64k;
+        resolver 10.0.0.2 valid=10s;
+        server app.internal:8080 resolve;
     }
     server {
         listen 80;

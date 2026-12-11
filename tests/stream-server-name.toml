@@ -3,9 +3,9 @@ kind = "start"
 shown = """
 stream {
     server {
-        listen 12345;
-        server_name a.example;
-        return ok;
+        listen 443 ssl;
+        server_name db.example.com;
+        proxy_pass 10.0.0.5:5432;
     }
 }
 """
@@ -15,9 +15,11 @@ config = """
 events {}
 stream {
     server {
-        listen 12345;
-        server_name a.example;
-        return ok;
+        listen 443 ssl;
+        server_name db.example.com;
+        ssl_certificate     a.crt;
+        ssl_certificate_key a.key;
+        proxy_pass 10.0.0.5:5432;
     }
 }
 """
@@ -27,8 +29,10 @@ config = """
 events {}
 stream {
     server {
-        listen 12345;
-        return ok;
+        listen 443 ssl;
+        ssl_certificate     a.crt;
+        ssl_certificate_key a.key;
+        proxy_pass 10.0.0.5:5432;
     }
 }
 """

@@ -1,10 +1,10 @@
 id = "upstream-server-resolve"
 kind = "start"
 shown = """
-resolver 127.0.0.1;
+resolver 127.0.0.1:8600;
 upstream backend {
     zone backend 64k;
-    server localhost:8080 resolve;
+    server app.service.consul:8080 resolve;
 }
 """
 
@@ -12,10 +12,10 @@ upstream backend {
 config = """
 events {}
 http {
-    resolver 127.0.0.1;
+    resolver 127.0.0.1:8600;
     upstream backend {
         zone backend 64k;
-        server localhost:8080 resolve;
+        server app.service.consul:8080 resolve;
     }
     server {
         listen 80;
