@@ -52,9 +52,15 @@ export type UpgradeProps = {
   t: UpgradeText
 }
 
-export type SearchItem = { href: string; titleHtml: string; text: string }
+export type ChangeRow = { minor: string; kindHtml: string; href: string; titleHtml: string; inlog: boolean; text: string }
 
-export type SearchProps = { items: SearchItem[]; none: string; placeholder: string; label: string }
+export type ChangeFilter = { q: string; v: string; log: '' | 'yes' | 'no' }
+
+export type ChangeListProps = {
+  versions: string[]
+  rows: ChangeRow[]
+  t: Record<'word' | 'wordph' | 'ver' | 'kindh' | 'ch' | 'inlog' | 'all' | 'yes' | 'no' | 'nomatch', string>
+}
 
 export const fill = (s: string, o: Record<string, string | number>) =>
   Object.entries(o).reduce((x, [k, v]) => x.split(`{${k}}`).join(String(v)), s)
@@ -81,7 +87,7 @@ export const upgradeResult = (
   return { newer: false, rows, count }
 }
 
-export const search = (items: SearchItem[], q: string) => {
-  const k = q.trim().toLowerCase()
-  return k ? items.filter((c) => c.text.includes(k)) : []
+export const filterChanges = (rows: ChangeRow[], f: ChangeFilter) => {
+  const k = f.q.trim().toLowerCase()
+  return rows.filter((r) => (!k || r.text.includes(k)) && (!f.v || r.minor === f.v) && (!f.log || r.inlog === (f.log === 'yes')))
 }

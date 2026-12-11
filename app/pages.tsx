@@ -3,7 +3,7 @@ import { raw } from 'hono/html'
 import { ssgParams } from 'hono/ssg'
 import { changes, findChange, type Lang, V } from '../src/data'
 import { changeUrl, makeRender, upgradeUrl, url, versionsUrl } from '../src/render'
-import ChangeSearch from './islands/change-search'
+import ChangeList from './islands/change-list'
 import UpgradeForm from './islands/upgrade-form'
 
 const other = (L: Lang): Lang => (L === 'ja' ? 'en' : 'ja')
@@ -69,8 +69,7 @@ export const changesHandler = (L: Lang) => (c: Context) => {
   return c.render(
     <>
       <h1>{r.t.chh1}</h1>
-      <ChangeSearch {...r.searchProps(changes)} />
-      {raw(r.changeTable(changes, true))}
+      <ChangeList {...r.changeListProps(changes)} />
     </>,
     {
       lang: L,
