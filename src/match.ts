@@ -409,7 +409,7 @@ function matchesType(k: Condition | Part, tree: Directive[]): boolean {
     case 'longLocation':
       return named('location').some(({ d }) => {
         const path = (['=', '^~'].includes(d.args[0]) ? d.args[1] : d.args[0]) ?? ''
-        return !/^[~=^]/.test(path) && path.length > 255
+        return !/^[~=^]/.test(path) && new TextEncoder().encode(path).length > 255
       })
     case 'rewriteCaptures':
       return named('rewrite').some(
