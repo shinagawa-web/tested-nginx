@@ -10,8 +10,7 @@ export const ja: Strings = {
   ],
   soon: '準備中',
   intro: [
-    'nginx を実際に動かして確かめた結果だけを載せているサイトです。',
-    'どのページも、公式の Docker イメージで起動した nginx の応答から作っています。',
+    'nginx を長く運用してきた中でつまずいたことや、調べて分かったことをまとめたサイトです。バージョンアップで変わること、間違えやすい設定など、運用で知っておきたいことを、どれも実際に nginx を動かして確かめて載せています。',
   ],
   whenh: 'こんなときに',
   home: {
@@ -65,9 +64,9 @@ export const ja: Strings = {
   kinds: { added: '追加', changed: '動作変更', removed: '廃止' },
   kindh: '種類',
   fixh: '対処方法',
-  goalwarn: '警告をなくす設定の変更',
-  goalstart: '起動させる設定の変更',
-  goalold: '変更前の動作に戻す設定の変更',
+  goalwarn: '次のように書き換えると、警告が出なくなります。',
+  goalstart: '次のように書き換えると、起動するようになります。',
+  goalold: '次のように書き換えると、変更前の動作に戻ります。',
   fixnone: '設定では不可',
   fixtodo: '未確認',
   excfg: '設定',
@@ -163,8 +162,7 @@ export const ja: Strings = {
     missingDir: (d) => `存在しないディレクトリを \`${d}\` に指定した設定`,
     together: (ps) => `同じ location で ${ps.join(' と ')} を使う設定`,
     http2: 'HTTP/2 を有効にした `server` がある設定（`listen ... http2` か `http2 on;`）',
-    mailProtocol: (p) =>
-      `${p.toUpperCase()} を受ける \`mail\` の \`server\` がある設定（\`protocol ${p};\`、または \`protocol\` を書かずに ${p === 'imap' ? '143 番か 993 番' : '25 番・465 番・587 番のどれか'}のポートで \`listen\`）`,
+    mailProtocol: (p) => `\`mail\` で ${p.toUpperCase()} を受ける設定`,
     any: 'すべての設定',
   },
   rq: {
@@ -203,12 +201,11 @@ export const ja: Strings = {
     resumeOtherNameTls13: 'TLSv1.3 で前の接続のセッションを使い回そうとし、前とは別のサーバー名を指定する接続',
     smtpInvalidSplitCommand: '不正な SMTP コマンドを 2 回に分けて送り、続けて `EHLO` を送る接続',
     imapQuotedAfterLiteral:
-      'IMAP の `LOGIN` で、ユーザー名を先に長さを伝える形（`{13+}` のあとに本体）で、パスワードを `\\` のエスケープを含む引用符付きの文字列で送るもの',
-    imapLiteralNoSpace:
-      'IMAP の `LOGIN` で、ユーザー名とパスワードをどちらも先に長さを伝える形（`{16+}` のあとに本体）で送り、2 つの間に空白を入れないもの',
-    imapCramMd5: 'IMAP の `AUTHENTICATE CRAM-MD5`',
+      'ユーザー名を `{13+}` のように長さを先に伝えて送り、パスワードを `\\"` を含む引用符で囲んで送る IMAP の `LOGIN`',
+    imapLiteralNoSpace: 'ユーザー名とパスワードを、どちらも `{16+}` のように長さを先に伝えて送り、間に空白を入れない IMAP の `LOGIN`',
+    imapCramMd5: 'IMAP の `AUTHENTICATE CRAM-MD5` でのログイン',
     http10AbsoluteNoHost: 'リクエスト行に `http://` で始まる URL を書き、`Host` ヘッダーを付けない HTTP/1.0 のリクエスト',
-    imapPipelining: '応答を待たずに 1 度にまとめて送った 3 つの IMAP コマンド（`NOOP`、`NOOP`、`LOGOUT`）',
+    imapPipelining: '応答を待たずに `NOOP`、`NOOP`、`LOGOUT` をまとめて送る IMAP の接続',
     bodyPending: 'ボディが遅れて届くリクエスト',
     slashRedirectSpace: 'エンコードした空白（`%20`）を含むパスへのリクエストで、nginx が末尾に `/` を足してリダイレクトするもの',
     keepalive100: '1 つのキープアライブ接続で続けて送る 100 件のリクエスト',

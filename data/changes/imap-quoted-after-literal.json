@@ -17,11 +17,11 @@
   "commitTitle": "Mail: fixed backslash handling in IMAP literals.",
   "release": "1.21.0",
   "summary": {
-    "en": "In IMAP, the user name and the password can be put in quotes or sent after their length, as in `{13+}`. Before, when the user name was sent after its length and the password was in quotes and contained `\\`, the `\\` in the user name was removed as well, and the login failed.",
-    "ja": "IMAP のユーザー名とパスワードには、引用符で囲む書き方と、`{13+}` のように先に長さを伝える書き方があります。先に長さを伝えてユーザー名を送り、`\\` を含むパスワードを引用符で囲んで送ると、以前はユーザー名の `\\` まで取り除かれ、ログインできませんでした。"
+    "en": "In IMAP `LOGIN`, the user name and the password are sent either in quotes or after their length, as in `{13+}`. Inside quotes, `\"` is written as `\\\"`. Before, when the user name was sent after its length and the password was sent in quotes containing `\\\"`, nginx removed the `\\` in the user name as well. In this example, `EXAMPLE\\alice` became `EXAMPLEalice` and the login failed.",
+    "ja": "IMAP の `LOGIN` では、ユーザー名やパスワードを、引用符で囲んで送るか、`{13+}` のように先に長さを伝えてから送ります。引用符の中では、`\"` を `\\\"` と書きます。以前は、ユーザー名を長さを伝えて送り、パスワードを `\\\"` を含む引用符で送ると、ユーザー名の `\\` まで取り除いていました。この例では、`EXAMPLE\\alice` が `EXAMPLEalice` になり、ログインできませんでした。"
   },
   "title": {
-    "en": "In IMAP `LOGIN`, a `\\` in the user name is no longer lost",
-    "ja": "IMAP の `LOGIN` で、ユーザー名の `\\` が消えることがなくなった"
+    "en": "In IMAP `LOGIN`, the `\\` in a user name such as `EXAMPLE\\alice` is no longer lost",
+    "ja": "IMAP の `LOGIN` で、`EXAMPLE\\alice` のようなユーザー名の `\\` が消えなくなった"
   }
 }

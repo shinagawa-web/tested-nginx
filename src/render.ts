@@ -247,7 +247,7 @@ export const makeRender = (L: Lang) => {
   <dl class="facts"><dt>${esc(t.kindh)}</dt><dd>${kindTag(c)}</dd><dt>${esc(t.changed)}</dt><dd><code>${esc(c.release ?? c.since)}</code></dd><dt>${esc(t.oldb)}</dt><dd><code>${esc(rg(c.before.from, c.before.to))}</code></dd><dt>${esc(t.newb)}</dt><dd><code>${esc(rg(c.after.from, c.after.to))}</code></dd>${steps(c)}</dl>
   ${start ? '' : exchangeBlock(c)}
   ${fixSection(c)}
-  ${start ? exchangeBlock(c) : ''}
+  ${start && !(c.fix && 'diff' in c.fix) ? exchangeBlock(c) : ''}
   ${warns ? `<h2>${esc(t.msgsh)}</h2><ul class="plain">${msgs.map((m) => `<li><code>[${esc(m.level)}] ${esc(m.text)}</code> <span class="small">${esc(m.side === 'after' ? t.mafter : t.mbefore)}</span></li>`).join('')}</ul>` : ''}
   <h2>${esc(t.log)}</h2>${c.changes ? `<blockquote><code>${esc(c.changes.version)}</code> ${esc(c.changes.type)}: ${esc(c.changes.text)}</blockquote><p class="small" style="margin-top:6px"><a href="https://nginx.org/en/CHANGES">nginx.org/en/CHANGES</a></p>` : c.commit ? `<p>${esc(t.nologc)}<a href="https://github.com/nginx/nginx/commit/${esc(c.commit)}">${esc(c.commitTitle ?? '')}</a> <code>${esc(c.commit)}</code></p>` : `<p>${esc(t.nolog)}</p>`}`
   }

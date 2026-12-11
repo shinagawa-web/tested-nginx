@@ -18,12 +18,12 @@
     "text": "now nginx rejects SSL connections if ALPN is used by the client, but no supported protocols can be negotiated."
   },
   "summary": {
-    "en": "When a TLS client connects, it can tell the server which protocols it wants to use, such as `http/1.1` or `h2` (ALPN). Before, the client could connect even if nginx supported none of them.",
-    "ja": "TLS のクライアントは、接続するときに、`http/1.1` や `h2` など使いたいプロトコルを伝えられます（ALPN）。以前は、その中に nginx が対応しているものがなくても、接続できていました。"
+    "en": "When a TLS client connects, it can tell the server which protocols it wants to use, such as `http/1.1` or `h2` (ALPN). Before, even when none of them was available on that port, nginx kept the connection without answering and talked HTTP/1.1. Now it refuses the connection during the TLS handshake. In this example, a gRPC client that asks only for `h2` connects to a port without `http2` enabled.",
+    "ja": "TLS のクライアントは、接続するときに、`http/1.1` や `h2` など使いたいプロトコルを伝えられます（ALPN）。以前は、そのポートで使えるものが 1 つもなくても、nginx は返事をせずに接続を続け、HTTP/1.1 として話していました。今は、TLS の接続の時点で断ります。この例では、`h2` だけを伝える gRPC のクライアントが、`http2` を有効にしていないポートにつないでいます。"
   },
   "title": {
-    "en": "A TLS connection that asks only for protocols nginx does not support is now refused",
-    "ja": "nginx が対応していないプロトコルだけを求める TLS の接続を、断るようになった"
+    "en": "A TLS connection is now refused when none of the protocols the client asks for in ALPN is available on that port",
+    "ja": "クライアントが ALPN で求めたプロトコルがそのポートで使えないと、TLS の接続を断るようになった"
   },
   "condition_text": {
     "en": "uses TLS without HTTP/2, a client such as a gRPC client that offers only `h2` in ALPN",

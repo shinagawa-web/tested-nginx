@@ -15,8 +15,12 @@
   "commitTitle": "Upstream: handling of certificates specified as an empty string.",
   "release": "1.23.0",
   "title": {
-    "en": "Configurations that cancel an inherited certificate with `proxy_ssl_certificate \"\"` start again",
-    "ja": "`proxy_ssl_certificate \"\"` で引き継いだ証明書を打ち消す設定が、再び起動するようになった"
+    "en": "Configurations that cancel an inherited certificate with `proxy_ssl_certificate \"\"` start",
+    "ja": "`proxy_ssl_certificate \"\"` で引き継いだ証明書を打ち消す設定が、起動するようになった"
+  },
+  "summary": {
+    "en": "`proxy_ssl_certificate \"\"` is how you stop a location from using the client certificate set in its server. In 1.21.0 this configuration stopped starting (the page under \"Other changes to the same behavior\" below). In 1.23.0 nginx began to treat `\"\"` as \"no certificate\", and the configuration starts again as it did up to 1.20.",
+    "ja": "`proxy_ssl_certificate \"\"` は、server で指定したクライアント証明書を、その location では使わないようにする書き方です。1.21.0 で、この設定は起動しなくなりました（下の「同じ動作の別の変更」のページ）。1.23.0 で `\"\"` を「証明書なし」として扱うように直り、1.20 までと同じく起動します。"
   },
   "docs": [
     {

@@ -18,15 +18,15 @@
     "text": "now nginx issues a warning if protocol parameters of a listening socket are redefined."
   },
   "summary": {
-    "en": "Configurations where, on the same port, one `listen` has a socket parameter such as `backlog=` and only another `listen` has `ssl` now make `nginx -t` print a warning. The configuration is still accepted.",
-    "ja": "同じポートで、ある `listen` に `backlog=` などのソケットのパラメータがあり、別の `listen` にだけ `ssl` が付いている設定では、`nginx -t` が警告を出すようになります。設定は受け付けられます。"
+    "en": "It is only a warning, and the configuration still works. A difference in `ssl` alone does not cause the warning; it appears when one of the `listen` lines also has a parameter such as `backlog=`.",
+    "ja": "警告が出るだけで、設定はそのまま使えます。`ssl` の有無が違うだけでは警告は出ず、どちらかの `listen` に `backlog=` などのパラメータがあるときに出ます。"
   },
   "title": {
-    "en": "nginx can now warn when `listen` lines on the same port do not agree on `ssl` or `http2`",
-    "ja": "同じポートの `listen` で `ssl` や `http2` の指定がそろっていないと、警告が出ることがあるようになった"
+    "en": "`listen` lines on the same port that disagree on `ssl` now cause a warning",
+    "ja": "同じポートで `ssl` の指定が食い違うと、警告が出るようになった"
   },
   "condition_text": {
-    "en": "`listen` lines on the same port that do not agree on `ssl`, `http2` or `proxy_protocol`",
-    "ja": "同じポートの `listen` で、`ssl`、`http2`、`proxy_protocol` の指定がそろっていない設定"
+    "en": "`listen` lines on the same port that do not agree on `ssl`, `http2` or `proxy_protocol`, with a socket parameter such as `backlog=` on one of them",
+    "ja": "同じポートの `listen` で、`ssl`、`http2`、`proxy_protocol` の指定がそろっておらず、どれかの行に `backlog=` などのソケットのパラメータがある設定"
   }
 }

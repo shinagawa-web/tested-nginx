@@ -33,12 +33,12 @@
     "text": "nginx did not cache the response if the \"Expires\" response header line disabled caching, but following \"Cache-Control\" header line enabled caching."
   },
   "summary": {
-    "en": "A past `Expires` means \"do not cache\", and `Cache-Control: max-age=60` means \"may be cached for 60 seconds\". PHP sends this `Expires` on every page that uses sessions, and the app may then set its own `Cache-Control`. Before, when `Expires` came first, nginx did not cache the response even if `Cache-Control` followed.",
-    "ja": "過去の `Expires` は「キャッシュしない」、`Cache-Control: max-age=60` は「60 秒キャッシュしてよい」という意味です。PHP は、セッションを使うページでこの `Expires` を送り、アプリが自分で `Cache-Control` を付けることがあります。以前は、`Expires` が先にあると、後に `Cache-Control` があってもキャッシュしませんでした。"
+    "en": "`Expires` is a header that gives the date and time until which a response may be cached. A date that has already passed means \"do not cache\". `Cache-Control: max-age=60` means \"may be cached for 60 seconds\". PHP sends such an `Expires` on every page that uses sessions, and the app may then set its own `Cache-Control`. Before, when `Expires` came first, nginx did not cache the response even if `Cache-Control` followed.",
+    "ja": "`Expires` は、応答をいつまでキャッシュしてよいかを日時で書くヘッダーです。すでに過ぎた日時なら「キャッシュしない」という意味になります。`Cache-Control: max-age=60` は「60 秒キャッシュしてよい」という意味です。PHP は、セッションを使うページでこの `Expires` を送り、アプリが自分で `Cache-Control` を付けることがあります。以前は、`Expires` が先にあると、後に `Cache-Control` があってもキャッシュしませんでした。"
   },
   "title": {
-    "en": "A response with a past `Expires` is now cached if `Cache-Control: max-age` follows it",
-    "ja": "過去の `Expires` があっても、後に `Cache-Control: max-age` があればキャッシュするようになった"
+    "en": "A response whose `Expires` date has passed is now cached if `Cache-Control: max-age` follows it",
+    "ja": "`Expires` が過ぎた日時でも、後に `Cache-Control: max-age` があればキャッシュするようになった"
   },
   "condition_text": {
     "en": "uses `proxy_cache` and ignores neither `Expires` nor `Cache-Control` with `proxy_ignore_headers`, a backend that sends a past `Expires` and then `Cache-Control: max-age`",

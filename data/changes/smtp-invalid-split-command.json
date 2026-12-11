@@ -21,7 +21,7 @@
     "ja": "1 つのコマンドが、通信の途中で 2 つに分かれて届くことがあります。以前は、不正なコマンドが分かれて届くと、次に正しい `EHLO` が来ても、`500 5.5.1 Invalid command` を返していました。"
   },
   "title": {
-    "en": "After an invalid SMTP command that arrives in two parts, the next command now gets the right answer",
-    "ja": "SMTP で不正なコマンドが 2 つに分かれて届いても、次のコマンドに正しく答えるようになった"
+    "en": "An `EHLO` after an unknown SMTP command that arrived in two parts no longer gets an error too",
+    "ja": "SMTP にないコマンドが 2 つに分かれて届いても、次の `EHLO` までエラーにしなくなった"
   }
 }

@@ -19,8 +19,8 @@
     "text": "the deprecated \"ssl\" directive is not supported anymore."
   },
   "summary": {
-    "en": "Configurations that turn on TLS with `ssl on;` used to start with a deprecation warning and now fail to start: `nginx -t` reports `unknown directive \"ssl\"`. `listen ... ssl` starts on every tested version.",
-    "ja": "`ssl on;` で TLS を有効にしている設定は、これまで非推奨の警告付きで起動していましたが、起動できなくなります。`nginx -t` は `unknown directive \"ssl\"` を報告します。`listen ... ssl` はテストしたすべてのバージョンで起動します。"
+    "en": "`ssl on;` makes every port of the `server` use HTTPS. With it, one `server` could not take both HTTP and HTTPS, so the per-port form `listen 443 ssl;` was added, and `ssl on;` was deprecated in 1.15.0. Add `ssl` to `listen` and remove the `ssl on;` line.",
+    "ja": "`ssl on;` は、その `server` の全部のポートを HTTPS にするディレクティブです。これでは 1 つの `server` で HTTP と HTTPS の両方を受けられないので、ポートごとに指定する `listen 443 ssl;` の書き方が加わり、`ssl on;` は 1.15.0 で非推奨になっていました。`listen` に `ssl` を付けて、`ssl on;` の行を消してください。"
   },
   "title": {
     "en": "Configurations with `ssl on;` no longer start",
