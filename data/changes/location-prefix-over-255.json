@@ -15,11 +15,11 @@
     "text": "incorrect location might be chosen to process a request if a prefix location longer than 255 characters was used in the configuration."
   },
   "summary": {
-    "en": "Before, when a `location` had a path longer than 255 characters, it could be used for unrelated requests too. In this example, a request for `/a` was answered by the `location` with `/` followed by 257 `a` characters.",
-    "ja": "以前は、255 文字より長いパスの `location` があると、関係のないリクエストにもその `location` が使われることがありました。この例では、`/a` へのリクエストに、`/` の後に `a` が 257 個続く `location` が応答していました。"
+    "en": "Before, when a `location` had a path longer than 255 bytes, nginx compared only the first part of the path. In this example, a request for `/docs/` hit the `location` that redirects an old article, and got a 301.",
+    "ja": "以前は、`location` のパスが 255 バイトを超えると、パスの先頭の一部だけで比べていました。この例では、`/docs/` へのリクエストが古い記事のリダイレクトの `location` に当たり、301 が返っていました。"
   },
   "title": {
-    "en": "nginx now chooses the right `location` even when one is longer than 255 characters",
-    "ja": "255 文字を超える `location` があっても、正しい `location` を選ぶようになった"
+    "en": "nginx now chooses the right `location` even when one is longer than 255 bytes",
+    "ja": "255 バイトを超える `location` があっても、正しい `location` を選ぶようになった"
   }
 }

@@ -172,7 +172,7 @@ export const en = {
     inBlock: (d: string, b: string) => `uses \`${d}\` inside \`${b}\``,
     ipv6Brackets: (d: string) => `uses \`${d}\` with an IPv6 address in square brackets and no port (such as \`[::1]\`)`,
     usesWithout: (ds: readonly string[], w: string) => `uses ${ds.map((d) => `\`${d}\``).join(' and ')} without \`${w}\``,
-    longLocation: 'uses a prefix `location` longer than 255 characters',
+    longLocation: 'uses a `location` with a path longer than 255 bytes (not a regex)',
     streamNoHandler: 'a `server` in `stream` with no `proxy_pass`, `return` or `pass`',
     proxyPassUri: 'uses `proxy_pass` with a path after the address (such as `proxy_pass http://127.0.0.1:8081/b/;`)',
     proxyPassUriPart: '`proxy_pass` with a path after the address',

@@ -1,12 +1,14 @@
 id = "location-prefix-over-255"
 kind = "resp"
-request = "GET /a HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n"
+request = "GET /docs/ HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n"
+backend = "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Length: 3\r\n\r\ntop"
+header = "Location"
 shown = """
 location / {
-    return 200 "root";
+    proxy_pass http://backend:8080;
 }
-location /aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa {
-    return 200 "long";
+location = /docs/archive/2019/product-guides/networking/load-balancing/configuring-health-checks-for-upstream-servers/active-and-passive-checks-with-custom-intervals-timeouts-and-failure-thresholds-for-http-and-tcp-backends-in-high-availability-deployments-across-two-zones {
+    return 301 /docs/load-balancing/health-checks/;
 }
 """
 
@@ -17,10 +19,10 @@ http {
     server {
         listen 80;
         location / {
-            return 200 "root";
+            proxy_pass http://backend:8080;
         }
-        location /aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa {
-            return 200 "long";
+        location = /docs/archive/2019/product-guides/networking/load-balancing/configuring-health-checks-for-upstream-servers/active-and-passive-checks-with-custom-intervals-timeouts-and-failure-thresholds-for-http-and-tcp-backends-in-high-availability-deployments-across-two-zones {
+            return 301 /docs/load-balancing/health-checks/;
         }
     }
 }
@@ -33,10 +35,10 @@ http {
     server {
         listen 80;
         location / {
-            return 200 "root";
+            proxy_pass http://backend:8080;
         }
-        location /aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa {
-            return 200 "long";
+        location = /docs/archive/2019/product-guides/networking/load-balancing/configuring-health-checks-for-upstream-servers {
+            return 301 /docs/load-balancing/health-checks/;
         }
     }
 }

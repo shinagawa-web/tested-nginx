@@ -234,13 +234,15 @@ describe('matches: long parameter name', () => {
 
 describe('matches: long location prefix', () => {
   const k = { type: 'longLocation' } as const
-  it('finds a prefix location longer than 255 characters', () => {
+  it('finds a location longer than 255 bytes', () => {
     expect(m(k, `location /${'a'.repeat(255)} { return 200; }`)).toBe(true)
+    expect(m(k, `location = /blog/${'記'.repeat(86)} { }`)).toBe(true)
     expect(m(k, `server { location ^~ /${'a'.repeat(300)} { } }`)).toBe(true)
     expect(m(k, `location = /${'a'.repeat(300)} { }`)).toBe(true)
   })
   it('ignores shorter prefixes, regex locations and comments', () => {
     expect(m(k, `location /${'a'.repeat(254)} { }`)).toBe(false)
+    expect(m(k, `location = /blog/${'記'.repeat(83)} { }`)).toBe(false)
     expect(m(k, `location ~ /${'a'.repeat(300)} { }`)).toBe(false)
     expect(m(k, `# location /${'a'.repeat(300)} { }`)).toBe(false)
   })

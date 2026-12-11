@@ -152,7 +152,7 @@ export const ja: Strings = {
     inBlock: (d, b) => `\`${b}\` の中で \`${d}\` を使う設定`,
     ipv6Brackets: (d) => `\`${d}\` に IPv6 アドレスを、ポートを付けずに角括弧で囲んで（\`[::1]\` のように）書いた設定`,
     usesWithout: (ds, w) => `${ds.map((d) => `\`${d}\``).join(' と ')} を使い、\`${w}\` を書いていない設定`,
-    longLocation: '255 文字より長いパスを前方一致で指定する `location` を使う設定',
+    longLocation: '255 バイトより長いパスを書いた `location`（正規表現でないもの）を使う設定',
     streamNoHandler: '`stream` の `server` に `proxy_pass`・`return`・`pass` のどれも書いていない設定',
     proxyPassUri: '`proxy_pass` のアドレスの後ろにパスまで書いた設定（`proxy_pass http://127.0.0.1:8081/b/;` など）',
     proxyPassUriPart: 'パスまで書いた `proxy_pass`',
