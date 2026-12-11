@@ -3,8 +3,8 @@ kind = "start"
 shown = """
 stream {
     server {
-        listen 12345 fastopen=256;
-        proxy_pass 127.0.0.1:12346;
+        listen 5432 fastopen=256;
+        proxy_pass 10.0.0.5:5432;
     }
 }
 """
@@ -14,8 +14,8 @@ config = """
 events {}
 stream {
     server {
-        listen 12345 fastopen=256;
-        proxy_pass 127.0.0.1:12346;
+        listen 5432 fastopen=256;
+        proxy_pass 10.0.0.5:5432;
     }
 }
 """
@@ -25,8 +25,8 @@ config = """
 events {}
 stream {
     server {
-        listen 12345;
-        proxy_pass 127.0.0.1:12346;
+        listen 5432;
+        proxy_pass 10.0.0.5:5432;
     }
 }
 """

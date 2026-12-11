@@ -3,8 +3,8 @@ kind = "start"
 shown = """
 stream {
     server {
-        listen 12345;
-        proxy_pass 127.0.0.1:1;
+        listen 443;
+        proxy_pass 10.0.0.5:443;
         proxy_protocol v2;
     }
 }
@@ -15,8 +15,8 @@ config = """
 events {}
 stream {
     server {
-        listen 12345;
-        proxy_pass 127.0.0.1:1;
+        listen 443;
+        proxy_pass 10.0.0.5:443;
         proxy_protocol v2;
     }
 }

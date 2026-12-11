@@ -3,10 +3,10 @@ kind = "start"
 shown = """
 stream {
     server {
-        listen 12345;
-        proxy_pass 127.0.0.1:1;
+        listen 443;
+        proxy_pass 10.0.0.5:443;
         proxy_ssl on;
-        proxy_ssl_alpn h2;
+        proxy_ssl_alpn h2 http/1.1;
     }
 }
 """
@@ -16,10 +16,10 @@ config = """
 events {}
 stream {
     server {
-        listen 12345;
-        proxy_pass 127.0.0.1:1;
+        listen 443;
+        proxy_pass 10.0.0.5:443;
         proxy_ssl on;
-        proxy_ssl_alpn h2;
+        proxy_ssl_alpn h2 http/1.1;
     }
 }
 """

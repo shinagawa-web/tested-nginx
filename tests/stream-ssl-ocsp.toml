@@ -3,9 +3,10 @@ kind = "start"
 shown = """
 stream {
     server {
-        listen 12345 ssl;
+        listen 993 ssl;
         ssl_verify_client on;
         ssl_ocsp on;
+        proxy_pass 10.0.0.5:143;
     }
 }
 """
@@ -15,13 +16,13 @@ config = """
 events {}
 stream {
     server {
-        listen 12345 ssl;
+        listen 993 ssl;
         ssl_certificate        a.crt;
         ssl_certificate_key    a.key;
         ssl_verify_client on;
         ssl_client_certificate a.crt;
         ssl_ocsp on;
-        return ok;
+        proxy_pass 10.0.0.5:143;
     }
 }
 """
@@ -31,12 +32,12 @@ config = """
 events {}
 stream {
     server {
-        listen 12345 ssl;
+        listen 993 ssl;
         ssl_certificate        a.crt;
         ssl_certificate_key    a.key;
         ssl_verify_client on;
         ssl_client_certificate a.crt;
-        return ok;
+        proxy_pass 10.0.0.5:143;
     }
 }
 """
