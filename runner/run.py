@@ -518,10 +518,10 @@ def expand(request):
     return "".join(p if isinstance(p, str) else p["text"] * p["times"] for p in request)
 
 
-def run_resp(image, mounts, request, backend=None, repeat=1, then=None, names=(), script=BACKEND, last=False, half_close=True):
+def run_resp(image, mounts, request, backend=None, repeat=1, then=None, names=(), script=BACKEND, last=False, half_close=True, port=80):
     net, bid = start_backend(backend, script) if backend is not None else (None, None)
     try:
-        out = resp(image, mounts, request, net, repeat, then, names, last, half_close and net is None)
+        out = resp(image, mounts, request, net, repeat, then, names, last, half_close and net is None, port)
         if bid:
             got = [l[len("request ") :] for l in sh(["docker", "logs", bid]).stdout.splitlines() if l.startswith("request ")]
             if got:
@@ -548,8 +548,8 @@ def last_of(data):
     return parts[-1], len(parts)
 
 
-def resp(image, mounts, request, net, repeat, then=None, names=(), last=False, half_close=True):
-    cid, port, err = start_server(image, mounts, 80, net)
+def resp(image, mounts, request, net, repeat, then=None, names=(), last=False, half_close=True, listen=80):
+    cid, port, err = start_server(image, mounts, listen, net)
     if port is None:
         stop_server(cid)
         return {"result": "nostart", "output": err}
@@ -814,6 +814,7 @@ def main():
                 FASTCGI_BACKEND if t.get("backend_protocol") == "fastcgi" else BACKEND,
                 case.get("last_response", t.get("last_response", False)),
                 "proxy_pass" not in case["config"],
+                t.get("port", 80),
             )
         elif t["kind"] == "tls":
             cases[name] = run_tls(

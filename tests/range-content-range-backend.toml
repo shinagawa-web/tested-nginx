@@ -1,10 +1,10 @@
 id = "range-content-range-backend"
 kind = "resp"
-request = "GET / HTTP/1.1\r\nHost: a\r\nRange: bytes=0-3\r\nConnection: close\r\n\r\n"
-backend = "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Length: 10\r\nContent-Range: bytes 0-9/10\r\n\r\n0123456789"
+request = "GET /downloads/manual.pdf HTTP/1.1\r\nHost: shop.example.com\r\nRange: bytes=0-3\r\nConnection: close\r\n\r\n"
+backend = "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Type: application/pdf\r\nContent-Length: 142\r\nContent-Range: bytes 0-141/142\r\n\r\n%PDF-1.7\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [] /Count 0 >>\nendobj\ntrailer\n<< /Root 1 0 R >>\n%%EOF\n"
 header = "Content-Range"
 shown = """
-location / {
+location /downloads/ {
     proxy_pass http://backend:8080;
     proxy_force_ranges on;
 }
@@ -16,7 +16,7 @@ events {}
 http {
     server {
         listen 80;
-        location / {
+        location /downloads/ {
             proxy_pass http://backend:8080;
             proxy_force_ranges on;
         }
@@ -25,13 +25,13 @@ http {
 """
 
 [cases.plain]
-backend = "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Length: 10\r\n\r\n0123456789"
+backend = "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Type: application/pdf\r\nContent-Length: 142\r\n\r\n%PDF-1.7\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [] /Count 0 >>\nendobj\ntrailer\n<< /Root 1 0 R >>\n%%EOF\n"
 config = """
 events {}
 http {
     server {
         listen 80;
-        location / {
+        location /downloads/ {
             proxy_pass http://backend:8080;
             proxy_force_ranges on;
         }

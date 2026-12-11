@@ -21,21 +21,41 @@
     "text": "an error might occur when reading PROXY protocol version 2 header with large number of TLVs."
   },
   "summary": {
-    "en": "PROXY protocol v2 is a header with which a load balancer, for example, tells nginx the address of the client. It can also carry extra data called TLVs. Before, nginx closed the connection when there were many TLVs. The response after the change is 400 because this test sends a request without TLS to an HTTPS port.",
-    "ja": "PROXY プロトコル v2 は、ロードバランサーなどが接続元のアドレスを nginx に伝えるヘッダーで、TLV という追加情報も付けられます。以前は、TLV が多いと接続を閉じていました。変更後の応答が 400 なのは、このテストで HTTPS のポートに TLS なしのリクエストを送っているためです。"
+    "en": "PROXY protocol v2 is a header with which a load balancer tells nginx the address of the client. It can also carry extra data called TLVs, such as the TLS version and the host name. Before, on a port with `ssl`, nginx read at most 108 bytes of this header and closed the connection when it was longer. The TLVs of a load balancer easily make it longer. The response after the change is 400 because this test sends a request without TLS to an HTTPS port.",
+    "ja": "PROXY プロトコル v2 は、ロードバランサーが接続元のアドレスを nginx に伝えるヘッダーで、TLS のバージョンやホスト名などの TLV という追加情報も付けられます。以前は、`ssl` を付けたポートでは、このヘッダーを 108 バイトまでしか読めず、それより長いと接続を閉じていました。ロードバランサーが付ける TLV があれば、すぐにこの長さを超えます。変更後の応答が 400 なのは、このテストで HTTPS のポートに TLS なしのリクエストを送っているためです。"
   },
   "title": {
     "en": "A PROXY protocol v2 header with a lot of extra data is now read instead of closing the connection",
     "ja": "追加情報の多い PROXY プロトコル v2 のヘッダーも、接続を閉じずに読むようになった"
   },
   "request_notes": {
-    "\\r\\n\\r\\n\\x00\\r\\nQUIT\\n!\\x11\\x00\\xac\\xc0\\x00\\x02\\x01\\xc0\\x00\\x02\\x02\\x04\\xd2\\x01\\xbb": {
-      "en": "PROXY protocol v2 header (signature, TCP over IPv4, addresses and ports)",
-      "ja": "PROXY プロトコル v2 のヘッダー（署名、TCP/IPv4、アドレスとポート）"
+    "\\r\\n\\r\\n\\x00\\r\\nQUIT\\n!\\x11\\x00\\x8c\\xc63d\\x17\\xac\\x1f\\x14\\x05\\xceN\\x01\\xbb": {
+      "en": "PROXY protocol v2 header: signature, TCP over IPv4, 140 more bytes (0x8c), client 198.51.100.23:52814, load balancer 172.31.20.5:443",
+      "ja": "PROXY プロトコル v2 のヘッダー：署名、TCP/IPv4、残り 140 バイト（0x8c）、クライアント 198.51.100.23:52814、ロードバランサー 172.31.20.5:443"
     },
-    "\\x04\\x00\\x05\\x00\\x00\\x00\\x00\\x00": {
-      "en": "One TLV (type 0x04 = NOOP, length 5, five zero bytes)",
-      "ja": "TLV 1 個（種類 0x04 = NOOP、長さ 5、値は 0 が 5 バイト）"
+    "\\x01\\x00\\x02": {
+      "en": "TLV ALPN (type 0x01), length 2: the protocol the client chose, h2 on the next line",
+      "ja": "TLV ALPN（種類 0x01）、長さ 2：クライアントが選んだプロトコル。値は次の行の h2"
+    },
+    "\\x02\\x00\\x10": {
+      "en": "TLV AUTHORITY (type 0x02), length 16: the host name the client sent in SNI",
+      "ja": "TLV AUTHORITY（種類 0x02）、長さ 16：クライアントが SNI で送ったホスト名"
+    },
+    "\\x05\\x00": {
+      "en": "TLV UNIQUE_ID (type 0x05), length 32 (0x20 is the space at the start of the next line): an ID of the connection",
+      "ja": "TLV UNIQUE_ID（種類 0x05）、長さ 32（0x20 は次の行の先頭の空白）：接続の ID"
+    },
+    " \\x00(\\x01\\x00\\x00\\x00\\x00!\\x00\\x07": {
+      "en": "TLV SSL (type 0x20, the space at the start), length 40 (0x28 = \"(\"): the client used TLS (0x01) and passed verification (0). Inside it, VERSION (0x21 = \"!\"), length 7",
+      "ja": "TLV SSL（種類 0x20 は先頭の空白）、長さ 40（0x28 = 「(」）：クライアントは TLS を使い（0x01）、検証も通った（0）。その中に VERSION（0x21 = 「!」）、長さ 7"
+    },
+    "#\\x00\\x16": {
+      "en": "Inside TLV SSL: CIPHER (0x23 = \"#\"), length 22",
+      "ja": "TLV SSL の中：CIPHER（0x23 = 「#」）、長さ 22"
+    },
+    "\\xea\\x00\\x17\\x01": {
+      "en": "AWS TLV (type 0xEA), length 23, subtype 0x01: the ID of the VPC endpoint",
+      "ja": "AWS の TLV（種類 0xEA）、長さ 23、サブタイプ 0x01：VPC エンドポイントの ID"
     }
   },
   "condition_text": {

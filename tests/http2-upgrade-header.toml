@@ -1,8 +1,8 @@
 id = "http2-upgrade-header"
 kind = "resp"
-h2_headers = [[":method", "GET"], [":scheme", "http"], [":path", "/"], [":authority", "a"]]
+h2_headers = [[":method", "GET"], [":scheme", "http"], [":path", "/"], [":authority", "shop.example.com"]]
 h2_names = ["upgrade"]
-backend = "HTTP/1.1 200 OK\r\nConnection: close\r\nUpgrade: websocket\r\nContent-Length: 2\r\n\r\nok"
+backend = "HTTP/1.1 200 OK\r\nConnection: close\r\nUpgrade: h2,h2c\r\nContent-Length: 2\r\n\r\nok"
 shown = """
 server {
     listen 80 http2;
