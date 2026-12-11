@@ -330,7 +330,7 @@ export const makeRender = (L: Lang) => {
     if (!b.what || !b.links?.length)
       return `<section class="later"><h2>${esc(b.h)} <span class="tag">${esc(t.soon)}</span></h2>${when}</section>`
     const links = b.links.map(([label, path], i) => `<a${i === 0 ? ' class="btn"' : ''} href="${url(L, path)}">${esc(label)}</a>`).join('')
-    return `<section><h2>${esc(b.h)}</h2>${when}<p>${esc(b.what(changes.length, t.range(V[0], V[V.length - 1])))}</p><div class="row" style="align-items:center">${links}</div></section>`
+    return `<section><h2>${esc(b.h)}</h2>${when}<p>${esc(b.what(changes.filter((c) => !c.changes).length, t.range(V[0], V[V.length - 1])))}</p><div class="row" style="align-items:center">${links}</div></section>`
   }
 
   const sitePage = () =>
