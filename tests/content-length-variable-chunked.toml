@@ -4,12 +4,18 @@ request = "POST /upload HTTP/1.1\r\nHost: example.com\r\nContent-Type: applicati
 backend = "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Length: 2\r\n\r\nok"
 header = "X-Request-Length"
 shown = """
-location /upload {
-    if ($content_length = "") {
-        set $upload chunked;
+map $content_length $upload_backend {
+    default            app;
+    "~^[0-9]{8,}$"     bigfiles;
+}
+upstream app      { server backend:8080; }
+upstream bigfiles { server backend:8080; }
+server {
+    listen 80;
+    location /upload {
+        proxy_pass http://$upload_backend;
+        add_header X-Request-Length $content_length;
     }
-    proxy_pass http://backend:8080;
-    add_header X-Request-Length $content_length;
 }
 """
 
@@ -17,13 +23,16 @@ location /upload {
 config = """
 events {}
 http {
+    map $content_length $upload_backend {
+        default            app;
+        "~^[0-9]{8,}$"     bigfiles;
+    }
+    upstream app      { server backend:8080; }
+    upstream bigfiles { server backend:8080; }
     server {
         listen 80;
         location /upload {
-            if ($content_length = "") {
-                set $upload chunked;
-            }
-            proxy_pass http://backend:8080;
+            proxy_pass http://$upload_backend;
             add_header X-Request-Length $content_length;
         }
     }
@@ -34,10 +43,11 @@ http {
 config = """
 events {}
 http {
+    upstream app { server backend:8080; }
     server {
         listen 80;
         location /upload {
-            proxy_pass http://backend:8080;
+            proxy_pass http://app;
             add_header X-Request-Length $content_length;
         }
     }
