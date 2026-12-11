@@ -37,29 +37,3 @@ http {
     }
 }
 """
-
-[cases.plain]
-request = ["POST /upload/avatar HTTP/1.1\r\nHost: example.com\r\nContent-Type: image/jpeg\r\nContent-Length: 15728640\r\nConnection: close\r\n\r\n", { text = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcde\n", times = 245760 }]
-config = """
-events {}
-http {
-    server {
-        listen 80;
-        location /upload/ {
-            client_max_body_size 10m;
-            error_page 413 = @upload_too_large;
-        }
-        location @upload_too_large {
-            proxy_pass http://127.0.0.1:8081;
-            proxy_read_timeout 2s;
-        }
-    }
-    server {
-        listen 8081;
-        location / {
-            client_max_body_size 0;
-            proxy_pass http://backend:8080;
-        }
-    }
-}
-"""

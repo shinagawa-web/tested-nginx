@@ -22,8 +22,8 @@
     "text": "a request might hang if it was proxied while the request body was being discarded."
   },
   "summary": {
-    "en": "In a configuration that sends requests over `client_max_body_size` to a backend with `error_page 413`, when the body arrives after the headers, up to 1.30 the backend kept waiting for the body and the client got 504 after `proxy_read_timeout`. From 1.31 nginx tells the backend there is no body (`Content-Length: 0`), so the backend's response comes back as is. When the body arrives together with the headers, the response comes back on every version.",
-    "ja": "`client_max_body_size` を超えたリクエストを `error_page 413` でバックエンドに回す設定では、ボディがヘッダーより後から届くと、1.30 まではバックエンドがボディを待ち続け、`proxy_read_timeout` のあとにクライアントへ 504 が返っていました。1.31 からは、nginx がバックエンドにボディなし（`Content-Length: 0`）と伝えるので、バックエンドの応答がそのまま返ります。ボディがヘッダーと一緒に届く場合は、どのバージョンでも応答が返ります。"
+    "en": "In a configuration that sends requests over `client_max_body_size` to a backend with `error_page 413`, when the body arrives after the headers, up to 1.30 the backend kept waiting for the body and the client got 504 after `proxy_read_timeout`. From 1.31 nginx tells the backend there is no body (`Content-Length: 0`), so the backend's response comes back as is.",
+    "ja": "`client_max_body_size` を超えたリクエストを `error_page 413` でバックエンドに回す設定では、ボディがヘッダーより後から届くと、1.30 まではバックエンドがボディを待ち続け、`proxy_read_timeout` のあとにクライアントへ 504 が返っていました。1.31 からは、nginx がバックエンドにボディなし（`Content-Length: 0`）と伝えるので、バックエンドの応答がそのまま返ります。"
   },
   "title": {
     "en": "When `error_page 413` leaves the response to a too-large upload to a backend, it no longer hangs and ends in 504",
