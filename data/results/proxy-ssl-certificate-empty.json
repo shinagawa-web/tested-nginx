@@ -39,7 +39,7 @@
       "test": {
         "result": "emerg",
         "exit": 1,
-        "output": "2026/12/11 07:47:56 [emerg] 1#1: cannot load certificate \"/etc/nginx/\": PEM_read_bio_X509_AUX() failed (SSL: error:0909006C:PEM routines:get_name:no start line:Expecting: TRUSTED CERTIFICATE)\nnginx: [emerg] cannot load certificate \"/etc/nginx/\": PEM_read_bio_X509_AUX() failed (SSL: error:0909006C:PEM routines:get_name:no start line:Expecting: TRUSTED CERTIFICATE)\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+        "output": "2026/12/11 07:56:11 [emerg] 1#1: cannot load certificate \"/etc/nginx/\": PEM_read_bio_X509_AUX() failed (SSL: error:0909006C:PEM routines:get_name:no start line:Expecting: TRUSTED CERTIFICATE)\nnginx: [emerg] cannot load certificate \"/etc/nginx/\": PEM_read_bio_X509_AUX() failed (SSL: error:0909006C:PEM routines:get_name:no start line:Expecting: TRUSTED CERTIFICATE)\nnginx: configuration file /etc/nginx/nginx.conf test failed"
       }
     }
   },
@@ -50,7 +50,7 @@
       "test": {
         "result": "emerg",
         "exit": 1,
-        "output": "2026/12/11 07:47:58 [emerg] 1#1: cannot load certificate \"/etc/nginx/\": PEM_read_bio_X509_AUX() failed (SSL: error:0909006C:PEM routines:get_name:no start line:Expecting: TRUSTED CERTIFICATE)\nnginx: [emerg] cannot load certificate \"/etc/nginx/\": PEM_read_bio_X509_AUX() failed (SSL: error:0909006C:PEM routines:get_name:no start line:Expecting: TRUSTED CERTIFICATE)\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+        "output": "2026/12/11 07:55:29 [emerg] 1#1: cannot load certificate \"/etc/nginx/\": PEM_read_bio_X509_AUX() failed (SSL: error:0909006C:PEM routines:get_name:no start line:Expecting: TRUSTED CERTIFICATE)\nnginx: [emerg] cannot load certificate \"/etc/nginx/\": PEM_read_bio_X509_AUX() failed (SSL: error:0909006C:PEM routines:get_name:no start line:Expecting: TRUSTED CERTIFICATE)\nnginx: configuration file /etc/nginx/nginx.conf test failed"
       }
     }
   },

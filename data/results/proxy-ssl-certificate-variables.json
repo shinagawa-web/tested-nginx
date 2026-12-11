@@ -6,7 +6,7 @@
       "test": {
         "result": "emerg",
         "exit": 1,
-        "output": "2026/12/11 07:48:04 [emerg] 1#1: cannot load certificate \"/etc/nginx/certs/$host.crt\": BIO_new_file() failed (SSL: error:02001002:system library:fopen:No such file or directory:fopen('/etc/nginx/certs/$host.crt','r') error:2006D080:BIO routines:BIO_new_file:no such file)\nnginx: [emerg] cannot load certificate \"/etc/nginx/certs/$host.crt\": BIO_new_file() failed (SSL: error:02001002:system library:fopen:No such file or directory:fopen('/etc/nginx/certs/$host.crt','r') error:2006D080:BIO routines:BIO_new_file:no such file)\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+        "output": "2026/12/11 07:56:06 [emerg] 1#1: cannot load certificate \"/etc/nginx/certs/$host.crt\": BIO_new_file() failed (SSL: error:02001002:system library:fopen:No such file or directory:fopen('/etc/nginx/certs/$host.crt','r') error:2006D080:BIO routines:BIO_new_file:no such file)\nnginx: [emerg] cannot load certificate \"/etc/nginx/certs/$host.crt\": BIO_new_file() failed (SSL: error:02001002:system library:fopen:No such file or directory:fopen('/etc/nginx/certs/$host.crt','r') error:2006D080:BIO routines:BIO_new_file:no such file)\nnginx: configuration file /etc/nginx/nginx.conf test failed"
       },
       "control": {
         "result": "ok",
@@ -22,7 +22,7 @@
       "test": {
         "result": "emerg",
         "exit": 1,
-        "output": "2026/12/11 07:47:54 [emerg] 1#1: cannot load certificate \"/etc/nginx/certs/$host.crt\": BIO_new_file() failed (SSL: error:02001002:system library:fopen:No such file or directory:fopen('/etc/nginx/certs/$host.crt','r') error:2006D080:BIO routines:BIO_new_file:no such file)\nnginx: [emerg] cannot load certificate \"/etc/nginx/certs/$host.crt\": BIO_new_file() failed (SSL: error:02001002:system library:fopen:No such file or directory:fopen('/etc/nginx/certs/$host.crt','r') error:2006D080:BIO routines:BIO_new_file:no such file)\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+        "output": "2026/12/11 07:55:34 [emerg] 1#1: cannot load certificate \"/etc/nginx/certs/$host.crt\": BIO_new_file() failed (SSL: error:02001002:system library:fopen:No such file or directory:fopen('/etc/nginx/certs/$host.crt','r') error:2006D080:BIO routines:BIO_new_file:no such file)\nnginx: [emerg] cannot load certificate \"/etc/nginx/certs/$host.crt\": BIO_new_file() failed (SSL: error:02001002:system library:fopen:No such file or directory:fopen('/etc/nginx/certs/$host.crt','r') error:2006D080:BIO routines:BIO_new_file:no such file)\nnginx: configuration file /etc/nginx/nginx.conf test failed"
       },
       "control": {
         "result": "ok",
@@ -38,7 +38,7 @@
       "test": {
         "result": "emerg",
         "exit": 1,
-        "output": "2026/12/11 07:48:00 [emerg] 1#1: cannot load certificate \"/etc/nginx/certs/$host.crt\": BIO_new_file() failed (SSL: error:02001002:system library:fopen:No such file or directory:fopen('/etc/nginx/certs/$host.crt','r') error:2006D080:BIO routines:BIO_new_file:no such file)\nnginx: [emerg] cannot load certificate \"/etc/nginx/certs/$host.crt\": BIO_new_file() failed (SSL: error:02001002:system library:fopen:No such file or directory:fopen('/etc/nginx/certs/$host.crt','r') error:2006D080:BIO routines:BIO_new_file:no such file)\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+        "output": "2026/12/11 07:55:19 [emerg] 1#1: cannot load certificate \"/etc/nginx/certs/$host.crt\": BIO_new_file() failed (SSL: error:02001002:system library:fopen:No such file or directory:fopen('/etc/nginx/certs/$host.crt','r') error:2006D080:BIO routines:BIO_new_file:no such file)\nnginx: [emerg] cannot load certificate \"/etc/nginx/certs/$host.crt\": BIO_new_file() failed (SSL: error:02001002:system library:fopen:No such file or directory:fopen('/etc/nginx/certs/$host.crt','r') error:2006D080:BIO routines:BIO_new_file:no such file)\nnginx: configuration file /etc/nginx/nginx.conf test failed"
       },
       "control": {
         "result": "ok",
