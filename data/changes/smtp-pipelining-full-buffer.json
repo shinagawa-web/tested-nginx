@@ -19,8 +19,8 @@
     "text": "connections with clients in the mail proxy module might be closed unexpectedly when using SMTP pipelining."
   },
   "summary": {
-    "en": "`smtp_client_buffer` is the size of the memory into which SMTP commands are read. Before, when commands sent together did not fit in it, nginx answered only the first one and closed the connection. In this test, nginx now answers `EHLO`, `RSET` and the five `NOOP` commands that fit in the buffer. The last `NOOP`, cut off at the end of the buffer, and the `QUIT` get no answer.",
-    "ja": "`smtp_client_buffer` は、SMTP のコマンドを読み込むメモリの大きさです。以前は、まとめて送ったコマンドがこれに収まらないと、最初の 1 つにだけ答えて接続を閉じていました。このテストでは、今は `EHLO`、`RSET` と、バッファに収まった 5 個の `NOOP` に答えます。バッファの終わりで切れた最後の `NOOP` と `QUIT` には答えが返りません。"
+    "en": "`smtp_client_buffer` is the size of the memory into which SMTP commands are read. Before, when commands sent together did not fit in it, nginx answered only the first one and closed the connection. In this test, all 10 `NOOP` commands now get an answer, but the `QUIT` at the end did not get one.",
+    "ja": "`smtp_client_buffer` は、SMTP のコマンドを読み込むメモリの大きさです。以前は、まとめて送ったコマンドがこれに収まらないと、最初の 1 つにだけ答えて接続を閉じていました。このテストでは、今は 10 個の `NOOP` すべてに答えますが、最後の `QUIT` には答えが返りませんでした。"
   },
   "title": {
     "en": "nginx no longer closes the connection after the first answer when SMTP commands sent together are longer than `smtp_client_buffer`",
