@@ -1,8 +1,9 @@
 id = "predicate-locations"
 kind = "start"
 shown = """
-location / {
-    location $arg_x {
+location /downloads/ {
+    location $cookie_beta {
+        root /srv/beta;
     }
 }
 """
@@ -13,8 +14,9 @@ events {}
 http {
     server {
         listen 80;
-        location / {
-            location $arg_x {
+        location /downloads/ {
+            location $cookie_beta {
+                root /srv/beta;
             }
         }
     }

@@ -1,9 +1,13 @@
 id = "add-header-inherit"
 kind = "start"
 shown = """
-location / {
-    add_header_inherit merge;
-    add_trailer_inherit merge;
+server {
+    add_header Strict-Transport-Security "max-age=31536000";
+
+    location /api/ {
+        add_header Cache-Control no-store;
+        add_header_inherit merge;
+    }
 }
 """
 
@@ -13,9 +17,11 @@ events {}
 http {
     server {
         listen 80;
-        location / {
+        add_header Strict-Transport-Security "max-age=31536000";
+
+        location /api/ {
+            add_header Cache-Control no-store;
             add_header_inherit merge;
-            add_trailer_inherit merge;
         }
     }
 }

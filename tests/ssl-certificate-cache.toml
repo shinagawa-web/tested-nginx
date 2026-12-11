@@ -1,26 +1,23 @@
 id = "ssl-certificate-cache"
 kind = "start"
 shown = """
-ssl_object_cache_inheritable off;
-http {
-    ssl_certificate_cache max=16;
-    proxy_ssl_certificate_cache max=16;
-    grpc_ssl_certificate_cache max=16;
-    uwsgi_ssl_certificate_cache max=16;
+server {
+    listen 443 ssl;
+    ssl_certificate     /etc/nginx/certs/$ssl_server_name.crt;
+    ssl_certificate_key /etc/nginx/certs/$ssl_server_name.key;
+    ssl_certificate_cache max=1000 inactive=20s valid=1m;
 }
 """
 
 [cases.test]
 config = """
-ssl_object_cache_inheritable off;
 events {}
 http {
-    ssl_certificate_cache max=16;
-    proxy_ssl_certificate_cache max=16;
-    grpc_ssl_certificate_cache max=16;
-    uwsgi_ssl_certificate_cache max=16;
     server {
-        listen 80;
+        listen 443 ssl;
+        ssl_certificate     /etc/nginx/certs/$ssl_server_name.crt;
+        ssl_certificate_key /etc/nginx/certs/$ssl_server_name.key;
+        ssl_certificate_cache max=1000 inactive=20s valid=1m;
     }
 }
 """

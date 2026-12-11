@@ -1,8 +1,12 @@
 id = "client-body-early-read"
 kind = "start"
 shown = """
+map $http_content_type $is_json {
+    application/json  1;
+}
+
 server {
-    client_body_early_read 1;
+    client_body_early_read $is_json;
 }
 """
 
@@ -10,9 +14,17 @@ server {
 config = """
 events {}
 http {
+    map $http_content_type $is_json {
+        application/json  1;
+    }
+
     server {
         listen 80;
-        client_body_early_read 1;
+        client_body_early_read $is_json;
+
+        location /api/ {
+            proxy_pass http://127.0.0.1:8080;
+        }
     }
 }
 """

@@ -1,12 +1,12 @@
 id = "predicate-location-top-level"
 kind = "resp"
-request = "GET /?x=1 HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n"
+request = "GET / HTTP/1.1\r\nHost: example.com\r\nCookie: beta=1\r\nConnection: close\r\n\r\n"
 shown = """
-location $arg_x {
-    return 200 "predicate";
+location $cookie_beta {
+    return 200 "beta";
 }
 location / {
-    return 200 "prefix";
+    return 200 "stable";
 }
 """
 
@@ -16,11 +16,11 @@ events {}
 http {
     server {
         listen 80;
-        location $arg_x {
-            return 200 "predicate";
+        location $cookie_beta {
+            return 200 "beta";
         }
         location / {
-            return 200 "prefix";
+            return 200 "stable";
         }
     }
 }
