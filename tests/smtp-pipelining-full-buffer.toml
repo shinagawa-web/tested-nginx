@@ -1,11 +1,11 @@
 id = "smtp-pipelining-full-buffer"
 kind = "resp"
 port = 25
-lines = ["NOOP\r\nNOOP\r\nNOOP\r\nNOOP\r\nNOOP\r\nNOOP\r\nNOOP\r\nNOOP\r\nNOOP\r\nNOOP\r\nQUIT"]
+lines = ["NOOP\r\nNOOP\r\n"]
 shown = """
 mail {
     auth_http http://backend:8080/auth;
-    smtp_client_buffer 60;
+    smtp_client_buffer 6;
 
     server {
         listen 25;
@@ -20,7 +20,7 @@ events {}
 mail {
     server_name localhost;
     auth_http http://backend:8080/auth;
-    smtp_client_buffer 60;
+    smtp_client_buffer 6;
 
     server {
         listen 25;
