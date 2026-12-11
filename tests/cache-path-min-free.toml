@@ -1,14 +1,14 @@
 id = "cache-path-min-free"
 kind = "start"
 shown = """
-proxy_cache_path /tmp/cache keys_zone=a:1m min_free=1m;
+proxy_cache_path /var/cache/nginx keys_zone=static:10m max_size=10g min_free=2g;
 """
 
 [cases.test]
 config = """
 events {}
 http {
-    proxy_cache_path /tmp/cache keys_zone=a:1m min_free=1m;
+    proxy_cache_path /var/cache/nginx keys_zone=static:10m max_size=10g min_free=2g;
 }
 """
 
@@ -16,6 +16,6 @@ http {
 config = """
 events {}
 http {
-    proxy_cache_path /tmp/cache keys_zone=a:1m;
+    proxy_cache_path /var/cache/nginx keys_zone=static:10m max_size=10g;
 }
 """

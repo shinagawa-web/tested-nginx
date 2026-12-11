@@ -153,7 +153,7 @@
       "test": {
         "result": "warn",
         "exit": 0,
-        "output": "2026/12/11 03:13:45 [warn] 1#1: the \"http2_push\" directive is obsolete, ignored in /etc/nginx/nginx.conf:5\nnginx: [warn] the \"http2_push\" directive is obsolete, ignored in /etc/nginx/nginx.conf:5\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+        "output": "2026/12/11 07:38:45 [warn] 1#1: the \"http2_push\" directive is obsolete, ignored in /etc/nginx/nginx.conf:5\nnginx: [warn] the \"http2_push\" directive is obsolete, ignored in /etc/nginx/nginx.conf:5\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
       },
       "control": {
         "result": "ok",
@@ -174,7 +174,7 @@
       "test": {
         "result": "warn",
         "exit": 0,
-        "output": "2026/12/11 03:13:43 [warn] 1#1: the \"http2_push\" directive is obsolete, ignored in /etc/nginx/nginx.conf:5\nnginx: [warn] the \"http2_push\" directive is obsolete, ignored in /etc/nginx/nginx.conf:5\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+        "output": "2026/12/11 07:38:24 [warn] 1#1: the \"http2_push\" directive is obsolete, ignored in /etc/nginx/nginx.conf:5\nnginx: [warn] the \"http2_push\" directive is obsolete, ignored in /etc/nginx/nginx.conf:5\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
       },
       "control": {
         "result": "ok",
@@ -195,7 +195,7 @@
       "test": {
         "result": "warn",
         "exit": 0,
-        "output": "2026/12/11 03:13:47 [warn] 1#1: the \"http2_push\" directive is obsolete, ignored in /etc/nginx/nginx.conf:5\nnginx: [warn] the \"http2_push\" directive is obsolete, ignored in /etc/nginx/nginx.conf:5\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+        "output": "2026/12/11 07:38:34 [warn] 1#1: the \"http2_push\" directive is obsolete, ignored in /etc/nginx/nginx.conf:5\nnginx: [warn] the \"http2_push\" directive is obsolete, ignored in /etc/nginx/nginx.conf:5\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
       },
       "control": {
         "result": "ok",
@@ -216,7 +216,7 @@
       "test": {
         "result": "warn",
         "exit": 0,
-        "output": "2026/12/11 03:13:43 [warn] 1#1: the \"http2_push\" directive is obsolete, ignored in /etc/nginx/nginx.conf:5\nnginx: [warn] the \"http2_push\" directive is obsolete, ignored in /etc/nginx/nginx.conf:5\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+        "output": "2026/12/11 07:39:16 [warn] 1#1: the \"http2_push\" directive is obsolete, ignored in /etc/nginx/nginx.conf:5\nnginx: [warn] the \"http2_push\" directive is obsolete, ignored in /etc/nginx/nginx.conf:5\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
       },
       "control": {
         "result": "ok",
@@ -237,7 +237,7 @@
       "test": {
         "result": "warn",
         "exit": 0,
-        "output": "2026/12/11 03:13:52 [warn] 1#1: the \"http2_push\" directive is obsolete, ignored in /etc/nginx/nginx.conf:5\nnginx: [warn] the \"http2_push\" directive is obsolete, ignored in /etc/nginx/nginx.conf:5\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+        "output": "2026/12/11 07:39:28 [warn] 1#1: the \"http2_push\" directive is obsolete, ignored in /etc/nginx/nginx.conf:5\nnginx: [warn] the \"http2_push\" directive is obsolete, ignored in /etc/nginx/nginx.conf:5\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
       },
       "control": {
         "result": "ok",
@@ -258,7 +258,7 @@
       "test": {
         "result": "warn",
         "exit": 0,
-        "output": "2026/12/11 03:13:41 [warn] 1#1: the \"http2_push\" directive is obsolete, ignored in /etc/nginx/nginx.conf:5\nnginx: [warn] the \"http2_push\" directive is obsolete, ignored in /etc/nginx/nginx.conf:5\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+        "output": "2026/12/11 07:38:44 [warn] 1#1: the \"http2_push\" directive is obsolete, ignored in /etc/nginx/nginx.conf:5\nnginx: [warn] the \"http2_push\" directive is obsolete, ignored in /etc/nginx/nginx.conf:5\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
       },
       "control": {
         "result": "ok",
@@ -279,7 +279,7 @@
       "test": {
         "result": "warn",
         "exit": 0,
-        "output": "2026/12/11 03:13:42 [warn] 1#1: the \"http2_push\" directive is obsolete, ignored in /etc/nginx/nginx.conf:5\nnginx: [warn] the \"http2_push\" directive is obsolete, ignored in /etc/nginx/nginx.conf:5\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+        "output": "2026/12/11 07:39:13 [warn] 1#1: the \"http2_push\" directive is obsolete, ignored in /etc/nginx/nginx.conf:5\nnginx: [warn] the \"http2_push\" directive is obsolete, ignored in /etc/nginx/nginx.conf:5\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
       },
       "control": {
         "result": "ok",

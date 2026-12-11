@@ -3,7 +3,7 @@ kind = "start"
 shown = """
 server {
     listen 80;
-    http2_push /a.css;
+    http2_push /css/style.css;
 }
 """
 
@@ -13,7 +13,7 @@ events {}
 http {
     server {
         listen 80;
-        http2_push /a.css;
+        http2_push /css/style.css;
     }
 }
 """
