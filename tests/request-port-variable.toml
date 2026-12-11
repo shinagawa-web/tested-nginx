@@ -2,7 +2,8 @@ id = "request-port-variable"
 kind = "start"
 shown = """
 location / {
-    return 200 "$request_port $is_request_port";
+    proxy_set_header Host $host$is_request_port$request_port;
+    proxy_pass http://127.0.0.1:8080;
 }
 """
 
@@ -13,7 +14,8 @@ http {
     server {
         listen 80;
         location / {
-            return 200 "$request_port $is_request_port";
+            proxy_set_header Host $host$is_request_port$request_port;
+            proxy_pass http://127.0.0.1:8080;
         }
     }
 }

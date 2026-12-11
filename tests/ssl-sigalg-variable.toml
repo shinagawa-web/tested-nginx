@@ -1,8 +1,13 @@
 id = "ssl-sigalg-variable"
 kind = "start"
 shown = """
-location / {
-    return 200 "$ssl_sigalg $ssl_client_sigalg";
+log_format tls '$remote_addr "$request" $ssl_protocol $ssl_cipher $ssl_sigalg $ssl_client_sigalg';
+
+server {
+    listen 443 ssl;
+    ssl_certificate     a.crt;
+    ssl_certificate_key a.key;
+    access_log /var/log/nginx/tls.log tls;
 }
 """
 
@@ -10,11 +15,13 @@ location / {
 config = """
 events {}
 http {
+    log_format tls '$remote_addr "$request" $ssl_protocol $ssl_cipher $ssl_sigalg $ssl_client_sigalg';
+
     server {
-        listen 80;
-        location / {
-            return 200 "$ssl_sigalg $ssl_client_sigalg";
-        }
+        listen 443 ssl;
+        ssl_certificate     a.crt;
+        ssl_certificate_key a.key;
+        access_log /var/log/nginx/tls.log tls;
     }
 }
 """

@@ -1,8 +1,11 @@
 id = "connection-time-variable"
 kind = "start"
 shown = """
-location / {
-    return 200 "$connection_time";
+log_format timing '$remote_addr "$request" $request_time $connection_time';
+
+server {
+    listen 80;
+    access_log /var/log/nginx/timing.log timing;
 }
 """
 
@@ -10,11 +13,11 @@ location / {
 config = """
 events {}
 http {
+    log_format timing '$remote_addr "$request" $request_time $connection_time';
+
     server {
         listen 80;
-        location / {
-            return 200 "$connection_time";
-        }
+        access_log /var/log/nginx/timing.log timing;
     }
 }
 """
@@ -23,11 +26,11 @@ http {
 config = """
 events {}
 http {
+    log_format timing '$remote_addr "$request" $request_time $connection_requests';
+
     server {
         listen 80;
-        location / {
-            return 200 "$connection_requests";
-        }
+        access_log /var/log/nginx/timing.log timing;
     }
 }
 """
