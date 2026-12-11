@@ -19,3 +19,30 @@ http {
     }
 }
 """
+
+[cases.fix]
+config = """
+events {}
+http {
+    server {
+        listen 443 ssl;
+        ssl_certificate     a.crt;
+        ssl_certificate_key a.key;
+        ssl_crl a.crl;
+    }
+}
+"""
+
+[cases.fix.files]
+"a.crl" = """
+-----BEGIN X509 CRL-----
+MIIBZzBRAgEBMA0GCSqGSIb3DQEBCwUAMA0xCzAJBgNVBAMMAmNhFw0yNjEyMTEw
+MzEyNTBaGA8yMTI2MTExNzAzMTI1MFqgDjAMMAoGA1UdFAQDAgEBMA0GCSqGSIb3
+DQEBCwUAA4IBAQBq1oB4BnK9Kq3hCOUv4kU7w0TS97ODhbhZxj6BfPbwjj69ZNJd
+D8NisoKMTCg4TKrA/jyYKc3X9a+7IICO87rQagoDa1lfmy6ponwPqMDjv8Sq0tGK
+uPFrLzBQeyXIA29qbTK/HeosRbJtMQAc8e35Hjjj7zF6QyFnHz+CTaHC65yQzaaX
+CldvrQhO6Ytbs/ztIshOxFDgqtYALvtrF6svYyO6GyaM6OjYunw16RVl/k3N2uPQ
+uK5o+/hI/qEDlowY9wpiPMxTJFtIqT2/+YWh7Yw8zLk8WwprAEgeSilVEgLbsj9/
+QAVOirhku9CrYJSilSb9mRXENuO+17BsS2Q5
+-----END X509 CRL-----
+"""

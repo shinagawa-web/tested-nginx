@@ -11,6 +11,9 @@
     "directive": "ssl_crl",
     "content": "CRL"
   },
+  "fix": {
+    "diff": "  server {\n      listen 443 ssl;\n-     ssl_crl a.crt;\n+     ssl_crl a.crl;\n  }"
+  },
   "commit": "61314518de74",
   "commitTitle": "SSL: caching CRLs.",
   "release": "1.27.2",

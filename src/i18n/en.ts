@@ -62,6 +62,7 @@ export const en = {
   kindh: 'Kind',
   fixh: 'How to fix',
   goalwarn: 'Configuration change that removes the warning',
+  goalstart: 'Config change that makes it start',
   goalold: 'Configuration change that restores the old behavior',
   fixok: (a: string, b: string) => `Checked on ${a} – ${b}: same result as before the change, no warning.`,
   fixnone: 'Not possible in configuration',
