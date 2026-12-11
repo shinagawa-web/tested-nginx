@@ -1,6 +1,6 @@
 id = "header-name-control-characters"
 kind = "resp"
-request = "GET / HTTP/1.1\r\nHost: a\r\nX Foo: 1\r\nConnection: close\r\n\r\n"
+request = "GET / HTTP/1.1\r\nHost: a\r\nX Forwarded-For: 203.0.113.7\r\nConnection: close\r\n\r\n"
 shown = """
 location / {
     return 200 "ok";
@@ -21,7 +21,7 @@ http {
 """
 
 [cases.plain]
-request = "GET / HTTP/1.1\r\nHost: a\r\nX-Foo: 1\r\nConnection: close\r\n\r\n"
+request = "GET / HTTP/1.1\r\nHost: a\r\nX-Forwarded-For: 203.0.113.7\r\nConnection: close\r\n\r\n"
 config = """
 events {}
 http {

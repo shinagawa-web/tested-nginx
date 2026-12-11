@@ -22,7 +22,7 @@
     "ja": "ヘッダーの名前に、空白は使えません。以前の nginx は、こうしたヘッダーがあっても、エラーにせずに応答していました。"
   },
   "title": {
-    "en": "A header with a space in its name, as in `X Foo: 1`, is now rejected with 400",
-    "ja": "`X Foo: 1` のように、名前に空白があるヘッダーを 400 で断るようになった"
+    "en": "A header with a space in its name, as in `X Forwarded-For: 203.0.113.7`, is now rejected with 400",
+    "ja": "`X Forwarded-For: 203.0.113.7` のように、名前に空白があるヘッダーを 400 で断るようになった"
   }
 }

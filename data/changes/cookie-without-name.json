@@ -23,11 +23,11 @@
     "text": "the $cookie_... variables and the ngx_http_userid_module handled the \"Cookie\" request header line incorrectly if it contained a cookie without a name."
   },
   "summary": {
-    "en": "In configurations that read a cookie through a `$cookie_...` variable, when the `Cookie` header has a cookie without a name before that cookie, as in `Cookie: a; a=1` read through `$cookie_a`, the value of the variable changes from empty to the value of the cookie (`1`). Requests without a cookie without a name (`Cookie: a=1`) are not affected.",
-    "ja": "`$cookie_...` 変数でクッキーを読んでいる設定では、`$cookie_a` で読む `Cookie: a; a=1` のように、`Cookie` ヘッダーでそのクッキーの前に名前のないクッキーがあるとき、変数の値が空からクッキーの値（`1`）に変わります。名前のないクッキーを含まないリクエスト（`Cookie: a=1`）には影響しません。"
+    "en": "In configurations that read a cookie through a `$cookie_...` variable, when the `Cookie` header has a cookie without a name before that cookie, as in `Cookie: theme; theme=dark` read through `$cookie_theme`, the value of the variable changes from empty to the value of the cookie (`dark`). Requests without a cookie without a name (`Cookie: theme=dark`) are not affected.",
+    "ja": "`$cookie_...` 変数でクッキーを読んでいる設定では、`$cookie_theme` で読む `Cookie: theme; theme=dark` のように、`Cookie` ヘッダーでそのクッキーの前に名前のないクッキーがあるとき、変数の値が空からクッキーの値（`dark`）に変わります。名前のないクッキーを含まないリクエスト（`Cookie: theme=dark`）には影響しません。"
   },
   "title": {
-    "en": "`$cookie_a` now returns the value even when a cookie without a name comes first, as in `Cookie: a; a=1`",
-    "ja": "`Cookie: a; a=1` のように名前のないクッキーがあっても、`$cookie_a` が値を返すようになった"
+    "en": "`$cookie_theme` now returns the value even when a cookie without a name comes first, as in `Cookie: theme; theme=dark`",
+    "ja": "`Cookie: theme; theme=dark` のように名前のないクッキーがあっても、`$cookie_theme` が値を返すようになった"
   }
 }

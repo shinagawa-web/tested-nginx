@@ -20,7 +20,7 @@
     "ja": "`CONNECT` は、プロキシに通信の中継を頼むときのメソッドです。前からエラーで断っていたので、変わるのはステータスコードだけです。"
   },
   "title": {
-    "en": "`CONNECT` requests with a host and port, such as `CONNECT localhost:8080`, are now rejected with 405 instead of 400",
-    "ja": "`CONNECT localhost:8080` のようなリクエストを、400 でなく 405 で断るようになった"
+    "en": "`CONNECT` requests with a host and port, such as `CONNECT www.example.com:443`, are now rejected with 405 instead of 400",
+    "ja": "`CONNECT www.example.com:443` のようなリクエストを、400 でなく 405 で断るようになった"
   }
 }
