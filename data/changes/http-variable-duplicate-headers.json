@@ -27,12 +27,12 @@
     "text": "now nginx combines arbitrary header lines with identical names when sending to FastCGI, SCGI, and uwsgi backends, in the $r->header_in() method of the ngx_http_perl_module, and during lookup of the \"$http_...\", \"$sent_http_...\", \"$sent_trailer_...\", \"$upstream_http_...\", and \"$upstream_trailer_...\" variables."
   },
   "summary": {
-    "en": "Before, it held only the first value. Now it holds all the values joined with commas, as in `for=203.0.113.7;proto=https, for=10.0.0.2`.",
-    "ja": "以前は、最初の 1 つの値だけが入っていました。今は、`for=203.0.113.7;proto=https, for=10.0.0.2` のように、すべての値をカンマでつないだものになります。"
+    "en": "A `$http_name` variable returns the value of that request header. When the same header appears on two lines, it used to return only the first line's value. Now it returns the values of all the lines joined with commas, as in `for=203.0.113.7;proto=https, for=10.0.0.2`. `$http_cookie` and `$http_x_forwarded_for` already returned the values of all the lines before.",
+    "ja": "`$http_名前` の変数は、リクエストのヘッダーの値を返します。同じヘッダーが 2 行あるとき、以前は 1 行目の値だけを返していました。今は、`for=203.0.113.7;proto=https, for=10.0.0.2` のように、全部の行の値をカンマでつないで返します。`$http_cookie` と `$http_x_forwarded_for` は、以前から全部の行の値を返していました。"
   },
   "title": {
-    "en": "When a header is sent more than once, the `$http_...` variable now holds all the values",
-    "ja": "同じ名前のヘッダーが複数あると、`$http_...` 変数に全部の値が入るようになった"
+    "en": "When a header appears on several lines, the `$http_` variable now returns the values of all the lines",
+    "ja": "同じ名前のヘッダーが何行もあると、`$http_` の変数が全部の行の値を返すようになった"
   },
   "condition_text": {
     "en": "uses a `$http_` variable other than `$http_host`, `$http_cookie` and `$http_x_forwarded_for`, a request with the same header on several lines",
