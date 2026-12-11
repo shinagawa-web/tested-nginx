@@ -1,7 +1,7 @@
 id = "http2-body-no-content-length-disk"
 kind = "resp"
-h2_headers = [[":method", "POST"], [":scheme", "http"], [":path", "/"], [":authority", "a"]]
-h2_body = "hello"
+h2_headers = [[":method", "POST"], [":scheme", "http"], [":path", "/"], [":authority", "api.example.com"], ["content-type", "application/json"]]
+h2_body = '{"query":"nginx"}'
 backend = "HTTP/1.0 200 OK\r\nContent-Length: 2\r\n\r\nok"
 observe = "backend-request"
 observe_header = "X-Body"
@@ -27,7 +27,7 @@ http {
 """
 
 [cases.length]
-h2_headers = [[":method", "POST"], [":scheme", "http"], [":path", "/"], [":authority", "a"], ["content-length", "5"]]
+h2_headers = [[":method", "POST"], [":scheme", "http"], [":path", "/"], [":authority", "api.example.com"], ["content-type", "application/json"], ["content-length", "17"]]
 config = """
 events {}
 http {

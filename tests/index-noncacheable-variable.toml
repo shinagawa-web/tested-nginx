@@ -1,19 +1,23 @@
 id = "index-noncacheable-variable"
 kind = "resp"
-request = "GET /?x=50x HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n"
+request = "GET /?lang=jp HTTP/1.1\r\nHost: example.com\r\nConnection: close\r\n\r\n"
 shown = """
-root /usr/share/nginx/html;
-set $first $arg_x;
-set $args x=index;
-location / {
-    index $arg_x.html;
+server {
+    if ($arg_lang = jp) {
+        set $args lang=ja;
+    }
+    location / {
+        index index.$arg_lang.html;
+    }
 }
-location = /index.html {
-    return 200 "index.html";
-}
-location = /50x.html {
-    return 200 "50x.html";
-}
+"""
+
+[files]
+"index.ja.html" = """
+<html lang="ja"></html>
+"""
+"index.jp.html" = """
+<html lang="jp"></html>
 """
 
 [cases.test]
@@ -22,17 +26,12 @@ events {}
 http {
     server {
         listen 80;
-        root /usr/share/nginx/html;
-        set $first $arg_x;
-        set $args x=index;
+        root /etc/nginx;
+        if ($arg_lang = jp) {
+            set $args lang=ja;
+        }
         location / {
-            index $arg_x.html;
-        }
-        location = /index.html {
-            return 200 "index.html";
-        }
-        location = /50x.html {
-            return 200 "50x.html";
+            index index.$arg_lang.html;
         }
     }
 }
@@ -44,16 +43,12 @@ events {}
 http {
     server {
         listen 80;
-        root /usr/share/nginx/html;
-        set $args x=index;
+        root /etc/nginx;
+        if ($args = lang=jp) {
+            set $args lang=ja;
+        }
         location / {
-            index $arg_x.html;
-        }
-        location = /index.html {
-            return 200 "index.html";
-        }
-        location = /50x.html {
-            return 200 "50x.html";
+            index index.$arg_lang.html;
         }
     }
 }

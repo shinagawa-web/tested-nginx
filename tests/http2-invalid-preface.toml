@@ -1,6 +1,6 @@
 id = "http2-invalid-preface"
 kind = "resp"
-request = "xxxxxxxxxxxxxxxx"
+request = "\u0016\u0003\u0001\u00003\u0001\u0000\u0000/\u0003\u0003\u00a5M\u00ca\u0018%0\u00bb\u001dm\u0013,\u00de\u00d6#{.\u00d9\u001e?r\u001f\u00cb\u0019q\u0017D\u0094\u00d6I<\u009d\u005c\u0000\u0000\u0006\u0013\u0001\u0013\u0002\u0013\u0003\u0001\u0000\u0000\u0000"
 shown = """
 server {
     listen 80 http2;

@@ -21,8 +21,8 @@
     "text": "in the $content_length variable when using chunked transfer encoding."
   },
   "summary": {
-    "en": "For a chunked request, which sends the body in small pieces, `$content_length` gets the length after the body has been read. Before, if the variable was used earlier, as with `set` in this example, it stayed empty.",
-    "ja": "本文を小分けにして送る chunked のリクエストでは、本文を読み終えてから、その長さが `$content_length` に入ります。以前は、この例の `set` のように、読む前に一度使うと、空の値がそのまま残っていました。"
+    "en": "For a chunked request, which sends the body in small pieces, `$content_length` gets the length after the body has been read. Before, if the variable was used earlier, as with `if` in this example, it stayed empty.",
+    "ja": "本文を小分けにして送る chunked のリクエストでは、本文を読み終えてから、その長さが `$content_length` に入ります。以前は、この例の `if` のように、読む前に一度使うと、空の値がそのまま残っていました。"
   },
   "title": {
     "en": "`$content_length` now holds the body length later even if it was used before the body arrived",
