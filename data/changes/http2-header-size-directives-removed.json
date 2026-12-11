@@ -13,6 +13,9 @@
       "http2_max_header_size"
     ]
   },
+  "fix": {
+    "diff": "  server {\n      listen 80;\n-     http2_max_field_size 4k;\n-     http2_max_header_size 16k;\n+     large_client_header_buffers 4 16k;\n  }"
+  },
   "changes": {
     "version": "1.19.7",
     "type": "Change",

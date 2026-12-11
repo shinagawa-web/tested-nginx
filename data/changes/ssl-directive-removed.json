@@ -10,6 +10,9 @@
     "type": "uses",
     "directive": "ssl"
   },
+  "fix": {
+    "diff": "  server {\n-     listen 443;\n-     ssl on;\n+     listen 443 ssl;\n  }"
+  },
   "changes": {
     "version": "1.25.1",
     "type": "Change",

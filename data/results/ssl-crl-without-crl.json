@@ -1,9 +1,14 @@
 {
   "1.18": {
     "tag": "1.18.0",
-    "ran": "2026-12-08",
+    "ran": "2026-12-11",
     "cases": {
       "test": {
+        "result": "ok",
+        "exit": 0,
+        "output": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+      },
+      "fix": {
         "result": "ok",
         "exit": 0,
         "output": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
@@ -12,9 +17,14 @@
   },
   "1.19": {
     "tag": "1.19.10",
-    "ran": "2026-12-08",
+    "ran": "2026-12-11",
     "cases": {
       "test": {
+        "result": "ok",
+        "exit": 0,
+        "output": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+      },
+      "fix": {
         "result": "ok",
         "exit": 0,
         "output": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
@@ -23,9 +33,14 @@
   },
   "1.20": {
     "tag": "1.20.2",
-    "ran": "2026-12-08",
+    "ran": "2026-12-11",
     "cases": {
       "test": {
+        "result": "ok",
+        "exit": 0,
+        "output": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+      },
+      "fix": {
         "result": "ok",
         "exit": 0,
         "output": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
@@ -34,9 +49,14 @@
   },
   "1.21": {
     "tag": "1.21.6",
-    "ran": "2026-12-08",
+    "ran": "2026-12-11",
     "cases": {
       "test": {
+        "result": "ok",
+        "exit": 0,
+        "output": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+      },
+      "fix": {
         "result": "ok",
         "exit": 0,
         "output": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
@@ -45,9 +65,14 @@
   },
   "1.22": {
     "tag": "1.22.1",
-    "ran": "2026-12-08",
+    "ran": "2026-12-11",
     "cases": {
       "test": {
+        "result": "ok",
+        "exit": 0,
+        "output": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+      },
+      "fix": {
         "result": "ok",
         "exit": 0,
         "output": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
@@ -56,9 +81,14 @@
   },
   "1.23": {
     "tag": "1.23.4",
-    "ran": "2026-12-08",
+    "ran": "2026-12-11",
     "cases": {
       "test": {
+        "result": "ok",
+        "exit": 0,
+        "output": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+      },
+      "fix": {
         "result": "ok",
         "exit": 0,
         "output": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
@@ -67,9 +97,14 @@
   },
   "1.24": {
     "tag": "1.24.0",
-    "ran": "2026-12-08",
+    "ran": "2026-12-11",
     "cases": {
       "test": {
+        "result": "ok",
+        "exit": 0,
+        "output": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+      },
+      "fix": {
         "result": "ok",
         "exit": 0,
         "output": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
@@ -78,9 +113,14 @@
   },
   "1.25": {
     "tag": "1.25.5",
-    "ran": "2026-12-08",
+    "ran": "2026-12-11",
     "cases": {
       "test": {
+        "result": "ok",
+        "exit": 0,
+        "output": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+      },
+      "fix": {
         "result": "ok",
         "exit": 0,
         "output": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
@@ -89,9 +129,14 @@
   },
   "1.26": {
     "tag": "1.26.3",
-    "ran": "2026-12-08",
+    "ran": "2026-12-11",
     "cases": {
       "test": {
+        "result": "ok",
+        "exit": 0,
+        "output": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+      },
+      "fix": {
         "result": "ok",
         "exit": 0,
         "output": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
@@ -100,56 +145,81 @@
   },
   "1.27": {
     "tag": "1.27.5",
-    "ran": "2026-12-08",
+    "ran": "2026-12-11",
     "cases": {
       "test": {
         "result": "emerg",
         "exit": 1,
-        "output": "2026/12/08 11:34:12 [emerg] 1#1: cannot load CRL \"/etc/nginx/a.crt\": PEM_read_bio_X509_CRL() failed (SSL: error:0480006C:PEM routines::no start line:Expecting: X509 CRL)\nnginx: [emerg] cannot load CRL \"/etc/nginx/a.crt\": PEM_read_bio_X509_CRL() failed (SSL: error:0480006C:PEM routines::no start line:Expecting: X509 CRL)\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+        "output": "2026/12/11 03:13:50 [emerg] 1#1: cannot load CRL \"/etc/nginx/a.crt\": PEM_read_bio_X509_CRL() failed (SSL: error:0480006C:PEM routines::no start line:Expecting: X509 CRL)\nnginx: [emerg] cannot load CRL \"/etc/nginx/a.crt\": PEM_read_bio_X509_CRL() failed (SSL: error:0480006C:PEM routines::no start line:Expecting: X509 CRL)\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+      },
+      "fix": {
+        "result": "ok",
+        "exit": 0,
+        "output": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
       }
     }
   },
   "1.28": {
     "tag": "1.28.3",
-    "ran": "2026-12-08",
+    "ran": "2026-12-11",
     "cases": {
       "test": {
         "result": "emerg",
         "exit": 1,
-        "output": "2026/12/08 11:34:15 [emerg] 1#1: cannot load CRL \"/etc/nginx/a.crt\": PEM_read_bio_X509_CRL() failed (SSL: error:0480006C:PEM routines::no start line:Expecting: X509 CRL)\nnginx: [emerg] cannot load CRL \"/etc/nginx/a.crt\": PEM_read_bio_X509_CRL() failed (SSL: error:0480006C:PEM routines::no start line:Expecting: X509 CRL)\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+        "output": "2026/12/11 03:13:45 [emerg] 1#1: cannot load CRL \"/etc/nginx/a.crt\": PEM_read_bio_X509_CRL() failed (SSL: error:0480006C:PEM routines::no start line:Expecting: X509 CRL)\nnginx: [emerg] cannot load CRL \"/etc/nginx/a.crt\": PEM_read_bio_X509_CRL() failed (SSL: error:0480006C:PEM routines::no start line:Expecting: X509 CRL)\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+      },
+      "fix": {
+        "result": "ok",
+        "exit": 0,
+        "output": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
       }
     }
   },
   "1.29": {
     "tag": "1.29.8",
-    "ran": "2026-12-08",
+    "ran": "2026-12-11",
     "cases": {
       "test": {
         "result": "emerg",
         "exit": 1,
-        "output": "2026/12/08 11:34:13 [emerg] 1#1: cannot load CRL \"/etc/nginx/a.crt\": PEM_read_bio_X509_CRL() failed (SSL: error:0480006C:PEM routines::no start line:Expecting: X509 CRL)\nnginx: [emerg] cannot load CRL \"/etc/nginx/a.crt\": PEM_read_bio_X509_CRL() failed (SSL: error:0480006C:PEM routines::no start line:Expecting: X509 CRL)\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+        "output": "2026/12/11 03:13:59 [emerg] 1#1: cannot load CRL \"/etc/nginx/a.crt\": PEM_read_bio_X509_CRL() failed (SSL: error:0480006C:PEM routines::no start line:Expecting: X509 CRL)\nnginx: [emerg] cannot load CRL \"/etc/nginx/a.crt\": PEM_read_bio_X509_CRL() failed (SSL: error:0480006C:PEM routines::no start line:Expecting: X509 CRL)\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+      },
+      "fix": {
+        "result": "ok",
+        "exit": 0,
+        "output": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
       }
     }
   },
   "1.30": {
-    "tag": "1.30.8",
-    "ran": "2026-12-08",
+    "tag": "1.30.9",
+    "ran": "2026-12-11",
     "cases": {
       "test": {
         "result": "emerg",
         "exit": 1,
-        "output": "2026/12/08 11:34:19 [emerg] 1#1: cannot load CRL \"/etc/nginx/a.crt\": PEM_read_bio_X509_CRL() failed (SSL: error:0480006C:PEM routines::no start line:Expecting: X509 CRL)\nnginx: [emerg] cannot load CRL \"/etc/nginx/a.crt\": PEM_read_bio_X509_CRL() failed (SSL: error:0480006C:PEM routines::no start line:Expecting: X509 CRL)\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+        "output": "2026/12/11 03:13:44 [emerg] 1#1: cannot load CRL \"/etc/nginx/a.crt\": PEM_read_bio_X509_CRL() failed (SSL: error:0480006C:PEM routines::no start line:Expecting: X509 CRL)\nnginx: [emerg] cannot load CRL \"/etc/nginx/a.crt\": PEM_read_bio_X509_CRL() failed (SSL: error:0480006C:PEM routines::no start line:Expecting: X509 CRL)\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+      },
+      "fix": {
+        "result": "ok",
+        "exit": 0,
+        "output": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
       }
     }
   },
   "1.31": {
-    "tag": "1.31.10",
-    "ran": "2026-12-08",
+    "tag": "1.31.11",
+    "ran": "2026-12-11",
     "cases": {
       "test": {
         "result": "emerg",
         "exit": 1,
-        "output": "2026/12/08 11:34:22 [emerg] 1#1: cannot load CRL \"/etc/nginx/a.crt\": PEM_read_bio_X509_CRL() failed (SSL: error:0480006C:PEM routines::no start line:Expecting: X509 CRL)\nnginx: [emerg] cannot load CRL \"/etc/nginx/a.crt\": PEM_read_bio_X509_CRL() failed (SSL: error:0480006C:PEM routines::no start line:Expecting: X509 CRL)\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+        "output": "2026/12/11 03:13:45 [emerg] 1#1: cannot load CRL \"/etc/nginx/a.crt\": PEM_read_bio_X509_CRL() failed (SSL: error:0480006C:PEM routines::no start line:Expecting: X509 CRL)\nnginx: [emerg] cannot load CRL \"/etc/nginx/a.crt\": PEM_read_bio_X509_CRL() failed (SSL: error:0480006C:PEM routines::no start line:Expecting: X509 CRL)\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+      },
+      "fix": {
+        "result": "ok",
+        "exit": 0,
+        "output": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
       }
     }
   }
