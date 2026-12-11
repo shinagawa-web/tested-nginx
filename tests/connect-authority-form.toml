@@ -1,6 +1,6 @@
 id = "connect-authority-form"
 kind = "resp"
-request = "CONNECT localhost:8080 HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n"
+request = "CONNECT www.example.com:443 HTTP/1.1\r\nHost: www.example.com:443\r\nConnection: close\r\n\r\n"
 shown = """
 location / {
     return 200 "ok";
@@ -21,7 +21,7 @@ http {
 """
 
 [cases.origin]
-request = "CONNECT / HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n"
+request = "CONNECT / HTTP/1.1\r\nHost: www.example.com:443\r\nConnection: close\r\n\r\n"
 config = """
 events {}
 http {

@@ -1,9 +1,9 @@
 id = "http-variable-duplicate-headers"
 kind = "resp"
-request = "GET / HTTP/1.1\r\nHost: a\r\nX-Foo: 1\r\nX-Foo: 2\r\nConnection: close\r\n\r\n"
+request = "GET / HTTP/1.1\r\nHost: a\r\nForwarded: for=203.0.113.7;proto=https\r\nForwarded: for=10.0.0.2\r\nConnection: close\r\n\r\n"
 shown = """
 location / {
-    return 200 "$http_x_foo";
+    return 200 "$http_forwarded";
 }
 """
 
@@ -14,7 +14,7 @@ http {
     server {
         listen 80;
         location / {
-            return 200 "$http_x_foo";
+            return 200 "$http_forwarded";
         }
     }
 }
@@ -24,27 +24,27 @@ http {
 config = """
 events {}
 http {
-    map $http_x_foo $x_foo_first {
+    map $http_forwarded $forwarded_first {
         "~^(?<first>[^,]*)" $first;
     }
     server {
         listen 80;
         location / {
-            return 200 "$x_foo_first";
+            return 200 "$forwarded_first";
         }
     }
 }
 """
 
 [cases.single]
-request = "GET / HTTP/1.1\r\nHost: a\r\nX-Foo: 1\r\nConnection: close\r\n\r\n"
+request = "GET / HTTP/1.1\r\nHost: a\r\nForwarded: for=203.0.113.7;proto=https\r\nConnection: close\r\n\r\n"
 config = """
 events {}
 http {
     server {
         listen 80;
         location / {
-            return 200 "$http_x_foo";
+            return 200 "$http_forwarded";
         }
     }
 }

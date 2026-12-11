@@ -1,9 +1,9 @@
 id = "cookie-without-name"
 kind = "resp"
-request = "GET / HTTP/1.1\r\nHost: a\r\nCookie: a; a=1\r\nConnection: close\r\n\r\n"
+request = "GET / HTTP/1.1\r\nHost: a\r\nCookie: theme; theme=dark\r\nConnection: close\r\n\r\n"
 shown = """
 location / {
-    return 200 "$cookie_a";
+    return 200 "$cookie_theme";
 }
 """
 
@@ -14,21 +14,21 @@ http {
     server {
         listen 80;
         location / {
-            return 200 "$cookie_a";
+            return 200 "$cookie_theme";
         }
     }
 }
 """
 
 [cases.named]
-request = "GET / HTTP/1.1\r\nHost: a\r\nCookie: a=1\r\nConnection: close\r\n\r\n"
+request = "GET / HTTP/1.1\r\nHost: a\r\nCookie: theme=dark\r\nConnection: close\r\n\r\n"
 config = """
 events {}
 http {
     server {
         listen 80;
         location / {
-            return 200 "$cookie_a";
+            return 200 "$cookie_theme";
         }
     }
 }

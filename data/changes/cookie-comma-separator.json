@@ -20,11 +20,11 @@
     "text": "nginx treated a comma as separator in the \"Cookie\" request header line when evaluating \"$cookie_...\" variables."
   },
   "summary": {
-    "en": "The correct separator for cookies is a semicolon (`Cookie: a=1; b=2`), but nginx used to treat a comma as a separator too. Browsers use a semicolon, so only clients that separate cookies with a comma are affected.",
-    "ja": "クッキーの正しい区切りはセミコロン（`Cookie: a=1; b=2`）ですが、以前の nginx はカンマも区切りとして扱っていました。ブラウザはセミコロンで区切るので、影響を受けるのは、カンマで区切って送るクライアントだけです。"
+    "en": "The correct separator for cookies is a semicolon (`Cookie: lang=ja; session=abc123`), but nginx used to treat a comma as a separator too. Browsers use a semicolon, so only clients that separate cookies with a comma are affected.",
+    "ja": "クッキーの正しい区切りはセミコロン（`Cookie: lang=ja; session=abc123`）ですが、以前の nginx はカンマも区切りとして扱っていました。ブラウザはセミコロンで区切るので、影響を受けるのは、カンマで区切って送るクライアントだけです。"
   },
   "title": {
-    "en": "`$cookie_b` is now empty when cookies are separated by a comma, as in `Cookie: a=1,b=2`",
-    "ja": "`Cookie: a=1,b=2` のようにカンマで区切ると、`$cookie_b` が空になるようになった"
+    "en": "`$cookie_session` is now empty when cookies are separated by a comma, as in `Cookie: lang=ja,session=abc123`",
+    "ja": "`Cookie: lang=ja,session=abc123` のようにカンマで区切ると、`$cookie_session` が空になるようになった"
   }
 }

@@ -21,8 +21,8 @@
     "text": "now header lines without a colon are rejected."
   },
   "summary": {
-    "en": "Clients that send a header line with only a name and no colon, such as `X-Foo`, now get a `400` response instead of the usual response. Clients that put the colon after the name, even with an empty value (`X-Foo:`), get the same response on every version.",
-    "ja": "`X-Foo` のように、名前だけでコロンのないヘッダー行を送るクライアントは、本来の応答の代わりに `400` の応答を受け取るようになります。名前のあとにコロンを付けて送るクライアントは、値が空（`X-Foo:`）でも、どのバージョンでも同じ応答を受け取ります。"
+    "en": "Clients that send a header line with only a name and no colon, such as `X-Debug`, now get a `400` response instead of the usual response. Clients that put the colon after the name, even with an empty value (`X-Debug:`), get the same response on every version.",
+    "ja": "`X-Debug` のように、名前だけでコロンのないヘッダー行を送るクライアントは、本来の応答の代わりに `400` の応答を受け取るようになります。名前のあとにコロンを付けて送るクライアントは、値が空（`X-Debug:`）でも、どのバージョンでも同じ応答を受け取ります。"
   },
   "title": {
     "en": "Requests with a header line that has no colon are now rejected with 400",

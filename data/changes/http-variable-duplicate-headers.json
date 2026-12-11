@@ -19,7 +19,7 @@
     "type": "dupHeader"
   },
   "fix": {
-    "diff": "+ map $http_x_foo $x_foo_first {\n+     \"~^(?<first>[^,]*)\" $first;\n+ }\n  location / {\n-     return 200 \"$http_x_foo\";\n+     return 200 \"$x_foo_first\";\n  }"
+    "diff": "+ map $http_forwarded $forwarded_first {\n+     \"~^(?<first>[^,]*)\" $first;\n+ }\n  location / {\n-     return 200 \"$http_forwarded\";\n+     return 200 \"$forwarded_first\";\n  }"
   },
   "changes": {
     "version": "1.23.0",
