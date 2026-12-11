@@ -134,7 +134,7 @@ export const en = {
     n === 3 ? 'all three answered' : n === 1 ? 'only the first command answered' : `only the first ${n} commands answered`,
   answeredClosed: (n: number) =>
     `${n === 1 ? 'only the first command answered' : `only the first ${n} commands answered`}, then the connection closed`,
-  noopsAnswered: 'both `NOOP` commands answered',
+  noopsAnswered: 'all ten `NOOP` commands answered',
   status: (s: number) => `status ${s}`,
   reason: (r: string) => (r ? `reason phrase \`${r}\`` : 'no reason phrase'),
   body: (b: string) => (b === '' ? 'empty body' : `body \`${b}\``),
