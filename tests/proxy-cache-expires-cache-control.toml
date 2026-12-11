@@ -1,15 +1,15 @@
 id = "proxy-cache-expires-cache-control"
 kind = "resp"
-request = "GET / HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n"
-backend = "HTTP/1.1 200 OK\r\nConnection: close\r\nExpires: Thu, 01 Jan 1970 00:00:01 GMT\r\nCache-Control: max-age=60\r\nContent-Length: 2\r\n\r\nok"
+request = "GET / HTTP/1.1\r\nHost: shop.example.com\r\nConnection: close\r\n\r\n"
+backend = "HTTP/1.1 200 OK\r\nConnection: close\r\nExpires: Thu, 19 Nov 1981 08:52:00 GMT\r\nCache-Control: max-age=60\r\nContent-Length: 2\r\n\r\nok"
 repeat = 2
 header = "X-Cache"
 shown = """
-proxy_cache_path /tmp/cache keys_zone=one:1m;
+proxy_cache_path /var/cache/nginx keys_zone=app:10m;
 server {
     location / {
         proxy_pass http://backend:8080;
-        proxy_cache one;
+        proxy_cache app;
         add_header X-Cache $upstream_cache_status;
     }
 }
@@ -19,12 +19,12 @@ server {
 config = """
 events {}
 http {
-    proxy_cache_path /tmp/cache keys_zone=one:1m;
+    proxy_cache_path /var/cache/nginx keys_zone=app:10m;
     server {
         listen 80;
         location / {
             proxy_pass http://backend:8080;
-            proxy_cache one;
+            proxy_cache app;
             add_header X-Cache $upstream_cache_status;
         }
     }
@@ -36,12 +36,12 @@ backend = "HTTP/1.1 200 OK\r\nConnection: close\r\nCache-Control: max-age=60\r\n
 config = """
 events {}
 http {
-    proxy_cache_path /tmp/cache keys_zone=one:1m;
+    proxy_cache_path /var/cache/nginx keys_zone=app:10m;
     server {
         listen 80;
         location / {
             proxy_pass http://backend:8080;
-            proxy_cache one;
+            proxy_cache app;
             add_header X-Cache $upstream_cache_status;
         }
     }

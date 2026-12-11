@@ -27,8 +27,8 @@
   "commitTitle": "Upstream: fixed X-Accel-Expires/Cache-Control/Expires handling.",
   "release": "1.23.0",
   "summary": {
-    "en": "`X-Accel-Expires` is a header with which the backend tells nginx how many seconds to cache the response, and it takes priority over `Expires` and `Cache-Control`. Before, when a past `Expires` and `Cache-Control: no-cache` came first, the `X-Accel-Expires: 60` after them had no effect.",
-    "ja": "`X-Accel-Expires` は、キャッシュする秒数をバックエンドが nginx に伝えるヘッダーで、`Expires` や `Cache-Control` より優先されます。以前は、過去の `Expires` と `Cache-Control: no-cache` が先にあると、後の `X-Accel-Expires: 60` が効きませんでした。"
+    "en": "`X-Accel-Expires` is a header with which the backend tells nginx how many seconds to cache the response, and it takes priority over `Expires` and `Cache-Control`. PHP sends a past `Expires` and `Cache-Control: no-store, no-cache, must-revalidate` on every page that uses sessions. Before, when these came first, the `X-Accel-Expires: 60` after them had no effect.",
+    "ja": "`X-Accel-Expires` は、キャッシュする秒数をバックエンドが nginx に伝えるヘッダーで、`Expires` や `Cache-Control` より優先されます。PHP は、セッションを使うページで、過去の `Expires` と `Cache-Control: no-store, no-cache, must-revalidate` を必ず送ります。以前は、これらが先にあると、後の `X-Accel-Expires: 60` が効きませんでした。"
   },
   "title": {
     "en": "A response is now cached even when `X-Accel-Expires` comes after the other headers",

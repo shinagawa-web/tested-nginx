@@ -1,7 +1,7 @@
 id = "proxy-invalid-content-length"
 kind = "resp"
-request = "GET / HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n"
-backend = "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Length: 0\r\nContent-Length: 2\r\n\r\nok"
+request = "GET /api/products HTTP/1.1\r\nHost: shop.example.com\r\nConnection: close\r\n\r\n"
+backend = "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Type: application/json\r\nContent-Length: 1534\r\nContent-Length: 412\r\n\r\n{\"page\":1,\"per_page\":4,\"total\":37,\"next\":\"/api/products?page=2\",\"items\":[{\"id\":1042,\"name\":\"Linen Shirt, Navy\",\"price\":\"49.00\",\"currency\":\"EUR\",\"stock\":12},{\"id\":1043,\"name\":\"Organic Canvas Tote Bag\",\"price\":\"19.50\",\"currency\":\"EUR\",\"stock\":40},{\"id\":1051,\"name\":\"Merino Wool Beanie\",\"price\":\"24.00\",\"currency\":\"EUR\",\"stock\":0},{\"id\":1060,\"name\":\"Brown Leather Belt\",\"price\":\"39.90\",\"currency\":\"EUR\",\"stock\":7}]}"
 shown = """
 location / {
     proxy_pass http://backend:8080;

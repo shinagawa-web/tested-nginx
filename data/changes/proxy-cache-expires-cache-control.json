@@ -33,8 +33,8 @@
     "text": "nginx did not cache the response if the \"Expires\" response header line disabled caching, but following \"Cache-Control\" header line enabled caching."
   },
   "summary": {
-    "en": "A past `Expires` means \"do not cache\", and `Cache-Control: max-age=60` means \"may be cached for 60 seconds\". Before, when `Expires` came first, nginx did not cache the response even if `Cache-Control` followed.",
-    "ja": "過去の `Expires` は「キャッシュしない」、`Cache-Control: max-age=60` は「60 秒キャッシュしてよい」という意味です。以前は、`Expires` が先にあると、後に `Cache-Control` があってもキャッシュしませんでした。"
+    "en": "A past `Expires` means \"do not cache\", and `Cache-Control: max-age=60` means \"may be cached for 60 seconds\". PHP sends this `Expires` on every page that uses sessions, and the app may then set its own `Cache-Control`. Before, when `Expires` came first, nginx did not cache the response even if `Cache-Control` followed.",
+    "ja": "過去の `Expires` は「キャッシュしない」、`Cache-Control: max-age=60` は「60 秒キャッシュしてよい」という意味です。PHP は、セッションを使うページでこの `Expires` を送り、アプリが自分で `Cache-Control` を付けることがあります。以前は、`Expires` が先にあると、後に `Cache-Control` があってもキャッシュしませんでした。"
   },
   "title": {
     "en": "A response with a past `Expires` is now cached if `Cache-Control: max-age` follows it",

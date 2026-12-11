@@ -1,13 +1,20 @@
 id = "proxy-protocol-v2-many-tlvs"
 kind = "resp"
+port = 443
 request = [
-    "\r\n\r\n\u0000\r\nQUIT\n!\u0011\u0000¬À\u0000\u0002\u0001À\u0000\u0002\u0002\u0004Ò\u0001\u00bb",
-    { text = "\u0004\u0000\u0005\u0000\u0000\u0000\u0000\u0000", times = 20 },
-    "GET / HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n",
+    "\r\n\r\n\u0000\r\nQUIT\n!\u0011\u0000\u008c\u00c63d\u0017\u00ac\u001f\u0014\u0005\u00ceN\u0001\u00bb",
+    { text = "\u0001\u0000\u0002h2", times = 1 },
+    { text = "\u0002\u0000\u0010shop.example.com", times = 1 },
+    { text = "\u0005\u0000 6f1c2a9e4b7d40c8a3e5f0b2d9c81e47", times = 1 },
+    { text = " \u0000(\u0001\u0000\u0000\u0000\u0000!\u0000\u0007TLSv1.3", times = 1 },
+    { text = "#\u0000\u0016TLS_AES_128_GCM_SHA256", times = 1 },
+    { text = "\u00ea\u0000\u0017\u0001vpce-0123456789abcdef0", times = 1 },
+    "GET / HTTP/1.1\r\nHost: shop.example.com\r\nConnection: close\r\n\r\n",
 ]
 shown = """
 server {
-    listen 80 ssl proxy_protocol;
+    listen 443 ssl proxy_protocol;
+    server_name shop.example.com;
     ssl_certificate     a.crt;
     ssl_certificate_key a.key;
 }
@@ -18,7 +25,8 @@ config = """
 events {}
 http {
     server {
-        listen 80 ssl proxy_protocol;
+        listen 443 ssl proxy_protocol;
+        server_name shop.example.com;
         ssl_certificate     a.crt;
         ssl_certificate_key a.key;
         location / {
@@ -28,13 +36,14 @@ http {
 }
 """
 
-[cases.one]
-request = "\r\n\r\n\u0000\r\nQUIT\n!\u0011\u0000\u0014À\u0000\u0002\u0001À\u0000\u0002\u0002\u0004Ò\u0001\u00bb\u0004\u0000\u0005\u0000\u0000\u0000\u0000\u0000GET / HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n"
+[cases.short]
+request = "\r\n\r\n\u0000\r\nQUIT\n!\u0011\u0000$\u00c63d\u0017\u00ac\u001f\u0014\u0005\u00ceN\u0001\u00bb\u0001\u0000\u0002h2\u0002\u0000\u0010shop.example.comGET / HTTP/1.1\r\nHost: shop.example.com\r\nConnection: close\r\n\r\n"
 config = """
 events {}
 http {
     server {
-        listen 80 ssl proxy_protocol;
+        listen 443 ssl proxy_protocol;
+        server_name shop.example.com;
         ssl_certificate     a.crt;
         ssl_certificate_key a.key;
         location / {

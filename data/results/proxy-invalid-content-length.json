@@ -1,183 +1,229 @@
 {
   "1.18": {
     "tag": "1.18.0",
-    "ran": "2026-12-08",
+    "ran": "2026-12-11",
     "cases": {
       "test": {
         "status": 200,
-        "body": "ok",
+        "body": "{\"page\":1,\"per_page\":4,\"total\":37,\"next\":\"/api/products?page=2\",\"items\":[{\"id\":1042,\"name\":\"Linen Shirt, Navy\",\"price\":\"49.00\",\"currency\":\"EUR\",\"stock\":12},{\"id\":1043,\"name\":\"Organic Canvas Tote Bag\",\"price\":\"19.50\",\"currency\":\"EUR\",\"stock\":40},{\"id\":1051,\"name\":\"Merino Wool Beanie\",\"price\":\"24.00\",\"currency\":\"EUR\",\"stock\":0},{\"id\":1060,\"name\":\"Brown Leather Belt\",\"price\":\"39.90\",\"currency\":\"EUR\",\"stock\":7}]}",
         "status_line": "HTTP/1.1 200 OK",
-        "raw": "HTTP/1.1 200 OK\r\nServer: nginx/1.18.0\r\nDate: Tue, 08 Dec 2026 08:20:46 GMT\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok",
-        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [08/Dec/2026:08:20:46 +0000] \"GET / HTTP/1.1\" 200 2 \"-\" \"-\""
+        "raw": "HTTP/1.1 200 OK\r\nServer: nginx/1.18.0\r\nDate: Fri, 11 Dec 2026 07:38:10 GMT\r\nContent-Type: application/json\r\nContent-Length: 412\r\nConnection: close\r\n\r\n{\"page\":1,\"per_page\":4,\"total\":37,\"next\":\"/api/products?page=2\",\"items\":[{\"id\":1042,\"name\":\"Linen Shirt, Navy\",\"price\":\"49.00\",\"currency\":\"EUR\",\"stock\":12},{\"id\":1043,\"name\":\"Organic Canvas Tote Bag\",\"price\":\"19.50\",\"currency\":\"EUR\",\"stock\":40},{\"id\":1051,\"name\":\"Merino Wool Beanie\",\"price\":\"24.00\",\"currency\":\"EUR\",\"stock\":0},{\"id\":1060,\"name\":\"Brown Leather Belt\",\"price\":\"39.90\",\"currency\":\"EUR\",\"stock\":7}]}",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [11/Dec/2026:07:38:10 +0000] \"GET /api/products HTTP/1.1\" 200 412 \"-\" \"-\"",
+        "error_log": [],
+        "backend_request": "GET /api/products HTTP/1.0\r\nHost: backend:8080\r\nConnection: close"
       }
     }
   },
   "1.19": {
     "tag": "1.19.10",
-    "ran": "2026-12-08",
+    "ran": "2026-12-11",
     "cases": {
       "test": {
         "status": 200,
-        "body": "ok",
+        "body": "{\"page\":1,\"per_page\":4,\"total\":37,\"next\":\"/api/products?page=2\",\"items\":[{\"id\":1042,\"name\":\"Linen Shirt, Navy\",\"price\":\"49.00\",\"currency\":\"EUR\",\"stock\":12},{\"id\":1043,\"name\":\"Organic Canvas Tote Bag\",\"price\":\"19.50\",\"currency\":\"EUR\",\"stock\":40},{\"id\":1051,\"name\":\"Merino Wool Beanie\",\"price\":\"24.00\",\"currency\":\"EUR\",\"stock\":0},{\"id\":1060,\"name\":\"Brown Leather Belt\",\"price\":\"39.90\",\"currency\":\"EUR\",\"stock\":7}]}",
         "status_line": "HTTP/1.1 200 OK",
-        "raw": "HTTP/1.1 200 OK\r\nServer: nginx/1.19.10\r\nDate: Tue, 08 Dec 2026 08:21:04 GMT\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok",
-        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [08/Dec/2026:08:21:04 +0000] \"GET / HTTP/1.1\" 200 2 \"-\" \"-\""
+        "raw": "HTTP/1.1 200 OK\r\nServer: nginx/1.19.10\r\nDate: Fri, 11 Dec 2026 07:38:57 GMT\r\nContent-Type: application/json\r\nContent-Length: 412\r\nConnection: close\r\n\r\n{\"page\":1,\"per_page\":4,\"total\":37,\"next\":\"/api/products?page=2\",\"items\":[{\"id\":1042,\"name\":\"Linen Shirt, Navy\",\"price\":\"49.00\",\"currency\":\"EUR\",\"stock\":12},{\"id\":1043,\"name\":\"Organic Canvas Tote Bag\",\"price\":\"19.50\",\"currency\":\"EUR\",\"stock\":40},{\"id\":1051,\"name\":\"Merino Wool Beanie\",\"price\":\"24.00\",\"currency\":\"EUR\",\"stock\":0},{\"id\":1060,\"name\":\"Brown Leather Belt\",\"price\":\"39.90\",\"currency\":\"EUR\",\"stock\":7}]}",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [11/Dec/2026:07:38:57 +0000] \"GET /api/products HTTP/1.1\" 200 412 \"-\" \"-\"",
+        "error_log": [],
+        "backend_request": "GET /api/products HTTP/1.0\r\nHost: backend:8080\r\nConnection: close"
       }
     }
   },
   "1.20": {
     "tag": "1.20.2",
-    "ran": "2026-12-08",
+    "ran": "2026-12-11",
     "cases": {
       "test": {
         "status": 200,
-        "body": "ok",
+        "body": "{\"page\":1,\"per_page\":4,\"total\":37,\"next\":\"/api/products?page=2\",\"items\":[{\"id\":1042,\"name\":\"Linen Shirt, Navy\",\"price\":\"49.00\",\"currency\":\"EUR\",\"stock\":12},{\"id\":1043,\"name\":\"Organic Canvas Tote Bag\",\"price\":\"19.50\",\"currency\":\"EUR\",\"stock\":40},{\"id\":1051,\"name\":\"Merino Wool Beanie\",\"price\":\"24.00\",\"currency\":\"EUR\",\"stock\":0},{\"id\":1060,\"name\":\"Brown Leather Belt\",\"price\":\"39.90\",\"currency\":\"EUR\",\"stock\":7}]}",
         "status_line": "HTTP/1.1 200 OK",
-        "raw": "HTTP/1.1 200 OK\r\nServer: nginx/1.20.2\r\nDate: Tue, 08 Dec 2026 08:20:45 GMT\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok",
-        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [08/Dec/2026:08:20:45 +0000] \"GET / HTTP/1.1\" 200 2 \"-\" \"-\""
+        "raw": "HTTP/1.1 200 OK\r\nServer: nginx/1.20.2\r\nDate: Fri, 11 Dec 2026 07:38:06 GMT\r\nContent-Type: application/json\r\nContent-Length: 412\r\nConnection: close\r\n\r\n{\"page\":1,\"per_page\":4,\"total\":37,\"next\":\"/api/products?page=2\",\"items\":[{\"id\":1042,\"name\":\"Linen Shirt, Navy\",\"price\":\"49.00\",\"currency\":\"EUR\",\"stock\":12},{\"id\":1043,\"name\":\"Organic Canvas Tote Bag\",\"price\":\"19.50\",\"currency\":\"EUR\",\"stock\":40},{\"id\":1051,\"name\":\"Merino Wool Beanie\",\"price\":\"24.00\",\"currency\":\"EUR\",\"stock\":0},{\"id\":1060,\"name\":\"Brown Leather Belt\",\"price\":\"39.90\",\"currency\":\"EUR\",\"stock\":7}]}",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [11/Dec/2026:07:38:06 +0000] \"GET /api/products HTTP/1.1\" 200 412 \"-\" \"-\"",
+        "error_log": [],
+        "backend_request": "GET /api/products HTTP/1.0\r\nHost: backend:8080\r\nConnection: close"
       }
     }
   },
   "1.21": {
     "tag": "1.21.6",
-    "ran": "2026-12-08",
+    "ran": "2026-12-11",
     "cases": {
       "test": {
         "status": 200,
-        "body": "ok",
+        "body": "{\"page\":1,\"per_page\":4,\"total\":37,\"next\":\"/api/products?page=2\",\"items\":[{\"id\":1042,\"name\":\"Linen Shirt, Navy\",\"price\":\"49.00\",\"currency\":\"EUR\",\"stock\":12},{\"id\":1043,\"name\":\"Organic Canvas Tote Bag\",\"price\":\"19.50\",\"currency\":\"EUR\",\"stock\":40},{\"id\":1051,\"name\":\"Merino Wool Beanie\",\"price\":\"24.00\",\"currency\":\"EUR\",\"stock\":0},{\"id\":1060,\"name\":\"Brown Leather Belt\",\"price\":\"39.90\",\"currency\":\"EUR\",\"stock\":7}]}",
         "status_line": "HTTP/1.1 200 OK",
-        "raw": "HTTP/1.1 200 OK\r\nServer: nginx/1.21.6\r\nDate: Tue, 08 Dec 2026 08:20:45 GMT\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok",
-        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [08/Dec/2026:08:20:45 +0000] \"GET / HTTP/1.1\" 200 2 \"-\" \"-\""
+        "raw": "HTTP/1.1 200 OK\r\nServer: nginx/1.21.6\r\nDate: Fri, 11 Dec 2026 07:37:55 GMT\r\nContent-Type: application/json\r\nContent-Length: 412\r\nConnection: close\r\n\r\n{\"page\":1,\"per_page\":4,\"total\":37,\"next\":\"/api/products?page=2\",\"items\":[{\"id\":1042,\"name\":\"Linen Shirt, Navy\",\"price\":\"49.00\",\"currency\":\"EUR\",\"stock\":12},{\"id\":1043,\"name\":\"Organic Canvas Tote Bag\",\"price\":\"19.50\",\"currency\":\"EUR\",\"stock\":40},{\"id\":1051,\"name\":\"Merino Wool Beanie\",\"price\":\"24.00\",\"currency\":\"EUR\",\"stock\":0},{\"id\":1060,\"name\":\"Brown Leather Belt\",\"price\":\"39.90\",\"currency\":\"EUR\",\"stock\":7}]}",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [11/Dec/2026:07:37:55 +0000] \"GET /api/products HTTP/1.1\" 200 412 \"-\" \"-\"",
+        "error_log": [],
+        "backend_request": "GET /api/products HTTP/1.0\r\nHost: backend:8080\r\nConnection: close"
       }
     }
   },
   "1.22": {
     "tag": "1.22.1",
-    "ran": "2026-12-08",
+    "ran": "2026-12-11",
     "cases": {
       "test": {
         "status": 200,
-        "body": "ok",
+        "body": "{\"page\":1,\"per_page\":4,\"total\":37,\"next\":\"/api/products?page=2\",\"items\":[{\"id\":1042,\"name\":\"Linen Shirt, Navy\",\"price\":\"49.00\",\"currency\":\"EUR\",\"stock\":12},{\"id\":1043,\"name\":\"Organic Canvas Tote Bag\",\"price\":\"19.50\",\"currency\":\"EUR\",\"stock\":40},{\"id\":1051,\"name\":\"Merino Wool Beanie\",\"price\":\"24.00\",\"currency\":\"EUR\",\"stock\":0},{\"id\":1060,\"name\":\"Brown Leather Belt\",\"price\":\"39.90\",\"currency\":\"EUR\",\"stock\":7}]}",
         "status_line": "HTTP/1.1 200 OK",
-        "raw": "HTTP/1.1 200 OK\r\nServer: nginx/1.22.1\r\nDate: Tue, 08 Dec 2026 08:20:52 GMT\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok",
-        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [08/Dec/2026:08:20:52 +0000] \"GET / HTTP/1.1\" 200 2 \"-\" \"-\""
+        "raw": "HTTP/1.1 200 OK\r\nServer: nginx/1.22.1\r\nDate: Fri, 11 Dec 2026 07:38:01 GMT\r\nContent-Type: application/json\r\nContent-Length: 412\r\nConnection: close\r\n\r\n{\"page\":1,\"per_page\":4,\"total\":37,\"next\":\"/api/products?page=2\",\"items\":[{\"id\":1042,\"name\":\"Linen Shirt, Navy\",\"price\":\"49.00\",\"currency\":\"EUR\",\"stock\":12},{\"id\":1043,\"name\":\"Organic Canvas Tote Bag\",\"price\":\"19.50\",\"currency\":\"EUR\",\"stock\":40},{\"id\":1051,\"name\":\"Merino Wool Beanie\",\"price\":\"24.00\",\"currency\":\"EUR\",\"stock\":0},{\"id\":1060,\"name\":\"Brown Leather Belt\",\"price\":\"39.90\",\"currency\":\"EUR\",\"stock\":7}]}",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [11/Dec/2026:07:38:01 +0000] \"GET /api/products HTTP/1.1\" 200 412 \"-\" \"-\"",
+        "error_log": [],
+        "backend_request": "GET /api/products HTTP/1.0\r\nHost: backend:8080\r\nConnection: close"
       }
     }
   },
   "1.23": {
     "tag": "1.23.4",
-    "ran": "2026-12-08",
+    "ran": "2026-12-11",
     "cases": {
       "test": {
         "status": 502,
         "body": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx/1.23.4</center>\r\n</body>\r\n</html>\r\n",
         "status_line": "HTTP/1.1 502 Bad Gateway",
-        "raw": "HTTP/1.1 502 Bad Gateway\r\nServer: nginx/1.23.4\r\nDate: Tue, 08 Dec 2026 08:20:43 GMT\r\nContent-Type: text/html\r\nContent-Length: 157\r\nConnection: close\r\n\r\n<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx/1.23.4</center>\r\n</body>\r\n</html>\r\n",
-        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [08/Dec/2026:08:20:43 +0000] \"GET / HTTP/1.1\" 502 157 \"-\" \"-\"\n2026/12/08 08:20:43 [error] 29#29: *1 upstream sent duplicate header line: \"Content-Length: 2\", previous value: \"Content-Length: 0\" while reading response header from upstream, client: 172.18.0.1, server: , request: \"GET / HTTP/1.1\", upstream: \"http://172.18.0.2:8080/\", host: \"a\""
+        "raw": "HTTP/1.1 502 Bad Gateway\r\nServer: nginx/1.23.4\r\nDate: Fri, 11 Dec 2026 07:38:16 GMT\r\nContent-Type: text/html\r\nContent-Length: 157\r\nConnection: close\r\n\r\n<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx/1.23.4</center>\r\n</body>\r\n</html>\r\n",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [11/Dec/2026:07:38:16 +0000] \"GET /api/products HTTP/1.1\" 502 157 \"-\" \"-\"\n2026/12/11 07:38:16 [error] 29#29: *2 upstream sent duplicate header line: \"Content-Length: 412\", previous value: \"Content-Length: 1534\" while reading response header from upstream, client: 172.18.0.1, server: , request: \"GET /api/products HTTP/1.1\", upstream: \"http://172.18.0.2:8080/api/products\", host: \"shop.example.com\"",
+        "error_log": [
+          "[error] upstream sent duplicate header line: \"Content-Length: 412\", previous value: \"Content-Length: 1534\" while reading response header from upstream"
+        ],
+        "backend_request": "GET /api/products HTTP/1.0\r\nHost: backend:8080\r\nConnection: close"
       }
     }
   },
   "1.24": {
     "tag": "1.24.0",
-    "ran": "2026-12-08",
+    "ran": "2026-12-11",
     "cases": {
       "test": {
         "status": 502,
         "body": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx/1.24.0</center>\r\n</body>\r\n</html>\r\n",
         "status_line": "HTTP/1.1 502 Bad Gateway",
-        "raw": "HTTP/1.1 502 Bad Gateway\r\nServer: nginx/1.24.0\r\nDate: Tue, 08 Dec 2026 08:20:46 GMT\r\nContent-Type: text/html\r\nContent-Length: 157\r\nConnection: close\r\n\r\n<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx/1.24.0</center>\r\n</body>\r\n</html>\r\n",
-        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [08/Dec/2026:08:20:46 +0000] \"GET / HTTP/1.1\" 502 157 \"-\" \"-\"\n2026/12/08 08:20:46 [error] 29#29: *1 upstream sent duplicate header line: \"Content-Length: 2\", previous value: \"Content-Length: 0\" while reading response header from upstream, client: 172.18.0.1, server: , request: \"GET / HTTP/1.1\", upstream: \"http://172.18.0.2:8080/\", host: \"a\""
+        "raw": "HTTP/1.1 502 Bad Gateway\r\nServer: nginx/1.24.0\r\nDate: Fri, 11 Dec 2026 07:38:38 GMT\r\nContent-Type: text/html\r\nContent-Length: 157\r\nConnection: close\r\n\r\n<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx/1.24.0</center>\r\n</body>\r\n</html>\r\n",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [11/Dec/2026:07:38:38 +0000] \"GET /api/products HTTP/1.1\" 502 157 \"-\" \"-\"\n2026/12/11 07:38:38 [error] 29#29: *2 upstream sent duplicate header line: \"Content-Length: 412\", previous value: \"Content-Length: 1534\" while reading response header from upstream, client: 172.18.0.1, server: , request: \"GET /api/products HTTP/1.1\", upstream: \"http://172.18.0.2:8080/api/products\", host: \"shop.example.com\"",
+        "error_log": [
+          "[error] upstream sent duplicate header line: \"Content-Length: 412\", previous value: \"Content-Length: 1534\" while reading response header from upstream"
+        ],
+        "backend_request": "GET /api/products HTTP/1.0\r\nHost: backend:8080\r\nConnection: close"
       }
     }
   },
   "1.25": {
     "tag": "1.25.5",
-    "ran": "2026-12-08",
+    "ran": "2026-12-11",
     "cases": {
       "test": {
         "status": 502,
         "body": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx/1.25.5</center>\r\n</body>\r\n</html>\r\n",
         "status_line": "HTTP/1.1 502 Bad Gateway",
-        "raw": "HTTP/1.1 502 Bad Gateway\r\nServer: nginx/1.25.5\r\nDate: Tue, 08 Dec 2026 08:20:50 GMT\r\nContent-Type: text/html\r\nContent-Length: 157\r\nConnection: close\r\n\r\n<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx/1.25.5</center>\r\n</body>\r\n</html>\r\n",
-        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [08/Dec/2026:08:20:50 +0000] \"GET / HTTP/1.1\" 502 157 \"-\" \"-\"\n2026/12/08 08:20:50 [error] 29#29: *1 upstream sent duplicate header line: \"Content-Length: 2\", previous value: \"Content-Length: 0\" while reading response header from upstream, client: 172.18.0.1, server: , request: \"GET / HTTP/1.1\", upstream: \"http://172.18.0.2:8080/\", host: \"a\""
+        "raw": "HTTP/1.1 502 Bad Gateway\r\nServer: nginx/1.25.5\r\nDate: Fri, 11 Dec 2026 07:38:31 GMT\r\nContent-Type: text/html\r\nContent-Length: 157\r\nConnection: close\r\n\r\n<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx/1.25.5</center>\r\n</body>\r\n</html>\r\n",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [11/Dec/2026:07:38:31 +0000] \"GET /api/products HTTP/1.1\" 502 157 \"-\" \"-\"\n2026/12/11 07:38:31 [error] 29#29: *2 upstream sent duplicate header line: \"Content-Length: 412\", previous value: \"Content-Length: 1534\" while reading response header from upstream, client: 172.18.0.1, server: , request: \"GET /api/products HTTP/1.1\", upstream: \"http://172.18.0.2:8080/api/products\", host: \"shop.example.com\"",
+        "error_log": [
+          "[error] upstream sent duplicate header line: \"Content-Length: 412\", previous value: \"Content-Length: 1534\" while reading response header from upstream"
+        ],
+        "backend_request": "GET /api/products HTTP/1.0\r\nHost: backend:8080\r\nConnection: close"
       }
     }
   },
   "1.26": {
     "tag": "1.26.3",
-    "ran": "2026-12-08",
+    "ran": "2026-12-11",
     "cases": {
       "test": {
         "status": 502,
         "body": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx/1.26.3</center>\r\n</body>\r\n</html>\r\n",
         "status_line": "HTTP/1.1 502 Bad Gateway",
-        "raw": "HTTP/1.1 502 Bad Gateway\r\nServer: nginx/1.26.3\r\nDate: Tue, 08 Dec 2026 08:20:45 GMT\r\nContent-Type: text/html\r\nContent-Length: 157\r\nConnection: close\r\n\r\n<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx/1.26.3</center>\r\n</body>\r\n</html>\r\n",
-        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [08/Dec/2026:08:20:45 +0000] \"GET / HTTP/1.1\" 502 157 \"-\" \"-\"\n2026/12/08 08:20:45 [error] 29#29: *1 upstream sent duplicate header line: \"Content-Length: 2\", previous value: \"Content-Length: 0\" while reading response header from upstream, client: 172.18.0.1, server: , request: \"GET / HTTP/1.1\", upstream: \"http://172.18.0.2:8080/\", host: \"a\""
+        "raw": "HTTP/1.1 502 Bad Gateway\r\nServer: nginx/1.26.3\r\nDate: Fri, 11 Dec 2026 07:38:00 GMT\r\nContent-Type: text/html\r\nContent-Length: 157\r\nConnection: close\r\n\r\n<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx/1.26.3</center>\r\n</body>\r\n</html>\r\n",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [11/Dec/2026:07:38:00 +0000] \"GET /api/products HTTP/1.1\" 502 157 \"-\" \"-\"\n2026/12/11 07:38:00 [error] 29#29: *1 upstream sent duplicate header line: \"Content-Length: 412\", previous value: \"Content-Length: 1534\" while reading response header from upstream, client: 172.18.0.1, server: , request: \"GET /api/products HTTP/1.1\", upstream: \"http://172.18.0.2:8080/api/products\", host: \"shop.example.com\"",
+        "error_log": [
+          "[error] upstream sent duplicate header line: \"Content-Length: 412\", previous value: \"Content-Length: 1534\" while reading response header from upstream"
+        ],
+        "backend_request": "GET /api/products HTTP/1.0\r\nHost: backend:8080\r\nConnection: close"
       }
     }
   },
   "1.27": {
     "tag": "1.27.5",
-    "ran": "2026-12-08",
+    "ran": "2026-12-11",
     "cases": {
       "test": {
         "status": 502,
         "body": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx/1.27.5</center>\r\n</body>\r\n</html>\r\n",
         "status_line": "HTTP/1.1 502 Bad Gateway",
-        "raw": "HTTP/1.1 502 Bad Gateway\r\nServer: nginx/1.27.5\r\nDate: Tue, 08 Dec 2026 08:20:46 GMT\r\nContent-Type: text/html\r\nContent-Length: 157\r\nConnection: close\r\n\r\n<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx/1.27.5</center>\r\n</body>\r\n</html>\r\n",
-        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [08/Dec/2026:08:20:46 +0000] \"GET / HTTP/1.1\" 502 157 \"-\" \"-\"\n2026/12/08 08:20:46 [error] 29#29: *2 upstream sent duplicate header line: \"Content-Length: 2\", previous value: \"Content-Length: 0\" while reading response header from upstream, client: 172.18.0.1, server: , request: \"GET / HTTP/1.1\", upstream: \"http://172.18.0.2:8080/\", host: \"a\""
+        "raw": "HTTP/1.1 502 Bad Gateway\r\nServer: nginx/1.27.5\r\nDate: Fri, 11 Dec 2026 07:38:55 GMT\r\nContent-Type: text/html\r\nContent-Length: 157\r\nConnection: close\r\n\r\n<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx/1.27.5</center>\r\n</body>\r\n</html>\r\n",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [11/Dec/2026:07:38:55 +0000] \"GET /api/products HTTP/1.1\" 502 157 \"-\" \"-\"\n2026/12/11 07:38:55 [error] 29#29: *2 upstream sent duplicate header line: \"Content-Length: 412\", previous value: \"Content-Length: 1534\" while reading response header from upstream, client: 172.18.0.1, server: , request: \"GET /api/products HTTP/1.1\", upstream: \"http://172.18.0.2:8080/api/products\", host: \"shop.example.com\"",
+        "error_log": [
+          "[error] upstream sent duplicate header line: \"Content-Length: 412\", previous value: \"Content-Length: 1534\" while reading response header from upstream"
+        ],
+        "backend_request": "GET /api/products HTTP/1.0\r\nHost: backend:8080\r\nConnection: close"
       }
     }
   },
   "1.28": {
     "tag": "1.28.3",
-    "ran": "2026-12-08",
+    "ran": "2026-12-11",
     "cases": {
       "test": {
         "status": 502,
         "body": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx/1.28.3</center>\r\n</body>\r\n</html>\r\n",
         "status_line": "HTTP/1.1 502 Bad Gateway",
-        "raw": "HTTP/1.1 502 Bad Gateway\r\nServer: nginx/1.28.3\r\nDate: Tue, 08 Dec 2026 08:20:52 GMT\r\nContent-Type: text/html\r\nContent-Length: 157\r\nConnection: close\r\n\r\n<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx/1.28.3</center>\r\n</body>\r\n</html>\r\n",
-        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [08/Dec/2026:08:20:52 +0000] \"GET / HTTP/1.1\" 502 157 \"-\" \"-\"\n2026/12/08 08:20:52 [error] 29#29: *1 upstream sent duplicate header line: \"Content-Length: 2\", previous value: \"Content-Length: 0\" while reading response header from upstream, client: 172.18.0.1, server: , request: \"GET / HTTP/1.1\", upstream: \"http://172.18.0.2:8080/\", host: \"a\""
+        "raw": "HTTP/1.1 502 Bad Gateway\r\nServer: nginx/1.28.3\r\nDate: Fri, 11 Dec 2026 07:38:31 GMT\r\nContent-Type: text/html\r\nContent-Length: 157\r\nConnection: close\r\n\r\n<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx/1.28.3</center>\r\n</body>\r\n</html>\r\n",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [11/Dec/2026:07:38:31 +0000] \"GET /api/products HTTP/1.1\" 502 157 \"-\" \"-\"\n2026/12/11 07:38:31 [error] 29#29: *1 upstream sent duplicate header line: \"Content-Length: 412\", previous value: \"Content-Length: 1534\" while reading response header from upstream, client: 172.18.0.1, server: , request: \"GET /api/products HTTP/1.1\", upstream: \"http://172.18.0.2:8080/api/products\", host: \"shop.example.com\"",
+        "error_log": [
+          "[error] upstream sent duplicate header line: \"Content-Length: 412\", previous value: \"Content-Length: 1534\" while reading response header from upstream"
+        ],
+        "backend_request": "GET /api/products HTTP/1.0\r\nHost: backend:8080\r\nConnection: close"
       }
     }
   },
   "1.29": {
     "tag": "1.29.8",
-    "ran": "2026-12-08",
+    "ran": "2026-12-11",
     "cases": {
       "test": {
         "status": 502,
         "body": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx/1.29.8</center>\r\n</body>\r\n</html>\r\n",
         "status_line": "HTTP/1.1 502 Bad Gateway",
-        "raw": "HTTP/1.1 502 Bad Gateway\r\nServer: nginx/1.29.8\r\nDate: Tue, 08 Dec 2026 08:20:51 GMT\r\nContent-Type: text/html\r\nContent-Length: 157\r\nConnection: close\r\n\r\n<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx/1.29.8</center>\r\n</body>\r\n</html>\r\n",
-        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [08/Dec/2026:08:20:51 +0000] \"GET / HTTP/1.1\" 502 157 \"-\" \"-\"\n2026/12/08 08:20:51 [error] 29#29: *2 upstream sent duplicate header line: \"Content-Length: 2\", previous value: \"Content-Length: 0\" while reading response header from upstream, client: 172.18.0.1, server: , request: \"GET / HTTP/1.1\", upstream: \"http://172.18.0.2:8080/\", host: \"a\""
+        "raw": "HTTP/1.1 502 Bad Gateway\r\nServer: nginx/1.29.8\r\nDate: Fri, 11 Dec 2026 07:38:07 GMT\r\nContent-Type: text/html\r\nContent-Length: 157\r\nConnection: close\r\n\r\n<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx/1.29.8</center>\r\n</body>\r\n</html>\r\n",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [11/Dec/2026:07:38:07 +0000] \"GET /api/products HTTP/1.1\" 502 157 \"-\" \"-\"\n2026/12/11 07:38:07 [error] 29#29: *1 upstream sent duplicate header line: \"Content-Length: 412\", previous value: \"Content-Length: 1534\" while reading response header from upstream, client: 172.18.0.1, server: , request: \"GET /api/products HTTP/1.1\", upstream: \"http://172.18.0.2:8080/api/products\", host: \"shop.example.com\"",
+        "error_log": [
+          "[error] upstream sent duplicate header line: \"Content-Length: 412\", previous value: \"Content-Length: 1534\" while reading response header from upstream"
+        ],
+        "backend_request": "GET /api/products HTTP/1.1\r\nHost: backend:8080"
       }
     }
   },
   "1.30": {
-    "tag": "1.30.8",
-    "ran": "2026-12-08",
+    "tag": "1.30.9",
+    "ran": "2026-12-11",
     "cases": {
       "test": {
         "status": 502,
-        "body": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx/1.30.8</center>\r\n</body>\r\n</html>\r\n",
+        "body": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx/1.30.9</center>\r\n</body>\r\n</html>\r\n",
         "status_line": "HTTP/1.1 502 Bad Gateway",
-        "raw": "HTTP/1.1 502 Bad Gateway\r\nServer: nginx/1.30.8\r\nDate: Tue, 08 Dec 2026 08:20:53 GMT\r\nContent-Type: text/html\r\nContent-Length: 157\r\nConnection: close\r\n\r\n<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx/1.30.8</center>\r\n</body>\r\n</html>\r\n",
-        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [08/Dec/2026:08:20:53 +0000] \"GET / HTTP/1.1\" 502 157 \"-\" \"-\"\n2026/12/08 08:20:53 [error] 29#29: *1 upstream sent duplicate header line: \"Content-Length: 2\", previous value: \"Content-Length: 0\" while reading response header from upstream, client: 172.18.0.1, server: , request: \"GET / HTTP/1.1\", upstream: \"http://172.18.0.2:8080/\", host: \"a\""
+        "raw": "HTTP/1.1 502 Bad Gateway\r\nServer: nginx/1.30.9\r\nDate: Fri, 11 Dec 2026 07:38:52 GMT\r\nContent-Type: text/html\r\nContent-Length: 157\r\nConnection: close\r\n\r\n<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx/1.30.9</center>\r\n</body>\r\n</html>\r\n",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [11/Dec/2026:07:38:52 +0000] \"GET /api/products HTTP/1.1\" 502 157 \"-\" \"-\"\n2026/12/11 07:38:52 [error] 29#29: *1 upstream sent duplicate header line: \"Content-Length: 412\", previous value: \"Content-Length: 1534\" while reading response header from upstream, client: 172.18.0.1, server: , request: \"GET /api/products HTTP/1.1\", upstream: \"http://172.18.0.2:8080/api/products\", host: \"shop.example.com\"",
+        "error_log": [
+          "[error] upstream sent duplicate header line: \"Content-Length: 412\", previous value: \"Content-Length: 1534\" while reading response header from upstream"
+        ],
+        "backend_request": "GET /api/products HTTP/1.1\r\nHost: backend:8080"
       }
     }
   },
   "1.31": {
-    "tag": "1.31.10",
-    "ran": "2026-12-08",
+    "tag": "1.31.11",
+    "ran": "2026-12-11",
     "cases": {
       "test": {
         "status": 502,
-        "body": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx/1.31.10</center>\r\n</body>\r\n</html>\r\n",
+        "body": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx/1.31.11</center>\r\n</body>\r\n</html>\r\n",
         "status_line": "HTTP/1.1 502 Bad Gateway",
-        "raw": "HTTP/1.1 502 Bad Gateway\r\nServer: nginx/1.31.10\r\nDate: Tue, 08 Dec 2026 08:20:59 GMT\r\nContent-Type: text/html\r\nContent-Length: 158\r\nConnection: close\r\n\r\n<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx/1.31.10</center>\r\n</body>\r\n</html>\r\n",
-        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [08/Dec/2026:08:20:59 +0000] \"GET / HTTP/1.1\" 502 158 \"-\" \"-\"\n2026/12/08 08:20:59 [error] 29#29: *1 upstream sent duplicate header line: \"Content-Length: 2\", previous value: \"Content-Length: 0\" while reading response header from upstream, client: 172.18.0.1, server: , request: \"GET / HTTP/1.1\", upstream: \"http://172.18.0.2:8080/\", host: \"a\""
+        "raw": "HTTP/1.1 502 Bad Gateway\r\nServer: nginx/1.31.11\r\nDate: Fri, 11 Dec 2026 07:38:56 GMT\r\nContent-Type: text/html\r\nContent-Length: 158\r\nConnection: close\r\n\r\n<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx/1.31.11</center>\r\n</body>\r\n</html>\r\n",
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.18.0.1 - - [11/Dec/2026:07:38:56 +0000] \"GET /api/products HTTP/1.1\" 502 158 \"-\" \"-\"\n2026/12/11 07:38:56 [error] 29#29: *2 upstream sent duplicate header line: \"Content-Length: 412\", previous value: \"Content-Length: 1534\" while reading response header from upstream, client: 172.18.0.1, server: , request: \"GET /api/products HTTP/1.1\", upstream: \"http://172.18.0.2:8080/api/products\", host: \"shop.example.com\"",
+        "error_log": [
+          "[error] upstream sent duplicate header line: \"Content-Length: 412\", previous value: \"Content-Length: 1534\" while reading response header from upstream"
+        ],
+        "backend_request": "GET /api/products HTTP/1.1\r\nHost: backend:8080"
       }
     }
   }
