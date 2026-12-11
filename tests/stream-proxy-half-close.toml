@@ -3,8 +3,8 @@ kind = "start"
 shown = """
 stream {
     server {
-        listen 12345;
-        proxy_pass 127.0.0.1:12346;
+        listen 6379;
+        proxy_pass 10.0.0.5:6379;
         proxy_half_close on;
     }
 }
@@ -15,8 +15,8 @@ config = """
 events {}
 stream {
     server {
-        listen 12345;
-        proxy_pass 127.0.0.1:12346;
+        listen 6379;
+        proxy_pass 10.0.0.5:6379;
         proxy_half_close on;
     }
 }
@@ -27,8 +27,8 @@ config = """
 events {}
 stream {
     server {
-        listen 12345;
-        proxy_pass 127.0.0.1:12346;
+        listen 6379;
+        proxy_pass 10.0.0.5:6379;
     }
 }
 """

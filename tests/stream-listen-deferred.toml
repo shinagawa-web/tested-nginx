@@ -3,8 +3,8 @@ kind = "start"
 shown = """
 stream {
     server {
-        listen 12345 deferred;
-        return ok;
+        listen 3306 deferred;
+        proxy_pass 10.0.0.5:3306;
     }
 }
 """
@@ -14,8 +14,8 @@ config = """
 events {}
 stream {
     server {
-        listen 12345 deferred;
-        return ok;
+        listen 3306 deferred;
+        proxy_pass 10.0.0.5:3306;
     }
 }
 """
@@ -25,8 +25,8 @@ config = """
 events {}
 stream {
     server {
-        listen 12345;
-        return ok;
+        listen 3306;
+        proxy_pass 10.0.0.5:3306;
     }
 }
 """
