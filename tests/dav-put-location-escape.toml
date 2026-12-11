@@ -1,38 +1,43 @@
 id = "dav-put-location-escape"
 kind = "resp"
-request = "PUT /file%20sp HTTP/1.1\r\nHost: a\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok"
+request = "PUT /docs/meeting%20notes.txt HTTP/1.1\r\nHost: a\r\nContent-Type: text/plain\r\nContent-Length: 31\r\nConnection: close\r\n\r\nAgenda: release plan for March\n"
 header = "Location"
 shown = """
 location / {
-    root /tmp;
+    root /var/www/dav;
     dav_methods PUT;
+    create_full_put_path on;
 }
 """
 
 [cases.test]
 config = """
+user root;
 events {}
 http {
     server {
         listen 80;
         location / {
-            root /tmp;
+            root /var/www/dav;
             dav_methods PUT;
+            create_full_put_path on;
         }
     }
 }
 """
 
 [cases.plain]
-request = "PUT /file HTTP/1.1\r\nHost: a\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok"
+request = "PUT /docs/notes.txt HTTP/1.1\r\nHost: a\r\nContent-Type: text/plain\r\nContent-Length: 31\r\nConnection: close\r\n\r\nAgenda: release plan for March\n"
 config = """
+user root;
 events {}
 http {
     server {
         listen 80;
         location / {
-            root /tmp;
+            root /var/www/dav;
             dav_methods PUT;
+            create_full_put_path on;
         }
     }
 }

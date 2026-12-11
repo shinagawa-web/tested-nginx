@@ -1,6 +1,6 @@
 id = "request-line-control-characters"
 kind = "resp"
-request = "GET /a\tb HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n"
+request = "GET /products/blue\tshirt HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n"
 shown = """
 location / {
     return 200 "$uri";
@@ -21,7 +21,7 @@ http {
 """
 
 [cases.encoded]
-request = "GET /a%09b HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n"
+request = "GET /products/blue%09shirt HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n"
 config = """
 events {}
 http {

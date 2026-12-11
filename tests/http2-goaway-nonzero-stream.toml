@@ -1,6 +1,6 @@
 id = "http2-goaway-nonzero-stream"
 kind = "resp"
-h2_frames = [{ type = "GOAWAY", stream = 1, last_stream = 0, error = "STREAM_CLOSED", debug = "foobar" }]
+h2_frames = [{ type = "GOAWAY", stream = 1, last_stream = 0, error = "STREAM_CLOSED" }]
 h2_headers = [[":method", "GET"], [":scheme", "http"], [":path", "/"], [":authority", "a"]]
 shown = """
 server {

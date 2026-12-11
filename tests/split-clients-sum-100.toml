@@ -1,14 +1,14 @@
 id = "split-clients-sum-100"
 kind = "resp"
-request = "GET /?id=1543055800 HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n"
+request = "GET / HTTP/1.1\r\nHost: a\r\nCookie: uid=1543055800\r\nConnection: close\r\n\r\n"
 shown = """
-split_clients "$arg_id" $variant {
-    50% a;
-    50% b;
+split_clients "$cookie_uid" $checkout {
+    50% "checkout_v2";
+    50% "checkout_v1";
 }
 server {
     location / {
-        return 200 "$variant";
+        return 200 "$checkout";
     }
 }
 """
@@ -17,32 +17,32 @@ server {
 config = """
 events {}
 http {
-    split_clients "$arg_id" $variant {
-        50% a;
-        50% b;
+    split_clients "$cookie_uid" $checkout {
+        50% "checkout_v2";
+        50% "checkout_v1";
     }
     server {
         listen 80;
         location / {
-            return 200 "$variant";
+            return 200 "$checkout";
         }
     }
 }
 """
 
 [cases.inside]
-request = "GET /?id=a HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n"
+request = "GET / HTTP/1.1\r\nHost: a\r\nCookie: uid=1543061274\r\nConnection: close\r\n\r\n"
 config = """
 events {}
 http {
-    split_clients "$arg_id" $variant {
-        50% a;
-        50% b;
+    split_clients "$cookie_uid" $checkout {
+        50% "checkout_v2";
+        50% "checkout_v1";
     }
     server {
         listen 80;
         location / {
-            return 200 "$variant";
+            return 200 "$checkout";
         }
     }
 }

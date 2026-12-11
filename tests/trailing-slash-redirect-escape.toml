@@ -1,10 +1,10 @@
 id = "trailing-slash-redirect-escape"
 kind = "resp"
-request = "HEAD /a%20b HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n"
+request = "HEAD /User%20Guide HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n"
 header = "Location"
 shown = """
-location "/a b/" {
-    proxy_pass http://127.0.0.1:9;
+location "/User Guide/" {
+    proxy_pass http://127.0.0.1:8080;
 }
 """
 
@@ -14,22 +14,22 @@ events {}
 http {
     server {
         listen 80;
-        location "/a b/" {
-            proxy_pass http://127.0.0.1:9;
+        location "/User Guide/" {
+            proxy_pass http://127.0.0.1:8080;
         }
     }
 }
 """
 
 [cases.plain]
-request = "HEAD /ab HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n"
+request = "HEAD /guide HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n"
 config = """
 events {}
 http {
     server {
         listen 80;
-        location /ab/ {
-            proxy_pass http://127.0.0.1:9;
+        location /guide/ {
+            proxy_pass http://127.0.0.1:8080;
         }
     }
 }
