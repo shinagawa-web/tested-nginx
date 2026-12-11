@@ -1,8 +1,13 @@
 id = "ssl-curve-variable"
 kind = "start"
 shown = """
-location / {
-    return 200 "$ssl_curve";
+log_format tls '$remote_addr "$request" $ssl_protocol $ssl_cipher $ssl_curve';
+
+server {
+    listen 443 ssl;
+    ssl_certificate     a.crt;
+    ssl_certificate_key a.key;
+    access_log /var/log/nginx/tls.log tls;
 }
 """
 
@@ -10,11 +15,13 @@ location / {
 config = """
 events {}
 http {
+    log_format tls '$remote_addr "$request" $ssl_protocol $ssl_cipher $ssl_curve';
+
     server {
-        listen 80;
-        location / {
-            return 200 "$ssl_curve";
-        }
+        listen 443 ssl;
+        ssl_certificate     a.crt;
+        ssl_certificate_key a.key;
+        access_log /var/log/nginx/tls.log tls;
     }
 }
 """
@@ -23,11 +30,13 @@ http {
 config = """
 events {}
 http {
+    log_format tls '$remote_addr "$request" $ssl_protocol $ssl_cipher $ssl_curves';
+
     server {
-        listen 80;
-        location / {
-            return 200 "$ssl_curves";
-        }
+        listen 443 ssl;
+        ssl_certificate     a.crt;
+        ssl_certificate_key a.key;
+        access_log /var/log/nginx/tls.log tls;
     }
 }
 """
