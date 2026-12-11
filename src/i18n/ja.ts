@@ -121,7 +121,7 @@ export const ja: Strings = {
   closedAfterFirst: '最初の応答のあと接続を閉じる',
   answered: (n) => (n === 3 ? '3 つすべてに応答' : n === 1 ? '1 つ目のコマンドにだけ応答' : `最初の ${n} つのコマンドにだけ応答`),
   answeredClosed: (n) => `${n === 1 ? '1 つ目のコマンドにだけ応答' : `最初の ${n} つのコマンドにだけ応答`}したあと接続を閉じる`,
-  noopsAnswered: '10 個の `NOOP` すべてに応答',
+  noopsAnswered: '2 つの `NOOP` 両方に応答',
   status: (s) => `ステータス ${s}`,
   reason: (r) => (r ? `理由句 \`${r}\`` : '理由句なし'),
   body: (b) => (b === '' ? '空の本文' : `本文 \`${b}\``),
