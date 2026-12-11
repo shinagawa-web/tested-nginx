@@ -19,7 +19,7 @@
     "type": "dupHeader"
   },
   "fix": {
-    "diff": "+ map $http_x_foo $x_foo_first {\n+     \"~^(?<first>[^,]*)\" $first;\n+ }\n  location / {\n-     return 200 \"$http_x_foo\";\n+     return 200 \"$x_foo_first\";\n  }"
+    "diff": "+ map $http_forwarded $forwarded_first {\n+     \"~^(?<first>[^,]*)\" $first;\n+ }\n  location / {\n-     return 200 \"$http_forwarded\";\n+     return 200 \"$forwarded_first\";\n  }"
   },
   "changes": {
     "version": "1.23.0",
@@ -27,8 +27,8 @@
     "text": "now nginx combines arbitrary header lines with identical names when sending to FastCGI, SCGI, and uwsgi backends, in the $r->header_in() method of the ngx_http_perl_module, and during lookup of the \"$http_...\", \"$sent_http_...\", \"$sent_trailer_...\", \"$upstream_http_...\", and \"$upstream_trailer_...\" variables."
   },
   "summary": {
-    "en": "Before, it held only the first value. Now it holds all the values joined with commas, as in `1, 2`.",
-    "ja": "以前は、最初の 1 つの値だけが入っていました。今は、`1, 2` のように、すべての値をカンマでつないだものになります。"
+    "en": "Before, it held only the first value. Now it holds all the values joined with commas, as in `for=203.0.113.7;proto=https, for=10.0.0.2`.",
+    "ja": "以前は、最初の 1 つの値だけが入っていました。今は、`for=203.0.113.7;proto=https, for=10.0.0.2` のように、すべての値をカンマでつないだものになります。"
   },
   "title": {
     "en": "When a header is sent more than once, the `$http_...` variable now holds all the values",
