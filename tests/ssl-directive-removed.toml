@@ -31,3 +31,15 @@ http {
     }
 }
 """
+
+[cases.fix]
+config = """
+events {}
+http {
+    server {
+        listen 443 ssl;
+        ssl_certificate     a.crt;
+        ssl_certificate_key a.key;
+    }
+}
+"""

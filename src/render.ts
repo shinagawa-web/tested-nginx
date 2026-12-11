@@ -184,7 +184,7 @@ export const makeRender = (L: Lang) => {
         .split('\n')
         .map((l) => `<span class="${l[0] === '+' ? 'add' : l[0] === '-' ? 'del' : ''}">${esc(l)}</span>`)
         .join('\n')
-      body = `<p class="small">${esc(c.test.kind === 'start' ? t.goalwarn : t.goalold)}</p><pre class="diff">${lines}</pre>`
+      body = `<p class="small">${esc(c.test.kind !== 'start' ? t.goalold : kindOf(c) === 'removed' ? t.goalstart : t.goalwarn)}</p><pre class="diff">${lines}</pre>`
     } else {
       body = `<p>${esc(f && 'none' in f ? t.fixnone : t.fixtodo)}</p>`
     }

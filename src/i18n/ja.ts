@@ -64,6 +64,7 @@ export const ja: Strings = {
   kindh: '種類',
   fixh: '対処方法',
   goalwarn: '警告をなくす設定の変更',
+  goalstart: '起動させる設定の変更',
   goalold: '変更前の動作に戻す設定の変更',
   fixnone: '設定では不可',
   fixtodo: '未確認',

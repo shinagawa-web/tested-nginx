@@ -31,3 +31,16 @@ http {
     }
 }
 """
+
+[cases.fix]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        client_header_timeout 30s;
+        keepalive_timeout 3m;
+        keepalive_requests 1000;
+    }
+}
+"""

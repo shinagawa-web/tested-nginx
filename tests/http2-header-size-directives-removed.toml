@@ -29,3 +29,14 @@ http {
     }
 }
 """
+
+[cases.fix]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        large_client_header_buffers 4 16k;
+    }
+}
+"""
