@@ -18,11 +18,11 @@
     "text": "nginx returned the 400 response on requests like \"GET http://example.com?args HTTP/1.0\"."
   },
   "summary": {
-    "en": "`http://a?lang=ja` is `http://a/?lang=ja` without the `/`, and it is a valid URL. nginx used to return an error when the `/` was missing.",
-    "ja": "`http://a?lang=ja` は、`http://a/?lang=ja` の `/` を省いた書き方で、URL として正しいものです。以前の nginx は、`/` がないとエラーにしていました。"
+    "en": "`http://example.com?lang=ja` is `http://example.com/?lang=ja` without the `/`, and it is a valid URL. nginx used to return an error when the `/` was missing.",
+    "ja": "`http://example.com?lang=ja` は、`http://example.com/?lang=ja` の `/` を省いた書き方で、URL として正しいものです。以前の nginx は、`/` がないとエラーにしていました。"
   },
   "title": {
-    "en": "A URL with a query and no path, as in `GET http://a?lang=ja`, is no longer rejected with 400",
-    "ja": "`GET http://a?lang=ja` のように、パスがなくクエリだけの URL を、400 で断らなくなった"
+    "en": "A URL with a query and no path, as in `GET http://example.com?lang=ja`, is no longer rejected with 400",
+    "ja": "`GET http://example.com?lang=ja` のように、パスがなくクエリだけの URL を、400 で断らなくなった"
   }
 }

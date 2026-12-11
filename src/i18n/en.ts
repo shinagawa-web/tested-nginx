@@ -199,7 +199,7 @@ export const en = {
     manyProxyTlvs: 'a connection that starts with a PROXY protocol v2 header carrying many extra fields (TLVs)',
     manySmallRanges: 'a request with many small ranges in `Range`',
     hostAt: 'a request with `@` in `Host`',
-    absoluteUriQueryNoPath: 'a request whose request line has a URL with a query and no path (`http://a?lang=ja`)',
+    absoluteUriQueryNoPath: 'a request whose request line has a URL with a query and no path (`http://example.com?lang=ja`)',
     namelessCookie: 'a request with a cookie without a name (`Cookie: theme; theme=dark`)',
     commaCookie: 'a request with a comma in a cookie value (`Cookie: lang=ja,session=abc123`)',
     putSpace: 'a `PUT` request to a path with an encoded space (`%20`)',

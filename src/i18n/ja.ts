@@ -179,7 +179,7 @@ export const ja: Strings = {
     manyProxyTlvs: 'PROXY プロトコル v2 のヘッダーで始まり、そのヘッダーに追加情報の項目（TLV）を多数含む接続',
     manySmallRanges: '小さな範囲を多数指定した `Range` のリクエスト',
     hostAt: '`Host` に `@` を含むリクエスト',
-    absoluteUriQueryNoPath: 'リクエスト行に、パスがなくクエリだけがある URL（`http://a?lang=ja`）を書いたリクエスト',
+    absoluteUriQueryNoPath: 'リクエスト行に、パスがなくクエリだけがある URL（`http://example.com?lang=ja`）を書いたリクエスト',
     namelessCookie: '名前のないクッキーを含むリクエスト（`Cookie: theme; theme=dark`）',
     commaCookie: '値にカンマを含むクッキーのあるリクエスト（`Cookie: lang=ja,session=abc123`）',
     putSpace: 'パスにエンコードした空白（`%20`）を含む `PUT` リクエスト',

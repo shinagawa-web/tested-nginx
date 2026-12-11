@@ -16,8 +16,8 @@
   "commitTitle": "CONNECT method support for HTTP/1.1.",
   "release": "1.29.3",
   "summary": {
-    "en": "`CONNECT` takes a host name and a port number, as in `CONNECT localhost:8080`, not a path such as `/`. nginx has rejected it with an error since 1.21.1, so only the status code changes.",
-    "ja": "`CONNECT` には、`CONNECT localhost:8080` のようにホスト名とポート番号を書く決まりで、`/` のようなパスは書けません。1.21.1 からエラーで断っているので、変わるのはステータスコードだけです。"
+    "en": "`CONNECT` takes a host name and a port number, as in `CONNECT www.example.com:443`, not a path such as `/`. nginx has rejected it with an error since 1.21.1, so only the status code changes.",
+    "ja": "`CONNECT` には、`CONNECT www.example.com:443` のようにホスト名とポート番号を書く決まりで、`/` のようなパスは書けません。1.21.1 からエラーで断っているので、変わるのはステータスコードだけです。"
   },
   "title": {
     "en": "`CONNECT` requests with a path, such as `CONNECT /`, are now rejected with 400 instead of 405",
