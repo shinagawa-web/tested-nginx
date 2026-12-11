@@ -1,7 +1,7 @@
 id = "smtp-pipelining-full-buffer"
 kind = "resp"
 port = 25
-lines = ["NOOP\r\nNOOP\r\n"]
+lines = ["NOOP\r\nNOOP\r\nNOOP"]
 shown = """
 mail {
     auth_http http://backend:8080/auth;
