@@ -24,8 +24,8 @@
     "text": "a segmentation fault might occur in a worker process if the \"try_files\" directive and \"proxy_pass\" with a URI were used."
   },
   "summary": {
-    "en": "When `proxy_pass` has a path, as in `proxy_pass http://backend:8080/;`, nginx replaces the `location` part of the URL (`/upgrades/` in this example) with that path. Before, if the path of the file chosen by `try_files` was shorter than the `location`, the worker process crashed and no response was sent.",
-    "ja": "`proxy_pass http://backend:8080/;` のようにパスを付けると、nginx は URL の `location` の部分（この例では `/upgrades/`）を、そのパスに置き換えて送ります。以前は、`try_files` が選んだファイルのパスが `location` より短いと、ワーカープロセスが落ち、応答が返りませんでした。"
+    "en": "When `proxy_pass` has a path (the `/` at the end in this example), nginx replaces the `location` part at the start of the URL (`/upgrades/` in this example) with that path. With `try_files` in the same `location`, the URL becomes `/50x.html`, the file `try_files` chose. This URL is shorter than `/upgrades/`, so there is not enough of it to replace, and before, the worker process crashed and no response was sent.",
+    "ja": "`proxy_pass` にパスを付けると（この例では最後の `/`）、nginx は URL の先頭の `location` の部分（この例では `/upgrades/`）を、そのパスに置き換えて送ります。同じ `location` に `try_files` があると、URL は `try_files` が選んだ `/50x.html` に変わります。この URL は `/upgrades/` より短く、置き換える部分が足りないので、以前はワーカープロセスが落ち、応答が返りませんでした。"
   },
   "title": {
     "en": "Using `try_files` together with a `proxy_pass` that has a path no longer crashes the worker process",

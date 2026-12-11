@@ -23,6 +23,10 @@
     "en": "When `gzip_static` serves the `.gz` file, a request with `Range` now gets 206 instead of the whole file with 200",
     "ja": "`gzip_static` の `.gz` ファイルへの `Range` 付きリクエストに、206 で答えるようになった"
   },
+  "summary": {
+    "en": "With `gzip_static on;`, nginx answers a request with `Accept-Encoding: gzip` by sending, instead of the original file, a compressed file in the same directory, named with `.gz` added (`t.txt.gz` for `t.txt`). `Range` is a header that asks for only part of a file (used, for example, to resume a download). Before, when nginx sent the `.gz` file, it ignored `Range` and sent the whole file with 200. Now it sends only the requested part of the `.gz` file with 206.",
+    "ja": "`gzip_static on;` にすると、nginx は `Accept-Encoding: gzip` を付けたリクエストに、元のファイルの代わりに、同じディレクトリに置いた、名前の後ろに `.gz` を付けた圧縮済みファイル（`t.txt` なら `t.txt.gz`）を返します。`Range` は、ファイルの一部だけを求めるヘッダーです（ダウンロードの再開などで使われます）。以前は、`.gz` ファイルを返すときは `Range` を無視して、ファイル全体を 200 で返していました。今は、`.gz` ファイルの指定された部分だけを 206 で返します。"
+  },
   "docs": [
     {
       "name": "gzip_static",

@@ -15,11 +15,11 @@
   "commitTitle": "Upstream: variables support in certificates.",
   "release": "1.21.0",
   "summary": {
-    "en": "Configurations that set `proxy_ssl_certificate \"\"` in a location that proxies to an `https://` backend, to cancel a certificate inherited from the server level, now fail to start, where nginx used to accept them. `nginx -t` reports `cannot load certificate` with the configuration directory as the file name and `PEM_read_bio_X509_AUX() failed`.",
-    "ja": "`https://` のバックエンドへプロキシする location で、server レベルから継承した証明書を取り消すために `proxy_ssl_certificate \"\"` を指定している設定は、これまで受け付けられていましたが、起動できなくなります。`nginx -t` は設定ディレクトリをファイル名として `cannot load certificate` と `PEM_read_bio_X509_AUX() failed` を報告します。"
+    "en": "`proxy_ssl_certificate \"\"` is how you stop a location from using the client certificate set in its server. In 1.21.0, when certificate file names began to accept variables, nginx started to read `\"\"` as a file name too. An empty file name points at the configuration directory, which cannot be read as a certificate, so `nginx -t` fails with `cannot load certificate`. This was fixed in 1.23.0 (the page under \"Other changes to the same behavior\" below).",
+    "ja": "`proxy_ssl_certificate \"\"` は、server で指定したクライアント証明書を、その location では使わないようにする書き方です。1.21.0 で証明書のファイル名に変数を使えるようになったとき、`\"\"` もファイル名として読むようになりました。空のファイル名は設定のディレクトリを指すので、証明書として読めず、`nginx -t` は `cannot load certificate` を出して失敗します。1.23.0 で直っています（下の「同じ動作の別の変更」のページ）。"
   },
   "title": {
-    "en": "Configurations with `proxy_ssl_certificate \"\"` in a location that proxies to `https://` no longer start",
-    "ja": "`https://` の proxy で `proxy_ssl_certificate \"\"` があると、起動しなくなった"
+    "en": "nginx reads `proxy_ssl_certificate \"\"` as a file name instead of \"no certificate\", and fails to start",
+    "ja": "`proxy_ssl_certificate \"\"` を「証明書なし」ではなくファイル名として読み、起動しなくなった"
   }
 }

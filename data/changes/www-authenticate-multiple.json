@@ -37,7 +37,7 @@
     "ja": "`WWW-Authenticate` は、使える認証の方式を伝えるヘッダーで、複数付けられます。以前は、`proxy_intercept_errors on` と `error_page 401` でバックエンドの 401 のページを差し替えると、最初の 1 つしか届きませんでした。"
   },
   "title": {
-    "en": "With `error_page 401`, all `WWW-Authenticate` headers from the backend now reach the client",
-    "ja": "`error_page 401` を使っても、バックエンドの `WWW-Authenticate` が全部届くようになった"
+    "en": "When nginx replaced the backend's 401 page, the second and later `WWW-Authenticate` headers were lost; this is fixed",
+    "ja": "バックエンドの 401 のページを差し替えると、2 つ目以降の `WWW-Authenticate` が消えていたのが直った"
   }
 }

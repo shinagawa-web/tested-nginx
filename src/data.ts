@@ -175,6 +175,7 @@ export type Change = Omit<ChangeFile, 'fix'> & {
   exchange: Exchange
   fix?: Fix
   steps: string[]
+  temporary?: true
 }
 type CaseRun = {
   result?: string
@@ -464,11 +465,11 @@ const fail = (id: string, msg: string): never => {
 
 export type ChangeKind = 'added' | 'changed' | 'removed'
 
-export const kindOf = (c: { test: { kind: Kind }; before: Side; after: Side }): ChangeKind => {
+export const kindOf = (c: { test: { kind: Kind }; before: Side; after: Side; temporary?: true }): ChangeKind => {
   const b = c.before.result
   const a = c.after.result
-  if (c.test.kind === 'start' && b === 'emerg' && a !== 'emerg') return 'added'
-  if (c.test.kind === 'start' && a === 'emerg' && b !== 'emerg') return 'removed'
+  if (c.test.kind === 'start' && b === 'emerg' && a !== 'emerg') return c.temporary ? 'changed' : 'added'
+  if (c.test.kind === 'start' && a === 'emerg' && b !== 'emerg') return c.temporary ? 'changed' : 'removed'
   return 'changed'
 }
 
@@ -602,7 +603,10 @@ const build = (c: ChangeFile, group: ChangeFile[]): Change => {
   const start = k > 0 ? cuts[k - 1] : 0
   const before = side(b, runs.slice(start, cut), runs[start].v, b.v)
   const after = side(a, runs.slice(cut, end), a.v, runs[end - 1].v)
-  if (c.summary && kindOf({ test: c.test, before, after }) === 'added')
+  const starts = (xs: typeof runs) => xs.some((x) => x.result !== 'emerg')
+  const temporary =
+    kind === 'start' && (a.result === 'emerg' ? starts(runs.slice(end)) : starts(runs.slice(0, cut))) ? (true as const) : undefined
+  if (c.summary && kindOf({ test: c.test, before, after, temporary }) === 'added')
     throw new Error(`data/changes/${c.id}.json: an added change must not have a summary (it only restates the title)`)
   let fix: Fix | undefined
   if (c.fix && 'diff' in c.fix) {
@@ -615,7 +619,7 @@ const build = (c: ChangeFile, group: ChangeFile[]): Change => {
     .filter((g) => g.id !== c.id)
     .sort((x, y) => byVersion(x.since, y.since))
     .map((g) => g.id)
-  return { ...c, before, after, exchange, fix, steps }
+  return { ...c, before, after, exchange, fix, steps, ...(temporary ? { temporary } : {}) }
 }
 
 const checkSlugs = (files: Record<string, ChangeFile>) => {

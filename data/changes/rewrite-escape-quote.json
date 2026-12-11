@@ -13,12 +13,12 @@
   "commitTitle": "Core: escaping of chars not allowed in URIs per RFC 3986.",
   "release": "1.21.1",
   "summary": {
-    "en": "Before, even when the client sent `%22`, it was turned back into `\"` in the `Location` header. After the `?` of the new URL, `|` is now returned as `%7C` too.",
-    "ja": "以前は、クライアントが `%22` と送っても、`Location` ヘッダーでは `\"` に戻っていました。リダイレクト先の `?` より後ろでは、`|` も `%7C` で返すようになります。"
+    "en": "`$1` in `rewrite` holds the part the client sent as `%22` turned back into `\"`. Before, nginx put that into the redirect as it was, so the `Location` header carried a `\"`, which URLs cannot contain. Now it returns it as `%22`. After the `?` of the new URL, `|` is now returned as `%7C` too.",
+    "ja": "`rewrite` の `$1` には、クライアントが `%22` と送った部分も、`\"` に戻した形で入ります。以前は、それをリダイレクト先にそのまま入れていたので、`Location` ヘッダーに URL では使えない `\"` が出ていました。今は `%22` にして返します。リダイレクト先の `?` より後ろでは、`|` も `%7C` にして返します。"
   },
   "title": {
-    "en": "A `rewrite` redirect now keeps `\"` as `%22` in the new URL",
-    "ja": "`rewrite` のリダイレクト先で、`\"` を `%22` のまま返すようになった"
+    "en": "A `rewrite` redirect now returns `\"`, which URLs cannot contain, as `%22`",
+    "ja": "`rewrite` のリダイレクト先で、URL に使えない `\"` を `%22` にして返すようになった"
   },
   "condition_text": {
     "en": "uses `rewrite` with a capture (such as `$1`) in a redirect or after `?`",

@@ -34,9 +34,10 @@ th:last-child,td:last-child{padding-right:0}
 th{color:var(--muted-foreground);font-weight:500;font-size:var(--text-sm)}
 tbody tr:last-child td{border-bottom:0}
 td.v{white-space:nowrap;font-family:var(--font-mono);font-size:var(--text-sm);width:1%}
-.facts{display:grid;grid-template-columns:max-content 1fr;gap:var(--space-2) var(--space-6);margin:var(--space-6) 0 var(--space-4);padding:var(--space-4) var(--space-6);background:var(--muted);border-radius:var(--radius)}
+.facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:var(--space-2) var(--space-6);margin:var(--space-6) 0 var(--space-4);padding:var(--space-4) var(--space-6);background:var(--muted);border-radius:var(--radius)}
 .facts dt{color:var(--muted-foreground);font-size:var(--text-sm)}
-.facts dd{margin:0}
+.facts dd{margin:0;min-width:0}
+.facts code.nw{white-space:normal;overflow-wrap:anywhere}
 .facts code{background:var(--background)}
 .facts ol{margin:0;padding-left:1.2em}
 .k{display:inline-block;font-size:var(--text-xs);font-weight:500;line-height:1.5;border-radius:9999px;padding:.125rem var(--space-2);white-space:nowrap}

@@ -7,8 +7,7 @@ export const en = {
   ] as [string, string, string][],
   soon: 'Coming later',
   intro: [
-    'This site only shows what we found by actually running nginx.',
-    'Every page is built from the responses of nginx started from the official Docker image.',
+    'Notes from years of running nginx: what we tripped over and what we found out along the way. What changes when you upgrade, configuration that is easy to get wrong, and more, each one checked by running nginx.',
   ],
   whenh: 'When',
   home: {
@@ -63,9 +62,9 @@ export const en = {
   kinds: { added: 'Newly accepted', changed: 'Behavior changed', removed: 'No longer accepted' },
   kindh: 'Kind',
   fixh: 'How to fix',
-  goalwarn: 'Configuration change that removes the warning',
-  goalstart: 'Config change that makes it start',
-  goalold: 'Configuration change that restores the old behavior',
+  goalwarn: 'Change the configuration as follows to remove the warning.',
+  goalstart: 'Change the configuration as follows to make it start.',
+  goalold: 'Change the configuration as follows to restore the old behavior.',
   fixok: (a: string, b: string) => `Checked on ${a} – ${b}: same result as before the change, no warning.`,
   fixnone: 'Not possible in configuration',
   fixtodo: 'Not checked yet',
@@ -183,8 +182,7 @@ export const en = {
     missingDir: (d: string) => `\`${d}\` naming a directory that does not exist`,
     together: (ps: string[]) => `uses ${ps.join(' and ')} in the same location`,
     http2: 'a `server` with HTTP/2 turned on (`listen ... http2` or `http2 on;`)',
-    mailProtocol: (p: string) =>
-      `a \`mail\` \`server\` that speaks ${p.toUpperCase()}: \`protocol ${p};\`, or without \`protocol\`, a \`listen\` on the ${p} port (${p === 'imap' ? '143 or 993' : '25, 465 or 587'})`,
+    mailProtocol: (p: string) => `\`mail\` serving ${p.toUpperCase()}`,
     any: 'every configuration',
   },
   rq: {
@@ -224,12 +222,12 @@ export const en = {
     resumeOtherNameTls13: 'a TLSv1.3 connection that tries to reuse an earlier session under a different server name',
     smtpInvalidSplitCommand: 'an invalid SMTP command sent in two parts, then `EHLO`',
     imapQuotedAfterLiteral:
-      'an IMAP `LOGIN` that sends the user name length-first (`{13+}`, then the name) and the password as a quoted string with `\\` escapes',
+      'an IMAP `LOGIN` that sends the user name after its length, as in `{13+}`, and the password in quotes containing `\\"`',
     imapLiteralNoSpace:
-      'an IMAP `LOGIN` that sends both user name and password length-first (`{16+}`, then the value) with no space between them',
-    imapCramMd5: 'an IMAP `AUTHENTICATE CRAM-MD5`',
+      'an IMAP `LOGIN` that sends both the user name and the password after their lengths, as in `{16+}`, with no space between them',
+    imapCramMd5: 'an IMAP login with `AUTHENTICATE CRAM-MD5`',
     http10AbsoluteNoHost: 'an HTTP/1.0 request with a URL starting with `http://` in the request line and no `Host` header',
-    imapPipelining: 'three IMAP commands (`NOOP`, `NOOP`, `LOGOUT`) sent together without waiting for answers',
+    imapPipelining: 'an IMAP connection that sends `NOOP`, `NOOP` and `LOGOUT` together without waiting for answers',
     bodyPending: 'a request whose body arrives after the headers',
     slashRedirectSpace: 'a request for a path with an encoded space (`%20`) that nginx redirects to add a trailing slash',
     keepalive100: '100 requests sent one after another on one keepalive connection',

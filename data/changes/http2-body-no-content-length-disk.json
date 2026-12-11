@@ -20,8 +20,8 @@
     "text": "when using HTTP/2 client request body was always written to disk if the \"Content-Length\" header line was not present in the request."
   },
   "summary": {
-    "en": "`$request_body` holds the body only when it was read into memory. Before, without a `content-length` header, nginx wrote even a short body to a temporary file, so `$request_body` was empty.",
-    "ja": "`$request_body` に入るのは、メモリに読み込んだ本文だけです。以前は、`content-length` ヘッダーがないと、短い本文でも一時ファイルに書いていたので、`$request_body` が空になっていました。"
+    "en": "`$request_body` is the variable that holds the request body; it is used to write the body to a log or to pass it to the backend in a header. Before, when an HTTP/2 request sent a body without a `content-length` header, `$request_body` was empty even for a short body.",
+    "ja": "`$request_body` は、リクエストの本文を入れる変数で、ログに残したり、ヘッダーに入れてバックエンドに渡したりするのに使います。以前は、HTTP/2 で `content-length` ヘッダーを付けずに本文を送ると、短い本文でも `$request_body` が空になっていました。"
   },
   "title": {
     "en": "`$request_body` now holds the body of an HTTP/2 request without `content-length` too",

@@ -19,11 +19,11 @@
     "text": "connections with clients in the mail proxy module might be closed unexpectedly when using SMTP pipelining."
   },
   "summary": {
-    "en": "`smtp_client_buffer` is the size of the memory into which SMTP commands are read. Before, when commands sent together did not fit in it, nginx answered only the first one and closed the connection. In this test, all 10 `NOOP` commands now get an answer, but the `QUIT` at the end did not get one.",
-    "ja": "`smtp_client_buffer` は、SMTP のコマンドを読み込むメモリの大きさです。以前は、まとめて送ったコマンドがこれに収まらないと、最初の 1 つにだけ答えて接続を閉じていました。このテストでは、今は 10 個の `NOOP` すべてに答えますが、最後の `QUIT` には答えが返りませんでした。"
+    "en": "`smtp_client_buffer` is the size of the memory that holds the commands received from the client. When commands sent together without waiting fill it and more data that does not fit has already arrived, nginx used to close the connection right after answering the first command. Now it answers the stored commands one by one. In this example, 10 `NOOP` commands fill exactly 60 bytes, and the `QUIT` at the end is the part that does not fit.",
+    "ja": "`smtp_client_buffer` は、クライアントから届いたコマンドをためておくメモリの大きさです。応答を待たずにまとめて送ったコマンドでこれがいっぱいになり、さらに入りきらない分が届いているとき、以前は 1 つ目のコマンドに答えたところで接続を閉じていました。今は、ためたコマンドに順に全部答えます。この例では、`NOOP` 10 個でちょうど 60 バイトになり、最後の `QUIT` が入りきらない分です。"
   },
   "title": {
-    "en": "nginx no longer closes the connection after the first answer when SMTP commands sent together are longer than `smtp_client_buffer`",
-    "ja": "まとめて送った SMTP のコマンドが `smtp_client_buffer` より長くても、最初の応答だけで切断しなくなった"
+    "en": "In SMTP, nginx now also answers the second and later commands sent together without waiting",
+    "ja": "SMTP で、応答を待たずにまとめて送ったコマンドに、2 つ目以降も答えるようになった"
   }
 }
