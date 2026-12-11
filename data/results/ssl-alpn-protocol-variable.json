@@ -1,12 +1,12 @@
 {
   "1.18": {
     "tag": "1.18.0",
-    "ran": "2026-12-09",
+    "ran": "2026-12-11",
     "cases": {
       "test": {
         "result": "emerg",
         "exit": 1,
-        "output": "2026/12/09 03:10:10 [emerg] 1#1: unknown \"ssl_alpn_protocol\" variable\nnginx: [emerg] unknown \"ssl_alpn_protocol\" variable\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+        "output": "2026/12/11 07:32:51 [emerg] 1#1: unknown \"ssl_alpn_protocol\" variable\nnginx: [emerg] unknown \"ssl_alpn_protocol\" variable\nnginx: configuration file /etc/nginx/nginx.conf test failed"
       },
       "control": {
         "result": "ok",
@@ -17,12 +17,12 @@
   },
   "1.19": {
     "tag": "1.19.10",
-    "ran": "2026-12-09",
+    "ran": "2026-12-11",
     "cases": {
       "test": {
         "result": "emerg",
         "exit": 1,
-        "output": "2026/12/09 03:10:14 [emerg] 1#1: unknown \"ssl_alpn_protocol\" variable\nnginx: [emerg] unknown \"ssl_alpn_protocol\" variable\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+        "output": "2026/12/11 07:31:20 [emerg] 1#1: unknown \"ssl_alpn_protocol\" variable\nnginx: [emerg] unknown \"ssl_alpn_protocol\" variable\nnginx: configuration file /etc/nginx/nginx.conf test failed"
       },
       "control": {
         "result": "ok",
@@ -33,12 +33,12 @@
   },
   "1.20": {
     "tag": "1.20.2",
-    "ran": "2026-12-09",
+    "ran": "2026-12-11",
     "cases": {
       "test": {
         "result": "emerg",
         "exit": 1,
-        "output": "2026/12/09 03:10:09 [emerg] 1#1: unknown \"ssl_alpn_protocol\" variable\nnginx: [emerg] unknown \"ssl_alpn_protocol\" variable\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+        "output": "2026/12/11 07:31:28 [emerg] 1#1: unknown \"ssl_alpn_protocol\" variable\nnginx: [emerg] unknown \"ssl_alpn_protocol\" variable\nnginx: configuration file /etc/nginx/nginx.conf test failed"
       },
       "control": {
         "result": "ok",
@@ -49,7 +49,7 @@
   },
   "1.21": {
     "tag": "1.21.6",
-    "ran": "2026-12-09",
+    "ran": "2026-12-11",
     "cases": {
       "test": {
         "result": "ok",
@@ -65,7 +65,7 @@
   },
   "1.22": {
     "tag": "1.22.1",
-    "ran": "2026-12-09",
+    "ran": "2026-12-11",
     "cases": {
       "test": {
         "result": "ok",
@@ -81,7 +81,7 @@
   },
   "1.23": {
     "tag": "1.23.4",
-    "ran": "2026-12-09",
+    "ran": "2026-12-11",
     "cases": {
       "test": {
         "result": "ok",
@@ -97,7 +97,7 @@
   },
   "1.24": {
     "tag": "1.24.0",
-    "ran": "2026-12-09",
+    "ran": "2026-12-11",
     "cases": {
       "test": {
         "result": "ok",
@@ -113,7 +113,7 @@
   },
   "1.25": {
     "tag": "1.25.5",
-    "ran": "2026-12-09",
+    "ran": "2026-12-11",
     "cases": {
       "test": {
         "result": "ok",
@@ -129,7 +129,7 @@
   },
   "1.26": {
     "tag": "1.26.3",
-    "ran": "2026-12-09",
+    "ran": "2026-12-11",
     "cases": {
       "test": {
         "result": "ok",
@@ -145,7 +145,7 @@
   },
   "1.27": {
     "tag": "1.27.5",
-    "ran": "2026-12-09",
+    "ran": "2026-12-11",
     "cases": {
       "test": {
         "result": "ok",
@@ -161,7 +161,7 @@
   },
   "1.28": {
     "tag": "1.28.3",
-    "ran": "2026-12-09",
+    "ran": "2026-12-11",
     "cases": {
       "test": {
         "result": "ok",
@@ -177,7 +177,7 @@
   },
   "1.29": {
     "tag": "1.29.8",
-    "ran": "2026-12-09",
+    "ran": "2026-12-11",
     "cases": {
       "test": {
         "result": "ok",
@@ -192,8 +192,8 @@
     }
   },
   "1.30": {
-    "tag": "1.30.8",
-    "ran": "2026-12-09",
+    "tag": "1.30.9",
+    "ran": "2026-12-11",
     "cases": {
       "test": {
         "result": "ok",
@@ -208,8 +208,8 @@
     }
   },
   "1.31": {
-    "tag": "1.31.10",
-    "ran": "2026-12-09",
+    "tag": "1.31.11",
+    "ran": "2026-12-11",
     "cases": {
       "test": {
         "result": "ok",
