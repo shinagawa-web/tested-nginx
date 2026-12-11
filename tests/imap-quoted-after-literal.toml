@@ -1,7 +1,7 @@
 id = "imap-quoted-after-literal"
 kind = "resp"
 port = 143
-lines = ['a01 LOGIN {18+}', 'te\"st@example.com "se\\\"cret"']
+lines = ['a01 LOGIN {13+}', 'EXAMPLE\alice "Tr0ub\"4dor"']
 shown = """
 mail {
     auth_http http://backend:8080/auth;
@@ -27,7 +27,7 @@ mail {
 """
 
 [cases.quoted]
-lines = ['a01 LOGIN "te\\\"st@example.com" "se\\\"cret"']
+lines = ['a01 LOGIN "EXAMPLE\\alice" "Tr0ub\"4dor"']
 config = """
 events {}
 mail {

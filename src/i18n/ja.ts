@@ -201,7 +201,7 @@ export const ja: Strings = {
     resumeOtherNameTls13: 'TLSv1.3 で前の接続のセッションを使い回そうとし、前とは別のサーバー名を指定する接続',
     smtpInvalidSplitCommand: '不正な SMTP コマンドを 2 回に分けて送り、続けて `HELO` を送る接続',
     imapQuotedAfterLiteral:
-      'IMAP の `LOGIN` で、ユーザー名を先に長さを伝える形（`{18+}` のあとに本体）で、パスワードを `\\` のエスケープを含む引用符付きの文字列で送るもの',
+      'IMAP の `LOGIN` で、ユーザー名を先に長さを伝える形（`{13+}` のあとに本体）で、パスワードを `\\` のエスケープを含む引用符付きの文字列で送るもの',
     imapLiteralNoSpace:
       'IMAP の `LOGIN` で、ユーザー名とパスワードをどちらも先に長さを伝える形（`{16+}` のあとに本体）で送り、2 つの間に空白を入れないもの',
     imapCramMd5: 'IMAP の `AUTHENTICATE CRAM-MD5`',

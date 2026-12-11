@@ -24,8 +24,8 @@
     "text": "now TLSv1 and TLSv1.1 protocols are disabled by default."
   },
   "summary": {
-    "en": "Old clients that support only up to TLSv1.1 can no longer connect to a `server` without `ssl_protocols`. Nothing changes if you set `ssl_protocols` yourself.",
-    "ja": "`ssl_protocols` を書いていない `server` に、TLSv1.1 までしか使えない古いクライアントが接続できなくなります。`ssl_protocols` を自分で書いていれば、変わりません。"
+    "en": "Old clients that support only up to TLSv1.1 can no longer connect to a `server` without `ssl_protocols`. Nothing changes if you set `ssl_protocols` yourself. With OpenSSL 3, TLSv1 and TLSv1.1 also need a setting such as `ssl_ciphers DEFAULT:@SECLEVEL=0;`.",
+    "ja": "`ssl_protocols` を書いていない `server` に、TLSv1.1 までしか使えない古いクライアントが接続できなくなります。`ssl_protocols` を自分で書いていれば、変わりません。OpenSSL 3 では、TLSv1 と TLSv1.1 を使うには `ssl_ciphers DEFAULT:@SECLEVEL=0;` のような設定も必要です。"
   },
   "title": {
     "en": "TLSv1 and TLSv1.1 were removed from the default of `ssl_protocols`",

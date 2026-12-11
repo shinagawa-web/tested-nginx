@@ -17,8 +17,8 @@
   "commitTitle": "Mail: fixed backslash handling in IMAP literals.",
   "release": "1.21.0",
   "summary": {
-    "en": "In IMAP, the user name and the password can be put in quotes or sent after their length, as in `{18+}`. Before, when the user name was sent after its length and the password was in quotes and contained `\\`, the `\\` in the user name was removed as well, and the login failed.",
-    "ja": "IMAP のユーザー名とパスワードには、引用符で囲む書き方と、`{18+}` のように先に長さを伝える書き方があります。先に長さを伝えてユーザー名を送り、`\\` を含むパスワードを引用符で囲んで送ると、以前はユーザー名の `\\` まで取り除かれ、ログインできませんでした。"
+    "en": "In IMAP, the user name and the password can be put in quotes or sent after their length, as in `{13+}`. Before, when the user name was sent after its length and the password was in quotes and contained `\\`, the `\\` in the user name was removed as well, and the login failed.",
+    "ja": "IMAP のユーザー名とパスワードには、引用符で囲む書き方と、`{13+}` のように先に長さを伝える書き方があります。先に長さを伝えてユーザー名を送り、`\\` を含むパスワードを引用符で囲んで送ると、以前はユーザー名の `\\` まで取り除かれ、ログインできませんでした。"
   },
   "title": {
     "en": "In IMAP `LOGIN`, a `\\` in the user name is no longer lost",
