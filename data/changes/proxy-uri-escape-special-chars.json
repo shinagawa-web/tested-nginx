@@ -15,8 +15,8 @@
     "text": "nginx did not escape \"\"\", \"<\", \">\", \"\\\", \"^\", \"`\", \"{\", \"|\", and \"}\" characters when proxying with changed URI."
   },
   "summary": {
-    "en": "When `proxy_pass` has a path, as in `proxy_pass http://127.0.0.1:8081/b/;`, nginx rewrites the URL before it sends the request to the backend. Before, `%7B%7C%7D` was turned back into `{|}` and sent like that. Nothing changes for a `proxy_pass` without a path.",
-    "ja": "`proxy_pass http://127.0.0.1:8081/b/;` のようにパスを付けると、nginx は URL を書き換えてバックエンドに送ります。以前は、`%7B%7C%7D` が書き換えのときに `{|}` に戻り、そのまま送られていました。パスを付けない `proxy_pass` では、変わりません。"
+    "en": "When `proxy_pass` has a path, as in `proxy_pass http://127.0.0.1:8081/v1/;`, nginx rewrites the URL before it sends the request to the backend. Before, `%7C` was turned back into `|` and sent like that, so a user ID such as `auth0%7C5f7c8ec7c33c6c004bbafe82` reached the backend as `auth0|5f7c8ec7c33c6c004bbafe82`. Nothing changes for a `proxy_pass` without a path.",
+    "ja": "`proxy_pass http://127.0.0.1:8081/v1/;` のようにパスを付けると、nginx は URL を書き換えてバックエンドに送ります。以前は、`%7C` が書き換えのときに `|` に戻り、そのまま送られていました。`auth0%7C5f7c8ec7c33c6c004bbafe82` のようなユーザー ID は、`auth0|5f7c8ec7c33c6c004bbafe82` として届いていました。パスを付けない `proxy_pass` では、変わりません。"
   },
   "title": {
     "en": "A `proxy_pass` with a path now sends characters such as `{` and `|` encoded",

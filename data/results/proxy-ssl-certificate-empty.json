@@ -1,7 +1,7 @@
 {
   "1.18": {
     "tag": "1.18.0",
-    "ran": "2026-12-09",
+    "ran": "2026-12-11",
     "cases": {
       "test": {
         "result": "ok",
@@ -12,7 +12,7 @@
   },
   "1.19": {
     "tag": "1.19.10",
-    "ran": "2026-12-09",
+    "ran": "2026-12-11",
     "cases": {
       "test": {
         "result": "ok",
@@ -23,7 +23,7 @@
   },
   "1.20": {
     "tag": "1.20.2",
-    "ran": "2026-12-09",
+    "ran": "2026-12-11",
     "cases": {
       "test": {
         "result": "ok",
@@ -34,29 +34,29 @@
   },
   "1.21": {
     "tag": "1.21.6",
-    "ran": "2026-12-09",
+    "ran": "2026-12-11",
     "cases": {
       "test": {
         "result": "emerg",
         "exit": 1,
-        "output": "2026/12/09 01:20:13 [emerg] 1#1: cannot load certificate \"/etc/nginx/\": PEM_read_bio_X509_AUX() failed (SSL: error:0909006C:PEM routines:get_name:no start line:Expecting: TRUSTED CERTIFICATE)\nnginx: [emerg] cannot load certificate \"/etc/nginx/\": PEM_read_bio_X509_AUX() failed (SSL: error:0909006C:PEM routines:get_name:no start line:Expecting: TRUSTED CERTIFICATE)\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+        "output": "2026/12/11 07:56:11 [emerg] 1#1: cannot load certificate \"/etc/nginx/\": PEM_read_bio_X509_AUX() failed (SSL: error:0909006C:PEM routines:get_name:no start line:Expecting: TRUSTED CERTIFICATE)\nnginx: [emerg] cannot load certificate \"/etc/nginx/\": PEM_read_bio_X509_AUX() failed (SSL: error:0909006C:PEM routines:get_name:no start line:Expecting: TRUSTED CERTIFICATE)\nnginx: configuration file /etc/nginx/nginx.conf test failed"
       }
     }
   },
   "1.22": {
     "tag": "1.22.1",
-    "ran": "2026-12-09",
+    "ran": "2026-12-11",
     "cases": {
       "test": {
         "result": "emerg",
         "exit": 1,
-        "output": "2026/12/09 01:20:07 [emerg] 1#1: cannot load certificate \"/etc/nginx/\": PEM_read_bio_X509_AUX() failed (SSL: error:0909006C:PEM routines:get_name:no start line:Expecting: TRUSTED CERTIFICATE)\nnginx: [emerg] cannot load certificate \"/etc/nginx/\": PEM_read_bio_X509_AUX() failed (SSL: error:0909006C:PEM routines:get_name:no start line:Expecting: TRUSTED CERTIFICATE)\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+        "output": "2026/12/11 07:55:29 [emerg] 1#1: cannot load certificate \"/etc/nginx/\": PEM_read_bio_X509_AUX() failed (SSL: error:0909006C:PEM routines:get_name:no start line:Expecting: TRUSTED CERTIFICATE)\nnginx: [emerg] cannot load certificate \"/etc/nginx/\": PEM_read_bio_X509_AUX() failed (SSL: error:0909006C:PEM routines:get_name:no start line:Expecting: TRUSTED CERTIFICATE)\nnginx: configuration file /etc/nginx/nginx.conf test failed"
       }
     }
   },
   "1.23": {
     "tag": "1.23.4",
-    "ran": "2026-12-09",
+    "ran": "2026-12-11",
     "cases": {
       "test": {
         "result": "ok",
@@ -67,7 +67,7 @@
   },
   "1.24": {
     "tag": "1.24.0",
-    "ran": "2026-12-09",
+    "ran": "2026-12-11",
     "cases": {
       "test": {
         "result": "ok",
@@ -78,7 +78,7 @@
   },
   "1.25": {
     "tag": "1.25.5",
-    "ran": "2026-12-09",
+    "ran": "2026-12-11",
     "cases": {
       "test": {
         "result": "ok",
@@ -89,7 +89,7 @@
   },
   "1.26": {
     "tag": "1.26.3",
-    "ran": "2026-12-09",
+    "ran": "2026-12-11",
     "cases": {
       "test": {
         "result": "ok",
@@ -100,7 +100,7 @@
   },
   "1.27": {
     "tag": "1.27.5",
-    "ran": "2026-12-09",
+    "ran": "2026-12-11",
     "cases": {
       "test": {
         "result": "ok",
@@ -111,7 +111,7 @@
   },
   "1.28": {
     "tag": "1.28.3",
-    "ran": "2026-12-09",
+    "ran": "2026-12-11",
     "cases": {
       "test": {
         "result": "ok",
@@ -122,7 +122,7 @@
   },
   "1.29": {
     "tag": "1.29.8",
-    "ran": "2026-12-09",
+    "ran": "2026-12-11",
     "cases": {
       "test": {
         "result": "ok",
@@ -132,8 +132,8 @@
     }
   },
   "1.30": {
-    "tag": "1.30.8",
-    "ran": "2026-12-09",
+    "tag": "1.30.9",
+    "ran": "2026-12-11",
     "cases": {
       "test": {
         "result": "ok",
@@ -143,8 +143,8 @@
     }
   },
   "1.31": {
-    "tag": "1.31.10",
-    "ran": "2026-12-09",
+    "tag": "1.31.11",
+    "ran": "2026-12-11",
     "cases": {
       "test": {
         "result": "ok",

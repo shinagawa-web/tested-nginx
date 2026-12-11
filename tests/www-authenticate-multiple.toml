@@ -1,17 +1,27 @@
 id = "www-authenticate-multiple"
 kind = "resp"
-request = "GET / HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n"
-backend = "HTTP/1.1 401 Unauthorized\r\nConnection: close\r\nWWW-Authenticate: Basic realm=\"a\"\r\nWWW-Authenticate: Bearer\r\nContent-Length: 0\r\n\r\n"
+request = "GET / HTTP/1.1\r\nHost: example.com\r\nConnection: close\r\n\r\n"
+backend = "HTTP/1.1 401 Unauthorized\r\nConnection: close\r\nWWW-Authenticate: Basic realm=\"Staff area\"\r\nWWW-Authenticate: Bearer realm=\"api\"\r\nContent-Length: 0\r\n\r\n"
 header = "WWW-Authenticate"
 shown = """
 location / {
     proxy_pass http://backend:8080;
     proxy_intercept_errors on;
-    error_page 401 /denied;
+    error_page 401 /401.html;
 }
-location = /denied {
-    return 200 "denied\\n";
+location = /401.html {
+    internal;
+    root /etc/nginx;
 }
+"""
+
+[files]
+"401.html" = """
+<!DOCTYPE html>
+<html>
+<head><title>Sign in required</title></head>
+<body><h1>Sign in required</h1><p>Please sign in to continue.</p></body>
+</html>
 """
 
 [cases.test]
@@ -23,10 +33,11 @@ http {
         location / {
             proxy_pass http://backend:8080;
             proxy_intercept_errors on;
-            error_page 401 /denied;
+            error_page 401 /401.html;
         }
-        location = /denied {
-            return 200 "denied\\n";
+        location = /401.html {
+            internal;
+            root /etc/nginx;
         }
     }
 }

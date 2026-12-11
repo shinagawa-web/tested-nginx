@@ -185,12 +185,14 @@ def make_cert(d, name):
     )
 
 
-def write_case(config, files=None):
+def write_case(config, files=None, certs=()):
     d = tempfile.mkdtemp()
     with open(os.path.join(d, "nginx.conf"), "w") as f:
         f.write(config.lstrip("\n"))
-    make_cert(d, "a")
-    names = ["nginx.conf", "a.crt", "a.key"]
+    names = ["nginx.conf"]
+    for name in ["a", *certs]:
+        make_cert(d, name)
+        names += [f"{name}.crt", f"{name}.key"]
     for name, text in (files or {}).items():
         with open(os.path.join(d, name), "w") as f:
             f.write(text.lstrip("\n"))
@@ -791,7 +793,7 @@ def main():
         out["openssl"] = image_openssl(image)
     cases = {}
     for name, case in t["cases"].items():
-        mounts = write_case(case["config"], case.get("files", t.get("files")))
+        mounts = write_case(case["config"], case.get("files", t.get("files")), case.get("certs", t.get("certs", ())))
         if t["kind"] == "start":
             cases[name] = run_start(image, mounts)
         elif t["kind"] == "resp" and case.get("lines", t.get("lines")):

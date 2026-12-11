@@ -16,8 +16,8 @@
     "text": "an IPv6 address in square brackets and no port can be specified in the \"proxy_bind\", \"fastcgi_bind\", \"grpc_bind\", \"memcached_bind\", \"scgi_bind\", and \"uwsgi_bind\" directives, and as client address in ngx_http_realip_module."
   },
   "title": {
-    "en": "`proxy_bind` now accepts an IPv6 address in square brackets without a port, such as `[::1]`",
-    "ja": "`proxy_bind` に `[::1]` のような角括弧付きでポートなしの IPv6 アドレスを書けるようになった"
+    "en": "`proxy_bind` now accepts an IPv6 address in square brackets without a port, such as `[2001:db8::10]`",
+    "ja": "`proxy_bind` に `[2001:db8::10]` のような角括弧付きでポートなしの IPv6 アドレスを書けるようになった"
   },
   "docs": [
     {

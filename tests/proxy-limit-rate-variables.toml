@@ -1,9 +1,16 @@
 id = "proxy-limit-rate-variables"
 kind = "start"
 shown = """
-location / {
-    proxy_pass http://127.0.0.1:8080;
-    proxy_limit_rate $arg_rate;
+map $cookie_plan $download_rate {
+    default 512k;
+    premium 0;
+}
+
+server {
+    location /downloads/ {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_limit_rate $download_rate;
+    }
 }
 """
 
@@ -11,11 +18,16 @@ location / {
 config = """
 events {}
 http {
+    map $cookie_plan $download_rate {
+        default 512k;
+        premium 0;
+    }
+
     server {
         listen 80;
-        location / {
+        location /downloads/ {
             proxy_pass http://127.0.0.1:8080;
-            proxy_limit_rate $arg_rate;
+            proxy_limit_rate $download_rate;
         }
     }
 }
@@ -27,9 +39,9 @@ events {}
 http {
     server {
         listen 80;
-        location / {
+        location /downloads/ {
             proxy_pass http://127.0.0.1:8080;
-            proxy_limit_rate 1k;
+            proxy_limit_rate 512k;
         }
     }
 }
