@@ -2,12 +2,12 @@ export const en = {
   vers: 'Versions',
   sections: [
     ['versions', 'Versions', 'How nginx behavior changes between versions'],
-    ['traps', 'Configuration that is easy to get wrong', 'Configuration that is easy to get wrong, shown with results from real nginx'],
+    ['traps', 'Configuration that is easy to get wrong', 'Configuration that is easy to get wrong, and how it behaves'],
     ['try', 'Try', 'Try a configuration in the browser'],
   ] as [string, string, string][],
   soon: 'Coming later',
   intro: [
-    'Notes from years of running nginx: what we tripped over and what we found out along the way. What changes when you upgrade, configuration that is easy to get wrong, and more, each one checked by running nginx.',
+    'Notes from years of running nginx: what we tripped over and what we found out along the way. What changes when you upgrade, configuration that is easy to get wrong, and more.',
   ],
   whenh: 'When',
   home: {
@@ -15,7 +15,7 @@ export const en = {
       h: 'What changes when you upgrade',
       when: 'you worry an upgrade will break something, or nginx behaves differently after an upgrade',
       what: (n: number, r: string) =>
-        `We ran nginx ${r} side by side and found ${n} differences in behavior. Choose your current version and the one you are moving to, paste your nginx.conf, and only the differences that affect that configuration are shown.`,
+        `Changes in nginx ${r}, including ${n} that CHANGES does not list. Choose your current version and the one you are moving to, paste your nginx.conf, and only the changes that affect that configuration are shown.`,
       links: [
         ['Paste your configuration', 'versions/'],
         ['All changes', 'versions/changes/'],
@@ -65,9 +65,8 @@ export const en = {
   goalwarn: 'Change the configuration as follows to remove the warning.',
   goalstart: 'Change the configuration as follows to make it start.',
   goalold: 'Change the configuration as follows to restore the old behavior.',
-  fixok: (a: string, b: string) => `Checked on ${a} – ${b}: same result as before the change, no warning.`,
   fixnone: 'Not possible in configuration',
-  fixtodo: 'Not checked yet',
+  fixtodo: 'Coming later.',
   excfg: 'Configuration',
   exreq: 'Request',
   exrep: (lines: number, n: number) =>
@@ -118,7 +117,7 @@ export const en = {
   how: [
     'Choose your current version and the version you are upgrading to.',
     'Paste the output of `nginx -T`, or choose your `/etc/nginx` folder.',
-    'Only the changes that matter to your configuration appear in the table. Each row leads to the responses before and after the change and, where it was checked, the configuration that restores the old behavior.',
+    'Only the changes that matter to your configuration appear in the table. Each row leads to the responses before and after the change and, where there is one, the configuration that restores the old behavior.',
   ],
   local: 'The files are read only inside this browser; they are not sent or stored anywhere.',
   chh1: 'All changes',
