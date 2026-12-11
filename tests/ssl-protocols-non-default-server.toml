@@ -37,6 +37,27 @@ http {
 }
 """
 
+[cases.fix]
+config = """
+events {}
+http {
+    ssl_certificate     a.crt;
+    ssl_certificate_key a.key;
+
+    server {
+        listen 443 ssl;
+        server_name a;
+        ssl_protocols TLSv1.2 TLSv1.3;
+    }
+
+    server {
+        listen 443 ssl;
+        server_name b;
+        ssl_protocols TLSv1.2 TLSv1.3;
+    }
+}
+"""
+
 [cases.control]
 servername = "a"
 config = """
