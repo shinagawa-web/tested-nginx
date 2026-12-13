@@ -431,8 +431,10 @@ const exchangeOf = (file: string, t: TestFile): Exchange => {
         observe: t.observe,
         ...(n > 1 ? { repeat: n } : {}),
       }
-    if (t.observe === 'backend-close' && t.backend_protocol !== 'http-keepalive') bad('observe = "backend-close" needs backend_protocol = "http-keepalive"')
-    if (t.observe === 'responses' || t.observe === 'backend-close') return { config, request: crlf(rq), ...(be != null ? { backend: crlf(be) } : {}), observe: t.observe }
+    if (t.observe === 'backend-close' && t.backend_protocol !== 'http-keepalive')
+      bad('observe = "backend-close" needs backend_protocol = "http-keepalive"')
+    if (t.observe === 'responses' || t.observe === 'backend-close')
+      return { config, request: crlf(rq), ...(be != null ? { backend: crlf(be) } : {}), observe: t.observe }
     if (t.observe) return { config, request: crlf(rq), observe: t.observe, ...(n > 1 ? { repeat: n } : {}) }
     return {
       config,

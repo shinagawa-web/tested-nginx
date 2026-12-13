@@ -24,6 +24,24 @@ http {
 }
 """
 
+[cases.fix]
+config = """
+events {}
+http {
+    upstream api {
+        server backend:8080;
+        keepalive 16;
+    }
+    server {
+        listen 80;
+        server_name shop.example.com;
+        location /api/ {
+            proxy_pass http://api;
+        }
+    }
+}
+"""
+
 [cases.control]
 config = """
 events {}
