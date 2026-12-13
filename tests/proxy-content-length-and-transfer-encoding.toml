@@ -1,0 +1,36 @@
+id = "proxy-content-length-and-transfer-encoding"
+kind = "resp"
+request = "GET / HTTP/1.1\r\nHost: router.home.arpa\r\nConnection: close\r\n\r\n"
+backend = "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: 274\r\nTransfer-Encoding: chunked\r\n\r\n112\r\n<!DOCTYPE html>\n<html><head><title>Router Admin - Login</title></head>\n<body><form method=\"post\" action=\"/cgi-bin/luci/;stok=/login?form=login\">\n<input type=\"password\" name=\"password\" placeholder=\"Local Password\">\n<button type=\"submit\">Log In</button>\n</form></body></html>\n\r\n0\r\n\r\n"
+shown = """
+location / {
+    proxy_pass http://backend:8080;
+}
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        location / {
+            proxy_pass http://backend:8080;
+        }
+    }
+}
+"""
+
+[cases.http10]
+config = """
+events {}
+http {
+    server {
+        listen 80;
+        location / {
+            proxy_pass http://backend:8080;
+            proxy_http_version 1.0;
+        }
+    }
+}
+"""
