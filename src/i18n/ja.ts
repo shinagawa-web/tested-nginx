@@ -214,6 +214,7 @@ export const ja: Strings = {
     alpnUnknown:
       'HTTP/2 を有効にしていないサーバーに、TLS の接続時に使いたいプロトコルとして `h2` だけを伝える（ALPN）gRPC などのクライアント',
     h2BodyNoLength: 'ボディがあり `content-length` ヘッダーのない HTTP/2 のリクエスト',
+    h2PingsOnly: 'リクエストを送らず、PING のフレームだけを送り続ける HTTP/2 の接続',
     headRequest: '`HEAD` リクエスト',
     smtpPipelinedOverBuffer: '応答を待たずにまとめて送った、合わせて `smtp_client_buffer` より長い SMTP コマンド',
     tls: (p) => `${p} で接続するクライアント`,
