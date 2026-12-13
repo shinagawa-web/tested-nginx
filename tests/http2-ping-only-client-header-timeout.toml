@@ -1,0 +1,26 @@
+id = "http2-ping-only-client-header-timeout"
+kind = "resp"
+h2_pings = { count = 5, every = 2 }
+shown = """
+server {
+    listen 80 http2;
+    client_header_timeout 5s;
+    location / {
+        grpc_pass grpc://127.0.0.1:50051;
+    }
+}
+"""
+
+[cases.test]
+config = """
+events {}
+http {
+    server {
+        listen 80 http2;
+        client_header_timeout 5s;
+        location / {
+            grpc_pass grpc://127.0.0.1:50051;
+        }
+    }
+}
+"""

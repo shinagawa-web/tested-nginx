@@ -213,6 +213,7 @@ type TestFile = {
   h2_headers?: [string, string][]
   h2_frames?: H2Frame[]
   h2_body?: string
+  h2_pings?: { count: number; every: number }
   alpn?: string
   cases: Record<
     string,
@@ -381,6 +382,14 @@ const exchangeOf = (file: string, t: TestFile): Exchange => {
     const extra = (tc.h2_frames ?? t.h2_frames ?? []).map((f) => `HTTP/2 ${f.type} stream ${f.stream}`)
     const h2b = tc.h2_body ?? t.h2_body
     const parts = tc.request ?? t.request
+    const pings = t.h2_pings
+    if (pings) {
+      const blocks: RequestBlock[] = [
+        { lines: [{ text: 'HTTP/2 SETTINGS' }], times: 1 },
+        { lines: [{ text: 'HTTP/2 PING' }, { text: `<pause ${pings.every} s>` }], times: pings.count },
+      ]
+      return { config, request: blocks.map((b) => b.lines.map((l) => l.text).join('\n')).join('\n'), blocks }
+    }
     const rq =
       (typeof parts === 'object' ? parts.map((p) => binary(typeof p === 'string' ? p : p.text)).join('') : parts && binary(parts)) ??
       (h2
