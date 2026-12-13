@@ -118,6 +118,11 @@ export const ja: Strings = {
   closed: '応答なし（接続を閉じる）',
   nextAnswered: '同じ接続の次のリクエストにも応答する',
   closedAfterFirst: '最初の応答のあと接続を閉じる',
+  closer: {
+    backend: '応答のあとバックエンドが接続を閉じる',
+    nginx: '応答のあと nginx がバックエンドへの接続を閉じる',
+    open: 'nginx はバックエンドへの接続を次のリクエスト用に開いたままにする',
+  },
   answered: (n) => (n === 3 ? '3 つすべてに応答' : n === 1 ? '1 つ目のコマンドにだけ応答' : `最初の ${n} つのコマンドにだけ応答`),
   answeredClosed: (n) => `${n === 1 ? '1 つ目のコマンドにだけ応答' : `最初の ${n} つのコマンドにだけ応答`}したあと接続を閉じる`,
   noopsAnswered: '10 個の `NOOP` すべてに応答',

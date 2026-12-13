@@ -1,0 +1,39 @@
+{
+  "id": "proxy-closes-backend-connection",
+  "since": "1.29.7",
+  "verified": true,
+  "test": {
+    "kind": "resp",
+    "file": "tests/proxy-closes-backend-connection.toml"
+  },
+  "condition": {
+    "type": "uses",
+    "directive": "proxy_pass"
+  },
+  "fix": {
+    "diff": "+ upstream api {\n+     server backend:8080;\n+     keepalive 16;\n+ }\n  server {\n      location /api/ {\n-         proxy_pass http://backend:8080;\n+         proxy_pass http://api;\n      }\n  }"
+  },
+  "changes": {
+    "version": "1.29.7",
+    "type": "Change",
+    "text": "now ngx_http_proxy_module supports keepalive by default; the default value for \"proxy_http_version\" is \"1.1\"; the \"Connection\" proxy header is not sent by default anymore."
+  },
+  "summary": {
+    "en": "A `proxy_pass` that names an address or host name directly, with no `upstream` block, now asks the backend to keep the connection open, but nginx does not reuse it: nginx closes the connection itself after each response. Before, nginx sent `Connection: close` and the backend closed the connection. The side that closes a TCP connection first holds it in `TIME_WAIT`, so on a busy proxy the `TIME_WAIT` sockets now pile up on the nginx host instead of the backend. When they use up the local ports, nginx cannot open new connections to the backend and clients get 502. To fix it, define the backend in an `upstream` block with `keepalive` and point `proxy_pass` at it, so nginx reuses its connections.",
+    "ja": "`upstream` ブロックを使わず、アドレスやホスト名を直接書いた `proxy_pass` は、バックエンドに接続を開いたままにするよう求めるのに、その接続を使い回しません。応答のたびに nginx が自分で接続を閉じます。前は nginx が `Connection: close` を送り、バックエンドが接続を閉じていました。TCP 接続を先に閉じた側にその接続が `TIME_WAIT` で残るので、リクエストの多いプロキシでは `TIME_WAIT` のソケットがバックエンドでなく nginx のホストにたまります。これでローカルポートを使い切ると、nginx はバックエンドに新しい接続を開けず、クライアントには 502 が返ります。直すには、バックエンドを `keepalive` 付きの `upstream` ブロックに書き、`proxy_pass` でその名前を指して、nginx に接続を使い回させます。"
+  },
+  "title": {
+    "en": "A `proxy_pass` without an `upstream` block now closes the backend connection itself after each response",
+    "ja": "`upstream` なしの `proxy_pass` は、応答ごとに nginx がバックエンドへの接続を閉じるようになった"
+  },
+  "condition_text": {
+    "en": "a `proxy_pass` to an address or host name that no `upstream` block defines",
+    "ja": "`upstream` ブロックで定義していないアドレスやホスト名に向けた `proxy_pass` がある設定"
+  },
+  "docs": [
+    {
+      "name": "keepalive",
+      "url": "https://nginx.org/en/docs/http/ngx_http_upstream_module.html#keepalive"
+    }
+  ]
+}

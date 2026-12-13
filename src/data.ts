@@ -142,7 +142,7 @@ export type Exchange = {
   repeat?: number
   blocks?: RequestBlock[]
   last?: number
-  observe?: 'backend-request' | 'error-log' | 'responses'
+  observe?: 'backend-request' | 'error-log' | 'responses' | 'backend-close'
   then?: string
 }
 export type Note = { en: string; ja: string }
@@ -186,6 +186,7 @@ type CaseRun = {
   raw?: string
   status_line?: string
   backend_request?: string
+  backend_close?: string | null
   error_log?: string[]
   frames?: string[]
   answers?: string[]
@@ -199,9 +200,9 @@ type TestFile = {
   request?: RequestParts
   lines?: MailLine[]
   backend?: string
-  backend_protocol?: 'fastcgi'
+  backend_protocol?: 'fastcgi' | 'http-keepalive'
   header?: string
-  observe?: 'backend-request' | 'error-log' | 'responses'
+  observe?: 'backend-request' | 'error-log' | 'responses' | 'backend-close'
   observe_header?: string
   observe_log?: string
   repeat?: number
@@ -291,7 +292,13 @@ const logOf = (r: CaseRun, pattern: string): ObservedResult => {
 
 const statusLines = (r: CaseRun) => (r.raw ?? '').match(/HTTP\/1\.[01] \d{3} [^\r\n]*/g) ?? []
 
-const resultOf = (kind: Kind, r: CaseRun, header?: string, observe?: string, log?: string, count?: boolean): Result => {
+const closerOf = (r: CaseRun) => {
+  if (r.backend_close == null) throw new Error(`no backend close recorded`)
+  return `backend-close ${r.backend_close}`
+}
+
+const resultOf = (kind: Kind, r: CaseRun, header?: string, observe?: string, log?: string, count?: boolean, closer?: boolean): Result => {
+  if (closer) return closerOf(r)
   if (count) return `responses ${statusLines(r).length}`
   if (log) return logOf(r, log)
   if (observe) return observedOf(r, observe)
@@ -329,6 +336,7 @@ const shownOf = (kind: Kind, r: CaseRun, result: Result) => {
     return r.body != null && r.status != null && r.status >= 200 && r.status < 300 ? `${line}\n\n${r.body}` : line
   }
   if (typeof result === 'object' && 'observed' in result) return (r.backend_request ?? '').replace(/\r\n/g, '\n')
+  if (typeof result === 'string' && result.startsWith('backend-close ')) return (r.backend_request ?? '').replace(/\r\n/g, '\n')
   if (kind === 'tls') return tlsOutput(r)
   if (kind !== 'resp') return ''
   if (typeof result === 'string' && result.startsWith('responses ')) return statusLines(r).join('\n')
@@ -415,7 +423,13 @@ const exchangeOf = (file: string, t: TestFile): Exchange => {
     const be = tc.backend ?? t.backend
     const n = tc.repeat ?? t.repeat ?? 1
     const crlf = (x: string) => x.replace(/\r\n/g, '\n').replace(/\n+$/, '')
-    if (t.observe && t.observe !== 'backend-request' && t.observe !== 'error-log' && t.observe !== 'responses')
+    if (
+      t.observe &&
+      t.observe !== 'backend-request' &&
+      t.observe !== 'error-log' &&
+      t.observe !== 'responses' &&
+      t.observe !== 'backend-close'
+    )
       bad(`unknown observe ${String(t.observe)}`)
     if (t.observe === 'backend-request' && !t.observe_header) bad('observe needs observe_header')
     if (t.observe === 'error-log' && !t.observe_log) bad('observe = "error-log" needs observe_log')
@@ -427,7 +441,10 @@ const exchangeOf = (file: string, t: TestFile): Exchange => {
         observe: t.observe,
         ...(n > 1 ? { repeat: n } : {}),
       }
-    if (t.observe === 'responses') return { config, request: crlf(rq), ...(be != null ? { backend: crlf(be) } : {}), observe: t.observe }
+    if (t.observe === 'backend-close' && t.backend_protocol !== 'http-keepalive')
+      bad('observe = "backend-close" needs backend_protocol = "http-keepalive"')
+    if (t.observe === 'responses' || t.observe === 'backend-close')
+      return { config, request: crlf(rq), ...(be != null ? { backend: crlf(be) } : {}), observe: t.observe }
     if (t.observe) return { config, request: crlf(rq), observe: t.observe, ...(n > 1 ? { repeat: n } : {}) }
     return {
       config,
@@ -567,9 +584,10 @@ const build = (c: ChangeFile, group: ChangeFile[]): Change => {
   const ob = tf.observe === 'backend-request' ? tf.observe_header : undefined
   const lg = tf.observe === 'error-log' ? tf.observe_log : undefined
   const ct = tf.observe === 'responses'
+  const cl = tf.observe === 'backend-close'
   const res1 = (v: string, r: CaseRun) => {
     try {
-      return resultOf(kind, r, hd, ob, lg, ct)
+      return resultOf(kind, r, hd, ob, lg, ct, cl)
     } catch (e) {
       return fail(tid, `${v}: ${(e as Error).message}`)
     }
