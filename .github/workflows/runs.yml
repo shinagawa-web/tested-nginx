@@ -82,3 +82,92 @@ jobs:
         with:
           name: results
           path: out
+
+  propose:
+    needs: [plan, run, merge]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.run.result == 'success' && needs.merge.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      BRANCH: runs/new-results
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: results
+          path: ${{ runner.temp }}/results
+      - id: diff
+        env:
+          RESULTS: ${{ runner.temp }}/results
+        run: |
+          rm "$RESULTS/results.json"
+          cp "$RESULTS"/*.json data/results/
+          if git diff --quiet -- data/results; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      # A pull request opened with this job's token starts no other workflow,
+      # so the checks of build.yml are run here and their outcome goes in the pull request.
+      - if: steps.diff.outputs.changed == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - id: check
+        if: steps.diff.outputs.changed == 'true'
+        env:
+          BASE_PATH: /tested-nginx/
+          LOG: ${{ runner.temp }}/check.log
+        run: |
+          npm ci
+          if { npm run fmt:check && npm run lint && npm run typecheck && npm test && npm run build; } > "$LOG" 2>&1; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          fi
+          cat "$LOG"
+      - if: steps.diff.outputs.changed == 'true'
+        env:
+          MATRIX: ${{ needs.plan.outputs.matrix }}
+          OK: ${{ steps.check.outputs.ok }}
+          LOG: ${{ runner.temp }}/check.log
+          BODY: ${{ runner.temp }}/body.md
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          tags=$(echo "$MATRIX" | jq -r '[.include[].tag] | join(", ")')
+          {
+            echo "The [runs workflow]($RUN_URL) ran the tests whose results were not yet recorded on these nginx releases:"
+            echo
+            echo "$MATRIX" | jq -r '.include[] | "- \(.key): \(.tag), \(.tests | split(" ") | length) tests"'
+            echo
+            if [ "$OK" = true ]; then
+              echo "The checks of build.yml pass with these results."
+            else
+              echo "**The checks of build.yml fail with these results.** A test may give a different result on a new release. The end of the log:"
+              echo
+              echo '```'
+              tail -n 60 "$LOG"
+              echo '```'
+            fi
+            echo
+            echo "This pull request was opened by the workflow's token, so no workflow runs on it. Merging it runs build.yml on main and updates the site."
+          } > "$BODY"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add data/results
+          git commit -q -m "Results on new nginx releases: $tags"
+          git push -q --force origin "$BRANCH"
+          if [ -n "$(gh pr list --head "$BRANCH" --state open --json number -q '.[].number')" ]; then
+            gh pr edit "$BRANCH" --title "Results on new nginx releases: $tags" --body-file "$BODY"
+          else
+            gh pr create --base main --head "$BRANCH" --title "Results on new nginx releases: $tags" --body-file "$BODY"
+          fi
+      - if: steps.check.outputs.ok == 'false'
+        run: |
+          echo "The checks of build.yml fail with the new results; see the pull request." >&2
+          exit 1
