@@ -19,8 +19,8 @@
     "text": "now ngx_http_proxy_module supports keepalive by default; the default value for \"proxy_http_version\" is \"1.1\"; the \"Connection\" proxy header is not sent by default anymore."
   },
   "summary": {
-    "en": "A `proxy_pass` that names an address or host name directly, with no `upstream` block, now asks the backend to keep the connection open, but nginx does not reuse it: nginx closes the connection itself after each response. Before, nginx sent `Connection: close` and the backend closed the connection. The side that closes a TCP connection first holds it in `TIME_WAIT`, so on a busy proxy the `TIME_WAIT` sockets now pile up on the nginx host instead of the backend. When they use up the local ports, nginx cannot open new connections to the backend and clients get 502. To fix it, define the backend in an `upstream` block with `keepalive` and point `proxy_pass` at it, so nginx reuses its connections.",
-    "ja": "`upstream` ブロックを使わず、アドレスやホスト名を直接書いた `proxy_pass` は、バックエンドに接続を開いたままにするよう求めるのに、その接続を使い回しません。応答のたびに nginx が自分で接続を閉じます。前は nginx が `Connection: close` を送り、バックエンドが接続を閉じていました。TCP 接続を先に閉じた側にその接続が `TIME_WAIT` で残るので、リクエストの多いプロキシでは `TIME_WAIT` のソケットがバックエンドでなく nginx のホストにたまります。これでローカルポートを使い切ると、nginx はバックエンドに新しい接続を開けず、クライアントには 502 が返ります。直すには、バックエンドを `keepalive` 付きの `upstream` ブロックに書き、`proxy_pass` でその名前を指して、nginx に接続を使い回させます。"
+    "en": "Because nginx closes the backend connection first, the nginx host keeps each closed connection's port unusable for about 60 seconds (TIME_WAIT). Under heavy traffic the usable ports run out, and clients get 502.",
+    "ja": "nginx がバックエンドとの接続を先に閉じるので、閉じた接続のポートを、nginx のホストが 60 秒ほど使えないまま持ち続けます（TIME_WAIT）。リクエストが多いと、使えるポートが尽き、クライアントに 502 が返ります。"
   },
   "title": {
     "en": "A `proxy_pass` without an `upstream` block now closes the backend connection itself after each response",
