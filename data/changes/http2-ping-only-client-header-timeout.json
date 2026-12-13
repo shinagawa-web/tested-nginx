@@ -1,0 +1,33 @@
+{
+  "id": "http2-ping-only-client-header-timeout",
+  "since": "1.19",
+  "verified": true,
+  "test": {
+    "kind": "resp",
+    "file": "tests/http2-ping-only-client-header-timeout.toml"
+  },
+  "condition": {
+    "type": "http2"
+  },
+  "request": {
+    "type": "h2PingsOnly"
+  },
+  "fix": {
+    "none": true
+  },
+  "commit": "0f5d0c5798ea",
+  "commitTitle": "HTTP/2: client_header_timeout before first request (ticket #2142).",
+  "release": "1.19.8",
+  "summary": {
+    "en": "PING is the HTTP/2 frame that checks whether a connection is still alive. Some gRPC and HTTP/2 clients open a spare connection ahead of time and keep it alive with PINGs until they need it. Before, such a connection stayed open after `client_header_timeout` had passed. Now nginx sends GOAWAY and closes the connection when `client_header_timeout` (60 seconds by default) has passed since the connection opened without a request, even while PINGs keep arriving. The client has to open a new connection; a larger `client_header_timeout` only makes the wait longer.",
+    "ja": "PING は、HTTP/2 の接続がまだ生きているかを確かめるフレームです。gRPC や HTTP/2 のクライアントには、予備の接続を先に開いておき、使うまで PING で保つものがあります。以前は、そうした接続が `client_header_timeout` を過ぎても開いたままでした。今は、接続してからリクエストのないまま `client_header_timeout`（既定は 60 秒）が過ぎると、PING が届いていても、nginx が GOAWAY を送って接続を閉じます。クライアントは新しい接続を開き直す必要があります。`client_header_timeout` を大きくしても、閉じるまでの時間が延びるだけです。"
+  },
+  "title": {
+    "en": "An HTTP/2 connection that sends only PINGs and no request is now closed with GOAWAY when `client_header_timeout` runs out",
+    "ja": "PING だけでリクエストのない HTTP/2 の接続を、`client_header_timeout` で閉じるようになった"
+  },
+  "condition_text": {
+    "en": "a `server` with HTTP/2 turned on (`client_header_timeout` defaults to 60 seconds), and a client that keeps a connection open with PING frames without sending a request",
+    "ja": "HTTP/2 を有効にした `server`（`client_header_timeout` の既定は 60 秒）に、リクエストを送らず PING のフレームだけで接続を保つクライアント"
+  }
+}

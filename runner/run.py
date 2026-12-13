@@ -561,17 +561,51 @@ def fetch_h2(port, request):
     return data, err
 
 
+def fetch_h2_pings(port, pings, every):
+    data, err = b"", ""
+    for _ in range(30):
+        data, err = b"", ""
+        try:
+            s = socket.create_connection(("127.0.0.1", port), timeout=5)
+            start = time.monotonic()
+            for k in range(pings + 1):
+                if k:
+                    while not h2_done(data) and (left := start + k * every - time.monotonic()) > 0:
+                        s.settimeout(left)
+                        try:
+                            chunk = s.recv(65536)
+                        except TimeoutError:
+                            break
+                        if not chunk:
+                            break
+                        data += chunk
+                    if h2_done(data) or time.monotonic() < start + k * every:
+                        break
+                if k < pings:
+                    first = H2_PREFACE + h2_frame(4, 0, 0, b"") if k == 0 else b""
+                    s.sendall(first + h2_frame(6, 0, 0, k.to_bytes(8, "big")))
+            s.close()
+        except OSError as e:
+            err = str(e)
+        if data:
+            break
+        time.sleep(0.5)
+    return data, err
+
+
 def expand(request):
     if isinstance(request, (str, bytes)):
         return request
     return "".join(p if isinstance(p, str) else p["text"] * p["times"] for p in request)
 
 
-def run_resp(image, mounts, request, backend=None, repeat=1, then=None, names=(), script=BACKEND, last=False, half_close=True, port=80):
+def run_resp(
+    image, mounts, request, backend=None, repeat=1, then=None, names=(), script=BACKEND, last=False, half_close=True, port=80, pings=None
+):
     net, bid = start_backend(backend, script) if backend is not None else (None, None)
     try:
         wait = (lambda: wait_close(bid)) if script is KEEPALIVE_BACKEND else None
-        out = resp(image, mounts, request, net, repeat, then, names, last, half_close and net is None, port, wait)
+        out = resp(image, mounts, request, net, repeat, then, names, last, half_close and net is None, port, pings, wait)
         if wait:
             out["backend_close"] = wait()
         if bid:
@@ -600,14 +634,19 @@ def last_of(data):
     return parts[-1], len(parts)
 
 
-def resp(image, mounts, request, net, repeat, then=None, names=(), last=False, half_close=True, listen=80, wait=None):
+def resp(image, mounts, request, net, repeat, then=None, names=(), last=False, half_close=True, listen=80, pings=None, wait=None):
     cid, port, err = start_server(image, mounts, listen, net)
     if port is None:
         stop_server(cid)
         return {"result": "nostart", "output": err}
     skip = len(error_lines(cid))
     for _ in range(repeat):
-        data, err = fetch_h2(port, request) if isinstance(request, bytes) else fetch(port, request, half_close)
+        if pings:
+            data, err = fetch_h2_pings(port, pings["count"], pings["every"])
+        elif isinstance(request, bytes):
+            data, err = fetch_h2(port, request)
+        else:
+            data, err = fetch(port, request, half_close)
         if not data:
             break
     if not data and err:
@@ -852,8 +891,11 @@ def main():
             cases[name] = run_mail(image, mounts, case.get("lines", t.get("lines")), t.get("port", 143))
         elif t["kind"] == "resp":
             h2 = case.get("h2_headers", t.get("h2_headers"))
+            pings = t.get("h2_pings")
             request = (
-                h2_request(h2, case.get("h2_frames", t.get("h2_frames", [])), case.get("h2_body", t.get("h2_body")))
+                b""
+                if pings
+                else h2_request(h2, case.get("h2_frames", t.get("h2_frames", [])), case.get("h2_body", t.get("h2_body")))
                 if h2
                 else case.get("request", t["request"])
             )
@@ -869,6 +911,7 @@ def main():
                 case.get("last_response", t.get("last_response", False)),
                 "proxy_pass" not in case["config"],
                 t.get("port", 80),
+                pings,
             )
         elif t["kind"] == "tls":
             cases[name] = run_tls(

@@ -239,6 +239,7 @@ export const en = {
     longArg: 'a request with a long query argument',
     alpnUnknown: 'a client such as a gRPC client that offers only `h2` in ALPN, to a server without HTTP/2',
     h2BodyNoLength: 'an HTTP/2 request with a body and no `content-length` header',
+    h2PingsOnly: 'an HTTP/2 connection that sends only PING frames and no request',
     headRequest: 'a `HEAD` request',
     smtpPipelinedOverBuffer: 'SMTP commands sent together without waiting for answers, longer in total than `smtp_client_buffer`',
     tls: (p: string) => `a client connecting with ${p}`,
