@@ -31,6 +31,44 @@ while True:
     c.close()
 """
 
+KEEPALIVE_BACKEND = r"""
+import json, os, socket
+data = os.environb[b"RESPONSE"]
+s = socket.socket()
+s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+s.bind(("0.0.0.0", 8080))
+s.listen(16)
+print("ready", flush=True)
+while True:
+    c, _ = s.accept()
+    c.settimeout(3)
+    buf, served = b"", 0
+    while True:
+        try:
+            while b"\r\n\r\n" not in buf:
+                chunk = c.recv(65536)
+                if not chunk:
+                    raise EOFError
+                buf += chunk
+        except EOFError:
+            if served:
+                print("close nginx", flush=True)
+            break
+        except socket.timeout:
+            print("close open", flush=True)
+            break
+        head, _, buf = buf.partition(b"\r\n\r\n")
+        print("request " + json.dumps(head.decode("latin-1")), flush=True)
+        c.sendall(data)
+        served += 1
+        lines = head.split(b"\r\n")
+        conn = b",".join(l.split(b":", 1)[1].strip().lower() for l in lines[1:] if l.lower().startswith(b"connection:"))
+        if b"close" in conn or lines[0].endswith(b"HTTP/1.0") and b"keep-alive" not in conn:
+            print("close backend", flush=True)
+            break
+    c.close()
+"""
+
 FASTCGI_BACKEND = r"""
 import json, os, socket, struct
 data = os.environb[b"RESPONSE"]
@@ -235,6 +273,15 @@ def start_backend(response, script=BACKEND):
             break
         time.sleep(0.2)
     return net, cid
+
+
+def wait_close(cid):
+    for _ in range(50):
+        got = [l[len("close ") :] for l in sh(["docker", "logs", cid]).stdout.splitlines() if l.startswith("close ")]
+        if got:
+            return got[-1]
+        time.sleep(0.2)
+    return None
 
 
 def stop_backend(net, cid):
@@ -523,7 +570,10 @@ def expand(request):
 def run_resp(image, mounts, request, backend=None, repeat=1, then=None, names=(), script=BACKEND, last=False, half_close=True, port=80):
     net, bid = start_backend(backend, script) if backend is not None else (None, None)
     try:
-        out = resp(image, mounts, request, net, repeat, then, names, last, half_close and net is None, port)
+        wait = (lambda: wait_close(bid)) if script is KEEPALIVE_BACKEND else None
+        out = resp(image, mounts, request, net, repeat, then, names, last, half_close and net is None, port, wait)
+        if wait:
+            out["backend_close"] = wait()
         if bid:
             got = [l[len("request ") :] for l in sh(["docker", "logs", bid]).stdout.splitlines() if l.startswith("request ")]
             if got:
@@ -550,7 +600,7 @@ def last_of(data):
     return parts[-1], len(parts)
 
 
-def resp(image, mounts, request, net, repeat, then=None, names=(), last=False, half_close=True, listen=80):
+def resp(image, mounts, request, net, repeat, then=None, names=(), last=False, half_close=True, listen=80, wait=None):
     cid, port, err = start_server(image, mounts, listen, net)
     if port is None:
         stop_server(cid)
@@ -567,6 +617,8 @@ def resp(image, mounts, request, net, repeat, then=None, names=(), last=False, h
     if then is not None:
         tdata, terr = fetch(port, then, half_close)
         after = parse_http(tdata) if tdata.startswith(b"HTTP/") else {"status": None, "raw": tdata.decode("latin-1"), "error": terr}
+    if wait:
+        wait()
     log, errors = stop_with_errors(cid, skip)
     count = None
     if last and data.startswith(b"HTTP/"):
@@ -813,7 +865,7 @@ def main():
                 case.get("repeat", t.get("repeat", 1)),
                 case.get("then", t.get("then")),
                 case.get("h2_names", t.get("h2_names", ())),
-                FASTCGI_BACKEND if t.get("backend_protocol") == "fastcgi" else BACKEND,
+                {"fastcgi": FASTCGI_BACKEND, "http-keepalive": KEEPALIVE_BACKEND}.get(t.get("backend_protocol"), BACKEND),
                 case.get("last_response", t.get("last_response", False)),
                 "proxy_pass" not in case["config"],
                 t.get("port", 80),

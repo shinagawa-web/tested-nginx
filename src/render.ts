@@ -123,6 +123,7 @@ export const makeRender = (L: Lang) => {
     if (c.test.kind === 'start') return t.start[r as string]
     if (c.test.kind === 'tls' && typeof r === 'string') return t.tls[r]
     if (r === 'closed') return t.closed
+    if (typeof r === 'string' && r.startsWith('backend-close ')) return t.closer[r.slice(14)] ?? `\`${r}\``
     if (typeof r === 'string' && /^responses \d+$/.test(r)) return Number(r.slice(10)) > 1 ? t.nextAnswered : t.closedAfterFirst
     if (typeof r === 'string') return `\`${r}\``
     const a = r
@@ -206,7 +207,7 @@ export const makeRender = (L: Lang) => {
       c.test.kind === 'start'
         ? ''
         : part(
-            x.observe === 'backend-request'
+            x.observe === 'backend-request' || x.observe === 'backend-close'
               ? t.exberq
               : c.test.kind === 'tls'
                 ? t.exres

@@ -128,6 +128,11 @@ export const en = {
   closed: 'no answer (connection closed)',
   nextAnswered: 'the next request on the same connection is answered too',
   closedAfterFirst: 'the connection is closed after the first response',
+  closer: {
+    backend: 'the backend closes the connection after the response',
+    nginx: 'nginx closes the connection to the backend after the response',
+    open: 'nginx keeps the connection to the backend open for the next request',
+  } as Record<string, string>,
   answered: (n: number) =>
     n === 3 ? 'all three answered' : n === 1 ? 'only the first command answered' : `only the first ${n} commands answered`,
   answeredClosed: (n: number) =>
