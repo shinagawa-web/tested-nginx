@@ -103,6 +103,7 @@ export type RequestCondition =
   | { type: 'longArg' }
   | { type: 'alpnUnknown' }
   | { type: 'h2BodyNoLength' }
+  | { type: 'h2PingsOnly' }
   | { type: 'headRequest' }
   | { type: 'smtpPipelinedOverBuffer' }
 export type BackendCondition =
