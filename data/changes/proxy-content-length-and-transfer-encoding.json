@@ -15,8 +15,8 @@
   "commitTitle": "Upstream: header handlers can now return parsing errors.",
   "release": "1.23.0",
   "summary": {
-    "en": "Before, nginx dropped `Content-Length`, read the body as chunked, and the page loaded. Now the client gets 502, and the error log has a line with `upstream sent \"Content-Length\" and \"Transfer-Encoding\" headers at the same time`. Old embedded web servers, such as a router's admin page behind `proxy_pass`, send replies like this. `proxy_http_version 1.0;` does not help while the backend sends the same reply. No nginx directive makes nginx accept it: the backend has to send only one of the two headers.",
-    "ja": "以前は、nginx は `Content-Length` を外し、本文を chunked として読んで、ページは表示されていました。今は、クライアントに 502 が返り、エラーログに `upstream sent \"Content-Length\" and \"Transfer-Encoding\" headers at the same time` を含む行が出ます。`proxy_pass` の先にあるルーターの管理画面のような、古い機器の Web サーバーがこうした応答を返します。バックエンドが同じ応答を返す限り、`proxy_http_version 1.0;` にしても変わりません。nginx の設定で受け入れる方法はなく、バックエンドが 2 つのうち 1 つだけを返すようにする必要があります。"
+    "en": "The error log shows `upstream sent \"Content-Length\" and \"Transfer-Encoding\" headers at the same time`. Fix the backend to send only one of the two. If a device you cannot fix sends both only when asked over HTTP/1.1, `proxy_http_version 1.0;` makes nginx ask over HTTP/1.0, and the device answers without chunked.",
+    "ja": "エラーログには `upstream sent \"Content-Length\" and \"Transfer-Encoding\" headers at the same time` が出ます。バックエンドが片方だけを返すように直します。直せない機器が HTTP/1.1 で聞かれたときだけ両方を返す場合は、`proxy_http_version 1.0;` で HTTP/1.0 で聞くと、chunked を使わない応答に戻ります。"
   },
   "title": {
     "en": "When the backend sends both `Content-Length` and `Transfer-Encoding`, nginx now returns 502",
