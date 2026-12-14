@@ -99,8 +99,14 @@ export default function UpgradeForm(p: UpgradeProps) {
     setFrom(a)
     setTo(b)
     if (upgradeResult(p, a, b, []).newer) return
-    const h1 = fill(t.h1, { a, b })
-    const path = `${a}-to-${b}/`
+    // The heading and the URL take the versions from the list the page was built with, not the values read
+    // from the selects, so that only a known version goes into the address bar and the language link.
+    const known = (x: string) => p.versions.find((v) => v.v === x)?.v
+    const ka = known(a)
+    const kb = known(b)
+    if (!ka || !kb) return
+    const h1 = fill(t.h1, { a: ka, b: kb })
+    const path = `${ka}-to-${kb}/`
     setHeading(h1)
     document.title = `${h1} | tested-nginx`
     history.replaceState(null, '', p.base + path)
