@@ -7,8 +7,9 @@ import ChangeList from '../app/islands/change-list'
 import UpgradeForm from '../app/islands/upgrade-form'
 import { changes, V } from '../src/data'
 import { parse } from '../src/engine-node'
-import { changeUrl, makeRender } from '../src/render'
+import { makeRender } from '../src/render'
 import { filterChanges } from '../src/upgrade'
+import { changeUrl } from '../src/urls'
 
 const startEngine = vi.hoisted(() => vi.fn<() => Promise<unknown>>())
 vi.mock('../src/engine', () => ({ startEngine }))

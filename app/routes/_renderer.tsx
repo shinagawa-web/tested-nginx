@@ -1,7 +1,8 @@
 import { raw } from 'hono/html'
 import { jsxRenderer } from 'hono/jsx-renderer'
 import { updated } from '../../src/data'
-import { strings, url } from '../../src/render'
+import { strings } from '../../src/i18n'
+import { url } from '../../src/urls'
 import { css } from '../../src/style'
 
 const REPO = 'https://github.com/shinagawa-web/tested-nginx'
