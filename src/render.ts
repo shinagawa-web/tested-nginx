@@ -4,6 +4,7 @@ import {
   type Exchange,
   type Lang,
   type ObservedResult,
+  type Part,
   type Result,
   type RespResult,
   V,
@@ -38,77 +39,92 @@ export const esc = (s: string | number | null | undefined) =>
 export const vis = (s: string) => s.replace(/\t/g, '<TAB>')
 export const fmt = (s: string) => esc(s).replace(/`([^`]+)`/g, '<code class="nw">$1</code>')
 
+// The default branch of a switch over a union: a type left out of the switch fails the type check here.
+const unknownType = (x: never): never => {
+  throw new Error(`unknown type: ${JSON.stringify(x)}`)
+}
+
 export const makeRender = (L: Lang) => {
   const t = strings[L]
+  const f = t.cond
+  const partText = (p: Part) => {
+    switch (p.type) {
+      case 'proxyPassUri':
+        return f.proxyPassUriPart
+      case 'usesWith':
+        return `\`${p.directive} ${p.args}\``
+      case 'uses':
+        return `\`${p.directive}\``
+      default:
+        return unknownType(p)
+    }
+  }
   const condText = (c: Change) => {
     const k = c.condition
-    const f = t.cond
-    if (k.type === 'tlsServer') return f.param('listen', 'ssl')
-    return k.type === 'param'
-      ? f.param(k.directive, k.parameter, k.block)
-      : k.type === 'var'
-        ? 'prefix' in k
-          ? f.var(k.prefix, k.orDirective)
-          : f.varName(k.name)
-        : k.type === 'absent'
-          ? f.absent(k.directive, k.with)
-          : k.type === 'unset'
-            ? f.unset(k.directive)
-            : k.type === 'protocolRedefined'
-              ? f.protocolRedefined
-              : k.type === 'predicateLocation'
-                ? f.predicateLocation(k.nested)
-                : k.type === 'uses'
-                  ? f.uses('directives' in k ? k.directives : [k.directive])
-                  : k.type === 'usesWith' || k.type === 'errorPageToBackend'
-                    ? f.usesWith('directive' in k ? k.directive : 'error_page', 'args' in k ? k.args : k.code)
-                    : k.type === 'usesVar'
-                      ? f.usesVar(k.directive)
-                      : k.type === 'fileLacks'
-                        ? f.fileLacks(k.directive, k.content)
-                        : k.type === 'fileHas'
-                          ? f.fileHas(k.directive, k.content)
-                          : k.type === 'includeWildcard'
-                            ? f.includeWildcard(k.directive)
-                            : k.type === 'longParamName'
-                              ? f.longParamName(k.directive)
-                              : k.type === 'inBlock'
-                                ? f.inBlock(k.directive, k.block)
-                                : k.type === 'ipv6Brackets'
-                                  ? f.ipv6Brackets(k.directive)
-                                  : k.type === 'usesWithout'
-                                    ? f.usesWithout(k.directives, k.without)
-                                    : k.type === 'streamNoHandler'
-                                      ? f.streamNoHandler
-                                      : k.type === 'longLocation'
-                                        ? f.longLocation
-                                        : k.type === 'proxyPassUri'
-                                          ? f.proxyPassUri
-                                          : k.type === 'rewriteCaptures'
-                                            ? f.rewriteCaptures
-                                            : k.type === 'rewriteEscapes'
-                                              ? f.uses(['rewrite'])
-                                              : k.type === 'sharesSum100'
-                                                ? f.uses(['split_clients'])
-                                                : k.type === 'mapRegex'
-                                                  ? f.mapRegex
-                                                  : k.type === 'missingDir'
-                                                    ? f.missingDir(k.directive)
-                                                    : k.type === 'together'
-                                                      ? f.together(
-                                                          k.all.map((p) =>
-                                                            p.type === 'proxyPassUri'
-                                                              ? f.proxyPassUriPart
-                                                              : p.type === 'usesWith'
-                                                                ? `\`${p.directive} ${p.args}\``
-                                                                : `\`${p.directive}\``,
-                                                          ),
-                                                        )
-                                                      : k.type === 'http2'
-                                                        ? f.http2
-                                                        : k.type === 'mailProtocol'
-                                                          ? f.mailProtocol(k.protocol)
-                                                          : f.any
+    switch (k.type) {
+      case 'tlsServer':
+        return f.param('listen', 'ssl')
+      case 'param':
+        return f.param(k.directive, k.parameter, k.block)
+      case 'var':
+        return 'prefix' in k ? f.var(k.prefix, k.orDirective) : f.varName(k.name)
+      case 'absent':
+        return f.absent(k.directive, k.with)
+      case 'unset':
+        return f.unset(k.directive)
+      case 'protocolRedefined':
+        return f.protocolRedefined
+      case 'predicateLocation':
+        return f.predicateLocation(k.nested)
+      case 'uses':
+        return f.uses('directives' in k ? k.directives : [k.directive])
+      case 'usesWith':
+        return f.usesWith(k.directive, k.args)
+      case 'errorPageToBackend':
+        return f.usesWith('error_page', k.code)
+      case 'usesVar':
+        return f.usesVar(k.directive)
+      case 'fileLacks':
+        return f.fileLacks(k.directive, k.content)
+      case 'fileHas':
+        return f.fileHas(k.directive, k.content)
+      case 'includeWildcard':
+        return f.includeWildcard(k.directive)
+      case 'longParamName':
+        return f.longParamName(k.directive)
+      case 'inBlock':
+        return f.inBlock(k.directive, k.block)
+      case 'ipv6Brackets':
+        return f.ipv6Brackets(k.directive)
+      case 'usesWithout':
+        return f.usesWithout(k.directives, k.without)
+      case 'streamNoHandler':
+        return f.streamNoHandler
+      case 'longLocation':
+        return f.longLocation
+      case 'proxyPassUri':
+        return f.proxyPassUri
+      case 'rewriteCaptures':
+        return f.rewriteCaptures
+      case 'rewriteEscapes':
+        return f.uses(['rewrite'])
+      case 'sharesSum100':
+        return f.uses(['split_clients'])
+      case 'mapRegex':
+        return f.mapRegex
+      case 'missingDir':
+        return f.missingDir(k.directive)
+      case 'together':
+        return f.together(k.all.map(partText))
+      case 'http2':
+        return f.http2
+      case 'mailProtocol':
+        return f.mailProtocol(k.protocol)
+      case 'any':
+        return f.any
+      default:
+        return unknownType(k)
+    }
   }
   const rqText = (c: Change) => {
     const r = c.request
