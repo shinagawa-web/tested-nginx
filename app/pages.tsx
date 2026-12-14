@@ -1,11 +1,12 @@
 import type { Context } from 'hono'
-import { raw } from 'hono/html'
 import { ssgParams } from 'hono/ssg'
 import { changes, findChange, type Lang, V } from '../src/data'
 import { makeRender } from '../src/render'
 import { makeText } from '../src/text'
 import { changeUrl, upgradeUrl, url, versionsUrl } from '../src/urls'
 import { ChangePage } from './components/change-page'
+import { SectionPage } from './components/section-page'
+import { SitePage } from './components/site-page'
 import ChangeList from './islands/change-list'
 import UpgradeForm from './islands/upgrade-form'
 
@@ -23,20 +24,17 @@ const changeHandler = (L: Lang) => (c: Context) => {
   })
 }
 
-export const siteHandler = (L: Lang) => (c: Context) => {
-  const r = makeRender(L)
-  return c.render(raw(r.sitePage()), {
+export const siteHandler = (L: Lang) => (c: Context) =>
+  c.render(<SitePage L={L} />, {
     lang: L,
     title: 'tested-nginx',
     other: url(other(L), ''),
     current: 'site',
   })
-}
 
 export const sectionHandler = (L: Lang, key: string) => (c: Context) => {
-  const r = makeRender(L)
-  const name = r.t.sections.find(([k]) => k === key)?.[1] ?? key
-  return c.render(raw(r.sectionPage(key)), {
+  const name = makeText(L).t.sections.find(([k]) => k === key)?.[1] ?? key
+  return c.render(<SectionPage L={L} sectionKey={key} />, {
     lang: L,
     title: `${name} | tested-nginx`,
     other: url(other(L), `${key}/`),
