@@ -11,5 +11,5 @@
     "jsx": "react-jsx",
     "jsxImportSource": "hono/jsx"
   },
-  "include": ["app", "src", "test", "vite.config.ts"]
+  "include": ["app", "src", "scripts", "test", "vite.config.ts"]
 }
