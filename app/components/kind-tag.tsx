@@ -1,8 +1,5 @@
-import { type Change, type Lang, kindOf } from '../../src/data'
-import { strings } from '../../src/i18n'
+import type { ChangeKind } from '../../src/data'
 
 // The colored tag that says whether a change is added, changed or removed.
-export const KindTag = ({ L, change }: { L: Lang; change: Change }) => {
-  const kind = kindOf(change)
-  return <span class={`k k-${kind}`}>{strings[L].kinds[kind]}</span>
-}
+// It takes the kind and its label, not the change, so that the islands can use it in the browser too.
+export const KindTag = ({ kind, label }: { kind: ChangeKind; label: string }) => <span class={`k k-${kind}`}>{label}</span>

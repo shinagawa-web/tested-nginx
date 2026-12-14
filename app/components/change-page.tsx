@@ -217,7 +217,7 @@ export const ChangePage = ({ L, change: c }: Props) => {
       <dl class="facts">
         <dt>{t.kindh}</dt>
         <dd>
-          <KindTag L={L} change={c} />
+          <KindTag kind={kindOf(c)} label={t.kinds[kindOf(c)]} />
         </dd>
         <dt>{t.changed}</dt>
         <dd>

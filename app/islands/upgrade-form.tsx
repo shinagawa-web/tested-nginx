@@ -1,6 +1,8 @@
 import { useRef, useState } from 'hono/jsx'
 import { type Directive, type Parse, type ParseError, dropTerminalLines, readConfig, resolveIncludes } from '../../src/config'
 import { fill, upgradeResult, type UpgradeProps } from '../../src/upgrade'
+import { Fmt } from '../components/fmt'
+import { KindTag } from '../components/kind-tag'
 
 type Picked = [File, string]
 type Reading = { state: 'loading' | 'failed' } | { state: 'read'; tree: Directive[] } | { state: 'unreadable'; errors: ParseError[] }
@@ -150,8 +152,10 @@ export default function UpgradeForm(p: UpgradeProps) {
         <dt>{t.howh}</dt>
         <dd>
           <ol class="steps">
-            {t.howHtml.map((h) => (
-              <li dangerouslySetInnerHTML={{ __html: h }} />
+            {t.how.map((h) => (
+              <li>
+                <Fmt text={h} />
+              </li>
             ))}
           </ol>
         </dd>
@@ -172,7 +176,14 @@ export default function UpgradeForm(p: UpgradeProps) {
       </div>
       <div style="margin-top:16px">
         <label for="uc">nginx.conf</label>
-        <p class="small" dangerouslySetInnerHTML={{ __html: t.taHtml }} />
+        <p class="small">
+          {t.ta.map((line, i) => (
+            <>
+              {i > 0 ? <br /> : null}
+              <Fmt text={line} />
+            </>
+          ))}
+        </p>
         <textarea
           id="uc"
           spellcheck={false}
@@ -189,13 +200,9 @@ export default function UpgradeForm(p: UpgradeProps) {
           onDrop={(e: DragEvent) => void onDrop(e)}
         />
         <div class="row" style="margin-top:8px">
-          <button
-            type="button"
-            class="btn"
-            id="udb"
-            onClick={() => picker.current?.click()}
-            dangerouslySetInnerHTML={{ __html: t.pickdirHtml }}
-          />
+          <button type="button" class="btn" id="udb" onClick={() => picker.current?.click()}>
+            <Fmt text={t.pickdir} />
+          </button>
           <input type="file" id="udf" ref={picker} multiple webkitdirectory hidden onChange={(e: Event) => void onPick(e)} />
         </div>
         <p class="small" style="margin-top:8px">
@@ -237,9 +244,13 @@ export default function UpgradeForm(p: UpgradeProps) {
                     {res.rows.map((r) => (
                       <tr>
                         <td class="v">{r.minor}</td>
-                        <td dangerouslySetInnerHTML={{ __html: r.kindHtml }} />
                         <td>
-                          <a href={r.href} dangerouslySetInnerHTML={{ __html: r.titleHtml }} />
+                          <KindTag kind={r.kind} label={t.kinds[r.kind]} />
+                        </td>
+                        <td>
+                          <a href={r.href}>
+                            <Fmt text={r.title} />
+                          </a>
                           {r.check.length ? (
                             <div class="small check">
                               {t.check.split('{f}')[0]}

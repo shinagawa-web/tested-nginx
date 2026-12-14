@@ -164,7 +164,7 @@ describe('the mail tests that send commands together', () => {
     expect(change('smtp-pipelining-full-buffer').after.result).toEqual({ type: 'answered', count: 10, sent: noops })
   })
 
-  // The sentences as the site showed them before the text moved out of src/render.ts.
+  // The sentences as the site showed them before the text moved into src/text.ts.
   it.each([
     [
       'mail-imap-pipelining',

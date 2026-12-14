@@ -1,5 +1,7 @@
 import { useState } from 'hono/jsx'
 import { type ChangeFilter, type ChangeListProps, filterChanges } from '../../src/upgrade'
+import { Fmt } from '../components/fmt'
+import { KindTag } from '../components/kind-tag'
 
 export default function ChangeList(p: ChangeListProps) {
   const { t } = p
@@ -56,9 +58,13 @@ export default function ChangeList(p: ChangeListProps) {
               {rows.map((r) => (
                 <tr>
                   <td class="v">{r.minor}</td>
-                  <td dangerouslySetInnerHTML={{ __html: r.kindHtml }} />
                   <td>
-                    <a href={r.href} dangerouslySetInnerHTML={{ __html: r.titleHtml }} />
+                    <KindTag kind={r.kind} label={t.kinds[r.kind]} />
+                  </td>
+                  <td>
+                    <a href={r.href}>
+                      <Fmt text={r.title} />
+                    </a>
                   </td>
                   <td>{r.inlog ? t.yes : t.no}</td>
                 </tr>
