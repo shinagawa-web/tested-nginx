@@ -9,7 +9,9 @@
     "lib": ["ESNext", "DOM"],
     "types": ["vite/client", "node"],
     "jsx": "react-jsx",
-    "jsxImportSource": "hono/jsx"
+    "jsxImportSource": "hono/jsx",
+    "allowImportingTsExtensions": true,
+    "noEmit": true
   },
   "include": ["app", "src", "scripts", "test", "vite.config.ts"]
 }
