@@ -5,7 +5,15 @@ export type Lang = 'en' | 'ja'
 export type Kind = 'start' | 'tls' | 'resp'
 export type RespResult = { status: number; reason?: string; body?: string; header?: string[] }
 export type ObservedResult = { observed: string; present: boolean; log?: true }
-export type Result = string | RespResult | ObservedResult
+// What happened on the connection, when the test counts answers or watches a connection instead of reading one response.
+export type ConnResult =
+  | { type: 'closed' } // nginx closed the connection without an answer
+  | { type: 'closedAfter'; answered: number } // nginx answered this many commands, then closed the connection
+  | { type: 'answered'; count: number } // nginx answered this many of the mail commands sent together and kept the connection
+  | { type: 'imapTag'; tag: number } // the tag number of the last tagged IMAP answer to the commands sent together (a03 OK → 3)
+  | { type: 'responses'; count: number } // the number of responses on one connection (observe = "responses")
+  | { type: 'backendClose'; how: string } // how the backend connection was left after the response (observe = "backend-close")
+export type Result = string | RespResult | ObservedResult | ConnResult
 export type Only =
   | 'http2'
   | 'httpPass'
@@ -292,20 +300,36 @@ const logOf = (r: CaseRun, pattern: string): ObservedResult => {
 
 const statusLines = (r: CaseRun) => (r.raw ?? '').match(/HTTP\/1\.[01] \d{3} [^\r\n]*/g) ?? []
 
-const closerOf = (r: CaseRun) => {
+const closerOf = (r: CaseRun): ConnResult => {
   if (r.backend_close == null) throw new Error(`no backend close recorded`)
-  return `backend-close ${r.backend_close}`
+  return { type: 'backendClose', how: r.backend_close }
 }
 
-const resultOf = (kind: Kind, r: CaseRun, header?: string, observe?: string, log?: string, count?: boolean, closer?: boolean): Result => {
+// The answers to mail commands sent together in one write. An IMAP answer carries the tag of the command it answers.
+const answeredOf = (r: CaseRun, answers: string[]): ConnResult => {
+  const tag = (r.result ?? '').match(/^a(\d+) /)
+  return tag ? { type: 'imapTag', tag: Number(tag[1]) } : { type: 'answered', count: answers.length - 1 }
+}
+
+const resultOf = (
+  kind: Kind,
+  r: CaseRun,
+  header?: string,
+  observe?: string,
+  log?: string,
+  count?: boolean,
+  closer?: boolean,
+  together?: boolean,
+): Result => {
   if (closer) return closerOf(r)
-  if (count) return `responses ${statusLines(r).length}`
+  if (count) return { type: 'responses', count: statusLines(r).length }
   if (log) return logOf(r, log)
   if (observe) return observedOf(r, observe)
   if (kind !== 'resp' && r.status == null) return r.result as string
   if (r.frames?.length) return r.frames.filter((f) => !f.startsWith('HTTP/2 DATA')).pop() ?? r.frames[r.frames.length - 1]
-  if (r.closed) return 'closed'
-  if (r.answers && r.closed_after) return `closed after ${r.answers.length - 1}`
+  if (r.closed) return { type: 'closed' }
+  if (r.answers && r.closed_after) return { type: 'closedAfter', answered: r.answers.length - 1 }
+  if (r.answers && together) return answeredOf(r, r.answers)
   if (r.status == null) return r.result as string
   const line = r.status_line ?? (r.raw ?? '').split('\r\n')[0]
   const reason = line.split(' ').slice(2).join(' ').trim()
@@ -336,16 +360,17 @@ const shownOf = (kind: Kind, r: CaseRun, result: Result) => {
     return r.body != null && r.status != null && r.status >= 200 && r.status < 300 ? `${line}\n\n${r.body}` : line
   }
   if (typeof result === 'object' && 'observed' in result) return (r.backend_request ?? '').replace(/\r\n/g, '\n')
-  if (typeof result === 'string' && result.startsWith('backend-close ')) return (r.backend_request ?? '').replace(/\r\n/g, '\n')
+  if (typeof result === 'object' && 'type' in result && result.type === 'backendClose')
+    return (r.backend_request ?? '').replace(/\r\n/g, '\n')
   if (kind === 'tls') return tlsOutput(r)
   if (kind !== 'resp') return ''
-  if (typeof result === 'string' && result.startsWith('responses ')) return statusLines(r).join('\n')
+  if (typeof result === 'object' && 'type' in result && result.type === 'responses') return statusLines(r).join('\n')
   if (r.frames?.length) return r.frames.join('\n')
   if (r.answers) return r.answers.join('\n')
   const line = r.status_line ?? (r.raw ?? '').split('\r\n')[0]
-  const head = [line, ...(typeof result === 'object' ? (result.header ?? []) : [])].join('\n')
-  const body = typeof result === 'object' ? result.body : undefined
-  return body != null ? `${head}\n\n${body}` : head
+  const res = typeof result === 'object' && 'status' in result ? result : undefined
+  const head = [line, ...(res?.header ?? [])].join('\n')
+  return res?.body != null ? `${head}\n\n${res.body}` : head
 }
 
 const thenOf = (r: CaseRun) => {
@@ -585,9 +610,11 @@ const build = (c: ChangeFile, group: ChangeFile[]): Change => {
   const lg = tf.observe === 'error-log' ? tf.observe_log : undefined
   const ct = tf.observe === 'responses'
   const cl = tf.observe === 'backend-close'
+  // Several mail commands in one line are sent together in one write, without waiting for the answers.
+  const tg = (tf.cases.test?.lines ?? tf.lines ?? []).some((l) => typeof l === 'string' && l.includes('\r\n'))
   const res1 = (v: string, r: CaseRun) => {
     try {
-      return resultOf(kind, r, hd, ob, lg, ct, cl)
+      return resultOf(kind, r, hd, ob, lg, ct, cl, tg)
     } catch (e) {
       return fail(tid, `${v}: ${(e as Error).message}`)
     }

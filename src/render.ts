@@ -1,6 +1,7 @@
 import { readConfig } from './config'
 import {
   type Change,
+  type ConnResult,
   type Exchange,
   type Lang,
   type ObservedResult,
@@ -133,14 +134,32 @@ export const makeRender = (L: Lang) => {
   }
   const beText = (c: Change) => (c.backend ? t.be[c.backend.type] : '')
   const observed = (r: Result): r is ObservedResult => typeof r === 'object' && 'observed' in r
+  const conn = (r: Result): r is ConnResult => typeof r === 'object' && 'type' in r
+  const connText = (r: ConnResult) => {
+    switch (r.type) {
+      case 'closed':
+        return t.closed
+      case 'closedAfter':
+        return t.answeredClosed(r.answered)
+      case 'answered':
+        // Only smtp-pipelining-full-buffer has this result, and the text is written for it (ten NOOP commands).
+        return t.noopsAnswered
+      case 'imapTag':
+        return t.answered(r.tag)
+      case 'responses':
+        return r.count > 1 ? t.nextAnswered : t.closedAfterFirst
+      case 'backendClose':
+        return t.closer[r.how] ?? `\`backend-close ${r.how}\``
+      default:
+        return unknownType(r)
+    }
+  }
   const bare = (h: string[] = []) => h.map((l) => (/^content-type:/i.test(l) ? l.replace(/\s*;.*$/, '') : l))
   const resPart = (c: Change, r: Result, o: Result) => {
     if (observed(r)) return r.log ? t.logobs(r.observed, r.present) : t.obs(r.observed, r.present)
     if (c.test.kind === 'start') return t.start[r as string]
     if (c.test.kind === 'tls' && typeof r === 'string') return t.tls[r]
-    if (r === 'closed') return t.closed
-    if (typeof r === 'string' && r.startsWith('backend-close ')) return t.closer[r.slice(14)] ?? `\`${r}\``
-    if (typeof r === 'string' && /^responses \d+$/.test(r)) return Number(r.slice(10)) > 1 ? t.nextAnswered : t.closedAfterFirst
+    if (conn(r)) return connText(r)
     if (typeof r === 'string') return `\`${r}\``
     const a = r
     const b = o as RespResult
@@ -162,14 +181,6 @@ export const makeRender = (L: Lang) => {
     const b = c.before.result
     const a = c.after.result
     if (observed(b) && observed(a)) return b.log ? t.logobs(b.observed, b.present, a.present) : t.obs(b.observed, b.present, a.present)
-    if (c.request?.type === 'imapPipelining' && typeof b === 'string' && typeof a === 'string') {
-      const n = (r: string) => Number(r.match(/^a(\d+) /)?.[1])
-      return `${t.answered(n(b))} → ${t.answered(n(a))}`
-    }
-    if (c.request?.type === 'smtpPipelinedOverBuffer' && typeof b === 'string' && typeof a === 'string') {
-      const n = (r: string) => Number(r.match(/^closed after (\d+)$/)?.[1])
-      return `${t.answeredClosed(n(b))} → ${t.noopsAnswered}`
-    }
     return `${resText(c, b)} → ${resText(c, a)}`
   }
   const sentence = (c: Change) => `${condAll(c)}${t.col}${outcome(c)}`
@@ -216,7 +227,12 @@ export const makeRender = (L: Lang) => {
         : x.client != null
           ? part(t.excli, `<pre>${esc(x.client)}</pre>`)
           : ''
-    const side = (h: string, s: Change['before'], cls: string, text = s.result === 'closed' ? t.closed : vis(s.shown)) =>
+    const side = (
+      h: string,
+      s: Change['before'],
+      cls: string,
+      text = conn(s.result) && s.result.type === 'closed' ? t.closed : vis(s.shown),
+    ) =>
       `<div class="${cls}"><h4>${esc(h)}</h4><pre>${esc(text)}</pre>${s.log ? `<h4>${esc(t.exlog)}</h4><pre>${esc(s.log.length ? s.log.join('\n') : t.exlognone)}</pre>` : ''}</div>`
     const be = x.backend != null ? part(t.exbe, `<pre>${esc(vis(x.backend))}</pre>`) : ''
     const got =
