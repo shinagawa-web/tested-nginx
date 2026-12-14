@@ -1,7 +1,7 @@
 import type { Context } from 'hono'
 import { ssgParams } from 'hono/ssg'
 import { changes, findChange, type Lang, V } from '../src/data'
-import { makeRender } from '../src/render'
+import { changeListProps, upgradeProps } from '../src/island-props'
 import { makeText } from '../src/text'
 import { changeUrl, upgradeUrl, url, versionsUrl } from '../src/urls'
 import { ChangePage } from './components/change-page'
@@ -52,10 +52,10 @@ export const versionsHandler = (L: Lang) => (c: Context) => {
 
 const upgradeHandler = (L: Lang, pair: string, otherUrl?: string) => (c: Context) => {
   const [a, b] = pair.split('-to-')
-  const r = makeRender(L)
-  return c.render(<UpgradeForm {...r.upgradeProps(changes, a, b, versionsUrl(other(L), ''))} />, {
+  const { t } = makeText(L)
+  return c.render(<UpgradeForm {...upgradeProps(L, changes, a, b, versionsUrl(other(L), ''))} />, {
     lang: L,
-    title: `${r.t.uh1(a, b)} | tested-nginx`,
+    title: `${t.uh1(a, b)} | tested-nginx`,
     other: otherUrl ?? upgradeUrl(other(L), a, b),
     current: 'upgrade',
     islands: true,
@@ -65,15 +65,15 @@ const upgradeHandler = (L: Lang, pair: string, otherUrl?: string) => (c: Context
 export const upgradeIndexHandler = (L: Lang) => upgradeHandler(L, '1.18-to-1.30', versionsUrl(other(L), ''))
 
 export const changesHandler = (L: Lang) => (c: Context) => {
-  const r = makeRender(L)
+  const { t } = makeText(L)
   return c.render(
     <>
-      <h1>{r.t.chh1}</h1>
-      <ChangeList {...r.changeListProps(changes)} />
+      <h1>{t.chh1}</h1>
+      <ChangeList {...changeListProps(L, changes)} />
     </>,
     {
       lang: L,
-      title: `${r.t.chh1} | tested-nginx`,
+      title: `${t.chh1} | tested-nginx`,
       other: versionsUrl(other(L), 'changes/'),
       current: 'changes',
       islands: true,

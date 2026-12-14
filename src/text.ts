@@ -1,5 +1,5 @@
 // The sentences of the site as plain text. A name in backticks (`listen`) is still text here;
-// app/components/fmt.tsx, and src/render.ts for the island props, turn it into a code element.
+// app/components/fmt.tsx turns it into a code element, on the pages and in the islands.
 import type { Change, ConnResult, Lang, ObservedResult, Part, Result, RespResult } from './data'
 import { strings } from './i18n'
 

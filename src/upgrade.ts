@@ -1,5 +1,5 @@
 import type { Directive } from './config'
-import type { Condition } from './data'
+import type { ChangeKind, Condition } from './data'
 import { matches, toCheck } from './match'
 
 export type UpgradeRow = {
@@ -8,9 +8,9 @@ export type UpgradeRow = {
   condition: Condition
   minor: string
   href: string
-  /** Cells already escaped and formatted on the server. */
-  kindHtml: string
-  titleHtml: string
+  kind: ChangeKind
+  /** Plain text; names in backticks are shown as code. */
+  title: string
 }
 
 export type UpgradeText = {
@@ -20,14 +20,17 @@ export type UpgradeText = {
   cnt0: string
   from: string
   to: string
-  taHtml: string
-  pickdirHtml: string
+  /** The help text under the box, one entry per line. These three are plain text with names in backticks. */
+  ta: string[]
+  pickdir: string
   local: string
   howh: string
-  howHtml: string[]
+  how: string[]
   chs: string
   ver: string
   kindh: string
+  /** The label of each kind of change. */
+  kinds: Record<ChangeKind, string>
   ch: string
   none: string
   newer: string
@@ -52,14 +55,25 @@ export type UpgradeProps = {
   t: UpgradeText
 }
 
-export type ChangeRow = { minor: string; kindHtml: string; href: string; titleHtml: string; inlog: boolean; text: string }
+export type ChangeRow = {
+  minor: string
+  kind: ChangeKind
+  href: string
+  /** Plain text; names in backticks are shown as code. */
+  title: string
+  inlog: boolean
+  /** Everything the word search looks in, lower case. */
+  text: string
+}
 
 export type ChangeFilter = { q: string; v: string; log: '' | 'yes' | 'no' }
 
 export type ChangeListProps = {
   versions: string[]
   rows: ChangeRow[]
-  t: Record<'word' | 'wordph' | 'ver' | 'kindh' | 'ch' | 'inlog' | 'all' | 'yes' | 'no' | 'nomatch', string>
+  t: Record<'word' | 'wordph' | 'ver' | 'kindh' | 'ch' | 'inlog' | 'all' | 'yes' | 'no' | 'nomatch', string> & {
+    kinds: Record<ChangeKind, string>
+  }
 }
 
 export const fill = (s: string, o: Record<string, string | number>) =>

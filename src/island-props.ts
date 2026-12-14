@@ -1,3 +1,6 @@
+// The props the server gives the islands in app/islands: data and plain text, no HTML.
+// Names in backticks stay as text; the islands show them with app/components/fmt.tsx.
+// Only the server uses this module: it reads the change data and starts the Node build of the config reader.
 import { readConfig } from './config'
 import { type Change, type Lang, V, kindOf, minor, patchOf } from './data'
 import { parse } from './engine-node'
@@ -5,34 +8,35 @@ import { makeText } from './text'
 import type { ChangeListProps, UpgradeProps } from './upgrade'
 import { changeUrl, versionsUrl } from './urls'
 
-export const EXAMPLE_CONF =
+// The configuration the upgrade form starts with, and its directives.
+const EXAMPLE_CONF =
   'server {\n    listen 443 ssl http2;\n    server_name example.com;\n    ssl_certificate     /etc/ssl/example.crt;\n    ssl_certificate_key /etc/ssl/example.key;\n\n    location /api/ {\n        proxy_pass http://app:8000/;\n        proxy_set_header X-User $http_x_user;\n    }\n}'
 const EXAMPLE_TREE = readConfig(EXAMPLE_CONF, parse).directives
 
-const vi = (v: string) => V.indexOf(v.split('.').slice(0, 2).join('.'))
+// The index in V of the minor version of a version string (1.25.3 → the index of 1.25).
+const versionIndex = (v: string) => V.indexOf(v.split('.').slice(0, 2).join('.'))
 
-export const esc = (s: string | number | null | undefined) =>
-  String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string)
-export const fmt = (s: string) => esc(s).replace(/`([^`]+)`/g, '<code class="nw">$1</code>')
+// The directive names in a change's condition, for the change list's word search.
+const directives = (c: Change) => {
+  const k = c.condition as { directive?: string; directives?: readonly string[] }
+  return [k.directive ?? '', ...(k.directives ?? [])]
+}
 
-export const makeRender = (L: Lang) => {
-  const { t, title, sentence } = makeText(L)
-  // A string for the island props; the change page uses app/components/kind-tag.tsx.
-  const kindTag = (c: Change) => `<span class="k k-${kindOf(c)}">${esc(t.kinds[kindOf(c)])}</span>`
-
-  const upgradeProps = (xs: Change[], a: string, b: string, otherBase: string): UpgradeProps => ({
+export const upgradeProps = (L: Lang, xs: Change[], a: string, b: string, otherBase: string): UpgradeProps => {
+  const { t, title } = makeText(L)
+  return {
     versions: V.map((v) => ({ v, label: t.patch(v, patchOf[v]) })),
     from: a,
     to: b,
     conf: EXAMPLE_CONF,
     tree: EXAMPLE_TREE,
     rows: xs.map((c) => ({
-      v: vi(c.since),
+      v: versionIndex(c.since),
       condition: c.condition,
       minor: minor(c.since),
       href: changeUrl(L, c.id),
-      kindHtml: kindTag(c),
-      titleHtml: fmt(title(c)),
+      kind: kindOf(c),
+      title: title(c),
     })),
     base: versionsUrl(L, ''),
     other: otherBase,
@@ -42,14 +46,15 @@ export const makeRender = (L: Lang) => {
       cnt0: t.cnt0('{m}'),
       from: t.from,
       to: t.to,
-      taHtml: fmt(t.ta).replace(/\n/g, '<br>'),
-      pickdirHtml: fmt(t.pickdir),
+      ta: t.ta.split('\n'),
+      pickdir: t.pickdir,
       local: t.local,
       howh: t.howh,
-      howHtml: t.how.map(fmt),
+      how: t.how,
       chs: t.chs,
       ver: t.ver,
       kindh: t.kindh,
+      kinds: t.kinds,
       ch: t.ch,
       none: t.none,
       newer: t.newer,
@@ -60,20 +65,18 @@ export const makeRender = (L: Lang) => {
       errFile: t.errAt('{f}', '{n}'),
       errLine: t.errAt(null, '{n}'),
     },
-  })
-
-  const directives = (c: Change) => {
-    const k = c.condition as { directive?: string; directives?: readonly string[] }
-    return [k.directive ?? '', ...(k.directives ?? [])]
   }
+}
 
-  const changeListProps = (xs: Change[]): ChangeListProps => ({
+export const changeListProps = (L: Lang, xs: Change[]): ChangeListProps => {
+  const { t, title, sentence } = makeText(L)
+  return {
     versions: V,
     rows: xs.map((c) => ({
       minor: minor(c.since),
-      kindHtml: kindTag(c),
+      kind: kindOf(c),
       href: changeUrl(L, c.id),
-      titleHtml: fmt(title(c)),
+      title: title(c),
       inlog: Boolean(c.changes),
       text: [title(c), sentence(c), c.id, ...directives(c), c.changes?.text ?? '', c.before.output, c.after.output].join(' ').toLowerCase(),
     })),
@@ -82,6 +85,7 @@ export const makeRender = (L: Lang) => {
       wordph: t.wordph,
       ver: t.ver,
       kindh: t.kindh,
+      kinds: t.kinds,
       ch: t.ch,
       inlog: t.inlog,
       all: t.all,
@@ -89,11 +93,5 @@ export const makeRender = (L: Lang) => {
       no: t.no,
       nomatch: t.nomatch,
     },
-  })
-
-  return {
-    t,
-    upgradeProps,
-    changeListProps,
   }
 }

@@ -7,14 +7,15 @@ import ChangeList from '../app/islands/change-list'
 import UpgradeForm from '../app/islands/upgrade-form'
 import { changes, V } from '../src/data'
 import { parse } from '../src/engine-node'
-import { makeRender } from '../src/render'
+import { changeListProps, upgradeProps } from '../src/island-props'
+import { strings } from '../src/i18n'
 import { filterChanges } from '../src/upgrade'
 import { changeUrl } from '../src/urls'
 
 const startEngine = vi.hoisted(() => vi.fn<() => Promise<unknown>>())
 vi.mock('../src/engine', () => ({ startEngine }))
 
-const r = makeRender('en')
+const t = strings.en
 const [first, last] = [V[0], V[V.length - 1]]
 // What the server sends for an element: hono/jsx renders it to a string, which may be a promise.
 const serverHtml = async (el: string | Promise<string>): Promise<string> => await el
@@ -51,12 +52,12 @@ beforeEach(() => {
 })
 
 describe('upgrade form island', () => {
-  const props = () => r.upgradeProps(changes, first, last, '/ja/versions/')
+  const props = () => upgradeProps('en', changes, first, last, '/ja/versions/')
   const mount = async () => {
     render(<UpgradeForm {...props()} />, root)
     await tick()
   }
-  const settled = () => vi.waitFor(() => expect($('ures').textContent).not.toBe(r.t.reading))
+  const settled = () => vi.waitFor(() => expect($('ures').textContent).not.toBe(t.reading))
   const paste = async (value: string) => {
     await type($<HTMLTextAreaElement>('uc'), value)
     await settled()
@@ -80,7 +81,7 @@ describe('upgrade form island', () => {
     await mount()
     expect(startEngine).not.toHaveBeenCalled()
     await paste('listen 80;')
-    expect(paragraphs()).toEqual([r.t.noEngine])
+    expect(paragraphs()).toEqual([t.noEngine])
     expect(links($('ures'))).toEqual([])
   })
 
@@ -90,11 +91,11 @@ describe('upgrade form island', () => {
     await mount()
     const uc = $<HTMLTextAreaElement>('uc')
     await type(uc, 'listen 80')
-    expect(paragraphs()).toEqual([r.t.reading])
+    expect(paragraphs()).toEqual([t.reading])
     await type(uc, '')
     expect(links($('ures'))).toHaveLength(changes.length)
     await type(uc, 'server {\n    listen 80;\n}')
-    expect(paragraphs()).toEqual([r.t.reading])
+    expect(paragraphs()).toEqual([t.reading])
     ready(parse)
     await settled()
     expect(links($('ures'))).toHaveLength(changes.filter((c) => c.condition.type === 'any' || c.condition.type === 'unset').length)
@@ -104,15 +105,14 @@ describe('upgrade form island', () => {
   it('shows the error and its line instead of the changes, then the changes once it is fixed', async () => {
     await mount()
     await paste('server {\n    listen 80\n}\n')
-    expect(paragraphs()).toEqual([r.t.unreadable, 'Line 3: unexpected "}"'])
+    expect(paragraphs()).toEqual([t.unreadable, 'Line 3: unexpected "}"'])
     expect(links($('ures'))).toEqual([])
     await paste('server {\n    listen 80;\n}\n')
     expect(links($('ures')).length).toBeGreaterThan(0)
   })
 
   it('names every file that has an error, in Japanese too', async () => {
-    const ja = makeRender('ja')
-    render(<UpgradeForm {...ja.upgradeProps(changes, first, last, '/versions/')} />, root)
+    render(<UpgradeForm {...upgradeProps('ja', changes, first, last, '/versions/')} />, root)
     await tick()
     await paste('# configuration file /a/nginx.conf:\nhttp {\n}\n}\n# configuration file /a/x.conf:\nlisten 80 }\n')
     expect(paragraphs()).toEqual([
@@ -159,7 +159,7 @@ describe('upgrade form island', () => {
     await mount()
     expect($('ures').textContent).toBe(server.querySelector('#ures')?.textContent)
     expect(links($('ures'))).toEqual(links(server.querySelector<HTMLElement>('#ures') ?? server))
-    expect($('uh').textContent).toBe(r.t.uh1(first, last))
+    expect($('uh').textContent).toBe(t.uh1(first, last))
   })
 
   it.each(changes.map((c) => [c.id, c] as const))('%s: listed when its own test config is pasted', async (_, c) => {
@@ -186,7 +186,7 @@ describe('upgrade form island', () => {
     const row = [...$('ures').querySelectorAll('tbody tr')].find(
       (tr) => tr.querySelector('a')?.getAttribute('href') === changeUrl('en', id),
     )
-    expect(row?.querySelector('.check')?.textContent).toBe(r.t.check(path))
+    expect(row?.querySelector('.check')?.textContent).toBe(t.check(path))
     expect($('ures').querySelectorAll('.check')).toHaveLength(1)
     await paste('server {\n    listen 443 ssl;\n}')
     expect(links($('ures'))).not.toContain(changeUrl('en', id))
@@ -197,8 +197,8 @@ describe('upgrade form island', () => {
     await mount()
     const to = V[V.length - 2]
     await pick($<HTMLSelectElement>('ut'), to)
-    expect($('uh').textContent).toBe(r.t.uh1(first, to))
-    expect(document.title).toBe(`${r.t.uh1(first, to)} | tested-nginx`)
+    expect($('uh').textContent).toBe(t.uh1(first, to))
+    expect(document.title).toBe(`${t.uh1(first, to)} | tested-nginx`)
     expect(location.pathname).toBe(`/versions/${first}-to-${to}/`)
     expect(document.querySelector('a.lang')?.getAttribute('href')).toBe(`/ja/versions/${first}-to-${to}/`)
   })
@@ -206,8 +206,8 @@ describe('upgrade form island', () => {
   it('asks for a newer version when the range is backwards, and keeps the last heading', async () => {
     await mount()
     await pick($<HTMLSelectElement>('uf'), last)
-    expect($('ures').textContent).toBe(r.t.newer)
-    expect($('uh').textContent).toBe(r.t.uh1(first, last))
+    expect($('ures').textContent).toBe(t.newer)
+    expect($('uh').textContent).toBe(t.uh1(first, last))
     expect(location.pathname).toBe('/versions/')
   })
 
@@ -231,7 +231,7 @@ describe('upgrade form island', () => {
 })
 
 describe('change list island', () => {
-  const p = r.changeListProps(changes)
+  const p = changeListProps('en', changes)
   const shown = () => [...document.querySelectorAll('#clist tbody a')].map((a) => a.getAttribute('href'))
 
   it('sends every change in the table before any script runs', async () => {
@@ -251,7 +251,7 @@ describe('change list island', () => {
     expect(shown()).toContain(changeUrl('en', c.id))
     await pick($<HTMLSelectElement>('cl'), 'no')
     expect(shown()).toHaveLength(0)
-    expect($('cnone').textContent).toBe(r.t.nomatch)
+    expect($('cnone').textContent).toBe(t.nomatch)
     await pick($<HTMLSelectElement>('cl'), 'yes')
     await type($<HTMLInputElement>('cq'), '')
     await pick($<HTMLSelectElement>('cv'), '')
@@ -260,7 +260,7 @@ describe('change list island', () => {
 })
 
 describe('filterChanges', () => {
-  const rows = r.changeListProps(changes).rows
+  const rows = changeListProps('en', changes).rows
   it('matches directive names and keeps every row with no filter', () => {
     expect(filterChanges(rows, { q: '', v: '', log: '' })).toHaveLength(rows.length)
     expect(filterChanges(rows, { q: 'proxy_pass', v: '', log: '' }).length).toBeGreaterThan(0)
