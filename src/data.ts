@@ -9,8 +9,9 @@ export type ObservedResult = { observed: string; present: boolean; log?: true }
 export type ConnResult =
   | { type: 'closed' } // nginx closed the connection without an answer
   | { type: 'closedAfter'; answered: number } // nginx answered this many commands, then closed the connection
-  | { type: 'answered'; count: number } // nginx answered this many of the mail commands sent together and kept the connection
-  | { type: 'imapTag'; tag: number } // the tag number of the last tagged IMAP answer to the commands sent together (a03 OK → 3)
+  // sent is the names of the mail commands sent together in one write, in order (NOOP, NOOP, LOGOUT).
+  | { type: 'answered'; count: number; sent: string[] } // nginx answered this many of the commands sent together and kept the connection
+  | { type: 'imapTag'; tag: number; sent: string[] } // the tag number of the last tagged IMAP answer to the commands sent together (a03 OK → 3)
   | { type: 'responses'; count: number } // the number of responses on one connection (observe = "responses")
   | { type: 'backendClose'; how: string } // how the backend connection was left after the response (observe = "backend-close")
 export type Result = string | RespResult | ObservedResult | ConnResult
@@ -306,10 +307,17 @@ const closerOf = (r: CaseRun): ConnResult => {
 }
 
 // The answers to mail commands sent together in one write. An IMAP answer carries the tag of the command it answers.
-const answeredOf = (r: CaseRun, answers: string[]): ConnResult => {
+const answeredOf = (r: CaseRun, answers: string[], sent: string[]): ConnResult => {
   const tag = (r.result ?? '').match(/^a(\d+) /)
-  return tag ? { type: 'imapTag', tag: Number(tag[1]) } : { type: 'answered', count: answers.length - 1 }
+  return tag ? { type: 'imapTag', tag: Number(tag[1]), sent } : { type: 'answered', count: answers.length - 1, sent }
 }
+
+// The names of the mail commands sent together: the lines with several commands in them, split into commands.
+// An IMAP command starts with its tag (a01 NOOP), which is not part of the name.
+const sentTogether = (lines: MailLine[]) =>
+  lines
+    .flatMap((l) => (typeof l === 'string' && l.includes('\r\n') ? l.split('\r\n') : []))
+    .map((l) => l.replace(/^a\d+ /, '').split(' ')[0])
 
 const resultOf = (
   kind: Kind,
@@ -319,7 +327,7 @@ const resultOf = (
   log?: string,
   count?: boolean,
   closer?: boolean,
-  together?: boolean,
+  sent: string[] = [],
 ): Result => {
   if (closer) return closerOf(r)
   if (count) return { type: 'responses', count: statusLines(r).length }
@@ -329,7 +337,7 @@ const resultOf = (
   if (r.frames?.length) return r.frames.filter((f) => !f.startsWith('HTTP/2 DATA')).pop() ?? r.frames[r.frames.length - 1]
   if (r.closed) return { type: 'closed' }
   if (r.answers && r.closed_after) return { type: 'closedAfter', answered: r.answers.length - 1 }
-  if (r.answers && together) return answeredOf(r, r.answers)
+  if (r.answers && sent.length) return answeredOf(r, r.answers, sent)
   if (r.status == null) return r.result as string
   const line = r.status_line ?? (r.raw ?? '').split('\r\n')[0]
   const reason = line.split(' ').slice(2).join(' ').trim()
@@ -611,10 +619,10 @@ const build = (c: ChangeFile, group: ChangeFile[]): Change => {
   const ct = tf.observe === 'responses'
   const cl = tf.observe === 'backend-close'
   // Several mail commands in one line are sent together in one write, without waiting for the answers.
-  const tg = (tf.cases.test?.lines ?? tf.lines ?? []).some((l) => typeof l === 'string' && l.includes('\r\n'))
+  const sent = sentTogether(tf.cases.test?.lines ?? tf.lines ?? [])
   const res1 = (v: string, r: CaseRun) => {
     try {
-      return resultOf(kind, r, hd, ob, lg, ct, cl, tg)
+      return resultOf(kind, r, hd, ob, lg, ct, cl, sent)
     } catch (e) {
       return fail(tid, `${v}: ${(e as Error).message}`)
     }

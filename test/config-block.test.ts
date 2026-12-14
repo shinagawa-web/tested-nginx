@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { changes } from '../src/data'
-import { makeRender, strings } from '../src/render'
+import { strings } from '../src/i18n'
+import { makeRender } from '../src/render'
 
 const page = (id: string) => makeRender('ja').changePage(changes.find((c) => c.id === id)!)
 const configHeading = `<h3>${strings.ja.excfg}</h3>`

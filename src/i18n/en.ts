@@ -1,3 +1,7 @@
+// Small numbers as words, as in "all three answered". Larger ones stay digits.
+const numberWord = (n: number) =>
+  ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'][n] ?? String(n)
+
 export const en = {
   vers: 'Versions',
   sections: [
@@ -133,11 +137,13 @@ export const en = {
     nginx: 'nginx closes the connection to the backend after the response',
     open: 'nginx keeps the connection to the backend open for the next request',
   } as Record<string, string>,
-  answered: (n: number) =>
-    n === 3 ? 'all three answered' : n === 1 ? 'only the first command answered' : `only the first ${n} commands answered`,
+  // n of the sent commands, sent together in one write, were answered.
+  answered: (n: number, sent: number) =>
+    n === sent ? `all ${numberWord(n)} answered` : n === 1 ? 'only the first command answered' : `only the first ${n} commands answered`,
   answeredClosed: (n: number) =>
     `${n === 1 ? 'only the first command answered' : `only the first ${n} commands answered`}, then the connection closed`,
-  noopsAnswered: 'all ten `NOOP` commands answered',
+  // n commands were answered, and they were all the commands named command that were sent.
+  answeredAllOf: (n: number, command: string) => `all ${numberWord(n)} \`${command}\` commands answered`,
   status: (s: number) => `status ${s}`,
   reason: (r: string) => (r ? `reason phrase \`${r}\`` : 'no reason phrase'),
   body: (b: string) => (b === '' ? 'empty body' : `body \`${b}\``),
