@@ -10,7 +10,7 @@ export const SectionPage = ({ L, sectionKey }: { L: Lang; sectionKey: string }) 
     <>
       <h1>{name}</h1>
       <p>{line}</p>
-      <p class="sub">{t.notready}</p>
+      <p class="text-muted-foreground">{t.notready}</p>
     </>
   )
 }

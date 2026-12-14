@@ -2,11 +2,17 @@ import type { Child } from 'hono/jsx'
 import { type Change, type Exchange, type Lang, findChange, kindOf } from '../../src/data'
 import { conn, makeText, vis } from '../../src/text'
 import { changeUrl } from '../../src/urls'
+import { Facts } from './facts'
 import { Fmt } from './fmt'
 import { KindTag } from './kind-tag'
 
 type Props = { L: Lang; change: Change }
 type RequestBlocks = NonNullable<Exchange['blocks']>
+
+// The note beside a request line and the "repeated" heading: small grey sans-serif text that is not copied.
+const aside = 'font-sans text-xs text-muted-foreground select-none'
+// The old and the new answer side by side, each heading left of its box; stacked on narrow screens.
+const sides = 'grid grid-cols-[max-content_minmax(0,1fr)] items-start gap-x-4 gap-y-3 narrow:grid-cols-[minmax(0,1fr)]'
 
 // How to keep the old behavior, or why there is no way to. Not shown for an added change.
 const FixSection = ({ L, change: c }: Props) => {
@@ -18,12 +24,14 @@ const FixSection = ({ L, change: c }: Props) => {
       <h2>{t.fixh}</h2>
       {f && 'diff' in f ? (
         <>
-          <p class="small">{c.test.kind !== 'start' ? t.goalold : kindOf(c) === 'removed' ? t.goalstart : t.goalwarn}</p>
-          <pre class="diff">
+          <p class="text-sm text-muted-foreground">
+            {c.test.kind !== 'start' ? t.goalold : kindOf(c) === 'removed' ? t.goalstart : t.goalwarn}
+          </p>
+          <pre>
             {f.diff.split('\n').map((l, i) => (
               <>
                 {i > 0 ? '\n' : ''}
-                <span class={l[0] === '+' ? 'add' : l[0] === '-' ? 'del' : ''}>{l}</span>
+                <span class={l[0] === '+' ? 'font-semibold text-added' : l[0] === '-' ? 'text-removed' : ''}>{l}</span>
               </>
             ))}
           </pre>
@@ -46,17 +54,17 @@ const ExchangeBlock = ({ L, change: c }: Props) => {
     </>
   )
   const line = (l: RequestBlocks[number]['lines'][number]) => (
-    <div class="rl">
-      <span class="rt">{vis(l.text)}</span>
-      {l.note ? <span class="rn">{l.note[L]}</span> : ''}
+    <div class="flex min-h-[1.6em] flex-wrap items-baseline gap-x-3">
+      <span class="wrap-anywhere whitespace-pre-wrap">{vis(l.text)}</span>
+      {l.note ? <span class={aside}>{l.note[L]}</span> : ''}
     </div>
   )
   const blocks = (bs: RequestBlocks) => (
-    <div class="rq">
+    <div class="rounded-md bg-background px-4 py-3 font-mono text-sm leading-[1.6]">
       {bs.map((b) =>
         b.times > 1 ? (
-          <div class="rp">
-            <div class="rh">{t.exrep(b.lines.length, b.times)}</div>
+          <div class="my-2 border-l-2 border-border pl-3">
+            <div class={`${aside} mb-1`}>{t.exrep(b.lines.length, b.times)}</div>
             {b.lines.map(line)}
           </div>
         ) : (
@@ -74,22 +82,26 @@ const ExchangeBlock = ({ L, change: c }: Props) => {
   const side = (
     heading: string,
     s: Change['before'],
-    cls: string,
+    after: boolean,
     text = conn(s.result) && s.result.type === 'closed' ? t.closed : vis(s.shown),
-  ) => (
-    <div class={cls}>
-      <h4>{heading}</h4>
-      <pre>{text}</pre>
-      {s.log ? (
-        <>
-          <h4>{t.exlog}</h4>
-          <pre>{s.log.length ? s.log.join('\n') : t.exlognone}</pre>
-        </>
-      ) : (
-        ''
-      )}
-    </div>
-  )
+  ) => {
+    // The new version's headings are darker than the old version's.
+    const h4 = `pt-3 text-sm font-medium whitespace-nowrap narrow:pt-0 ${after ? 'text-foreground' : 'text-muted-foreground'}`
+    return (
+      <div class="contents">
+        <h4 class={h4}>{heading}</h4>
+        <pre>{text}</pre>
+        {s.log ? (
+          <>
+            <h4 class={h4}>{t.exlog}</h4>
+            <pre>{s.log.length ? s.log.join('\n') : t.exlognone}</pre>
+          </>
+        ) : (
+          ''
+        )}
+      </div>
+    )
+  }
   const backend = x.backend != null ? part(t.exbe, <pre>{vis(x.backend)}</pre>) : ''
   const answered =
     c.test.kind === 'start'
@@ -105,12 +117,12 @@ const ExchangeBlock = ({ L, change: c }: Props) => {
                   ? t.exrespn(x.last)
                   : t.exresp,
           <>
-            <div class="sides">
-              {side(t.oldr(c.panel_note ? rg(c.before.from, c.before.to) : shownRange(c.before)), c.before, 'side')}
-              {side(t.newr(c.panel_note ? rg(c.after.from, c.after.to) : shownRange(c.after)), c.after, 'side after')}
+            <div class={sides}>
+              {side(t.oldr(c.panel_note ? rg(c.before.from, c.before.to) : shownRange(c.before)), c.before, false)}
+              {side(t.newr(c.panel_note ? rg(c.after.from, c.after.to) : shownRange(c.after)), c.after, true)}
             </div>
             {c.panel_note ? (
-              <p class="small">
+              <p class="text-sm text-muted-foreground">
                 <Fmt text={c.panel_note[L]} />
               </p>
             ) : (
@@ -124,9 +136,9 @@ const ExchangeBlock = ({ L, change: c }: Props) => {
         {part(t.exthen, <pre>{vis(x.then)}</pre>)}
         {part(
           t.exthenresp,
-          <div class="sides">
-            {side(t.oldr(shownRange(c.before)), c.before, 'side', c.before.then ?? '')}
-            {side(t.newr(shownRange(c.after)), c.after, 'side after', c.after.then ?? '')}
+          <div class={sides}>
+            {side(t.oldr(shownRange(c.before)), c.before, false, c.before.then ?? '')}
+            {side(t.newr(shownRange(c.after)), c.after, true, c.after.then ?? '')}
           </div>,
         )}
       </>
@@ -134,7 +146,7 @@ const ExchangeBlock = ({ L, change: c }: Props) => {
       ''
     )
   return (
-    <section class="ex">
+    <section class="mt-10 rounded-lg bg-muted px-6 pt-2 pb-6 narrow:px-4 narrow:pb-4 [&_h3]:mt-6 [&_h3]:mb-2 [&_h3]:text-sm [&_h3]:font-semibold [&_h3]:text-muted-foreground [&_pre]:bg-background">
       {part(t.excfg, <pre>{x.config}</pre>)}
       {sent}
       {backend}
@@ -180,7 +192,7 @@ export const ChangePage = ({ L, change: c }: Props) => {
       {kindOf(c) === 'added' && !warns ? (
         ''
       ) : (
-        <dl class="facts">
+        <Facts>
           <dt>{t.condl}</dt>
           <dd>
             <Fmt text={condAll(c)} />
@@ -189,7 +201,7 @@ export const ChangePage = ({ L, change: c }: Props) => {
           <dd>
             <Fmt text={outcome(c)} />
           </dd>
-        </dl>
+        </Facts>
       )}
       {c.summary ? (
         <p>
@@ -205,7 +217,7 @@ export const ChangePage = ({ L, change: c }: Props) => {
             <>
               {i > 0 ? t.list : ''}
               <a href={d.url}>
-                <code class="nw">{d.name}</code>
+                <code class="whitespace-nowrap narrow:whitespace-normal">{d.name}</code>
               </a>
             </>
           ))}
@@ -214,7 +226,7 @@ export const ChangePage = ({ L, change: c }: Props) => {
       ) : (
         ''
       )}
-      <dl class="facts">
+      <Facts>
         <dt>{t.kindh}</dt>
         <dd>
           <KindTag kind={kindOf(c)} label={t.kinds[kindOf(c)]} />
@@ -232,20 +244,20 @@ export const ChangePage = ({ L, change: c }: Props) => {
           <code>{rg(c.after.from, c.after.to)}</code>
         </dd>
         <Steps L={L} change={c} />
-      </dl>
+      </Facts>
       {start ? '' : <ExchangeBlock L={L} change={c} />}
       <FixSection L={L} change={c} />
       {start && !(c.fix && 'diff' in c.fix) ? <ExchangeBlock L={L} change={c} /> : ''}
       {warns ? (
         <>
           <h2>{t.msgsh}</h2>
-          <ul class="plain">
+          <ul class="mt-2 list-disc pl-[1.1em]">
             {msgs.map((m) => (
-              <li>
+              <li class="mb-2">
                 <code>
                   [{m.level}] {m.text}
                 </code>{' '}
-                <span class="small">{m.side === 'after' ? t.mafter : t.mbefore}</span>
+                <span class="text-sm text-muted-foreground">{m.side === 'after' ? t.mafter : t.mbefore}</span>
               </li>
             ))}
           </ul>
@@ -256,10 +268,10 @@ export const ChangePage = ({ L, change: c }: Props) => {
       <h2>{t.log}</h2>
       {c.changes ? (
         <>
-          <blockquote>
+          <blockquote class="rounded-md bg-muted px-4 py-3 text-foreground [&_code]:bg-background">
             <code>{c.changes.version}</code> {c.changes.type}: {c.changes.text}
           </blockquote>
-          <p class="small" style="margin-top:6px">
+          <p class="mt-1.5 text-sm text-muted-foreground">
             <a href="https://nginx.org/en/CHANGES">nginx.org/en/CHANGES</a>
           </p>
         </>

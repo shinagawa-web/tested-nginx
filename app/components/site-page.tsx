@@ -1,8 +1,13 @@
 import { changes, type Lang, V } from '../../src/data'
 import { strings } from '../../src/i18n'
 import { url } from '../../src/urls'
+import { row } from './fields'
 
 type Props = { L: Lang }
+
+// The dark button that the first link of a section is shown as.
+const btn =
+  'inline-flex min-h-10 items-center gap-[.35em] rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground no-underline hover:bg-[oklch(.205_0_0/.9)]'
 
 // One section of the top page. A section without a description or links is shown greyed out
 // with the "coming later" tag; otherwise its first link is shown as a button.
@@ -21,9 +26,12 @@ const HomeBlock = ({ L, sectionKey }: Props & { sectionKey: string }) => {
   )
   if (!b.what || !b.links?.length)
     return (
-      <section class="later">
+      <section class="text-muted-foreground [&_b]:font-medium [&_h2]:text-lg [&_h2]:font-medium">
         <h2>
-          {b.h} <span class="tag">{t.soon}</span>
+          {b.h}{' '}
+          <span class="ml-2 inline-block rounded-sm border border-border px-2 align-middle text-xs leading-[1.6] font-medium tracking-normal">
+            {t.soon}
+          </span>
         </h2>
         {when}
       </section>
@@ -34,9 +42,9 @@ const HomeBlock = ({ L, sectionKey }: Props & { sectionKey: string }) => {
       <h2>{b.h}</h2>
       {when}
       <p>{b.what(notInChanges, t.range(V[0], V[V.length - 1]))}</p>
-      <div class="row" style="align-items:center">
+      <div class={`${row} items-center`}>
         {b.links.map(([label, path], i) => (
-          <a class={i === 0 ? 'btn' : undefined} href={url(L, path)}>
+          <a class={i === 0 ? btn : undefined} href={url(L, path)}>
             {label}
           </a>
         ))}

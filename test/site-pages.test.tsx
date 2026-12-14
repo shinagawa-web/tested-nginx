@@ -15,14 +15,18 @@ describe.each(['en', 'ja'] as const)('top page (%s)', (L) => {
   const html = toHtml(<SitePage L={L} />)
 
   it('shows a section without content greyed out, with the "coming later" tag', () => {
-    expect(html).toContain(`<section class="later"><h2>${t.home.traps.h} <span class="tag">${t.soon}</span></h2>`)
-    expect(html).toContain(`<section class="later"><h2>${t.home.try.h} <span class="tag">${t.soon}</span></h2>`)
+    expect(html).toContain(
+      `<section class="text-muted-foreground [&amp;_b]:font-medium [&amp;_h2]:text-lg [&amp;_h2]:font-medium"><h2>${t.home.traps.h} <span class="ml-2 inline-block rounded-sm border border-border px-2 align-middle text-xs leading-[1.6] font-medium tracking-normal">${t.soon}</span></h2>`,
+    )
+    expect(html).toContain(
+      `<section class="text-muted-foreground [&amp;_b]:font-medium [&amp;_h2]:text-lg [&amp;_h2]:font-medium"><h2>${t.home.try.h} <span class="ml-2 inline-block rounded-sm border border-border px-2 align-middle text-xs leading-[1.6] font-medium tracking-normal">${t.soon}</span></h2>`,
+    )
   })
 
   it('shows the first link of a section as a button and the others as plain links', () => {
     const [[first, firstPath], [second, secondPath]] = t.home.versions.links!
     expect(html).toContain(
-      `<div class="row" style="align-items:center"><a class="btn" href="${url(L, firstPath)}">${first}</a><a href="${url(L, secondPath)}">${second}</a></div>`,
+      `<div class="flex flex-wrap gap-4 items-center"><a class="inline-flex min-h-10 items-center gap-[.35em] rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground no-underline hover:bg-[oklch(.205_0_0/.9)]" href="${url(L, firstPath)}">${first}</a><a href="${url(L, secondPath)}">${second}</a></div>`,
     )
   })
 
@@ -37,6 +41,8 @@ describe.each(['en', 'ja'] as const)('section page (%s)', (L) => {
 
   it('shows the name, the description and the "not ready" note', () => {
     const [, name, line] = t.sections.find(([k]) => k === 'traps')!
-    expect(toHtml(<SectionPage L={L} sectionKey="traps" />)).toBe(`<h1>${name}</h1><p>${line}</p><p class="sub">${t.notready}</p>`)
+    expect(toHtml(<SectionPage L={L} sectionKey="traps" />)).toBe(
+      `<h1>${name}</h1><p>${line}</p><p class="text-muted-foreground">${t.notready}</p>`,
+    )
   })
 })
