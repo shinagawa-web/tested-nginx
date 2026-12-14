@@ -167,16 +167,11 @@ const Steps = ({ L, change: c }: Props) => {
   )
 }
 
-// t.docs puts the list of links into a sentence. The sentence is built around this marker and cut there,
-// so that the links can be elements.
-const DOCS_MARK = '\u0000'
-
 export const ChangePage = ({ L, change: c }: Props) => {
   const { t, title, condAll, outcome, rg, messages } = makeText(L)
   const msgs = messages(c)
   const start = c.test.kind === 'start'
   const warns = msgs.some((m) => m.side === 'after')
-  const [docsBefore, docsAfter] = t.docs(DOCS_MARK).split(DOCS_MARK)
   return (
     <>
       <h1>
@@ -205,7 +200,7 @@ export const ChangePage = ({ L, change: c }: Props) => {
       )}
       {c.docs ? (
         <p>
-          {docsBefore}
+          {t.docs.before}
           {c.docs.map((d, i) => (
             <>
               {i > 0 ? t.list : ''}
@@ -214,7 +209,7 @@ export const ChangePage = ({ L, change: c }: Props) => {
               </a>
             </>
           ))}
-          {docsAfter}
+          {t.docs.after}
         </p>
       ) : (
         ''
