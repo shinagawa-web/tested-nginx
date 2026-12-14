@@ -4,6 +4,9 @@ on:
   pull_request:
   push:
     branches: [main]
+  # The propose job of runs.yml starts this on its pull request's branch,
+  # since a pull request opened with a workflow's token starts no workflow.
+  workflow_dispatch:
 
 permissions:
   contents: read
