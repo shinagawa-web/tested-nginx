@@ -120,11 +120,12 @@ jobs:
       - id: check
         if: steps.diff.outputs.changed == 'true'
         env:
-          BASE_PATH: /tested-nginx/
+          NO_COLOR: "1"
           LOG: ${{ runner.temp }}/check.log
         run: |
           npm ci
-          if { npm run fmt:check && npm run lint && npm run typecheck && npm test && npm run build; } > "$LOG" 2>&1; then
+          # As in build.yml, BASE_PATH goes only to the build: the tests expect the site at /.
+          if { npm run fmt:check && npm run lint && npm run typecheck && npm test && BASE_PATH=/tested-nginx/ npm run build; } > "$LOG" 2>&1; then
             echo "ok=true" >> "$GITHUB_OUTPUT"
           else
             echo "ok=false" >> "$GITHUB_OUTPUT"
