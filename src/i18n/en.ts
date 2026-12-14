@@ -94,7 +94,8 @@ export const en = {
   steps: 'Other changes to the same behavior',
   msgsh: 'Messages nginx prints',
   log: 'nginx CHANGES',
-  docs: (l: string) => `For details, see ${l} in the nginx documentation.`,
+  // Around the list of documentation links.
+  docs: { before: 'For details, see ', after: ' in the nginx documentation.' },
   nolog: 'Not listed',
   nologc: 'Not listed. Commit that made the change: ',
   mlevel: 'Level',

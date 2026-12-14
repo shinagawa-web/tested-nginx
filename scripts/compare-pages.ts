@@ -3,6 +3,11 @@
 //
 //   npm run compare-pages               compares with origin/main
 //   npm run compare-pages -- <ref>      compares with another commit, branch or tag
+//   npm run compare-pages -- --ignore-space-between-tags [<ref>]
+//                                       ignores text made only of whitespace between two tags, outside
+//                                       <pre> and <textarea> (see html-space.ts). For a change that moves
+//                                       markup from template strings to JSX, which leaves out the newlines
+//                                       and indentation between blocks. The flag and the ref go in any order.
 //
 // Exits with 1 when a page differs, is missing or is new. The base is built in a temporary git worktree
 // with its own npm ci, so a change of dependencies is built as it was at the base.
@@ -10,13 +15,24 @@ import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { removeSpaceBetweenTags } from './html-space.ts'
 
-const ref = process.argv[2] ?? 'origin/main'
+const IGNORE_SPACE = '--ignore-space-between-tags'
+const args = process.argv.slice(2)
+const ignoreSpace = args.includes(IGNORE_SPACE)
+const refs = args.filter((a) => a !== IGNORE_SPACE)
+const unknown = refs.find((a) => a.startsWith('-'))
+if (unknown || refs.length > 1) {
+  console.error(`Usage: npm run compare-pages -- [${IGNORE_SPACE}] [<ref>]`)
+  process.exit(2)
+}
+const ref = refs[0] ?? 'origin/main'
 const env = { ...process.env, BASE_PATH: '/tested-nginx/' }
 const sh = (cmd: string, args: string[], cwd: string) => execFileSync(cmd, args, { cwd, env, stdio: ['ignore', 'ignore', 'inherit'] })
 
 // The bundles' file names carry a content hash, which changes whenever the client code does.
-const normalize = (html: string) => html.replace(/(\/static\/[\w-]+?)-[\w-]{8}(\.(?:js|css|wasm))/g, '$1$2')
+const withoutHash = (html: string) => html.replace(/(\/static\/[\w-]+?)-[\w-]{8}(\.(?:js|css|wasm))/g, '$1$2')
+const normalize = (html: string) => (ignoreSpace ? removeSpaceBetweenTags(withoutHash(html)) : withoutHash(html))
 
 const pages = (dist: string) =>
   new Map(
@@ -56,7 +72,7 @@ try {
   for (const f of changed) console.log(`differs: ${f}\n${firstDifference(before.get(f)!, after.get(f)!)}`)
   const same = before.size - missing.length - changed.length
   console.log(
-    `${same} of ${before.size} pages of ${ref} (${commit}) are the same; ${changed.length} differ, ${missing.length} missing, ${added.length} new.`,
+    `${same} of ${before.size} pages of ${ref} (${commit}) are the same${ignoreSpace ? ' (whitespace between tags ignored)' : ''}; ${changed.length} differ, ${missing.length} missing, ${added.length} new.`,
   )
   process.exitCode = missing.length || added.length || changed.length ? 1 : 0
 } finally {

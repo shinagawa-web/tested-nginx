@@ -3,7 +3,9 @@ import { raw } from 'hono/html'
 import { ssgParams } from 'hono/ssg'
 import { changes, findChange, type Lang, V } from '../src/data'
 import { makeRender } from '../src/render'
+import { makeText } from '../src/text'
 import { changeUrl, upgradeUrl, url, versionsUrl } from '../src/urls'
+import { ChangePage } from './components/change-page'
 import ChangeList from './islands/change-list'
 import UpgradeForm from './islands/upgrade-form'
 
@@ -13,10 +15,9 @@ const plain = (s: string) => s.replace(/`/g, '')
 const changeHandler = (L: Lang) => (c: Context) => {
   const ch = findChange(c.req.param('slug') ?? '')
   if (!ch) return c.notFound()
-  const r = makeRender(L)
-  return c.render(raw(r.changePage(ch)), {
+  return c.render(<ChangePage L={L} change={ch} />, {
     lang: L,
-    title: `${plain(r.title(ch))} | tested-nginx`,
+    title: `${plain(makeText(L).title(ch))} | tested-nginx`,
     other: changeUrl(other(L), ch.id),
     current: 'changes',
   })

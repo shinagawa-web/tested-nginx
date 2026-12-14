@@ -1,7 +1,7 @@
 import { readConfig } from './config'
-import { type Change, type Exchange, type Lang, V, changes, findChange, kindOf, minor, patchOf } from './data'
+import { type Change, type Lang, V, changes, kindOf, minor, patchOf } from './data'
 import { parse } from './engine-node'
-import { conn, makeText, vis } from './text'
+import { makeText } from './text'
 import type { ChangeListProps, UpgradeProps } from './upgrade'
 import { changeUrl, url, versionsUrl } from './urls'
 
@@ -16,95 +16,9 @@ export const esc = (s: string | number | null | undefined) =>
 export const fmt = (s: string) => esc(s).replace(/`([^`]+)`/g, '<code class="nw">$1</code>')
 
 export const makeRender = (L: Lang) => {
-  const { t, title, sentence, condAll, outcome, rg, shownRange, messages } = makeText(L)
+  const { t, title, sentence } = makeText(L)
+  // A string for the island props; the change page uses app/components/kind-tag.tsx.
   const kindTag = (c: Change) => `<span class="k k-${kindOf(c)}">${esc(t.kinds[kindOf(c)])}</span>`
-
-  const fixSection = (c: Change) => {
-    if (kindOf(c) === 'added') return ''
-    const f = c.fix
-    let body: string
-    if (f && 'diff' in f) {
-      const lines = f.diff
-        .split('\n')
-        .map((l) => `<span class="${l[0] === '+' ? 'add' : l[0] === '-' ? 'del' : ''}">${esc(l)}</span>`)
-        .join('\n')
-      body = `<p class="small">${esc(c.test.kind !== 'start' ? t.goalold : kindOf(c) === 'removed' ? t.goalstart : t.goalwarn)}</p><pre class="diff">${lines}</pre>`
-    } else {
-      body = `<p>${esc(f && 'none' in f ? t.fixnone : t.fixtodo)}</p>`
-    }
-    return `<h2>${esc(t.fixh)}</h2>${body}`
-  }
-
-  const exchangeBlock = (c: Change) => {
-    const x = c.exchange
-    const part = (h: string, body: string) => `<h3>${esc(h)}</h3>${body}`
-    const line = (l: NonNullable<Exchange['blocks']>[number]['lines'][number]) =>
-      `<div class="rl"><span class="rt">${esc(vis(l.text))}</span>${l.note ? `<span class="rn">${esc(l.note[L])}</span>` : ''}</div>`
-    const blocks = (bs: NonNullable<Exchange['blocks']>) =>
-      `<div class="rq">${bs.map((b) => (b.times > 1 ? `<div class="rp"><div class="rh">${esc(t.exrep(b.lines.length, b.times))}</div>${b.lines.map(line).join('')}</div>` : b.lines.map(line).join(''))).join('')}</div>`
-    const sent =
-      x.request != null
-        ? part(x.repeat ? t.exreqn(x.repeat) : t.exreq, x.blocks ? blocks(x.blocks) : `<pre>${esc(vis(x.request))}</pre>`)
-        : x.client != null
-          ? part(t.excli, `<pre>${esc(x.client)}</pre>`)
-          : ''
-    const side = (
-      h: string,
-      s: Change['before'],
-      cls: string,
-      text = conn(s.result) && s.result.type === 'closed' ? t.closed : vis(s.shown),
-    ) =>
-      `<div class="${cls}"><h4>${esc(h)}</h4><pre>${esc(text)}</pre>${s.log ? `<h4>${esc(t.exlog)}</h4><pre>${esc(s.log.length ? s.log.join('\n') : t.exlognone)}</pre>` : ''}</div>`
-    const be = x.backend != null ? part(t.exbe, `<pre>${esc(vis(x.backend))}</pre>`) : ''
-    const got =
-      c.test.kind === 'start'
-        ? ''
-        : part(
-            x.observe === 'backend-request' || x.observe === 'backend-close'
-              ? t.exberq
-              : c.test.kind === 'tls'
-                ? t.exres
-                : x.repeat
-                  ? t.exrespn(x.repeat)
-                  : x.last
-                    ? t.exrespn(x.last)
-                    : t.exresp,
-            `<div class="sides">${side(t.oldr(c.panel_note ? rg(c.before.from, c.before.to) : shownRange(c.before)), c.before, 'side')}${side(t.newr(c.panel_note ? rg(c.after.from, c.after.to) : shownRange(c.after)), c.after, 'side after')}</div>${c.panel_note ? `<p class="small">${fmt(c.panel_note[L])}</p>` : ''}`,
-          )
-    const then =
-      x.then != null
-        ? part(t.exthen, `<pre>${esc(vis(x.then))}</pre>`) +
-          part(
-            t.exthenresp,
-            `<div class="sides">${side(t.oldr(shownRange(c.before)), c.before, 'side', c.before.then ?? '')}${side(t.newr(shownRange(c.after)), c.after, 'side after', c.after.then ?? '')}</div>`,
-          )
-        : ''
-    return `<section class="ex">${part(t.excfg, `<pre>${esc(x.config)}</pre>`)}${sent}${be}${got}${then}</section>`
-  }
-
-  const steps = (c: Change) =>
-    c.steps.length
-      ? `<dt>${esc(t.steps)}</dt><dd>${c.steps
-          .flatMap((id) => findChange(id) ?? [])
-          .map((o) => `<a href="${changeUrl(L, o.id)}"><code>${esc(o.release ?? o.since)}</code> ${fmt(outcome(o))}</a>`)
-          .join('<br>')}</dd>`
-      : ''
-
-  const changePage = (c: Change) => {
-    const msgs = messages(c)
-    const start = c.test.kind === 'start'
-    const warns = msgs.some((m) => m.side === 'after')
-    return `<h1>${fmt(title(c))}</h1>
-  ${kindOf(c) === 'added' && !warns ? '' : `<dl class="facts"><dt>${esc(t.condl)}</dt><dd>${fmt(condAll(c))}</dd><dt>${esc(t.whatl)}</dt><dd>${fmt(outcome(c))}</dd></dl>`}
-  ${c.summary ? `<p>${fmt(c.summary[L])}</p>` : ''}
-  ${c.docs ? `<p>${t.docs(c.docs.map((d) => `<a href="${esc(d.url)}"><code class="nw">${esc(d.name)}</code></a>`).join(t.list))}</p>` : ''}
-  <dl class="facts"><dt>${esc(t.kindh)}</dt><dd>${kindTag(c)}</dd><dt>${esc(t.changed)}</dt><dd><code>${esc(c.release ?? c.since)}</code></dd><dt>${esc(t.oldb)}</dt><dd><code>${esc(rg(c.before.from, c.before.to))}</code></dd><dt>${esc(t.newb)}</dt><dd><code>${esc(rg(c.after.from, c.after.to))}</code></dd>${steps(c)}</dl>
-  ${start ? '' : exchangeBlock(c)}
-  ${fixSection(c)}
-  ${start && !(c.fix && 'diff' in c.fix) ? exchangeBlock(c) : ''}
-  ${warns ? `<h2>${esc(t.msgsh)}</h2><ul class="plain">${msgs.map((m) => `<li><code>[${esc(m.level)}] ${esc(m.text)}</code> <span class="small">${esc(m.side === 'after' ? t.mafter : t.mbefore)}</span></li>`).join('')}</ul>` : ''}
-  <h2>${esc(t.log)}</h2>${c.changes ? `<blockquote><code>${esc(c.changes.version)}</code> ${esc(c.changes.type)}: ${esc(c.changes.text)}</blockquote><p class="small" style="margin-top:6px"><a href="https://nginx.org/en/CHANGES">nginx.org/en/CHANGES</a></p>` : c.commit ? `<p>${esc(t.nologc)}<a href="https://github.com/nginx/nginx/commit/${esc(c.commit)}">${esc(c.commitTitle ?? '')}</a> <code>${esc(c.commit)}</code></p>` : `<p>${esc(t.nolog)}</p>`}`
-  }
 
   const upgradeProps = (xs: Change[], a: string, b: string, otherBase: string): UpgradeProps => ({
     versions: V.map((v) => ({ v, label: t.patch(v, patchOf[v]) })),
@@ -197,10 +111,8 @@ export const makeRender = (L: Lang) => {
 
   return {
     t,
-    title,
     sitePage,
     sectionPage,
-    changePage,
     upgradeProps,
     changeListProps,
   }

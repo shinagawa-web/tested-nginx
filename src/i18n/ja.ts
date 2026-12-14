@@ -89,7 +89,7 @@ export const ja: Strings = {
   steps: '同じ動作の別の変更',
   msgsh: 'nginx が出力するメッセージ',
   log: 'nginx の CHANGES',
-  docs: (l: string) => `詳しくは、nginx のドキュメントの ${l} を参照してください。`,
+  docs: { before: '詳しくは、nginx のドキュメントの ', after: ' を参照してください。' },
   nolog: '記載なし',
   nologc: '記載なし。変更を入れたコミット：',
   mafter: '変更後',
