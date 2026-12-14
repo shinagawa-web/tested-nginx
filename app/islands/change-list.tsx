@@ -1,5 +1,6 @@
 import { useState } from 'hono/jsx'
 import { type ChangeFilter, type ChangeListProps, filterChanges } from '../../src/upgrade'
+import { field, label, row } from '../components/fields'
 import { Fmt } from '../components/fmt'
 import { KindTag } from '../components/kind-tag'
 
@@ -10,14 +11,25 @@ export default function ChangeList(p: ChangeListProps) {
   const val = (e: Event) => (e.target as HTMLInputElement | HTMLSelectElement).value
   return (
     <div>
-      <div class="row" style="margin-bottom:16px">
+      <div class={`${row} mb-4 items-end`}>
         <div>
-          <label for="cq">{t.word}</label>
-          <input id="cq" type="search" placeholder={t.wordph} value={f.q} onInput={(e: Event) => setF({ ...f, q: val(e) })} />
+          <label class={label} for="cq">
+            {t.word}
+          </label>
+          <input
+            id="cq"
+            class={`${field} w-full`}
+            type="search"
+            placeholder={t.wordph}
+            value={f.q}
+            onInput={(e: Event) => setF({ ...f, q: val(e) })}
+          />
         </div>
         <div>
-          <label for="cv">{t.ver}</label>
-          <select id="cv" onChange={(e: Event) => setF({ ...f, v: val(e) })}>
+          <label class={label} for="cv">
+            {t.ver}
+          </label>
+          <select class={field} id="cv" onChange={(e: Event) => setF({ ...f, v: val(e) })}>
             <option value="" selected={f.v === ''}>
               {t.all}
             </option>
@@ -29,8 +41,10 @@ export default function ChangeList(p: ChangeListProps) {
           </select>
         </div>
         <div>
-          <label for="cl">{t.inlog}</label>
-          <select id="cl" onChange={(e: Event) => setF({ ...f, log: val(e) as ChangeFilter['log'] })}>
+          <label class={label} for="cl">
+            {t.inlog}
+          </label>
+          <select class={field} id="cl" onChange={(e: Event) => setF({ ...f, log: val(e) as ChangeFilter['log'] })}>
             <option value="" selected={f.log === ''}>
               {t.all}
             </option>
@@ -44,7 +58,7 @@ export default function ChangeList(p: ChangeListProps) {
         </div>
       </div>
       {rows.length ? (
-        <div class="scroll">
+        <div class="overflow-x-auto">
           <table id="clist">
             <thead>
               <tr>
@@ -57,7 +71,7 @@ export default function ChangeList(p: ChangeListProps) {
             <tbody>
               {rows.map((r) => (
                 <tr>
-                  <td class="v">{r.minor}</td>
+                  <td class="w-[1%] font-mono text-sm whitespace-nowrap">{r.minor}</td>
                   <td>
                     <KindTag kind={r.kind} label={t.kinds[r.kind]} />
                   </td>
@@ -73,7 +87,7 @@ export default function ChangeList(p: ChangeListProps) {
           </table>
         </div>
       ) : (
-        <p class="sub" id="cnone">
+        <p class="text-muted-foreground" id="cnone">
           {t.nomatch}
         </p>
       )}

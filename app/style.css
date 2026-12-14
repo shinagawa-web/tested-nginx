@@ -1,0 +1,164 @@
+/* The site's stylesheet. The client build (vite build --mode client) turns it into dist/static/style-<hash>.css,
+   and app/routes/_renderer.tsx links it from every page. Tailwind only reads the class names under app/. */
+@import 'tailwindcss' source(none);
+@source './';
+
+/* The one breakpoint: phones and narrow windows. */
+@custom-variant narrow (@media (max-width: 700px));
+/* Hover styles apply on touch screens too, as they did before Tailwind. */
+@custom-variant hover (&:hover);
+
+/* The shadcn/ui tokens (neutral, oklch) and the colors of #1: green added, orange changed, red removed,
+   blue links, grey secondary text (muted-foreground). Only these colors exist. */
+@theme {
+  --color-*: initial;
+  --color-background: oklch(1 0 0);
+  --color-foreground: oklch(0.145 0 0);
+  --color-muted: oklch(0.97 0 0);
+  --color-muted-foreground: oklch(0.556 0 0);
+  --color-border: oklch(0.922 0 0);
+  --color-input: oklch(0.922 0 0);
+  --color-ring: oklch(0.708 0 0);
+  --color-primary: oklch(0.205 0 0);
+  --color-primary-foreground: oklch(0.985 0 0);
+  --color-added: oklch(0.527 0.154 150.069);
+  --color-added-bg: oklch(0.982 0.018 155.826);
+  --color-changed: oklch(0.553 0.195 38.402);
+  --color-changed-bg: oklch(0.98 0.016 73.684);
+  --color-removed: oklch(0.505 0.213 27.518);
+  --color-removed-bg: oklch(0.971 0.013 17.38);
+  --color-link: oklch(0.546 0.245 262.881);
+
+  --radius-*: initial;
+  --radius-lg: 0.625rem;
+  --radius-md: calc(0.625rem - 2px);
+  --radius-sm: calc(0.625rem - 4px);
+  --radius-xs: calc(0.625rem - 6px);
+
+  /* Sizes only: the line height is inherited from the body (1.7), not set with the size. */
+  --text-*: initial;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-3xl: 1.875rem;
+
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Hiragino Sans', 'Noto Sans JP', Helvetica, Arial,
+    sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* Rules on elements that hold for every page, kept here rather than repeated on each element. */
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+  html {
+    /* Preflight sets 4; browsers draw a tab in a pre or the textarea as 8 spaces. */
+    tab-size: 8;
+  }
+  * {
+    min-width: 0;
+  }
+  body {
+    background: var(--color-background);
+    color: var(--color-foreground);
+    font: var(--text-base) / 1.7 var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  :lang(ja) {
+    word-break: auto-phrase;
+    line-break: strict;
+  }
+  a {
+    color: var(--color-link);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  h1 {
+    font-size: clamp(1.5rem, 3.4vw, var(--text-3xl));
+    line-height: 1.25;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin-bottom: --spacing(4);
+    text-wrap: pretty;
+  }
+  h2 {
+    font-size: var(--text-xl);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.4;
+    margin: --spacing(12) 0 --spacing(3);
+  }
+  p {
+    margin-bottom: --spacing(4);
+  }
+  code,
+  pre {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+  }
+  code {
+    background: var(--color-muted);
+    padding: 0.1em 0.35em;
+    border-radius: var(--radius-xs);
+  }
+  a code {
+    background: none;
+    padding: 0;
+    border-radius: 0;
+  }
+  h1 code {
+    font-size: 0.85em;
+  }
+  pre {
+    background: var(--color-muted);
+    padding: --spacing(3) --spacing(4);
+    border-radius: var(--radius-md);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.6;
+  }
+  table {
+    width: 100%;
+    font-size: var(--text-sm);
+  }
+  th,
+  td {
+    border-bottom: 1px solid var(--color-border);
+    padding: --spacing(3) --spacing(4);
+    text-align: left;
+    vertical-align: top;
+    text-wrap: pretty;
+  }
+  th:first-child,
+  td:first-child {
+    padding-left: 0;
+  }
+  th:last-child,
+  td:last-child {
+    padding-right: 0;
+  }
+  th {
+    color: var(--color-muted-foreground);
+    font-weight: 500;
+  }
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  ::placeholder {
+    /* The browser's own placeholder color, not preflight's. */
+    color: revert;
+  }
+  select:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  button:focus-visible,
+  a:focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+}

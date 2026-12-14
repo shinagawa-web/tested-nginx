@@ -1,6 +1,8 @@
 import { useRef, useState } from 'hono/jsx'
 import { type Directive, type Parse, type ParseError, dropTerminalLines, readConfig, resolveIncludes } from '../../src/config'
 import { fill, upgradeResult, type UpgradeProps } from '../../src/upgrade'
+import { Facts } from '../components/facts'
+import { field, label, row, textarea } from '../components/fields'
 import { Fmt } from '../components/fmt'
 import { KindTag } from '../components/kind-tag'
 
@@ -148,10 +150,10 @@ export default function UpgradeForm(p: UpgradeProps) {
   return (
     <div>
       <h1 id="uh">{heading}</h1>
-      <dl class="facts">
+      <Facts>
         <dt>{t.howh}</dt>
         <dd>
-          <ol class="steps">
+          <ol>
             {t.how.map((h) => (
               <li>
                 <Fmt text={h} />
@@ -159,24 +161,30 @@ export default function UpgradeForm(p: UpgradeProps) {
             ))}
           </ol>
         </dd>
-      </dl>
-      <div class="row">
+      </Facts>
+      <div class={`${row} items-end`}>
         <div>
-          <label for="uf">{t.from}</label>
-          <select id="uf" onChange={(e: Event) => choose((e.target as HTMLSelectElement).value, to)}>
+          <label class={label} for="uf">
+            {t.from}
+          </label>
+          <select class={field} id="uf" onChange={(e: Event) => choose((e.target as HTMLSelectElement).value, to)}>
             {options(from)}
           </select>
         </div>
         <div>
-          <label for="ut">{t.to}</label>
-          <select id="ut" onChange={(e: Event) => choose(from, (e.target as HTMLSelectElement).value)}>
+          <label class={label} for="ut">
+            {t.to}
+          </label>
+          <select class={field} id="ut" onChange={(e: Event) => choose(from, (e.target as HTMLSelectElement).value)}>
             {options(to)}
           </select>
         </div>
       </div>
-      <div style="margin-top:16px">
-        <label for="uc">nginx.conf</label>
-        <p class="small">
+      <div class="mt-4">
+        <label class={label} for="uc">
+          nginx.conf
+        </label>
+        <p class="text-sm text-muted-foreground">
           {t.ta.map((line, i) => (
             <>
               {i > 0 ? <br /> : null}
@@ -187,7 +195,7 @@ export default function UpgradeForm(p: UpgradeProps) {
         <textarea
           id="uc"
           spellcheck={false}
-          class={over ? 'over' : undefined}
+          class={textarea(over)}
           value={conf}
           onInput={(e: Event) => void edit((e.target as HTMLTextAreaElement).value)}
           onDragOver={(e: DragEvent) => {
@@ -199,29 +207,32 @@ export default function UpgradeForm(p: UpgradeProps) {
           onDragLeave={() => setOver(false)}
           onDrop={(e: DragEvent) => void onDrop(e)}
         />
-        <div class="row" style="margin-top:8px">
-          <button type="button" class="btn" id="udb" onClick={() => picker.current?.click()}>
+        <div class={`${row} mt-2 items-end`}>
+          <button
+            type="button"
+            class="inline-flex min-h-10 cursor-pointer items-center gap-[.35em] rounded-md bg-muted px-4 py-2 text-sm font-medium text-foreground hover:bg-border [&_code]:bg-transparent [&_code]:p-0 [&_code]:text-inherit"
+            id="udb"
+            onClick={() => picker.current?.click()}
+          >
             <Fmt text={t.pickdir} />
           </button>
           <input type="file" id="udf" ref={picker} multiple webkitdirectory hidden onChange={(e: Event) => void onPick(e)} />
         </div>
-        <p class="small" style="margin-top:8px">
-          {t.local}
-        </p>
+        <p class="mt-2 text-sm text-muted-foreground">{t.local}</p>
       </div>
       <h2>{t.chs}</h2>
       <div id="ures">
         {res.newer ? (
-          <p class="sub">{t.newer}</p>
+          <p class="text-muted-foreground">{t.newer}</p>
         ) : reading.state === 'loading' ? (
-          <p class="sub">{t.reading}</p>
+          <p class="text-muted-foreground">{t.reading}</p>
         ) : reading.state === 'failed' ? (
           <p>{t.noEngine}</p>
         ) : reading.state === 'unreadable' ? (
           <>
             <p>{t.unreadable}</p>
             {reading.errors.map((e) => (
-              <p style="overflow-wrap:anywhere">
+              <p class="wrap-anywhere">
                 {where(e)}
                 {e.message}
               </p>
@@ -231,7 +242,7 @@ export default function UpgradeForm(p: UpgradeProps) {
           <>
             <p>{res.count}</p>
             {res.rows.length ? (
-              <div class="scroll">
+              <div class="overflow-x-auto">
                 <table>
                   <thead>
                     <tr>
@@ -243,7 +254,7 @@ export default function UpgradeForm(p: UpgradeProps) {
                   <tbody>
                     {res.rows.map((r) => (
                       <tr>
-                        <td class="v">{r.minor}</td>
+                        <td class="w-[1%] font-mono text-sm whitespace-nowrap">{r.minor}</td>
                         <td>
                           <KindTag kind={r.kind} label={t.kinds[r.kind]} />
                         </td>
@@ -251,8 +262,9 @@ export default function UpgradeForm(p: UpgradeProps) {
                           <a href={r.href}>
                             <Fmt text={r.title} />
                           </a>
+                          {/* The class check has no style: test/islands.test.tsx finds the note by it. */}
                           {r.check.length ? (
-                            <div class="small check">
+                            <div class="check text-sm text-muted-foreground">
                               {t.check.split('{f}')[0]}
                               {r.check.map((f, i) => (
                                 <>
@@ -270,7 +282,7 @@ export default function UpgradeForm(p: UpgradeProps) {
                 </table>
               </div>
             ) : (
-              <p class="sub">{t.none}</p>
+              <p class="text-muted-foreground">{t.none}</p>
             )}
           </>
         )}
