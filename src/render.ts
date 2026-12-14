@@ -1,9 +1,9 @@
 import { readConfig } from './config'
-import { type Change, type Lang, V, changes, kindOf, minor, patchOf } from './data'
+import { type Change, type Lang, V, kindOf, minor, patchOf } from './data'
 import { parse } from './engine-node'
 import { makeText } from './text'
 import type { ChangeListProps, UpgradeProps } from './upgrade'
-import { changeUrl, url, versionsUrl } from './urls'
+import { changeUrl, versionsUrl } from './urls'
 
 export const EXAMPLE_CONF =
   'server {\n    listen 443 ssl http2;\n    server_name example.com;\n    ssl_certificate     /etc/ssl/example.crt;\n    ssl_certificate_key /etc/ssl/example.key;\n\n    location /api/ {\n        proxy_pass http://app:8000/;\n        proxy_set_header X-User $http_x_user;\n    }\n}'
@@ -91,28 +91,8 @@ export const makeRender = (L: Lang) => {
     },
   })
 
-  const homeBlock = (key: string) => {
-    const b = t.home[key]
-    if (!b) return ''
-    const when = `<p><b>${esc(t.whenh)}${esc(t.col)}</b>${esc(b.when)}</p>`
-    if (!b.what || !b.links?.length)
-      return `<section class="later"><h2>${esc(b.h)} <span class="tag">${esc(t.soon)}</span></h2>${when}</section>`
-    const links = b.links.map(([label, path], i) => `<a${i === 0 ? ' class="btn"' : ''} href="${url(L, path)}">${esc(label)}</a>`).join('')
-    return `<section><h2>${esc(b.h)}</h2>${when}<p>${esc(b.what(changes.filter((c) => !c.changes).length, t.range(V[0], V[V.length - 1])))}</p><div class="row" style="align-items:center">${links}</div></section>`
-  }
-
-  const sitePage = () =>
-    `<h1>tested-nginx</h1><p>${t.intro.map(esc).join(L === 'ja' ? '' : ' ')}</p>${t.sections.map(([key]) => homeBlock(key)).join('')}`
-
-  const sectionPage = (key: string) => {
-    const [, name, line] = t.sections.find(([k]) => k === key) ?? ['', '', '']
-    return `<h1>${esc(name)}</h1><p>${esc(line)}</p><p class="sub">${esc(t.notready)}</p>`
-  }
-
   return {
     t,
-    sitePage,
-    sectionPage,
     upgradeProps,
     changeListProps,
   }
