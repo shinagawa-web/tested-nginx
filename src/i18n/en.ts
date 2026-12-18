@@ -7,7 +7,7 @@ export const en = {
   sections: [
     ['versions', 'Versions', 'How nginx behavior changes between versions'],
     ['traps', 'Configuration that is easy to get wrong', 'Configuration that is easy to get wrong, and how it behaves'],
-    ['try', 'Try', 'Try a configuration in the browser'],
+    ['config-check', 'Config check', 'Check and explain a configuration in the browser'],
   ] as [string, string, string][],
   soon: 'Coming later',
   intro: [
@@ -29,9 +29,9 @@ export const en = {
       h: 'Configuration that is easy to get wrong',
       when: 'a setting does not work the way you expected, or you want to know whether a way of writing it causes problems',
     },
-    try: {
-      h: 'Try a configuration in the browser',
-      when: 'you want to try how a configuration behaves without setting up nginx',
+    'config-check': {
+      h: 'Check and explain a configuration in the browser',
+      when: 'you want to know, without setting up nginx, whether a configuration has problems and which server and location handle a request',
     },
   } as Record<string, { h: string; when: string; what?: (n: number, r: string) => string; links?: [string, string][] }>,
   notready: 'Not ready yet.',

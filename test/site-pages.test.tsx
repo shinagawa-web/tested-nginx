@@ -19,7 +19,7 @@ describe.each(['en', 'ja'] as const)('top page (%s)', (L) => {
       `<section class="text-muted-foreground [&amp;_b]:font-medium [&amp;_h2]:text-lg [&amp;_h2]:font-medium"><h2>${t.home.traps.h} <span class="ml-2 inline-block rounded-sm border border-border px-2 align-middle text-xs leading-[1.6] font-medium tracking-normal">${t.soon}</span></h2>`,
     )
     expect(html).toContain(
-      `<section class="text-muted-foreground [&amp;_b]:font-medium [&amp;_h2]:text-lg [&amp;_h2]:font-medium"><h2>${t.home.try.h} <span class="ml-2 inline-block rounded-sm border border-border px-2 align-middle text-xs leading-[1.6] font-medium tracking-normal">${t.soon}</span></h2>`,
+      `<section class="text-muted-foreground [&amp;_b]:font-medium [&amp;_h2]:text-lg [&amp;_h2]:font-medium"><h2>${t.home['config-check'].h} <span class="ml-2 inline-block rounded-sm border border-border px-2 align-middle text-xs leading-[1.6] font-medium tracking-normal">${t.soon}</span></h2>`,
     )
   })
 

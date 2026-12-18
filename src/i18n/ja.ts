@@ -6,7 +6,7 @@ export const ja: Strings = {
   sections: [
     ['versions', 'バージョン', 'nginx のバージョンごとの動作の違い'],
     ['traps', '間違えやすい設定', '間違えやすい設定と、その動き'],
-    ['try', '試す', '設定をブラウザで試します'],
+    ['config-check', '設定チェック', '設定をブラウザでチェック・解説します'],
   ],
   soon: '準備中',
   intro: [
@@ -28,9 +28,9 @@ export const ja: Strings = {
       h: '間違えやすい設定',
       when: '設定が思いどおりに効かない／この書き方で問題ないか知りたい',
     },
-    try: {
-      h: 'ブラウザで設定を試す',
-      when: 'nginx を立てずに、設定の動きを試したい',
+    'config-check': {
+      h: 'ブラウザで設定をチェック・解説',
+      when: 'nginx を立てずに、設定に問題がないか、どの server と location が受けるかを知りたい',
     },
   },
   notready: '準備中です。',
