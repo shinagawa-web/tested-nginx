@@ -13,11 +13,14 @@ export type UpgradeRow = {
   title: string
 }
 
+/** A template for a count of 1 and one for any other count. */
+export type Plural = { one: string; other: string }
+
 export type UpgradeText = {
   /** Templates with {a}, {b}, {n} and {m}. */
   h1: string
-  cnt: string
-  cnt0: string
+  cnt: Plural
+  cnt0: Plural
   from: string
   to: string
   /** The help text under the box, one entry per line. These three are plain text with names in backticks. */
@@ -97,7 +100,10 @@ export const upgradeResult = (
     ...r,
     check: has ? toCheck(r.condition, tree) : [],
   }))
-  const count = has ? fill(p.t.cnt, { n: rows.length, m: all.length }) : fill(p.t.cnt0, { m: all.length })
+  const pick = (x: Plural, n: number) => (n === 1 ? x.one : x.other)
+  const count = has
+    ? fill(pick(p.t.cnt, rows.length), { n: rows.length, m: all.length })
+    : fill(pick(p.t.cnt0, all.length), { m: all.length })
   return { newer: false, rows, count }
 }
 

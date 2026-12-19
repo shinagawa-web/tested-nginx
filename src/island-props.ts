@@ -42,8 +42,8 @@ export const upgradeProps = (L: Lang, xs: Change[], a: string, b: string, otherB
     other: otherBase,
     t: {
       h1: t.uh1('{a}', '{b}'),
-      cnt: t.cnt('{n}', '{m}'),
-      cnt0: t.cnt0('{m}'),
+      cnt: { one: t.cnt(1, '{m}'), other: t.cnt('{n}', '{m}') },
+      cnt0: { one: t.cnt0(1), other: t.cnt0('{m}') },
       from: t.from,
       to: t.to,
       ta: t.ta.split('\n'),
