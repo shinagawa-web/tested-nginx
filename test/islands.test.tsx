@@ -276,6 +276,14 @@ describe('upgrade form island', () => {
     expect($('uh').textContent).toBe(t.uh1(first, last))
   })
 
+  it('keeps the spell check of the text area off, as the server sends it', async () => {
+    const server = document.createElement('div')
+    server.innerHTML = await serverHtml(<UpgradeForm {...props()} />)
+    expect(server.querySelector('#uc')?.getAttribute('spellcheck')).toBe('false')
+    await mount()
+    expect($('uc').getAttribute('spellcheck')).toBe('false')
+  })
+
   it.each(changes.map((c) => [c.id, c] as const))('%s: listed when its own test config is pasted', async (_, c) => {
     await mount()
     await paste(c.exchange.config)

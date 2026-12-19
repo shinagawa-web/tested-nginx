@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'hono/jsx'
 import { type Directive, type Parse, type ParseError, dropTerminalLines, readConfig, resolveIncludes } from '../../src/config'
 import { fill, upgradeResult, type UpgradeProps } from '../../src/upgrade'
 import { Facts } from '../components/facts'
-import { field, label, row, textarea } from '../components/fields'
+import { field, label, noSpellcheck, row, textarea } from '../components/fields'
 import { Fmt } from '../components/fmt'
 import { KindTag } from '../components/kind-tag'
 
@@ -222,7 +222,7 @@ export default function UpgradeForm(p: UpgradeProps) {
         </p>
         <textarea
           id="uc"
-          spellcheck={false}
+          {...noSpellcheck}
           class={textarea(over)}
           value={conf}
           onInput={(e: Event) => void edit((e.target as HTMLTextAreaElement).value)}
