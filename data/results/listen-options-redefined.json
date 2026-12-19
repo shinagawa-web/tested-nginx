@@ -252,18 +252,18 @@
     }
   },
   "1.30": {
-    "tag": "1.30.8",
-    "ran": "2026-12-08",
+    "tag": "1.30.9",
+    "ran": "2026-12-19",
     "cases": {
       "test": {
         "result": "warn",
         "exit": 0,
-        "output": "2026/12/08 07:08:56 [warn] 1#1: protocol options redefined for 0.0.0.0:443 in /etc/nginx/nginx.conf:10\nnginx: [warn] protocol options redefined for 0.0.0.0:443 in /etc/nginx/nginx.conf:10\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+        "output": "2026/12/19 03:20:12 [warn] 1#1: protocol options redefined for 0.0.0.0:443 in /etc/nginx/nginx.conf:10\nnginx: [warn] protocol options redefined for 0.0.0.0:443 in /etc/nginx/nginx.conf:10\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
       },
       "reversed": {
         "result": "warn",
         "exit": 0,
-        "output": "2026/12/08 07:08:56 [warn] 1#1: protocol options redefined for 0.0.0.0:443 in /etc/nginx/nginx.conf:10\nnginx: [warn] protocol options redefined for 0.0.0.0:443 in /etc/nginx/nginx.conf:10\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+        "output": "2026/12/19 03:20:12 [warn] 1#1: protocol options redefined for 0.0.0.0:443 in /etc/nginx/nginx.conf:10\nnginx: [warn] protocol options redefined for 0.0.0.0:443 in /etc/nginx/nginx.conf:10\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
       },
       "fix": {
         "result": "ok",
@@ -273,18 +273,18 @@
     }
   },
   "1.31": {
-    "tag": "1.31.10",
-    "ran": "2026-12-08",
+    "tag": "1.31.11",
+    "ran": "2026-12-19",
     "cases": {
       "test": {
         "result": "warn",
         "exit": 0,
-        "output": "2026/12/08 07:09:04 [warn] 1#1: protocol options redefined for 0.0.0.0:443 in /etc/nginx/nginx.conf:10\nnginx: [warn] protocol options redefined for 0.0.0.0:443 in /etc/nginx/nginx.conf:10\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+        "output": "2026/12/19 03:20:01 [warn] 1#1: protocol options redefined for 0.0.0.0:443 in /etc/nginx/nginx.conf:10\nnginx: [warn] protocol options redefined for 0.0.0.0:443 in /etc/nginx/nginx.conf:10\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
       },
       "reversed": {
         "result": "warn",
         "exit": 0,
-        "output": "2026/12/08 07:09:04 [warn] 1#1: protocol options redefined for 0.0.0.0:443 in /etc/nginx/nginx.conf:10\nnginx: [warn] protocol options redefined for 0.0.0.0:443 in /etc/nginx/nginx.conf:10\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+        "output": "2026/12/19 03:20:01 [warn] 1#1: protocol options redefined for 0.0.0.0:443 in /etc/nginx/nginx.conf:10\nnginx: [warn] protocol options redefined for 0.0.0.0:443 in /etc/nginx/nginx.conf:10\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
       },
       "fix": {
         "result": "ok",

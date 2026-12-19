@@ -192,13 +192,13 @@
     }
   },
   "1.30": {
-    "tag": "1.30.8",
-    "ran": "2026-12-08",
+    "tag": "1.30.9",
+    "ran": "2026-12-19",
     "cases": {
       "test": {
         "result": "warn",
         "exit": 0,
-        "output": "2026/12/08 07:08:59 [warn] 1#1: the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4\nnginx: [warn] the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+        "output": "2026/12/19 03:20:10 [warn] 1#1: the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4\nnginx: [warn] the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
       },
       "fix": {
         "result": "ok",
@@ -208,13 +208,13 @@
     }
   },
   "1.31": {
-    "tag": "1.31.10",
-    "ran": "2026-12-08",
+    "tag": "1.31.11",
+    "ran": "2026-12-19",
     "cases": {
       "test": {
         "result": "warn",
         "exit": 0,
-        "output": "2026/12/08 07:09:09 [warn] 1#1: the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4\nnginx: [warn] the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+        "output": "2026/12/19 03:19:59 [warn] 1#1: the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4\nnginx: [warn] the \"listen ... http2\" directive is deprecated, use the \"http2\" directive instead in /etc/nginx/nginx.conf:4\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
       },
       "fix": {
         "result": "ok",
