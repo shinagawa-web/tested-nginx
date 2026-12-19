@@ -375,8 +375,8 @@
     }
   },
   "1.30": {
-    "tag": "1.30.8",
-    "ran": "2026-12-09",
+    "tag": "1.30.9",
+    "ran": "2026-12-19",
     "cases": {
       "test": {
         "status": null,
@@ -389,6 +389,7 @@
         ],
         "raw": "* OK IMAP4 ready\r\na01 OK completed\r\na02 OK completed\r\n* BYE\r\na03 OK completed\r\n",
         "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up",
+        "error_log": [],
         "result": "a03 OK completed"
       },
       "one-by-one": {
@@ -402,13 +403,14 @@
         ],
         "raw": "* OK IMAP4 ready\r\na01 OK completed\r\na02 OK completed\r\n* BYE\r\na03 OK completed\r\n",
         "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up",
+        "error_log": [],
         "result": "a03 OK completed"
       }
     }
   },
   "1.31": {
-    "tag": "1.31.10",
-    "ran": "2026-12-09",
+    "tag": "1.31.11",
+    "ran": "2026-12-19",
     "cases": {
       "test": {
         "status": null,
@@ -421,6 +423,7 @@
         ],
         "raw": "* OK IMAP4 ready\r\na01 OK completed\r\na02 OK completed\r\n* BYE\r\na03 OK completed\r\n",
         "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up",
+        "error_log": [],
         "result": "a03 OK completed"
       },
       "one-by-one": {
@@ -434,6 +437,7 @@
         ],
         "raw": "* OK IMAP4 ready\r\na01 OK completed\r\na02 OK completed\r\n* BYE\r\na03 OK completed\r\n",
         "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up",
+        "error_log": [],
         "result": "a03 OK completed"
       }
     }

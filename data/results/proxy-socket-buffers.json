@@ -132,19 +132,19 @@
     }
   },
   "1.30": {
-    "tag": "1.30.8",
-    "ran": "2026-12-09",
+    "tag": "1.30.9",
+    "ran": "2026-12-19",
     "cases": {
       "test": {
         "result": "emerg",
         "exit": 1,
-        "output": "2026/12/09 01:40:18 [emerg] 1#1: unknown directive \"proxy_socket_sndbuf\" in /etc/nginx/nginx.conf:7\nnginx: [emerg] unknown directive \"proxy_socket_sndbuf\" in /etc/nginx/nginx.conf:7\nnginx: configuration file /etc/nginx/nginx.conf test failed"
+        "output": "2026/12/19 03:20:46 [emerg] 1#1: unknown directive \"proxy_socket_sndbuf\" in /etc/nginx/nginx.conf:7\nnginx: [emerg] unknown directive \"proxy_socket_sndbuf\" in /etc/nginx/nginx.conf:7\nnginx: configuration file /etc/nginx/nginx.conf test failed"
       }
     }
   },
   "1.31": {
-    "tag": "1.31.10",
-    "ran": "2026-12-09",
+    "tag": "1.31.11",
+    "ran": "2026-12-19",
     "cases": {
       "test": {
         "result": "ok",
