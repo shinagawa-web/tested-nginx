@@ -41,7 +41,27 @@ proxy_intercept_errors on;
 `
 
 it('runs the pinned engine', () => {
-  expect(version()).toEqual({ engine: '0.11.0', nginx: '1.30.6' })
+  expect(version()).toEqual({
+    engine: '0.14.0',
+    nginx: '1.30.6',
+    versions: [
+      { minor: '1.18', tag: 'release-1.18.0' },
+      { minor: '1.19', tag: 'release-1.19.10' },
+      { minor: '1.20', tag: 'release-1.20.2' },
+      { minor: '1.21', tag: 'release-1.21.6' },
+      { minor: '1.22', tag: 'release-1.22.1' },
+      { minor: '1.23', tag: 'release-1.23.4' },
+      { minor: '1.24', tag: 'release-1.24.0' },
+      { minor: '1.25', tag: 'release-1.25.5' },
+      { minor: '1.26', tag: 'release-1.26.3' },
+      { minor: '1.27', tag: 'release-1.27.5' },
+      { minor: '1.28', tag: 'release-1.28.3' },
+      { minor: '1.29', tag: 'release-1.29.8' },
+      { minor: '1.30', tag: 'release-1.30.6' },
+      { minor: '1.31', tag: 'release-1.31.11' },
+    ],
+    default: '1.30',
+  })
 })
 
 describe('nginx -T output', () => {
@@ -174,7 +194,7 @@ describe('configs that are not a whole nginx.conf of nginx 1.30', () => {
 
 describe('a syntax error', () => {
   it.each([
-    ['a block left open', 'http {\n    server {\n        listen 80;\n', 'unexpected end of file, expecting ";" or "}"', 3],
+    ['a block left open', 'http {\n    server {\n        listen 80;\n', 'unexpected end of file, expecting "}"', 4],
     ['a closing brace too many', 'http {\n}\n}\n', 'unexpected "}"', 3],
     ['a missing semicolon', 'server {\n    listen 80\n}\n', 'unexpected "}"', 3],
     ['a template placeholder', 'server {\n    listen {{ port }};\n}\n', 'unexpected "{"', 2],
@@ -337,7 +357,7 @@ describe('nginx -T output copied from a terminal', () => {
     const { errors } = read(conf)
     expect(errors.map((e) => [e.file, e.line])).toEqual([
       ['/a/nginx.conf', 3],
-      ['/a/x.conf', 2],
+      ['/a/x.conf', 3],
     ])
     expect(pasted(`user@host:~$ sudo nginx -T\n${LOG}${conf}user@host:~$ \n`).errors).toEqual(errors)
   })
