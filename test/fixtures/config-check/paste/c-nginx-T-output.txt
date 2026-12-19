@@ -1,0 +1,27 @@
+$ sudo nginx -T
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+# configuration file /etc/nginx/nginx.conf:
+events {
+    worker_connections 1024;
+}
+http {
+    include /etc/nginx/mime.types;
+    include /etc/nginx/conf.d/*.conf;
+}
+
+# configuration file /etc/nginx/mime.types:
+types {
+    text/html html;
+}
+
+# configuration file /etc/nginx/conf.d/site.conf:
+server {
+    listen 80;
+    server_name example.com;
+    location /api/ {
+        proxy_pass http://127.0.0.1:8080;
+    }
+}
+
+$ 
