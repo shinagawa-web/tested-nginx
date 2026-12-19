@@ -203,3 +203,15 @@ describe('every change', () => {
     }
   })
 })
+
+describe('the change count', () => {
+  it.each([
+    [0, '0 changes'],
+    [1, '1 change'],
+    [2, '2 changes'],
+    [7, '7 changes'],
+  ])('%i (en)', (n, text) => {
+    expect(en.t.cnt(n, 9)).toBe(text)
+    expect(en.t.cnt0(n)).toBe(text)
+  })
+})

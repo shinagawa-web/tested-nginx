@@ -5,7 +5,7 @@ import { render } from 'hono/jsx/dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import ChangeList from '../app/islands/change-list'
 import UpgradeForm from '../app/islands/upgrade-form'
-import { changes, V } from '../src/data'
+import { changes, minor, V } from '../src/data'
 import { parse } from '../src/engine-node'
 import { changeListProps, upgradeProps } from '../src/island-props'
 import { strings } from '../src/i18n'
@@ -227,6 +227,20 @@ describe('upgrade form island', () => {
     )
     expect(proxied).toBeDefined()
     expect(links($('ures'))).toContain(changeUrl('en', proxied?.id ?? ''))
+  })
+
+  it('says "1 change" when one change is between the versions, and when one applies', async () => {
+    const i = V.findIndex((v, k) => k > 0 && changes.filter((c) => minor(c.since) === v).length === 1)
+    expect(i).toBeGreaterThan(0)
+    const [c] = changes.filter((x) => minor(x.since) === V[i])
+    startEngine.mockReset().mockResolvedValue(parse)
+    render(<UpgradeForm {...upgradeProps('en', changes, V[i - 1], V[i], '/ja/versions/')} />, root)
+    await tick()
+    await paste('')
+    expect(paragraphs()[0]).toBe('1 change')
+    await paste(c.exchange.config)
+    expect(links($('ures'))).toEqual([changeUrl('en', c.id)])
+    expect(paragraphs()[0]).toBe('1 change')
   })
 })
 
