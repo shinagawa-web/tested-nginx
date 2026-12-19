@@ -2,7 +2,7 @@
 // The islands in app/islands run in the browser with hono/jsx/dom. These tests render them that way in jsdom,
 // and compare the first render with what the server sends.
 import { render } from 'hono/jsx/dom'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import ChangeList from '../app/islands/change-list'
 import UpgradeForm from '../app/islands/upgrade-form'
 import { changes, minor, V } from '../src/data'
@@ -57,6 +57,36 @@ describe('upgrade form island', () => {
     render(<UpgradeForm {...props()} />, root)
     await tick()
   }
+  // The form loads the engine when the browser is idle. jsdom has no requestIdleCallback: the stub keeps the
+  // callbacks, and idle() runs them, so a test says when the browser is idle. hono/jsx/dom runs useEffect in the
+  // next animation frame, so a test waits for a frame before it looks at them, and again before it ends.
+  let waiting: (() => void)[] = []
+  const frame = () => new Promise((ok) => requestAnimationFrame(ok))
+  const idle = () => {
+    for (const f of waiting.splice(0)) f()
+  }
+  const loads = (n: number) => vi.waitFor(() => expect(startEngine).toHaveBeenCalledTimes(n))
+  beforeEach(() => {
+    waiting = []
+    vi.stubGlobal('requestIdleCallback', (f: () => void) => waiting.push(f))
+  })
+  afterEach(async () => {
+    await frame()
+    vi.unstubAllGlobals()
+  })
+  // The form keeps the loaded engine in its module, for the whole page. These tests mount a fresh module, so
+  // that no engine is loaded yet. hono is loaded afresh with it, so the render and the JSX come from that hono too.
+  const mountFresh = async () => {
+    vi.resetModules()
+    const [{ default: Form }, dom, { jsx }] = await Promise.all([
+      import('../app/islands/upgrade-form'),
+      import('hono/jsx/dom'),
+      import('hono/jsx'),
+    ])
+    dom.render(jsx(Form, props()), root)
+    await tick()
+    await frame()
+  }
   const settled = () => vi.waitFor(() => expect($('ures').textContent).not.toBe(t.reading))
   const paste = async (value: string) => {
     await type($<HTMLTextAreaElement>('uc'), value)
@@ -83,6 +113,45 @@ describe('upgrade form island', () => {
     await paste('listen 80;')
     expect(paragraphs()).toEqual([t.noEngine])
     expect(links($('ures'))).toEqual([])
+  })
+
+  it('loads the engine once the browser is idle, not before', async () => {
+    startEngine.mockReset().mockResolvedValue(parse)
+    await mountFresh()
+    expect(waiting).toHaveLength(1)
+    expect(startEngine).not.toHaveBeenCalled()
+    idle()
+    await loads(1)
+    await paste('server {\n    listen 80;\n}')
+    expect(links($('ures')).length).toBeGreaterThan(0)
+    expect(startEngine).toHaveBeenCalledTimes(1)
+  })
+
+  it('makes a paste during the early load wait for the same load', async () => {
+    let ready: (p: unknown) => void = () => {}
+    startEngine.mockReset().mockReturnValue(new Promise((ok) => (ready = ok)))
+    await mountFresh()
+    idle()
+    await loads(1)
+    await type($<HTMLTextAreaElement>('uc'), 'server {\n    listen 80;\n}')
+    expect(paragraphs()).toEqual([t.reading])
+    ready(parse)
+    await settled()
+    expect(links($('ures'))).toHaveLength(changes.filter((c) => c.condition.type === 'any' || c.condition.type === 'unset').length)
+    expect(startEngine).toHaveBeenCalledTimes(1)
+  })
+
+  it('shows nothing when the early load fails, and loads again on the next paste', async () => {
+    startEngine.mockReset().mockRejectedValueOnce(new Error('offline')).mockResolvedValue(parse)
+    await mountFresh()
+    idle()
+    await loads(1)
+    await tick()
+    expect($('ures').textContent).not.toContain(t.noEngine)
+    await paste('server {\n    listen 80;\n}')
+    expect(startEngine).toHaveBeenCalledTimes(2)
+    expect(paragraphs()).not.toContain(t.noEngine)
+    expect(links($('ures')).length).toBeGreaterThan(0)
   })
 
   it('shows only the result of the latest text while the engine loads', async () => {
