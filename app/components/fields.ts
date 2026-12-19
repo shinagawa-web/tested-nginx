@@ -8,3 +8,7 @@ export const textarea = (over: boolean) =>
   `${box} min-h-48 w-full resize-y bg-muted px-3 py-2 font-mono text-sm ${over ? 'border-ring outline-2 outline-offset-2 outline-ring' : 'border-transparent'}`
 // A row of controls or links that wraps on narrow screens. The caller adds the vertical alignment.
 export const row = 'flex flex-wrap gap-4'
+// Turns off the browser's spell check in a config textarea: spread it on the element. hono/jsx/dom removes an
+// attribute whose value is false, so spellcheck={false} is lost once the island hydrates; the string "false" stays.
+// Hono types spellcheck as boolean only, hence the cast.
+export const noSpellcheck = { spellcheck: 'false' as unknown as boolean }
