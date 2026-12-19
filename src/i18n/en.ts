@@ -7,7 +7,7 @@ export const en = {
   sections: [
     ['versions', 'Versions', 'How nginx behavior changes between versions'],
     ['traps', 'Configuration that is easy to get wrong', 'Configuration that is easy to get wrong, and how it behaves'],
-    ['config-check', 'Config check', 'Check and explain a configuration in the browser'],
+    ['config-check', 'Config check', 'Check and explain an nginx.conf in the browser'],
   ] as [string, string, string][],
   soon: 'Coming later',
   intro: [
@@ -30,11 +30,25 @@ export const en = {
       when: 'a setting does not work the way you expected, or you want to know whether a way of writing it causes problems',
     },
     'config-check': {
-      h: 'Check and explain a configuration in the browser',
+      h: 'Check and explain an nginx.conf in the browser',
       when: 'you want to know, without setting up nginx, whether a configuration has problems and which server and location handle a request',
     },
   } as Record<string, { h: string; when: string; what?: (n: number, r: string) => string; links?: [string, string][] }>,
   notready: 'Not ready yet.',
+  // The config check page (#207).
+  cc: {
+    ta: 'Paste your `nginx.conf`, or the output of `nginx -T`, into this box.',
+    local: 'The configuration is checked only inside this browser; it is not sent or stored anywhere.',
+    version: 'nginx version',
+    result: 'Result',
+    checking: 'Checking…',
+    accepted: (v: string) => `nginx ${v} would accept this configuration.`,
+    refused: (v: string) => `nginx ${v} would refuse this configuration.`,
+    wrapped: 'The text has no `http` block, so it was read as the inside of `http`.',
+    warnings: 'Warnings',
+    notes: 'Notes',
+    failed: 'The check could not be run. Change the text or the version to try again.',
+  },
   up: 'Upgrade',
   chs: 'Changes',
   chlist: 'Changes',

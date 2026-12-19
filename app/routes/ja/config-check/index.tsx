@@ -1,4 +1,4 @@
 import { createRoute } from 'honox/factory'
-import { sectionHandler } from '../../../pages'
+import { configCheckHandler } from '../../../pages'
 
-export default createRoute(sectionHandler('ja', 'config-check'))
+export default createRoute(configCheckHandler('ja'))

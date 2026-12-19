@@ -2,6 +2,7 @@
 // Names in backticks stay as text; the islands show them with app/components/fmt.tsx.
 // Only the server uses this module: it reads the change data and starts the Node build of the config reader.
 import { readConfig } from './config'
+import type { ConfigCheckProps } from './config-check'
 import { type Change, type Lang, V, kindOf, minor, patchOf } from './data'
 import { parse } from './engine-node'
 import { makeText } from './text'
@@ -62,6 +63,24 @@ export const upgradeProps = (L: Lang, xs: Change[], a: string, b: string, otherB
       reading: t.reading,
       noEngine: t.noEngine,
       unreadable: t.unreadable,
+      errFile: t.errAt('{f}', '{n}'),
+      errLine: t.errAt(null, '{n}'),
+    },
+  }
+}
+
+// The version the config check starts with: the engine's default (#207).
+const CHECK_DEFAULT = '1.30'
+
+export const configCheckProps = (L: Lang): ConfigCheckProps => {
+  const { t } = makeText(L)
+  return {
+    versions: V,
+    nginx: CHECK_DEFAULT,
+    t: {
+      ...t.cc,
+      accepted: t.cc.accepted('{v}'),
+      refused: t.cc.refused('{v}'),
       errFile: t.errAt('{f}', '{n}'),
       errLine: t.errAt(null, '{n}'),
     },

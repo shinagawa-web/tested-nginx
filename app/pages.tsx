@@ -1,13 +1,14 @@
 import type { Context } from 'hono'
 import { ssgParams } from 'hono/ssg'
 import { changes, findChange, type Lang, V } from '../src/data'
-import { changeListProps, upgradeProps } from '../src/island-props'
+import { changeListProps, configCheckProps, upgradeProps } from '../src/island-props'
 import { makeText } from '../src/text'
 import { changeUrl, upgradeUrl, url, versionsUrl } from '../src/urls'
 import { ChangePage } from './components/change-page'
 import { SectionPage } from './components/section-page'
 import { SitePage } from './components/site-page'
 import ChangeList from './islands/change-list'
+import ConfigCheck from './islands/config-check'
 import UpgradeForm from './islands/upgrade-form'
 
 const other = (L: Lang): Lang => (L === 'ja' ? 'en' : 'ja')
@@ -40,6 +41,25 @@ export const sectionHandler = (L: Lang, key: string) => (c: Context) => {
     other: url(other(L), `${key}/`),
     current: key,
   })
+}
+
+// The config check (#207): the section's name and line, then the island with the box, the version and the answer.
+export const configCheckHandler = (L: Lang) => (c: Context) => {
+  const [, name, line] = makeText(L).t.sections.find(([k]) => k === 'config-check') ?? ['', '', '']
+  return c.render(
+    <>
+      <h1>{name}</h1>
+      <p>{line}</p>
+      <ConfigCheck {...configCheckProps(L)} />
+    </>,
+    {
+      lang: L,
+      title: `${name} | tested-nginx`,
+      other: url(other(L), 'config-check/'),
+      current: 'config-check',
+      islands: true,
+    },
+  )
 }
 
 const pairs = V.flatMap((a, i) => V.slice(i + 1).map((b) => `${a}-to-${b}`))
