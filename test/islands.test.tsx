@@ -76,7 +76,8 @@ describe('upgrade form island', () => {
   })
   // The form keeps the loaded engine in its module, for the whole page. These tests mount a fresh module, so
   // that no engine is loaded yet. hono is loaded afresh with it, so the render and the JSX come from that hono too.
-  const mountFresh = async () => {
+  // before runs between the render and the frame that runs the effects, so a test can fake the timers there.
+  const mountFresh = async (before = () => {}) => {
     vi.resetModules()
     const [{ default: Form }, dom, { jsx }] = await Promise.all([
       import('../app/islands/upgrade-form'),
@@ -85,6 +86,7 @@ describe('upgrade form island', () => {
     ])
     dom.render(jsx(Form, props()), root)
     await tick()
+    before()
     await frame()
   }
   const settled = () => vi.waitFor(() => expect($('ures').textContent).not.toBe(t.reading))
@@ -125,6 +127,49 @@ describe('upgrade form island', () => {
     await paste('server {\n    listen 80;\n}')
     expect(links($('ures')).length).toBeGreaterThan(0)
     expect(startEngine).toHaveBeenCalledTimes(1)
+  })
+
+  // Safari, and so every browser on iOS, has no requestIdleCallback: the form waits for the load event, then 200 ms.
+  // These tests remove the stub, and fake only setTimeout, since the frames and vi.waitFor need the real timers.
+  describe('without requestIdleCallback', () => {
+    const later = () => vi.useFakeTimers({ toFake: ['setTimeout'] })
+    beforeEach(() => {
+      vi.unstubAllGlobals()
+    })
+    afterEach(() => {
+      vi.useRealTimers()
+      delete (document as { readyState?: unknown }).readyState
+    })
+
+    it('loads the engine 200 ms after a page that has loaded, not before', async () => {
+      expect('requestIdleCallback' in window).toBe(false)
+      expect(document.readyState).toBe('complete')
+      startEngine.mockReset().mockResolvedValue(parse)
+      await mountFresh(later)
+      await vi.advanceTimersByTimeAsync(199)
+      expect(startEngine).not.toHaveBeenCalled()
+      await vi.advanceTimersByTimeAsync(1)
+      vi.useRealTimers()
+      await loads(1)
+      await paste('server {\n    listen 80;\n}')
+      expect(links($('ures')).length).toBeGreaterThan(0)
+      expect(startEngine).toHaveBeenCalledTimes(1)
+    })
+
+    it('waits for the load event of a page that is still loading, then 200 ms', async () => {
+      expect('requestIdleCallback' in window).toBe(false)
+      Object.defineProperty(document, 'readyState', { configurable: true, get: () => 'loading' })
+      startEngine.mockReset().mockResolvedValue(parse)
+      await mountFresh(later)
+      await vi.advanceTimersByTimeAsync(1000)
+      expect(startEngine).not.toHaveBeenCalled()
+      dispatchEvent(new Event('load'))
+      await vi.advanceTimersByTimeAsync(199)
+      expect(startEngine).not.toHaveBeenCalled()
+      await vi.advanceTimersByTimeAsync(1)
+      vi.useRealTimers()
+      await loads(1)
+    })
   })
 
   it('makes a paste during the early load wait for the same load', async () => {
