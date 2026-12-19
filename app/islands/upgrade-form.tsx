@@ -1,4 +1,4 @@
-import { useRef, useState } from 'hono/jsx'
+import { useEffect, useRef, useState } from 'hono/jsx'
 import { type Directive, type Parse, type ParseError, dropTerminalLines, readConfig, resolveIncludes } from '../../src/config'
 import { fill, upgradeResult, type UpgradeProps } from '../../src/upgrade'
 import { Facts } from '../components/facts'
@@ -17,6 +17,15 @@ const loadEngine = () =>
       engine = undefined
       throw e
     }))
+
+// Runs f once the page has loaded and the browser has nothing else to do, so that it delays neither the first
+// render nor the first input.
+const whenIdle = (f: () => void) => {
+  if ('requestIdleCallback' in window) return void requestIdleCallback(() => f())
+  const later = () => setTimeout(f, 200)
+  if (document.readyState === 'complete') later()
+  else addEventListener('load', later, { once: true })
+}
 
 const readText = (text: string, parse: Parse): Reading => {
   try {
@@ -64,6 +73,19 @@ export default function UpgradeForm(p: UpgradeProps) {
   const latest = useRef(0)
   const text = useRef(p.conf)
   const parser = useRef<Parse>(null)
+
+  // Every visitor's browser loads the engine in advance, so that the first paste does not wait for it (#207).
+  // A paste during the load waits for the same load. A failed load shows nothing: the next input loads again.
+  useEffect(
+    () =>
+      whenIdle(() => {
+        loadEngine().then(
+          (parse) => (parser.current = parse),
+          () => {},
+        )
+      }),
+    [],
+  )
 
   const start = () => {
     latest.current = (latest.current ?? 0) + 1
