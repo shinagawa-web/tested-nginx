@@ -8,13 +8,60 @@ export type ConfigCheckText = {
   version: string
   result: string
   checking: string
-  /** Templates with {v}, the minor version the answer is for. */
+  /**
+   * The verdict lines of the five states (#207, "How the page shows a check"). Templates with {v}, the minor
+   * version the answer is for; unjudged has none.
+   */
   accepted: string
   refused: string
-  /** Plain text with names in backticks. */
+  stock: string
+  unjudged: string
+  partial: string
+  /** How a fragment was read: plain text with names in backticks; readAs is a template with {b}, the block. */
   wrapped: string
-  warnings: string
-  notes: string
+  wrappedServer: string
+  wrappedUnknown: string
+  readAs: string
+  /**
+   * The headings of the groups under the verdict, and the lines of the directives not in stock nginx. In the
+   * lines, {d}, {s} and {r} are names, shown as code; {v} is a version, shown as text.
+   */
+  stockH: string
+  misspelled: string
+  removed: string
+  removedFor: string
+  renamed: string
+  thirdParty: string
+  notBuilt: string
+  lua: string
+  unreadH: string
+  possibleH: string
+  featuresH: string
+  /** The heading of the notes of no known template, the last group under the verdict. */
+  otherH: string
+  /** A line for a note or an error the browser cannot judge: {x} is the directive or value, shown as code. */
+  cantJudge: string
+  cantJudgePart: string
+  /** Why the page cannot judge an error that is not of nginx: {p} is a path and {x} a version, shown as code. */
+  tooLarge: string
+  tooDeep: string
+  tooManyFiles: string
+  notGiven: string
+  unknownVersion: string
+  badFiles: string
+  /** What nginx says, this site's advice, and the folded list; foldedH is a template with {n}, the count. */
+  nginxH: string
+  adviceH: string
+  foldedH: string
+  /** Each group of the folded list: its heading, and what real nginx -t does about it. */
+  usersH: string
+  usersNote: string
+  hostsH: string
+  hostsNote: string
+  filesH: string
+  filesNote: string
+  cpuH: string
+  cpuNote: string
   failed: string
   /** Templates with {f} and {n}, put before a message that has a file and a line, or only a line. */
   errFile: string
