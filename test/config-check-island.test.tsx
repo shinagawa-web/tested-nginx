@@ -10,7 +10,9 @@ import renderer from '../app/routes/_renderer'
 import type { Answers, Question } from '../app/engine-worker'
 import { V } from '../src/data'
 import { strings } from '../src/i18n'
-import { dumpOf, folderSamples, pasteFile, pasteSamples } from '../src/config-samples'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { dumpOf, folderSamples, pasteFile, pasteSamples, samplesDir } from '../src/config-samples'
 import { configCheckProps } from '../src/island-props'
 import { checkByEngine } from './fake-worker'
 
@@ -32,6 +34,8 @@ const $ = <T extends HTMLElement = HTMLElement>(id: string): T => {
   return el as T
 }
 const user = '/etc/nginx/nginx.conf, line 1: User nginx, group nginx'
+// The nginx.conf of sample 12 alone, not nginx -T output.
+const nginxConf12 = readFileSync(join(samplesDir, '12-include-not-given/nginx/nginx.conf'), 'utf8')
 
 let root: HTMLElement
 beforeEach(() => {
@@ -315,14 +319,23 @@ describe('config check island', () => {
     expect(headings()).toEqual(['Users and groups'])
   })
 
-  it('says accepted but partly not checked for an include that was not read, with its file and line (12)', async () => {
+  // nginx -T prints every file there is: an include that matches none of them matches none on the machine either.
+  it('says accepted for nginx -T output with an include that matches no file, and shows nothing for it (12)', async () => {
     await mount()
     await type(dumpOf('12-include-not-given'))
+    expect(paragraphs()).toEqual(['nginx 1.30 would accept this configuration.'])
+    expect(headings()).toEqual(['Users and groups'])
+    expect($('cres').textContent).not.toContain('sites-enabled')
+  })
+
+  it('says accepted but partly not checked for an include that was not read, with its file and line (12, nginx.conf alone)', async () => {
+    await mount()
+    await type(nginxConf12)
     expect(paragraphs()).toEqual(['nginx 1.30 would accept this configuration, but some of it was not checked.'])
     expect(headings()).toEqual(['Includes not read', 'Users and groups'])
-    expect(list('Includes not read')).toEqual([
-      '/etc/nginx/nginx.conf, line 12: No file matching /etc/nginx/sites-enabled/* was pasted. If files on your machine match it, paste the output of nginx -T, which contains them.',
-    ])
+    expect(list('Includes not read')).toContain(
+      'nginx.conf, line 12: No file matching /etc/nginx/sites-enabled/* was pasted. If files on your machine match it, paste the output of nginx -T, which contains them.',
+    )
   })
 
   it('shows a note of no known template under the verdict, not folded, and never a message that names twinx', async () => {
@@ -557,10 +570,10 @@ describe('config check island', () => {
       '/etc/nginx/conf.d/site.conf の 5 行目：ブラウザでのチェックでは判定できません：image_filter',
       '/etc/nginx/conf.d/site.conf の 8 行目：ブラウザでのチェックでは判定できません：xslt_stylesheet',
     ])
-    await type(dumpOf('12-include-not-given'))
-    expect(list('読んでいない include')).toEqual([
-      '/etc/nginx/nginx.conf の 12 行目：/etc/nginx/sites-enabled/* に合うファイルは貼られていません。マシンにこれに合うファイルがあるなら、それも入っている nginx -T の出力を貼ってください。',
-    ])
+    await type(nginxConf12)
+    expect(list('読んでいない include')).toContain(
+      'nginx.conf の 12 行目：/etc/nginx/sites-enabled/* に合うファイルは貼られていません。マシンにこれに合うファイルがあるなら、それも入っている nginx -T の出力を貼ってください。',
+    )
     await type(dumpOf('06-easy-to-get-wrong'))
     expect(headings()).toEqual(['このサイトからの助言', 'ユーザーとグループ'])
     expect(heading('このサイトからの助言')?.nextElementSibling?.tagName).toBe('UL')

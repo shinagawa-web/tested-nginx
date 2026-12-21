@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { type CheckView, checkView, type Note, type NoteData, type State, type Unjudged } from '../src/check-view'
 import { dropTerminalLines, splitFiles } from '../src/config'
+import { filesOf } from '../src/config-check'
 import { check, parse } from '../src/engine-node'
 
 type Files = Record<string, string>
@@ -760,6 +761,57 @@ describe('the five states', () => {
     const fastcgi = run({ 'nginx.conf': S('location / {\nfastcgi_pass 127.0.0.1:9000;\n}') })
     expect(fastcgi.view.advice).toEqual(fastcgi.answer.advice)
     expect(fastcgi.view.advice).toHaveLength(1)
+  })
+})
+
+// nginx -T prints every file there is, so for its output an include that matches no file matches none on the
+// machine either, and nginx accepts that (decided 2026-12-21).
+describe('nginx -T output', () => {
+  it('is told by filesOf from a "# configuration file" line', () => {
+    const paste = (name: string) => readFileSync(join(root, 'paste', name), 'utf8')
+    expect(filesOf(paste('c-nginx-T-output.txt'))?.dump).toBe(true)
+    expect(filesOf(paste('d-nginx-T-with-error.txt'))?.dump).toBe(true)
+    expect(filesOf('# configuration file /etc/nginx/nginx.conf:\nevents {}\n')).toEqual({
+      files: { '/etc/nginx/nginx.conf': 'events {}\n' },
+      main: '/etc/nginx/nginx.conf',
+      dump: true,
+    })
+    expect(filesOf(paste('a-fragment-server-only.conf'))?.dump).toBe(false)
+    expect(filesOf('events {}\n# a comment\n')).toEqual({
+      files: { 'nginx.conf': 'events {}\n# a comment\n' },
+      main: 'nginx.conf',
+      dump: false,
+    })
+  })
+
+  it('leaves out an include that matches no file, so the check is accepted (12)', () => {
+    const files = folder('12-include-not-given')
+    const main = '/etc/nginx/nginx.conf'
+    const answer = check(files, main, '1.30')
+    const view = checkView(answer, topLevel(files, main), true)
+    expect(view.state).toBe('accepted')
+    expect(view.why.unread).toEqual([])
+    expect(view.dropped).toEqual([
+      note(main, 12, 'include "/etc/nginx/sites-enabled/*" not read: no matching file was given', {
+        kind: 'include-no-match',
+        pattern: '/etc/nginx/sites-enabled/*',
+      }),
+    ])
+    once(answer, view)
+    // Any other text: as before, not checked.
+    const text = checkView(answer, topLevel(files, main))
+    expect(text.state).toBe('partial')
+    expect(text.why.unread).toEqual(view.dropped)
+    expect(text.dropped).toEqual([])
+  })
+
+  it('still shows an include of a named file that the output does not have', () => {
+    const files = { '/etc/nginx/nginx.conf': H('include missing.conf;') }
+    const answer = check(files, '/etc/nginx/nginx.conf', '1.30')
+    const view = checkView(answer, ['events', 'http'], true)
+    expect(view.state).toBe('partial')
+    expect(view.why.unread.map((n) => n.kind)).toEqual(['include-not-given'])
+    expect(view.dropped).toEqual([])
   })
 })
 

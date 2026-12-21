@@ -27,7 +27,8 @@ const at130 = [
   ['09-cannot-judge-in-browser', 'partial'],
   ['10-regex-not-readable', 'unjudged'],
   ['11-http2-on-listen', 'accepted'],
-  ['12-include-not-given', 'partial'],
+  // nginx -T output: an include that matches no file is not shown.
+  ['12-include-not-given', 'accepted'],
   ['13-directive-in-wrong-place', 'refused'],
   ['paste/a-fragment-server-only.conf', 'partial'],
   ['paste/b-fragment-location-only.conf', 'partial'],

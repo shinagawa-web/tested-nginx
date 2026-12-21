@@ -116,7 +116,10 @@ export type CheckView = {
   advice: Message[]
   /** Other things not checked, folded. */
   folded: { users: Note[]; hosts: Note[]; files: Note[]; cpu: Note[] }
-  /** `… "…" not loaded` notes left out, because the same file is in folded.files as not given. */
+  /**
+   * Notes left out: `… "…" not loaded` for a file that is in folded.files as not given, and, for nginx -T output,
+   * an include that matches no file.
+   */
   dropped: Note[]
   /** Notes that match no known template: shown as they are, so nothing is lost. */
   other: Note[]
@@ -285,7 +288,7 @@ export const unjudgedOf = (error: Message): Unjudged | null => {
   return null
 }
 
-type Place = 'stock' | 'unread' | 'possible' | 'features' | 'users' | 'hosts' | 'files' | 'cpu' | 'fragment' | 'other'
+type Place = 'stock' | 'unread' | 'possible' | 'features' | 'users' | 'hosts' | 'files' | 'cpu' | 'fragment' | 'dropped' | 'other'
 
 const PLACE: Record<Exclude<Kind, 'variable-unknown'>, Place> = {
   'include-not-given': 'unread',
@@ -337,12 +340,16 @@ const PLACE: Record<Exclude<Kind, 'variable-unknown'>, Place> = {
  * a top-level location is an error with that note. So with no error, a top-level location means server; without
  * one, http; and with an error that came first (`proxy_cache_path;` before a location, read inside http, or
  * `root;`, read inside server, give the same answer), the answer does not tell.
+ * dump is true when the text was nginx -T output (see filesOf in src/config-check.ts).
  */
-export const checkView = (answer: CheckAnswer, topLevel: readonly string[] = []): CheckView => {
+export const checkView = (answer: CheckAnswer, topLevel: readonly string[] = [], dump = false): CheckView => {
   const notes = answer.notes.map(noteOf)
   const places: Place[] = []
   notes.forEach((n, i) => {
-    const place = n.kind === 'variable-unknown' ? (i > 0 ? places[i - 1] : 'other') : PLACE[n.kind]
+    // nginx -T prints every file there is, so an include that matches none of them matches none on the machine
+    // either, and nginx accepts that: nothing to show (decided 2026-12-21).
+    const place =
+      n.kind === 'variable-unknown' ? (i > 0 ? places[i - 1] : 'other') : dump && n.kind === 'include-no-match' ? 'dropped' : PLACE[n.kind]
     // The engine says how a fragment was read once at most; a second such note is not known.
     places.push(place === 'fragment' && places.includes('fragment') ? 'other' : place)
   })
@@ -382,7 +389,7 @@ export const checkView = (answer: CheckAnswer, topLevel: readonly string[] = [])
       files: at('files').filter((n) => !isDropped(n)),
       cpu: at('cpu'),
     },
-    dropped: at('files').filter(isDropped),
+    dropped: notes.filter((n, i) => places[i] === 'dropped' || (places[i] === 'files' && isDropped(n))),
     other,
   }
 }
