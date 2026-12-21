@@ -107,18 +107,22 @@ describe('samples page of the config check (dev server)', () => {
     const html = await (await app.request('/dev/config-check/?v=1.24&s=start%2Fgeo-include-wildcard')).text()
     const row = (group: string) => html.match(new RegExp(`<p [^>]*data-picker="${group}">(.*?)</p>`))?.[1] ?? ''
     const samples = row('samples')
-    expect(samples).toMatch(/^<span class="font-semibold text-foreground">Samples of test\/fixtures\/config-check:<\/span>/)
+    expect(samples).toMatch(
+      /^<span class="font-semibold text-foreground">Samples of each kind of answer \(test\/fixtures\/config-check\):<\/span>/,
+    )
     expect(samples).toContain('href="/dev/config-check/?v=1.24&amp;s=01-ok">01-ok</a>')
     expect(samples).toContain('href="/dev/config-check/?v=1.24&amp;s=samples">All samples</a>')
     expect(samples).not.toContain('start')
     const start = row('start')
-    expect(start).toMatch(/^<span class="font-semibold text-foreground">Cases of the start tests:<\/span>/)
+    expect(start).toMatch(
+      /^<span class="font-semibold text-foreground">Configurations run on real nginx, with what nginx -t said \(tests\/\*\.toml\):<\/span>/,
+    )
     // The start/ of a case's name is left out of its link, which the row's label says.
     expect(start).toContain(
       'href="/dev/config-check/?v=1.24&amp;s=start%2Fgeo-include-wildcard" aria-current="page">geo-include-wildcard</a>',
     )
     expect(start).toContain('href="/dev/config-check/?v=1.24&amp;s=start%2Flisten-http2%2Ffix">listen-http2/fix</a>')
-    expect(start).toContain('href="/dev/config-check/?v=1.24&amp;s=start">All start cases</a>')
+    expect(start).toContain('href="/dev/config-check/?v=1.24&amp;s=start">All configurations run on nginx</a>')
     expect(start).not.toContain('01-ok')
     expect(html).toContain('href="/dev/config-check/?v=1.24&amp;s=all">All</a>')
     // The version and language links keep the case.
@@ -128,7 +132,7 @@ describe('samples page of the config check (dev server)', () => {
     const group = await (await app.request('/ja/dev/config-check/?s=samples')).text()
     expect(listed(group)).toEqual(at130)
     expect(group).toContain('href="/ja/dev/config-check/?v=1.30&amp;s=samples" aria-current="page">見本すべて</a>')
-    expect(group).toContain('>起動のケースすべて</a>')
+    expect(group).toContain('>nginx で動かした設定すべて</a>')
   })
 
   it('lists the cases of the start tests after the samples, by test id and then in the order of the test', async () => {
