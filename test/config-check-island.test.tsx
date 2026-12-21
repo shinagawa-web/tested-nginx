@@ -1,8 +1,6 @@
 // @vitest-environment jsdom
 // The island of the config check page (#207), rendered with hono/jsx/dom in jsdom. app/engine-client.ts is
 // replaced: its ask answers through the real engine (src/engine-node.ts), or as a test decides.
-import { readdirSync, readFileSync } from 'node:fs'
-import { join, relative } from 'node:path'
 import { Hono } from 'hono'
 import { render } from 'hono/jsx/dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -12,6 +10,7 @@ import renderer from '../app/routes/_renderer'
 import type { Answers, Question } from '../app/engine-worker'
 import { V } from '../src/data'
 import { strings } from '../src/i18n'
+import { dumpOf, folderSamples, pasteFile, pasteSamples } from '../src/config-samples'
 import { configCheckProps } from '../src/island-props'
 import { checkByEngine } from './fake-worker'
 
@@ -23,19 +22,6 @@ const { ask, preload } = vi.hoisted(() => ({
 vi.mock('../app/engine-client', () => ({ ask, preload }))
 
 const byEngine = (q: Check) => Promise.resolve(checkByEngine(q))
-// import.meta.url is not a file URL in jsdom.
-const samples = join(import.meta.dirname, 'fixtures/config-check')
-// A folder sample as nginx -T prints it: each file of /etc/nginx after its "# configuration file" line,
-// nginx.conf first.
-const dumpOf = (sample: string) => {
-  const base = join(samples, sample, 'nginx')
-  const files = readdirSync(base, { recursive: true, withFileTypes: true })
-    .filter((d) => d.isFile())
-    .map((d) => relative(base, join(d.parentPath, d.name)))
-    .sort((a, b) => (a === 'nginx.conf' ? -1 : b === 'nginx.conf' ? 1 : a < b ? -1 : 1))
-  return files.map((f) => `# configuration file /etc/nginx/${f}:\n${readFileSync(join(base, f), 'utf8')}`).join('\n')
-}
-const pasteFile = (name: string) => readFileSync(join(samples, 'paste', name), 'utf8')
 
 // What the server sends for an element: hono/jsx renders it to a string, which may be a promise.
 const serverHtml = async (el: string | Promise<string>): Promise<string> => await el
@@ -365,12 +351,7 @@ describe('config check island', () => {
   })
 
   it('shows no text that names twinx, for any sample at 1.24, 1.25 and 1.30', async () => {
-    const all = [
-      ...readdirSync(samples)
-        .filter((x) => /^\d/.test(x))
-        .map(dumpOf),
-      ...readdirSync(join(samples, 'paste')).map(pasteFile),
-    ]
+    const all = [...folderSamples().map(dumpOf), ...pasteSamples().map(pasteFile)]
     await mount()
     for (const v of ['1.24', '1.25', '1.30']) {
       await choose(v)

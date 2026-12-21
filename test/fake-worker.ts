@@ -2,11 +2,9 @@
 // Ask, gives it to the engine through src/engine-node.ts, and posts the same Reply. A test decides when each
 // ask is answered, and can answer out of order, answer failed, or fire error without a reply.
 import type { Ask, Question, Reply } from '../app/engine-worker'
-import { checked } from '../src/checked'
-import { check, engineParse, explain, version } from '../src/engine-node'
+import { checkByEngine, explain, version } from '../src/engine-node'
 
-// What the worker answers to a check, through the real engine.
-export const checkByEngine = (q: Extract<Question, { kind: 'check' }>) => checked({ check, parse: engineParse }, q.files, q.main, q.nginx)
+export { checkByEngine }
 
 const run = (q: Question) => {
   switch (q.kind) {
