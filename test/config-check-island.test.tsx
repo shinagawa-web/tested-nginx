@@ -264,6 +264,159 @@ describe('config check island', () => {
     expect(text).not.toMatch(/twinx|not checked:|looked up here|" not/i)
   })
 
+  // The real messages of the engine for the possible errors, with every variant of each kind (test/check-view.test.ts).
+  const possible = [
+    [1, 'no "ssl_certificate" is defined for the "listen ... ssl" directive'],
+    [1, 'no "ssl_certificate" is defined for the "listen ... quic" directive'],
+    [3, 'no "ssl_certificate" is defined for the "ssl" directive'],
+    [7, 'no "ssl_certificate" is defined for the "starttls" directive'],
+    [1, '"ssl_protocols" must enable TLSv1.3 for the "listen ... quic" directive'],
+    [3, 'no "ssl_certificate_key" is defined for certificate "a.crt"'],
+    [3, 'no "ssl_certificate_key" is defined for certificate "b.crt" and the "ssl" directive'],
+    [4, 'no "ssl_certificate_key" is defined for certificate "b.crt" and the "listen ... ssl" directive'],
+    [3, 'no "ssl_certificate_key" is defined for the "ssl" directive'],
+    [4, 'no "ssl_certificate_key" is defined for the "listen ... ssl" directive'],
+    [3, 'unknown log format "main", read as "combined"'],
+    [6, 'unknown log format "main"'],
+    [3, 'no servers are inside upstream'],
+    [1, 'no servers in upstream "u"'],
+    [5, 'no port in upstream "backend"'],
+    [6, '"proxy_cache" zone "z" is unknown'],
+    [4, 'host not found in upstream "a b"'],
+    [4, 'invalid port in upstream "UNIX:/tmp/s"'],
+  ] as const
+  it.each<{ L: 'en' | 'ja'; hs: [string, string]; items: [string, string[]][] }>([
+    {
+      L: 'en',
+      hs: ['Missing settings', 'Possible errors'],
+      items: [
+        [`nginx.conf, line 1: This server has listen ... ssl but no ssl_certificate.`, ['listen ... ssl', 'ssl_certificate']],
+        [`nginx.conf, line 1: This server has listen ... quic but no ssl_certificate.`, ['listen ... quic', 'ssl_certificate']],
+        [`nginx.conf, line 3: This server has ssl on but no ssl_certificate.`, ['ssl on', 'ssl_certificate']],
+        [`nginx.conf, line 7: This server has starttls but no ssl_certificate.`, ['starttls', 'ssl_certificate']],
+        [
+          `nginx.conf, line 1: listen ... quic needs TLSv1.3, which ssl_protocols does not enable here.`,
+          ['listen ... quic', 'TLSv1.3', 'ssl_protocols'],
+        ],
+        [`nginx.conf, line 3: The certificate a.crt has no ssl_certificate_key.`, ['a.crt', 'ssl_certificate_key']],
+        [`nginx.conf, line 3: The certificate b.crt has no ssl_certificate_key.`, ['b.crt', 'ssl_certificate_key']],
+        [`nginx.conf, line 4: The certificate b.crt has no ssl_certificate_key.`, ['b.crt', 'ssl_certificate_key']],
+        [
+          `nginx.conf, line 3: This server has ssl on and ssl_certificate, but no ssl_certificate_key.`,
+          ['ssl on', 'ssl_certificate', 'ssl_certificate_key'],
+        ],
+        [
+          `nginx.conf, line 4: This server has listen ... ssl and ssl_certificate, but no ssl_certificate_key.`,
+          ['listen ... ssl', 'ssl_certificate', 'ssl_certificate_key'],
+        ],
+        [`nginx.conf, line 3: No log_format main is defined before this access_log.`, ['log_format main', 'access_log']],
+        [`nginx.conf, line 6: No log_format main is defined before this access_log.`, ['log_format main', 'access_log']],
+        [`nginx.conf, line 3: This upstream block has no server.`, ['upstream', 'server']],
+        [`nginx.conf, line 1: Every server in upstream u is backup. At least one must not be.`, ['server', 'upstream u', 'backup']],
+        [`nginx.conf, line 5: backend has no port, and no upstream backend block was found.`, ['backend', 'upstream backend']],
+        [`nginx.conf, line 6: proxy_cache uses the zone z, but no proxy_cache_path defines it.`, ['proxy_cache', 'z', 'proxy_cache_path']],
+        [
+          'nginx.conf, line 4: If the host a b cannot be looked up on the machine nginx runs on, nginx stops with an error. Check that the name can be looked up there.',
+          ['a b'],
+        ],
+        [
+          'nginx.conf, line 4: If the port in UNIX:/tmp/s is not a number from 1 to 65535, nginx stops with an error. Check the port.',
+          ['UNIX:/tmp/s'],
+        ],
+      ],
+    },
+    {
+      L: 'ja',
+      hs: ['足りない設定', 'エラーになるかもしれないこと'],
+      items: [
+        [
+          `nginx.conf の 1 行目：この server には listen ... ssl がありますが、ssl_certificate がありません。`,
+          ['listen ... ssl', 'ssl_certificate'],
+        ],
+        [
+          `nginx.conf の 1 行目：この server には listen ... quic がありますが、ssl_certificate がありません。`,
+          ['listen ... quic', 'ssl_certificate'],
+        ],
+        [`nginx.conf の 3 行目：この server には ssl on がありますが、ssl_certificate がありません。`, ['ssl on', 'ssl_certificate']],
+        [`nginx.conf の 7 行目：この server には starttls がありますが、ssl_certificate がありません。`, ['starttls', 'ssl_certificate']],
+        [
+          `nginx.conf の 1 行目：listen ... quic には TLSv1.3 が要りますが、ssl_protocols で有効になっていません。`,
+          ['listen ... quic', 'TLSv1.3', 'ssl_protocols'],
+        ],
+        [`nginx.conf の 3 行目：証明書 a.crt の ssl_certificate_key がありません。`, ['a.crt', 'ssl_certificate_key']],
+        [`nginx.conf の 3 行目：証明書 b.crt の ssl_certificate_key がありません。`, ['b.crt', 'ssl_certificate_key']],
+        [`nginx.conf の 4 行目：証明書 b.crt の ssl_certificate_key がありません。`, ['b.crt', 'ssl_certificate_key']],
+        [
+          `nginx.conf の 3 行目：この server には ssl on と ssl_certificate がありますが、ssl_certificate_key がありません。`,
+          ['ssl on', 'ssl_certificate', 'ssl_certificate_key'],
+        ],
+        [
+          `nginx.conf の 4 行目：この server には listen ... ssl と ssl_certificate がありますが、ssl_certificate_key がありません。`,
+          ['listen ... ssl', 'ssl_certificate', 'ssl_certificate_key'],
+        ],
+        [`nginx.conf の 3 行目：この access_log より前に log_format main がありません。`, ['access_log', 'log_format main']],
+        [`nginx.conf の 6 行目：この access_log より前に log_format main がありません。`, ['access_log', 'log_format main']],
+        [`nginx.conf の 3 行目：この upstream ブロックには server がありません。`, ['upstream', 'server']],
+        [
+          `nginx.conf の 1 行目：upstream u の server はどれも backup です。backup でないものが 1 つは要ります。`,
+          ['upstream u', 'server', 'backup', 'backup'],
+        ],
+        [`nginx.conf の 5 行目：backend にはポートがなく、upstream backend ブロックも見つかりません。`, ['backend', 'upstream backend']],
+        [
+          `nginx.conf の 6 行目：proxy_cache がゾーン z を使っていますが、これを定義する proxy_cache_path がありません。`,
+          ['proxy_cache', 'z', 'proxy_cache_path'],
+        ],
+        [
+          'nginx.conf の 4 行目：nginx を動かすマシンでホスト a b を引けないと、nginx はエラーで止まります。そのマシンでこの名前を引けるか確かめてください。',
+          ['a b'],
+        ],
+        [
+          'nginx.conf の 4 行目：UNIX:/tmp/s のポートが 1 から 65535 までの数でないと、nginx はエラーで止まります。ポートを確かめてください。',
+          ['UNIX:/tmp/s'],
+        ],
+      ],
+    },
+  ])('words the missing settings and the possible errors in its own words ($L)', async ({ L, hs, items }) => {
+    ask.mockResolvedValueOnce({
+      error: null,
+      notes: possible.map(([line, message]) => ({ message, file: 'nginx.conf', line })),
+      warnings: [],
+      ignored: [],
+      conflicts: [],
+      advice: [],
+      refused: false,
+      wrapped: false,
+      topLevel: ['events', 'http'],
+    })
+    await mount(L)
+    await type('events {}\nhttp {}\n')
+    expect(paragraphs()).toEqual([
+      L === 'en' ? 'nginx 1.30 would refuse this configuration.' : 'nginx 1.30 では、この設定を受け付けません。',
+    ])
+    expect(headings()).toEqual(hs)
+    // The last two, the host and the port, are not missing from the text.
+    expect(list(hs[0])).toEqual(items.slice(0, -2).map(([text]) => text))
+    expect(list(hs[1])).toEqual(items.slice(-2).map(([text]) => text))
+    const codes = [...$('cres').querySelectorAll('li')].map((li) => [...li.querySelectorAll('code')].map((x) => x.textContent))
+    expect(codes).toEqual(items.map(([, code]) => code))
+    const text = $('cres').textContent
+    for (const [, message] of possible) expect(text).not.toContain(message)
+    expect(text).not.toMatch(/twinx|is defined for|is unknown|upstream "|" not/i)
+  })
+
+  it('says that a setting missing from the text is refused, also when only a part was pasted', async () => {
+    const line = 'This server has listen ... ssl but no ssl_certificate.'
+    await mount()
+    await type('events {}\nhttp {\ninclude conf.d/*.conf;\nserver {\nlisten 443 ssl;\n}\n}\n')
+    expect(paragraphs()).toEqual(['nginx 1.30 would refuse this configuration.'])
+    expect(headings()).toEqual(['Missing settings', 'Includes not read'])
+    expect(list('Missing settings')).toEqual([`nginx.conf, line 4: ${line}`])
+    await type('server {\nlisten 443 ssl;\n}\n')
+    expect(paragraphs()[0]).toBe('nginx 1.30 would refuse this configuration.')
+    expect($('cres').textContent).not.toContain('nginx -T')
+    expect(list('Missing settings')).toEqual([`nginx.conf, line 1: ${line}`])
+  })
+
   it('says that a refused configuration is refused, with the error, its file and its line (03-unclosed-block)', async () => {
     await mount()
     await type(dumpOf('03-unclosed-block'))

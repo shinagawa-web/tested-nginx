@@ -102,6 +102,8 @@ export type CheckView = {
     stock: Note[]
     /** The notes that matter for the verdict (state 4). */
     unread: Note[]
+    /** Settings that are nowhere in the text and that nginx stops without: they make the state refused. */
+    missing: Note[]
     possible: Note[]
     features: Note[]
     /**
@@ -288,7 +290,19 @@ export const unjudgedOf = (error: Message): Unjudged | null => {
   return null
 }
 
-type Place = 'stock' | 'unread' | 'possible' | 'features' | 'users' | 'hosts' | 'files' | 'cpu' | 'fragment' | 'dropped' | 'other'
+type Place =
+  | 'stock'
+  | 'unread'
+  | 'missing'
+  | 'possible'
+  | 'features'
+  | 'users'
+  | 'hosts'
+  | 'files'
+  | 'cpu'
+  | 'fragment'
+  | 'dropped'
+  | 'other'
 
 const PLACE: Record<Exclude<Kind, 'variable-unknown'>, Place> = {
   'include-not-given': 'unread',
@@ -312,14 +326,14 @@ const PLACE: Record<Exclude<Kind, 'variable-unknown'>, Place> = {
   'set-variable': 'features',
   'charset-map-utf8': 'features',
   'variable-not-provided': 'features',
-  'no-certificate': 'possible',
-  'quic-tls13': 'possible',
-  'no-key': 'possible',
-  'unknown-log-format': 'possible',
-  'upstream-empty': 'possible',
-  'upstream-backup-only': 'possible',
-  'upstream-no-port': 'possible',
-  'cache-zone': 'possible',
+  'no-certificate': 'missing',
+  'quic-tls13': 'missing',
+  'no-key': 'missing',
+  'unknown-log-format': 'missing',
+  'upstream-empty': 'missing',
+  'upstream-backup-only': 'missing',
+  'upstream-no-port': 'missing',
+  'cache-zone': 'missing',
   'upstream-host-not-found': 'possible',
   'upstream-invalid-port': 'possible',
   user: 'users',
@@ -361,6 +375,7 @@ export const checkView = (answer: CheckAnswer, topLevel: readonly string[] = [],
   const why = {
     stock: at('stock'),
     unread: at('unread'),
+    missing: at('missing'),
     possible: at('possible'),
     features: at('features'),
   }
@@ -371,7 +386,19 @@ export const checkView = (answer: CheckAnswer, topLevel: readonly string[] = [],
 
   const unjudged = answer.error && unjudgedOf(answer.error)
   const matters = answer.wrapped || [why.unread, why.possible, why.features, other].some((l) => l.length > 0)
-  const state: State = answer.error ? (unjudged ? 'unjudged' : 'refused') : answer.refused ? 'stock' : matters ? 'partial' : 'accepted'
+  // The verdict is for the text as given: what is missing from it is an error, though it may be in a file that was
+  // not given (decided 2026-12-22).
+  const state: State = answer.error
+    ? unjudged
+      ? 'unjudged'
+      : 'refused'
+    : answer.refused
+      ? 'stock'
+      : why.missing.length
+        ? 'refused'
+        : matters
+          ? 'partial'
+          : 'accepted'
 
   return {
     state,

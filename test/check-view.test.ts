@@ -11,7 +11,19 @@ import { filesOf } from '../src/config-check'
 import { check, parse } from '../src/engine-node'
 
 type Files = Record<string, string>
-type Where = 'stock' | 'unread' | 'possible' | 'features' | 'fragment' | 'users' | 'hosts' | 'files' | 'cpu' | 'dropped' | 'other'
+type Where =
+  | 'stock'
+  | 'unread'
+  | 'missing'
+  | 'possible'
+  | 'features'
+  | 'fragment'
+  | 'users'
+  | 'hosts'
+  | 'files'
+  | 'cpu'
+  | 'dropped'
+  | 'other'
 
 const H = (body: string) => `events { }\nhttp {\n${body}\n}\n`
 const S = (body: string) => H(`server {\nlisten 80;\n${body}\n}`)
@@ -45,7 +57,7 @@ const run = (files: Files, nginx = '1.30', main = Object.keys(files)[0]) => {
 
 // Every note of a view with its place.
 const placed = (v: CheckView): [Where, Note][] => [
-  ...(['stock', 'unread', 'possible', 'features'] as const).flatMap((w) => v.why[w].map((n): [Where, Note] => [w, n])),
+  ...(['stock', 'unread', 'missing', 'possible', 'features'] as const).flatMap((w) => v.why[w].map((n): [Where, Note] => [w, n])),
   ...(v.why.fragment?.note ? [['fragment', v.why.fragment.note] as [Where, Note]] : []),
   ...(['users', 'hosts', 'files', 'cpu'] as const).flatMap((w) => v.folded[w].map((n): [Where, Note] => [w, n])),
   ...v.dropped.map((n): [Where, Note] => ['dropped', n]),
@@ -377,7 +389,7 @@ const templates: { n: string; files: Files; nginx?: string; where: Where; note: 
   {
     n: '30',
     files: { 'site.conf': 'server {\nlisten 443 ssl;\n}\n' },
-    where: 'possible',
+    where: 'missing',
     note: note('site.conf', 1, 'no "ssl_certificate" is defined for the "listen ... ssl" directive', {
       kind: 'no-certificate',
       for: 'listen ... ssl',
@@ -386,7 +398,7 @@ const templates: { n: string; files: Files; nginx?: string; where: Where; note: 
   {
     n: '31',
     files: { 'site.conf': 'server {\nlisten 443 quic;\n}\n' },
-    where: 'possible',
+    where: 'missing',
     note: note('site.conf', 1, 'no "ssl_certificate" is defined for the "listen ... quic" directive', {
       kind: 'no-certificate',
       for: 'listen ... quic',
@@ -395,13 +407,13 @@ const templates: { n: string; files: Files; nginx?: string; where: Where; note: 
   {
     n: '32',
     files: { 'site.conf': 'server {\nlisten 443 quic;\nssl_certificate a.crt;\nssl_certificate_key a.key;\nssl_protocols TLSv1.2;\n}\n' },
-    where: 'possible',
+    where: 'missing',
     note: note('site.conf', 1, '"ssl_protocols" must enable TLSv1.3 for the "listen ... quic" directive', { kind: 'quic-tls13' }),
   },
   {
     n: '33',
     files: { 'site.conf': 'server {\nlisten 443 ssl;\nssl_certificate a.crt;\n}\n' },
-    where: 'possible',
+    where: 'missing',
     note: note('site.conf', 3, 'no "ssl_certificate_key" is defined for certificate "a.crt"', {
       kind: 'no-key',
       certificate: 'a.crt',
@@ -412,14 +424,14 @@ const templates: { n: string; files: Files; nginx?: string; where: Where; note: 
     n: '34',
     files: { 'site.conf': 'server {\nlisten 443;\nssl on;\n}\n' },
     nginx: '1.24',
-    where: 'possible',
+    where: 'missing',
     note: note('site.conf', 3, 'no "ssl_certificate" is defined for the "ssl" directive', { kind: 'no-certificate', for: 'ssl' }),
   },
   {
     n: '35',
     files: { 'site.conf': 'server {\nlisten 443;\nssl on;\nssl_certificate a.crt;\n}\n' },
     nginx: '1.24',
-    where: 'possible',
+    where: 'missing',
     note: note('site.conf', 3, 'no "ssl_certificate_key" is defined for the "ssl" directive', {
       kind: 'no-key',
       certificate: null,
@@ -432,7 +444,7 @@ const templates: { n: string; files: Files; nginx?: string; where: Where; note: 
       'site.conf': 'server {\nlisten 443;\nssl on;\nssl_certificate a.crt;\nssl_certificate b.crt;\nssl_certificate_key a.key;\n}\n',
     },
     nginx: '1.24',
-    where: 'possible',
+    where: 'missing',
     note: note('site.conf', 3, 'no "ssl_certificate_key" is defined for certificate "b.crt" and the "ssl" directive', {
       kind: 'no-key',
       certificate: 'b.crt',
@@ -443,7 +455,7 @@ const templates: { n: string; files: Files; nginx?: string; where: Where; note: 
     n: '37',
     files: { 'nginx.conf': 'stream {\ninclude missing.conf;\nserver {\nlisten 443 ssl;\nreturn a;\nssl_certificate a.crt;\n}\n}\n' },
     nginx: '1.24',
-    where: 'possible',
+    where: 'missing',
     note: note('nginx.conf', 4, 'no "ssl_certificate_key" is defined for the "listen ... ssl" directive', {
       kind: 'no-key',
       certificate: null,
@@ -457,7 +469,7 @@ const templates: { n: string; files: Files; nginx?: string; where: Where; note: 
         'stream {\ninclude missing.conf;\nserver {\nlisten 443 ssl;\nreturn a;\nssl_certificate a.crt;\nssl_certificate b.crt;\nssl_certificate_key a.key;\n}\n}\n',
     },
     nginx: '1.24',
-    where: 'possible',
+    where: 'missing',
     note: note('nginx.conf', 4, 'no "ssl_certificate_key" is defined for certificate "b.crt" and the "listen ... ssl" directive', {
       kind: 'no-key',
       certificate: 'b.crt',
@@ -469,7 +481,7 @@ const templates: { n: string; files: Files; nginx?: string; where: Where; note: 
     files: {
       'nginx.conf': 'mail {\nauth_http 127.0.0.1:1;\ninclude missing.conf;\nserver {\nlisten 143;\nprotocol imap;\nstarttls on;\n}\n}\n',
     },
-    where: 'possible',
+    where: 'missing',
     note: note('nginx.conf', 7, 'no "ssl_certificate" is defined for the "starttls" directive', {
       kind: 'no-certificate',
       for: 'starttls',
@@ -478,7 +490,7 @@ const templates: { n: string; files: Files; nginx?: string; where: Where; note: 
   {
     n: '40a',
     files: { 'site.conf': 'server {\nlisten 80;\naccess_log a.log main;\n}\n' },
-    where: 'possible',
+    where: 'missing',
     note: note('site.conf', 3, 'unknown log format "main", read as "combined"', {
       kind: 'unknown-log-format',
       name: 'main',
@@ -488,31 +500,31 @@ const templates: { n: string; files: Files; nginx?: string; where: Where; note: 
   {
     n: '40b',
     files: { 'nginx.conf': 'stream {\ninclude missing.conf;\nserver {\nlisten 9000;\nreturn a;\naccess_log a.log main;\n}\n}\n' },
-    where: 'possible',
+    where: 'missing',
     note: note('nginx.conf', 6, 'unknown log format "main"', { kind: 'unknown-log-format', name: 'main', combined: false }),
   },
   {
     n: '41',
     files: { 'nginx.conf': H('upstream u {\ninclude missing.conf;\n}') },
-    where: 'possible',
+    where: 'missing',
     note: note('nginx.conf', 3, 'no servers are inside upstream', { kind: 'upstream-empty' }),
   },
   {
     n: '42',
     files: { 'site.conf': 'upstream u {\nserver 127.0.0.1:1 backup;\ninclude missing.conf;\n}\n' },
-    where: 'possible',
+    where: 'missing',
     note: note('site.conf', 1, 'no servers in upstream "u"', { kind: 'upstream-backup-only', upstream: 'u' }),
   },
   {
     n: '43',
     files: { 'nginx.conf': 'stream {\ninclude missing.conf;\nserver {\nlisten 9000;\nproxy_pass backend;\n}\n}\n' },
-    where: 'possible',
+    where: 'missing',
     note: note('nginx.conf', 5, 'no port in upstream "backend"', { kind: 'upstream-no-port', upstream: 'backend' }),
   },
   {
     n: '44',
     files: { 'nginx.conf': H('include missing.conf;\nserver {\nlisten 80;\nproxy_cache z;\n}') },
-    where: 'possible',
+    where: 'missing',
     note: note('nginx.conf', 6, '"proxy_cache" zone "z" is unknown', { kind: 'cache-zone', directive: 'proxy_cache', zone: 'z' }),
   },
   {
@@ -614,11 +626,21 @@ describe('the five states', () => {
     })
   })
 
+  it.each([
+    { what: 'a fragment', files: { 'site.conf': 'server {\nlisten 443 ssl;\n}\n' } },
+    { what: 'an include not read', files: { 'nginx.conf': H('include missing.conf;\nserver {\nlisten 443 ssl;\n}') } },
+  ])('1, refused: a setting missing from the text, though it may be in a file that was not given ($what)', ({ files }) => {
+    const { view } = run(files as unknown as Files)
+    expect(view.state).toBe('refused')
+    expect(view.why.error).toBeNull()
+    expect(view.why.missing.map((n) => n.kind)).toEqual(['no-certificate'])
+  })
+
   it('1, refused: other notes keep their groups', () => {
     const { answer, view } = run({ 'nginx.conf': S('access_log a.log m1;\naccess_log b.log m2;') })
     expect(view.state).toBe('refused')
     expect(view.why.error).toEqual({ ...at('nginx.conf', 5, 'unknown log format "m1"'), readAs: null })
-    expect(view.why.possible.map((n) => n.message)).toEqual(['unknown log format "m2", read as "combined"'])
+    expect(view.why.missing.map((n) => n.message)).toEqual(['unknown log format "m2", read as "combined"'])
     once(answer, view)
   })
 
@@ -719,12 +741,6 @@ describe('the five states', () => {
 
   it.each([
     { what: 'an include not read', files: { 'nginx.conf': H('include missing.conf;') }, group: 'unread', fragment: null },
-    {
-      what: 'a possible error',
-      files: { 'site.conf': 'server {\nlisten 443 ssl;\n}\n' },
-      group: 'possible',
-      fragment: { read: 'http', note: null },
-    },
     {
       what: 'a feature not judged',
       files: { 'nginx.conf': S('location / {\nimage_filter resize 10 10;\n}') },
