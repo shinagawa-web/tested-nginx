@@ -93,11 +93,12 @@ export type ConfigCheckProps = {
 /**
  * The files of the text in the box, read as the upgrade form reads pasted text: nginx -T output is split by its
  * "# configuration file" lines, with the terminal lines dropped, and the first file is the main one; any other
- * text is one file, nginx.conf. Null for a box with nothing but spaces in it.
+ * text is one file, nginx.conf. dump says whether the text was nginx -T output: it had a "# configuration file"
+ * line. Null for a box with nothing but spaces in it.
  */
-export const filesOf = (text: string): { files: Record<string, string>; main: string } | null => {
+export const filesOf = (text: string): { files: Record<string, string>; main: string; dump: boolean } | null => {
   if (text.trim() === '') return null
   const files = splitFiles(dropTerminalLines(text))
   if (!files.length) return null
-  return { files: Object.fromEntries(files.map((f) => [f.path, f.text])), main: files[0].path }
+  return { files: Object.fromEntries(files.map((f) => [f.path, f.text])), main: files[0].path, dump: files.some((f) => f.named) }
 }

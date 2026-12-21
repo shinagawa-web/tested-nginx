@@ -9,7 +9,7 @@ import { ask, preload } from '../engine-client'
 
 // What the result shows: nothing for an empty box, the answer of the engine for one version, or a check that
 // could not run.
-type Result = { state: 'empty' | 'checking' | 'failed' } | { state: 'answered'; nginx: string; answer: Checked }
+type Result = { state: 'empty' | 'checking' | 'failed' } | { state: 'answered'; nginx: string; answer: Checked; dump: boolean }
 
 export default function ConfigCheck(p: ConfigCheckProps) {
   const { t } = p
@@ -32,8 +32,8 @@ export default function ConfigCheck(p: ConfigCheckProps) {
     const at = version.current ?? p.nginx
     setResult({ state: 'checking' })
     try {
-      const answer = await ask({ kind: 'check', ...read, nginx: at })
-      if (id === latest.current) setResult({ state: 'answered', nginx: at, answer })
+      const answer = await ask({ kind: 'check', files: read.files, main: read.main, nginx: at })
+      if (id === latest.current) setResult({ state: 'answered', nginx: at, answer, dump: read.dump })
     } catch {
       if (id === latest.current) setResult({ state: 'failed' })
     }
@@ -88,7 +88,7 @@ export default function ConfigCheck(p: ConfigCheckProps) {
         ) : result.state === 'failed' ? (
           <p>{t.failed}</p>
         ) : result.state === 'answered' ? (
-          <CheckAnswer view={checkView(result.answer, result.answer.topLevel)} nginx={result.nginx} t={t} />
+          <CheckAnswer view={checkView(result.answer, result.answer.topLevel, result.dump)} nginx={result.nginx} t={t} />
         ) : null}
       </div>
     </div>
