@@ -189,6 +189,7 @@ export type Change = Omit<ChangeFile, 'fix'> & {
 }
 type CaseRun = {
   result?: string
+  exit?: number
   output?: string
   status?: number
   body?: string
@@ -226,10 +227,12 @@ type TestFile = {
   h2_body?: string
   h2_pings?: { count: number; every: number }
   alpn?: string
+  files?: Record<string, string>
   cases: Record<
     string,
     {
       config: string
+      files?: Record<string, string>
       request?: RequestParts
       lines?: MailLine[]
       backend?: string
@@ -711,6 +714,46 @@ export const changes: Change[] = verified
   .sort((a, b) => (b.release ?? b.since).localeCompare(a.release ?? a.since, undefined, { numeric: true }))
 
 export const findChange = (id: string) => changes.find((c) => c.id === id)
+
+/** What real nginx -t said for a case of a start test at one minor: data/results, as runner/run.py wrote it. */
+export type StartRun = { tag: string; result: string; exit?: number; output: string }
+export type StartCase = {
+  /** The test's id, and its case's name. */
+  test: string
+  case: string
+  /** The case's config, and the other files the test or the case names, as the runner writes them (no leading newlines). */
+  config: string
+  files: Record<string, string>
+  /** By minor, for the minors with a result of the case. */
+  runs: Record<string, StartRun>
+}
+
+const noLeadingNewlines = (s: string) => s.replace(/^\n+/, '')
+
+/**
+ * Every case of every test of kind start, by test id and then in the order of the test's cases: for the samples
+ * page of the dev server (app/dev/config-check.tsx). The files are the case's own, or else the test's, as
+ * runner/run.py takes them; the certificates the runner makes are not among them.
+ */
+export const startCases = (): StartCase[] =>
+  Object.entries(testFiles)
+    .map(([path, raw]) => ({ id: path.replace(/^\/tests\//, '').replace(/\.toml$/, ''), t: parse(raw) as unknown as TestFile }))
+    .filter(({ t }) => t.kind === 'start')
+    .sort((a, b) => (a.id < b.id ? -1 : 1))
+    .flatMap(({ id, t }) =>
+      Object.entries(t.cases).map(([name, c]) => ({
+        test: id,
+        case: name,
+        config: noLeadingNewlines(c.config),
+        files: Object.fromEntries(Object.entries(c.files ?? t.files ?? {}).map(([f, text]) => [f, noLeadingNewlines(text)])),
+        runs: Object.fromEntries(
+          Object.entries(resultFiles[`/data/results/${id}.json`] ?? {}).flatMap(([m, e]) => {
+            const r = e.cases?.[name]
+            return !e.missing && r?.result != null ? [[m, { tag: e.tag, result: r.result, exit: r.exit, output: r.output ?? '' }]] : []
+          }),
+        ),
+      })),
+    )
 
 function binary(s: string) {
   const end = s.search(/[^\t\r\n\x20-\x7e][\t\r\n\x20-\x7e]*$/) + 1
