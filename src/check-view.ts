@@ -1,0 +1,388 @@
+// What the config check page (#207) shows for an answer of the engine's check(), in the order decided on
+// 2026-12-21 (#207, "How the page shows a check"): the verdict's state, why, what nginx says, this site's advice,
+// and the folded list of things not checked. No wording here: each note keeps its message, file and line, and
+// the variable parts of its template (paths, names) as data, for the page to word.
+import type { CheckAnswer, Message } from '@shinagawa-web/twinx-engine'
+
+/**
+ * The five states of the verdict: refused by nginx; refused by stock nginx (a directive it does not have, with
+ * no error); not judged here (the error is one the browser cannot judge); accepted, but partly not checked;
+ * accepted.
+ */
+export type State = 'refused' | 'stock' | 'unjudged' | 'partial' | 'accepted'
+
+/** The block a fragment (wrapped: true) was read as the inside of. */
+export type Block = 'http' | 'server'
+
+/** The modes of `no "ssl_certificate" is defined for the "…" directive`. */
+export type CertificateFor = 'listen ... ssl' | 'listen ... quic' | 'ssl' | 'starttls'
+
+/** A note of the engine matched to its template, with the template's variable parts. */
+export type NoteData =
+  // Includes not read, and what that leaves unknown.
+  | { kind: 'include-not-given'; path: string }
+  | { kind: 'include-no-match'; pattern: string }
+  | { kind: 'fastcgi-script-filename' }
+  // Directives not in stock nginx (these make refused true without an error).
+  | { kind: 'not-built'; name: string }
+  | { kind: 'removed'; name: string; change: 'removed' | 'renamed'; version: string; replacement: string | null }
+  | { kind: 'misspelled'; name: string; suggestion: string }
+  | { kind: 'third-party'; name: string }
+  | { kind: 'lua'; name: string }
+  // Features the browser cannot judge.
+  | { kind: 'needs-library'; name: string; needs: string }
+  | { kind: 'not-implemented'; name: string }
+  | { kind: 'not-run'; name: string }
+  | { kind: 'tunnel-pass' }
+  | { kind: 'not-used'; name: string }
+  | { kind: 'alpn-not-sent' }
+  | { kind: 'ciphers-value'; list: string }
+  | { kind: 'ciphers-dhe' }
+  | { kind: 'ticket-key-early-data' }
+  | { kind: 'buffer-size-0' }
+  | { kind: 'set-variable'; variable: string }
+  | { kind: 'charset-map-utf8' }
+  | { kind: 'variable-not-provided'; variable: string }
+  // The follow-up of a directive that defines a variable and is not run: it joins the group of the note before it.
+  | { kind: 'variable-unknown'; variable: string; directive: string }
+  // nginx errors kept as notes, because a part was not read.
+  | { kind: 'no-certificate'; for: CertificateFor }
+  | { kind: 'quic-tls13' }
+  | { kind: 'no-key'; certificate: string | null; for: 'ssl' | 'listen ... ssl' | null }
+  | { kind: 'unknown-log-format'; name: string; combined: boolean }
+  | { kind: 'upstream-empty' }
+  | { kind: 'upstream-backup-only'; upstream: string }
+  | { kind: 'upstream-no-port'; upstream: string }
+  | { kind: 'cache-zone'; directive: string; zone: string }
+  | { kind: 'upstream-host-not-found'; host: string }
+  | { kind: 'upstream-invalid-port'; upstream: string }
+  // Machine and files: the folded list.
+  | { kind: 'user'; user: string; group: string }
+  | { kind: 'host-not-looked-up'; host: string; directive: string }
+  | { kind: 'host-not-resolved'; host: string }
+  | { kind: 'file-not-given'; path: string; directive: string }
+  | { kind: 'not-loaded'; directive: string; path: string }
+  | { kind: 'cpu-affinity' }
+  // How a fragment was read, when an error came of it.
+  | { kind: 'read-as'; block: Block }
+  // A note that matches no template above.
+  | { kind: 'unknown' }
+
+export type Kind = NoteData['kind']
+export type Note = Message & NoteData
+
+/** Why the page cannot judge a configuration (state 3), from the error. */
+export type Unjudged =
+  // Errors that name twinx.
+  | { kind: 'regex'; what: string; regex: string; rest: string }
+  | { kind: 'command'; command: string; directive: string }
+  | { kind: 'ciphers'; list: string }
+  | { kind: 'tls13-suite'; suite: string }
+  | { kind: 'proxy-pass'; target: string; upstream: boolean }
+  | { kind: 'ssl-on' }
+  | { kind: 'variable'; variable: string }
+  | { kind: 'twinx' }
+  // Limits of this page, and input errors.
+  | { kind: 'too-large'; path: string }
+  | { kind: 'too-deep' }
+  | { kind: 'too-many-files'; path: string }
+  | { kind: 'not-given'; path: string }
+  | { kind: 'version'; version: string }
+  | { kind: 'files' }
+
+export type CheckView = {
+  state: State
+  /** Right under the verdict. The state says which part leads; every part is filled in every state. */
+  why: {
+    /** The engine's error, unchanged (states 1 and 3); readAs is set when it came of reading a fragment. */
+    error: (Message & { readAs: Block | null }) | null
+    /** State 3: why the error cannot be judged here. */
+    unjudged: Unjudged | null
+    /** Directives not in stock nginx, with their follow-ups (state 2). */
+    stock: Note[]
+    /** The notes that matter for the verdict (state 4). */
+    unread: Note[]
+    possible: Note[]
+    features: Note[]
+    /**
+     * For a fragment: how it was read, and the note that says so when an error came of it. read is null when the
+     * answer does not tell: an error stopped the check before the reading showed (see checkView).
+     */
+    fragment: { read: Block | null; note: Note | null } | null
+  }
+  /** What nginx itself says, unchanged. */
+  nginx: { warnings: Message[]; conflicts: Message[]; ignored: Message[] }
+  /** Advice from this site's checker, unchanged. */
+  advice: Message[]
+  /** Other things not checked, folded. */
+  folded: { users: Note[]; hosts: Note[]; files: Note[]; cpu: Note[] }
+  /** `… "…" not loaded` notes left out, because the same file is in folded.files as not given. */
+  dropped: Note[]
+  /** Notes that match no known template: shown as they are, so nothing is lost. */
+  other: Note[]
+}
+
+type Template = { re: RegExp; data: (m: RegExpExecArray) => NoteData | null }
+
+const CERT_FOR = String.raw`listen \.\.\. ssl|listen \.\.\. quic|ssl|starttls`
+
+const removal = (what: string): Pick<Extract<NoteData, { kind: 'removed' }>, 'change' | 'version' | 'replacement'> | null => {
+  let m = /^(?:SPDY|it) was removed in nginx (\S+), "(.+)" replaces it$/.exec(what)
+  if (m) return { change: 'removed', version: m[1], replacement: m[2] }
+  m = /^it was removed in nginx (\S+)$/.exec(what)
+  if (m) return { change: 'removed', version: m[1], replacement: null }
+  m = /^it was renamed to "(.+)" in nginx (\S+)$/.exec(what)
+  if (m) return { change: 'renamed', version: m[2], replacement: m[1] }
+  return null
+}
+
+// The note templates of check() at twinx engine v0.14.0. Order matters only where one regex would also match
+// another's notes ("did you mean" before the other "unknown directive …; …").
+const TEMPLATES: Template[] = [
+  { re: /^include "(.+)" not read: file "(.+)" was not given$/, data: (m) => ({ kind: 'include-not-given', path: m[1] }) },
+  { re: /^include "(.+)" not read: no matching file was given$/, data: (m) => ({ kind: 'include-no-match', pattern: m[1] }) },
+  {
+    re: /^whether "fastcgi_param SCRIPT_FILENAME" applies to "fastcgi_pass" is not known: an include was not read$/,
+    data: () => ({ kind: 'fastcgi-script-filename' }),
+  },
+  { re: /^unknown directive "([^"]+)"$/, data: (m) => ({ kind: 'not-built', name: m[1] }) },
+  {
+    re: /^unknown directive "([^"]+)"; did you mean "([^"]+)"\?$/,
+    data: (m) => ({ kind: 'misspelled', name: m[1], suggestion: m[2] }),
+  },
+  {
+    re: /^unknown directive "([^"]+)"; (.+)$/,
+    data: (m) => {
+      const r = removal(m[2])
+      return r && { kind: 'removed', name: m[1], ...r }
+    },
+  },
+  { re: /^unknown directive "([^"]+)", perhaps from a third-party module$/, data: (m) => ({ kind: 'third-party', name: m[1] }) },
+  { re: /^"([^"]+)" is Lua \(lua-nginx-module\), which twinx does not run$/, data: (m) => ({ kind: 'lua', name: m[1] }) },
+  {
+    re: /^"([^"]+)" directive is not supported by twinx: it needs (.+)$/,
+    data: (m) => ({ kind: 'needs-library', name: m[1], needs: m[2] }),
+  },
+  { re: /^"([^"]+)" directive is not implemented by twinx$/, data: (m) => ({ kind: 'not-implemented', name: m[1] }) },
+  { re: /^"([^"]+)" is accepted by nginx; twinx's server does not run it$/, data: (m) => ({ kind: 'not-run', name: m[1] }) },
+  {
+    re: /^"tunnel_pass" is accepted by nginx; twinx's server does not open tunnels for CONNECT requests$/,
+    data: () => ({ kind: 'tunnel-pass' }),
+  },
+  { re: /^"([^"]+)" is accepted by nginx; twinx's server does not use it$/, data: (m) => ({ kind: 'not-used', name: m[1] }) },
+  { re: /^"proxy_ssl_alpn" is accepted by nginx; twinx's server does not send it$/, data: () => ({ kind: 'alpn-not-sent' }) },
+  { re: /^"ssl_ciphers" value "(.*)" is not implemented by twinx$/, data: (m) => ({ kind: 'ciphers-value', list: m[1] }) },
+  { re: /^"ssl_ciphers" allowing only DHE cipher suites is not implemented by twinx$/, data: () => ({ kind: 'ciphers-dhe' }) },
+  {
+    re: /^"ssl_session_ticket_key" with "ssl_early_data on" is not implemented by twinx$/,
+    data: () => ({ kind: 'ticket-key-early-data' }),
+  },
+  { re: /^"ssl_buffer_size" 0 is not implemented by twinx$/, data: () => ({ kind: 'buffer-size-0' }) },
+  {
+    re: /^"set" of the "\$(.+)" variable is not implemented by twinx$/,
+    data: (m) => ({ kind: 'set-variable', variable: m[1] }),
+  },
+  { re: /^"charset_map" to "utf-8" is not implemented by twinx$/, data: () => ({ kind: 'charset-map-utf8' }) },
+  {
+    re: /^the value of \$(\S+) is not known: twinx does not provide it$/,
+    data: (m) => ({ kind: 'variable-not-provided', variable: m[1] }),
+  },
+  {
+    re: /^the value of \$(\S+) \("([^"]+)"\) is not known$/,
+    data: (m) => ({ kind: 'variable-unknown', variable: m[1], directive: m[2] }),
+  },
+  {
+    re: new RegExp(`^no "ssl_certificate" is defined for the "(${CERT_FOR})" directive$`),
+    data: (m) => ({ kind: 'no-certificate', for: m[1] as CertificateFor }),
+  },
+  {
+    re: /^"ssl_protocols" must enable TLSv1\.3 for the "listen \.\.\. quic" directive$/,
+    data: () => ({ kind: 'quic-tls13' }),
+  },
+  {
+    re: /^no "ssl_certificate_key" is defined for (?:certificate "(.+?)"(?: and the "(ssl|listen \.\.\. ssl)" directive)?|the "(ssl|listen \.\.\. ssl)" directive)$/,
+    data: (m) => ({
+      kind: 'no-key',
+      certificate: m[1] ?? null,
+      for: (m[2] ?? m[3] ?? null) as Extract<NoteData, { kind: 'no-key' }>['for'],
+    }),
+  },
+  {
+    re: /^unknown log format "(.+?)"(, read as "combined")?$/,
+    data: (m) => ({ kind: 'unknown-log-format', name: m[1], combined: m[2] !== undefined }),
+  },
+  { re: /^no servers are inside upstream$/, data: () => ({ kind: 'upstream-empty' }) },
+  { re: /^no servers in upstream "(.+)"$/, data: (m) => ({ kind: 'upstream-backup-only', upstream: m[1] }) },
+  { re: /^no port in upstream "(.+)"$/, data: (m) => ({ kind: 'upstream-no-port', upstream: m[1] }) },
+  { re: /^"([^"]+)" zone "(.+)" is unknown$/, data: (m) => ({ kind: 'cache-zone', directive: m[1], zone: m[2] }) },
+  { re: /^host not found in upstream "(.+)"$/, data: (m) => ({ kind: 'upstream-host-not-found', host: m[1] }) },
+  { re: /^invalid port in upstream "(.+)"$/, data: (m) => ({ kind: 'upstream-invalid-port', upstream: m[1] }) },
+  {
+    re: /^not checked: user "(.+)" and group "(.+)" cannot be looked up here$/,
+    data: (m) => ({ kind: 'user', user: m[1], group: m[2] }),
+  },
+  {
+    re: /^not checked: host "(.+)" in "([^"]+)" cannot be looked up here$/,
+    data: (m) => ({ kind: 'host-not-looked-up', host: m[1], directive: m[2] }),
+  },
+  { re: /^host "(.+)" not resolved$/, data: (m) => ({ kind: 'host-not-resolved', host: m[1] }) },
+  {
+    re: /^not checked: file "(.+)" in "([^"]+)" was not given$/,
+    data: (m) => ({ kind: 'file-not-given', path: m[1], directive: m[2] }),
+  },
+  { re: /^([a-z_]+) "(.+)" not loaded$/, data: (m) => ({ kind: 'not-loaded', directive: m[1], path: m[2] }) },
+  {
+    re: /^not checked: the number of "worker_cpu_affinity" masks, the number of CPUs is not known here$/,
+    data: () => ({ kind: 'cpu-affinity' }),
+  },
+  {
+    re: /^read as the inside of "(http|server)": the file has no http, events, stream or mail block$/,
+    data: (m) => ({ kind: 'read-as', block: m[1] as Block }),
+  },
+]
+
+/** The note matched to its template; kind 'unknown' when none matches. */
+export const noteOf = (message: Message): Note => {
+  for (const t of TEMPLATES) {
+    const m = t.re.exec(message.message)
+    const data = m && t.data(m)
+    if (data) return { ...message, ...data }
+  }
+  return { ...message, kind: 'unknown' }
+}
+
+// The errors that the browser cannot judge (state 3).
+const UNJUDGED: { re: RegExp; data: (m: RegExpExecArray) => Unjudged }[] = [
+  {
+    re: /^pcre2_compile\(\) failed: (.+) is not supported by twinx in "(.*)" at "(.*)"$/,
+    data: (m) => ({ kind: 'regex', what: m[1], regex: m[2], rest: m[3] }),
+  },
+  { re: /^"([^"]+)" in "([^"]+)" is not implemented by twinx$/, data: (m) => ({ kind: 'command', command: m[1], directive: m[2] }) },
+  { re: /^"ssl_ciphers" value "(.*)" is not implemented by twinx$/, data: (m) => ({ kind: 'ciphers', list: m[1] }) },
+  { re: /^the TLS 1\.3 suite "(.+)" is not implemented by twinx$/, data: (m) => ({ kind: 'tls13-suite', suite: m[1] }) },
+  {
+    re: /^"proxy_pass" to (the upstream )?"(.+)" is not implemented by twinx$/,
+    data: (m) => ({ kind: 'proxy-pass', target: m[2], upstream: m[1] !== undefined }),
+  },
+  { re: /^"ssl on" is not implemented by twinx, use "listen \.\.\. ssl"$/, data: () => ({ kind: 'ssl-on' }) },
+  { re: /^the value of \$(\S+) is not known: twinx does not provide it$/, data: (m) => ({ kind: 'variable', variable: m[1] }) },
+  { re: /^the configuration with "(.+)" is too large to be read here$/, data: (m) => ({ kind: 'too-large', path: m[1] }) },
+  { re: /^blocks are nested too deeply to be read here$/, data: () => ({ kind: 'too-deep' }) },
+  { re: /^open\(\) "(.+)" failed \(24: Too many open files\)$/, data: (m) => ({ kind: 'too-many-files', path: m[1] }) },
+  { re: /^file "(.+)" was not given$/, data: (m) => ({ kind: 'not-given', path: m[1] }) },
+  { re: /^unknown nginx version "(.*)"$/, data: (m) => ({ kind: 'version', version: m[1] }) },
+  { re: /^files must be an object that maps paths to text or bytes$/, data: () => ({ kind: 'files' }) },
+  // Any other error that says twinx does not support or implement something.
+  { re: / is not (?:supported|implemented) by twinx\b|: twinx does not provide it$/, data: () => ({ kind: 'twinx' }) },
+]
+
+/** Why the browser cannot judge this error, or null for an error of nginx (state 1). */
+export const unjudgedOf = (error: Message): Unjudged | null => {
+  for (const u of UNJUDGED) {
+    const m = u.re.exec(error.message)
+    if (m) return u.data(m)
+  }
+  return null
+}
+
+type Place = 'stock' | 'unread' | 'possible' | 'features' | 'users' | 'hosts' | 'files' | 'cpu' | 'fragment' | 'other'
+
+const PLACE: Record<Exclude<Kind, 'variable-unknown'>, Place> = {
+  'include-not-given': 'unread',
+  'include-no-match': 'unread',
+  'fastcgi-script-filename': 'unread',
+  'not-built': 'stock',
+  removed: 'stock',
+  misspelled: 'stock',
+  'third-party': 'stock',
+  lua: 'stock',
+  'needs-library': 'features',
+  'not-implemented': 'features',
+  'not-run': 'features',
+  'tunnel-pass': 'features',
+  'not-used': 'features',
+  'alpn-not-sent': 'features',
+  'ciphers-value': 'features',
+  'ciphers-dhe': 'features',
+  'ticket-key-early-data': 'features',
+  'buffer-size-0': 'features',
+  'set-variable': 'features',
+  'charset-map-utf8': 'features',
+  'variable-not-provided': 'features',
+  'no-certificate': 'possible',
+  'quic-tls13': 'possible',
+  'no-key': 'possible',
+  'unknown-log-format': 'possible',
+  'upstream-empty': 'possible',
+  'upstream-backup-only': 'possible',
+  'upstream-no-port': 'possible',
+  'cache-zone': 'possible',
+  'upstream-host-not-found': 'possible',
+  'upstream-invalid-port': 'possible',
+  user: 'users',
+  'host-not-looked-up': 'hosts',
+  'host-not-resolved': 'hosts',
+  'file-not-given': 'files',
+  'not-loaded': 'files',
+  'cpu-affinity': 'cpu',
+  'read-as': 'fragment',
+  unknown: 'other',
+}
+
+/**
+ * What the page shows for an answer of check(). topLevel is the names of the top-level directives of the text
+ * that was checked. For a fragment the answer says whether it was read inside http or server only when an error
+ * came of the reading (the `read as the inside of "…"` note). Otherwise: the engine reads a fragment inside server
+ * only when it has a top-level location, and every other top-level directive can be in a server; read inside http,
+ * a top-level location is an error with that note. So with no error, a top-level location means server; without
+ * one, http; and with an error that came first (`proxy_cache_path;` before a location, read inside http, or
+ * `root;`, read inside server, give the same answer), the answer does not tell.
+ */
+export const checkView = (answer: CheckAnswer, topLevel: readonly string[] = []): CheckView => {
+  const notes = answer.notes.map(noteOf)
+  const places: Place[] = []
+  notes.forEach((n, i) => {
+    const place = n.kind === 'variable-unknown' ? (i > 0 ? places[i - 1] : 'other') : PLACE[n.kind]
+    // The engine says how a fragment was read once at most; a second such note is not known.
+    places.push(place === 'fragment' && places.includes('fragment') ? 'other' : place)
+  })
+  const at = (place: Place) => notes.filter((_, i) => places[i] === place)
+
+  const notGiven = new Set(notes.filter((n) => n.kind === 'file-not-given').map((n) => n.path))
+  const isDropped = (n: Note) => n.kind === 'not-loaded' && notGiven.has(n.path)
+
+  const why = {
+    stock: at('stock'),
+    unread: at('unread'),
+    possible: at('possible'),
+    features: at('features'),
+  }
+  const other = at('other')
+  const readAs = at('fragment')[0] ?? null
+  const block = readAs?.kind === 'read-as' ? readAs.block : !topLevel.includes('location') ? 'http' : answer.error ? null : 'server'
+  const fragment = answer.wrapped || readAs ? { read: block, note: readAs } : null
+
+  const unjudged = answer.error && unjudgedOf(answer.error)
+  const matters = answer.wrapped || [why.unread, why.possible, why.features, other].some((l) => l.length > 0)
+  const state: State = answer.error ? (unjudged ? 'unjudged' : 'refused') : answer.refused ? 'stock' : matters ? 'partial' : 'accepted'
+
+  return {
+    state,
+    why: {
+      error: answer.error && { ...answer.error, readAs: readAs ? block : null },
+      unjudged,
+      ...why,
+      fragment,
+    },
+    nginx: { warnings: answer.warnings, conflicts: answer.conflicts, ignored: answer.ignored },
+    advice: answer.advice,
+    folded: {
+      users: at('users'),
+      hosts: at('hosts'),
+      files: at('files').filter((n) => !isDropped(n)),
+      cpu: at('cpu'),
+    },
+    dropped: at('files').filter(isDropped),
+    other,
+  }
+}
