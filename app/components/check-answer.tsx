@@ -81,12 +81,30 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     )
   const cantJudge = (x: string | null) => (x === null ? t.cantJudgePart : <Words text={t.cantJudge} code={{ x }} />)
 
-  // The words of a note. A directive not in stock nginx is worded from its template's data. Any other note shows
-  // the engine's own message after its place, except one that names twinx, which this site does not name: that
-  // shows the directive or value with a neutral line.
-  // For now: replaced by the wording slice of #207, which words every note template in en and ja.
+  // The words of a note. A directive not in stock nginx, an include not read and an item of the folded list are
+  // worded from their template's data; an item of the folded list names only its subject, as its group's heading
+  // and line say the rest. Any other note shows the engine's own message after its place, except one that names
+  // twinx, which this site does not name: that shows the directive or value with a neutral line.
+  // For now: the other kinds are worded by the next parts of #207.
   const words = (n: Note): Child => {
     switch (n.kind) {
+      case 'include-not-given':
+        return <Words text={t.includeNotGiven} code={{ p: n.path }} />
+      case 'include-no-match':
+        return <Words text={t.includeNoMatch} code={{ p: n.pattern }} />
+      case 'fastcgi-script-filename':
+        return <Fmt text={t.fastcgiScriptFilename} />
+      case 'user':
+        return <Words text={t.user} code={{ u: n.user, g: n.group }} />
+      case 'host-not-looked-up':
+        return <Words text={t.hostIn} code={{ h: n.host, d: n.directive }} />
+      case 'host-not-resolved':
+        return <Words text="{h}" code={{ h: n.host }} />
+      case 'file-not-given':
+      case 'not-loaded':
+        return <Words text={t.fileIn} code={{ p: n.path, d: n.directive }} />
+      case 'cpu-affinity':
+        return <Fmt text={t.cpuMasks} />
       case 'misspelled':
         return <Words text={t.misspelled} code={{ d: n.name, s: n.suggestion }} />
       case 'removed':

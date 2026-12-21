@@ -35,6 +35,13 @@ export type ConfigCheckText = {
   notBuilt: string
   lua: string
   unreadH: string
+  /**
+   * The lines of the includes not read: {p} is the include's path or pattern, shown as code. Each says what was
+   * not checked and, where the reader can do something, what.
+   */
+  includeNotGiven: string
+  includeNoMatch: string
+  fastcgiScriptFilename: string
   possibleH: string
   featuresH: string
   /** The heading of the notes of no known template, the last group under the verdict. */
@@ -53,15 +60,23 @@ export type ConfigCheckText = {
   nginxH: string
   adviceH: string
   foldedH: string
-  /** Each group of the folded list: its heading, and what real nginx -t does about it. */
+  /**
+   * Each group of the folded list: its heading, what real nginx -t does about it, and the line of an item, which
+   * names only its subject. In the lines, {u}, {g}, {h}, {p} and {d} are a user, a group, a host, a path and a
+   * directive, shown as code.
+   */
   usersH: string
   usersNote: string
+  user: string
   hostsH: string
   hostsNote: string
+  hostIn: string
   filesH: string
   filesNote: string
+  fileIn: string
   cpuH: string
   cpuNote: string
+  cpuMasks: string
   failed: string
   /** Templates with {f} and {n}, put before a message that has a file and a line, or only a line. */
   errFile: string
