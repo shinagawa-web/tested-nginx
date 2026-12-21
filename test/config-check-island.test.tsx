@@ -76,13 +76,23 @@ const choose = async (value: string) => {
   select().dispatchEvent(new Event('change', { bubbles: true }))
   await tick()
 }
-// The text of the result: its paragraphs, and each list under its heading.
+// The text of the result: its paragraphs (the verdict first), each list under its heading, and the folded list.
 const paragraphs = () => [...$('cres').querySelectorAll(':scope > p')].map((x) => x.textContent)
-const list = (heading: string) => {
-  const h = [...$('cres').querySelectorAll('h3')].find((x) => x.textContent === heading)
-  return h ? [...(h.nextElementSibling?.querySelectorAll('li') ?? [])].map((x) => x.textContent) : []
+const heading = (text: string) => [...$('cres').querySelectorAll('h3')].find((x) => x.textContent === text)
+const list = (text: string) => {
+  let el = heading(text)?.nextElementSibling ?? null
+  while (el && el.tagName !== 'UL') el = el.nextElementSibling
+  return el ? [...el.querySelectorAll('li')].map((x) => x.textContent) : []
 }
 const headings = () => [...$('cres').querySelectorAll('h3')].map((x) => x.textContent)
+const details = () => $('cres').querySelector<HTMLDetailsElement>(':scope > details')
+const summary = () => details()?.querySelector('summary')?.textContent ?? null
+// The text of the result outside the folded list.
+const unfolded = () =>
+  [...$('cres').children]
+    .filter((x) => x.tagName !== 'DETAILS')
+    .map((x) => x.textContent)
+    .join('\n')
 
 describe('config check island', () => {
   const t = strings.en
@@ -112,12 +122,47 @@ describe('config check island', () => {
     expect(ask).not.toHaveBeenCalled()
   })
 
-  it('says that an accepted configuration is accepted, with its notes and their files and lines (01-ok)', async () => {
+  it('says that an accepted configuration is accepted, with the user note only in the folded list (01-ok)', async () => {
     await mount()
     await type(dumpOf('01-ok'))
     expect(paragraphs()).toEqual(['nginx 1.30 would accept this configuration.'])
-    expect(headings()).toEqual(['Notes'])
-    expect(list('Notes')).toEqual([user])
+    expect(headings()).toEqual(['Users and groups'])
+    expect(summary()).toBe('Other things not checked (1)')
+    expect(details()?.open).toBe(false)
+    expect(details()?.querySelector('p')?.textContent).toBe(
+      'Run as root, nginx -t stops with an error if the machine has no such user or group.',
+    )
+    expect(list('Users and groups')).toEqual([user])
+    expect(unfolded()).not.toContain('user')
+  })
+
+  it('says under each group of the folded list what real nginx -t does: stops, or for CPUs only warns', async () => {
+    const at = (line: number) => ({ file: '/etc/nginx/nginx.conf', line })
+    ask.mockImplementation(async (q) => ({
+      ...(await byEngine(q)),
+      notes: [
+        { message: 'not checked: user "nginx" and group "nginx" cannot be looked up here', ...at(1) },
+        { message: 'not checked: host "backend" in "proxy_pass" cannot be looked up here', ...at(2) },
+        { message: 'not checked: file "/etc/ssl/a.pem" in "ssl_certificate" was not given', ...at(3) },
+        {
+          message: 'not checked: the number of "worker_cpu_affinity" masks, the number of CPUs is not known here',
+          ...at(4),
+        },
+      ],
+    }))
+    await mount()
+    await type(dumpOf('01-ok'))
+    expect(summary()).toBe('Other things not checked (4)')
+    const noteUnder = (h: string) => heading(h)?.nextElementSibling?.textContent
+    expect(noteUnder('Users and groups')).toBe('Run as root, nginx -t stops with an error if the machine has no such user or group.')
+    expect(noteUnder('Host names')).toBe('If the name cannot be looked up when nginx -t runs, it stops with an error.')
+    expect(noteUnder('Files named by directives')).toBe(
+      'If the file is missing or unreadable on the machine nginx runs on, nginx -t stops with an error.',
+    )
+    expect(noteUnder('The number of CPUs')).toBe(
+      'If the number of masks differs from the number of workers that worker_processes auto gives (the number of CPUs of the machine), nginx -t warns, but does not stop.',
+    )
+    expect(list('The number of CPUs')).toHaveLength(1)
   })
 
   it('says that a refused configuration is refused, with the error, its file and its line (03-unclosed-block)', async () => {
@@ -128,13 +173,112 @@ describe('config check island', () => {
       '/etc/nginx/conf.d/site.conf, line 8: unexpected end of file, expecting "}"',
     ])
     expect(headings()).toEqual([])
+    expect(details()).toBeNull()
   })
 
-  it('says refused with no error when a note refuses it (02-typo)', async () => {
+  it('says that stock nginx refuses a misspelled directive, with the likely name (02-typo)', async () => {
     await mount()
     await type(dumpOf('02-typo'))
-    expect(paragraphs()).toEqual(['nginx 1.30 would refuse this configuration.'])
-    expect(list('Notes')).toEqual(['/etc/nginx/conf.d/site.conf, line 5: unknown directive "proxy_pas"; did you mean "proxy_pass"?', user])
+    expect(paragraphs()).toEqual(['Stock nginx 1.30 would refuse this configuration: it has directives that stock nginx does not have.'])
+    expect(headings()).toEqual(['Directives not in stock nginx', 'Users and groups'])
+    expect(list('Directives not in stock nginx')).toEqual([
+      '/etc/nginx/conf.d/site.conf, line 5: proxy_pas is not a directive; did you mean proxy_pass?',
+    ])
+    const li = heading('Directives not in stock nginx')?.nextElementSibling?.querySelector('li')
+    expect([...(li?.querySelectorAll('code') ?? [])].map((x) => x.textContent)).toEqual(['proxy_pas', 'proxy_pass'])
+    expect(list('Users and groups')).toEqual([user])
+  })
+
+  it('words Lua and a third-party directive from their notes (08-lua-and-third-party)', async () => {
+    await mount()
+    await type(dumpOf('08-lua-and-third-party'))
+    expect(paragraphs()[0]).toBe('Stock nginx 1.30 would refuse this configuration: it has directives that stock nginx does not have.')
+    expect(list('Directives not in stock nginx')).toEqual([
+      '/etc/nginx/conf.d/site.conf, line 5: content_by_lua_block is Lua (lua-nginx-module), which is not in stock nginx.',
+      '/etc/nginx/conf.d/site.conf, line 8: js_content is not in stock nginx; perhaps it is from a third-party module.',
+    ])
+  })
+
+  it('says accepted but partly not checked for features the browser cannot judge, naming each (09)', async () => {
+    await mount()
+    await type(dumpOf('09-cannot-judge-in-browser'))
+    expect(paragraphs()).toEqual(['nginx 1.30 would accept this configuration, but some of it was not checked.'])
+    expect(headings()).toEqual(['Not judged in the browser', 'Users and groups'])
+    expect(list('Not judged in the browser')).toEqual([
+      '/etc/nginx/conf.d/site.conf, line 5: The browser check cannot judge this: image_filter',
+      '/etc/nginx/conf.d/site.conf, line 8: The browser check cannot judge this: xslt_stylesheet',
+    ])
+  })
+
+  it('says that the page cannot judge a regex it cannot read, not that nginx refuses it (10)', async () => {
+    await mount()
+    await type(dumpOf('10-regex-not-readable'))
+    expect(paragraphs()).toEqual([
+      'This page cannot judge this configuration.',
+      '/etc/nginx/conf.d/site.conf, line 4: The browser check cannot judge this: ^/(a)?(?(1)b|c)$',
+    ])
+    expect(headings()).toEqual(['Users and groups'])
+  })
+
+  it('says accepted but partly not checked for an include that was not read, with its file and line (12)', async () => {
+    await mount()
+    await type(dumpOf('12-include-not-given'))
+    expect(paragraphs()).toEqual(['nginx 1.30 would accept this configuration, but some of it was not checked.'])
+    expect(headings()).toEqual(['Includes not read', 'Users and groups'])
+    expect(list('Includes not read')).toEqual([
+      '/etc/nginx/nginx.conf, line 12: include "/etc/nginx/sites-enabled/*" not read: no matching file was given',
+    ])
+  })
+
+  it('shows a note of no known template under the verdict, not folded, and never a message that names twinx', async () => {
+    const answer = (notes: { message: string; file: string; line: number }[]) => ({
+      error: null,
+      notes,
+      warnings: [],
+      ignored: [],
+      conflicts: [],
+      advice: [],
+      refused: false,
+      wrapped: false,
+      topLevel: ['events', 'http'],
+    })
+    ask.mockResolvedValueOnce(answer([{ message: 'a note the page does not know', file: 'nginx.conf', line: 3 }]))
+    await mount()
+    await type('events {}\nhttp {}\n')
+    expect(paragraphs()).toEqual(['nginx 1.30 would accept this configuration, but some of it was not checked.'])
+    expect(headings()).toEqual(['Other notes'])
+    expect(list('Other notes')).toEqual(['nginx.conf, line 3: a note the page does not know'])
+    expect(heading('Other notes')?.closest('details')).toBeNull()
+    expect(details()).toBeNull()
+    ask.mockResolvedValueOnce(answer([{ message: 'something twinx does not do', file: 'nginx.conf', line: 4 }]))
+    await type('events {}\nhttp { }\n')
+    expect(list('Other notes')).toEqual(['nginx.conf, line 4: The browser check cannot judge this part.'])
+  })
+
+  it("shows this site's advice apart from what nginx says (06-easy-to-get-wrong)", async () => {
+    await mount()
+    await type(dumpOf('06-easy-to-get-wrong'))
+    expect(paragraphs()).toEqual(['nginx 1.30 would accept this configuration.'])
+    expect(headings()).toEqual(['Advice from this site', 'Users and groups'])
+    const box = heading('Advice from this site')?.parentElement
+    expect(box?.tagName).toBe('SECTION')
+    expect(box?.querySelector('p')).toBeNull()
+    expect(list('Advice from this site')).toEqual([
+      '/etc/nginx/conf.d/site.conf, line 11: "add_header X-Frame-Options" of /etc/nginx/conf.d/site.conf:5 is dropped by the "add_header"',
+      '/etc/nginx/conf.d/site.conf, line 8: "proxy_pass http://127.0.0.1:8080/" in location "/app" of /etc/nginx/conf.d/site.conf:7 sends a request for "/app/x" upstream as "//x", as the location and the URI part disagree about the trailing slash',
+      '/etc/nginx/conf.d/site.conf, line 22: location "~ \\.php$" is never used: location "~ .*" of /etc/nginx/conf.d/site.conf:19 before it matches every URI',
+      '/etc/nginx/conf.d/site.conf, line 7: location "~ .*" of /etc/nginx/conf.d/site.conf:19 answers "/appaa" instead of location "/app": nginx tries the regexes before a prefix without "^~"',
+      '/etc/nginx/conf.d/site.conf, line 10: location "~ .*" of /etc/nginx/conf.d/site.conf:19 answers "/static/aa" instead of location "/static/": nginx tries the regexes before a prefix without "^~"',
+      '/etc/nginx/conf.d/site.conf, line 15: "try_files" of /etc/nginx/conf.d/site.conf:14 is not run when the "if" matches',
+    ])
+  })
+
+  it('shows a conflict under what nginx says, as the engine gives it (07-duplicate-server-name)', async () => {
+    await mount()
+    await type(dumpOf('07-duplicate-server-name'))
+    expect(paragraphs()).toEqual(['nginx 1.30 would accept this configuration.'])
+    expect(headings()).toEqual(['What nginx says', 'Users and groups'])
+    expect(list('What nginx says')).toEqual(['conflicting server name "example.com" on 0.0.0.0:80, ignored'])
   })
 
   it('checks the same text again at the chosen version: ssl on is warned at 1.24 and refused at 1.25 (04)', async () => {
@@ -143,14 +287,14 @@ describe('config check island', () => {
     expect(ask).not.toHaveBeenCalled()
     await type(dumpOf('04-ssl-on-old-style'))
     expect(ask.mock.lastCall?.[0].nginx).toBe('1.24')
-    expect(paragraphs()).toEqual(['nginx 1.24 would accept this configuration.'])
-    expect(headings()).toEqual(['Warnings', 'Notes'])
-    expect(list('Warnings')).toEqual([
+    expect(paragraphs()).toEqual(['nginx 1.24 would accept this configuration, but some of it was not checked.'])
+    expect(headings()).toEqual(['Not judged in the browser', 'What nginx says', 'Users and groups', 'Files named by directives'])
+    expect(list('Not judged in the browser')).toEqual(['/etc/nginx/conf.d/site.conf, line 4: The browser check cannot judge this: ssl on'])
+    expect(list('What nginx says')).toEqual([
       '/etc/nginx/conf.d/site.conf, line 4: the "ssl" directive is deprecated, use the "listen ... ssl" directive instead',
     ])
-    expect(list('Notes')).toEqual([
-      user,
-      `/etc/nginx/conf.d/site.conf, line 4: "ssl on" is accepted by nginx; twinx's server does not run it`,
+    expect(summary()).toBe('Other things not checked (3)')
+    expect(list('Files named by directives')).toEqual([
       '/etc/nginx/conf.d/site.conf, line 5: not checked: file "/etc/nginx/ssl/example.crt" in "ssl_certificate" was not given',
       '/etc/nginx/conf.d/site.conf, line 6: not checked: file "/etc/nginx/ssl/example.key" in "ssl_certificate_key" was not given',
     ])
@@ -160,8 +304,7 @@ describe('config check island', () => {
       'nginx 1.25 would refuse this configuration.',
       '/etc/nginx/conf.d/site.conf, line 4: unknown directive "ssl"',
     ])
-    expect(list('Warnings')).toEqual([])
-    expect(list('Notes')).toEqual([user])
+    expect(headings()).toEqual(['Users and groups'])
     expect(box().value).toBe(dumpOf('04-ssl-on-old-style'))
   })
 
@@ -187,10 +330,21 @@ describe('config check island', () => {
       nginx: '1.30',
     })
     expect(paragraphs()).toEqual([
-      'nginx 1.30 would accept this configuration.',
+      'nginx 1.30 would accept this configuration, but some of it was not checked.',
       'The text has no http block, so it was read as the inside of http.',
     ])
     expect([...$('cres').querySelectorAll('code')].map((x) => x.textContent)).toEqual(['http', 'http'])
+    expect(headings()).toEqual([])
+  })
+
+  it('says that text with a location at the top was read as the inside of server (paste/b)', async () => {
+    await mount()
+    await type(pasteFile('b-fragment-location-only.conf'))
+    expect(paragraphs()).toEqual([
+      'nginx 1.30 would accept this configuration, but some of it was not checked.',
+      'The text has no http block and has a location at the top, so it was read as the inside of server.',
+    ])
+    expect(headings()).toEqual([])
   })
 
   it('names the file of an error in nginx -T output (paste/d)', async () => {
@@ -203,11 +357,31 @@ describe('config check island', () => {
     await mount()
     await type(pasteFile('e-nested-too-deep.conf'))
     expect(paragraphs()).toEqual([
-      'nginx 1.30 would refuse this configuration.',
-      'nginx.conf, line 35: blocks are nested too deeply to be read here',
+      'This page cannot judge this configuration.',
+      'nginx.conf, line 35: Blocks are nested deeper than this page can read: 32 levels.',
     ])
     await type(pasteFile('a-fragment-server-only.conf'))
-    expect(paragraphs()[0]).toBe('nginx 1.30 would accept this configuration.')
+    expect(paragraphs()[0]).toBe('nginx 1.30 would accept this configuration, but some of it was not checked.')
+  })
+
+  it('shows no text that names twinx, for any sample at 1.24, 1.25 and 1.30', async () => {
+    const all = [
+      ...readdirSync(samples)
+        .filter((x) => /^\d/.test(x))
+        .map(dumpOf),
+      ...readdirSync(join(samples, 'paste')).map(pasteFile),
+    ]
+    await mount()
+    for (const v of ['1.24', '1.25', '1.30']) {
+      await choose(v)
+      for (const text of all) {
+        await type(text)
+        expect($('cres').textContent).not.toMatch(/twinx/i)
+      }
+    }
+    // Every sample but the empty one was checked at each version (the last sample is the empty one).
+    expect(ask).toHaveBeenCalledTimes(3 * all.filter((x) => x.trim() !== '').length)
+    for (const L of ['en', 'ja'] as const) expect(JSON.stringify(strings[L].cc)).not.toMatch(/twinx/i)
   })
 
   it('shows only the answer to the latest input when the replies come out of order', async () => {
@@ -224,7 +398,7 @@ describe('config check island', () => {
     held[0].ok(checkByEngine(held[0].q))
     await tick()
     expect(paragraphs()).toEqual(['nginx 1.30 would accept this configuration.'])
-    expect(list('Notes')).toEqual([user])
+    expect(list('Users and groups')).toEqual([user])
   })
 
   it('shows nothing when the box is emptied while an answer is pending', async () => {
@@ -267,21 +441,64 @@ describe('config check island', () => {
     expect(document.querySelector('label[for="cv"]')?.textContent).toBe('nginx のバージョン')
     await type(dumpOf('01-ok'))
     expect(paragraphs()).toEqual(['nginx 1.30 では、この設定を受け付けます。'])
-    expect(list('補足')).toEqual(['/etc/nginx/nginx.conf の 1 行目：not checked: user "nginx" and group "nginx" cannot be looked up here'])
+    expect(summary()).toBe('ほかに確かめていないこと（1 件）')
+    expect(details()?.querySelector('p')?.textContent).toBe(
+      'root で nginx -t を動かすとき、マシンにこのユーザーやグループがないと、エラーで止まります。',
+    )
+    expect(list('ユーザーとグループ')).toEqual([
+      '/etc/nginx/nginx.conf の 1 行目：not checked: user "nginx" and group "nginx" cannot be looked up here',
+    ])
     await type(dumpOf('03-unclosed-block'))
     expect(paragraphs()).toEqual([
       'nginx 1.30 では、この設定を受け付けません。',
       '/etc/nginx/conf.d/site.conf の 8 行目：unexpected end of file, expecting "}"',
     ])
+    await type(dumpOf('02-typo'))
+    expect(paragraphs()).toEqual(['標準の nginx 1.30 では受け付けません。標準にない directive があります。'])
+    expect(list('標準の nginx にない directive')).toEqual([
+      '/etc/nginx/conf.d/site.conf の 5 行目：proxy_pas という directive はありません。proxy_pass の書き間違いではありませんか。',
+    ])
+    await type(dumpOf('10-regex-not-readable'))
+    expect(paragraphs()).toEqual([
+      'このページでは判定できません。',
+      '/etc/nginx/conf.d/site.conf の 4 行目：ブラウザでのチェックでは判定できません：^/(a)?(?(1)b|c)$',
+    ])
+    await type(dumpOf('09-cannot-judge-in-browser'))
+    expect(paragraphs()).toEqual(['nginx 1.30 では受け付けます。ただし、次のことは確かめていません。'])
+    expect(list('ブラウザでは判定できないもの')).toEqual([
+      '/etc/nginx/conf.d/site.conf の 5 行目：ブラウザでのチェックでは判定できません：image_filter',
+      '/etc/nginx/conf.d/site.conf の 8 行目：ブラウザでのチェックでは判定できません：xslt_stylesheet',
+    ])
+    await type(dumpOf('12-include-not-given'))
+    expect(list('読んでいない include')).toEqual([
+      '/etc/nginx/nginx.conf の 12 行目：include "/etc/nginx/sites-enabled/*" not read: no matching file was given',
+    ])
+    await type(dumpOf('06-easy-to-get-wrong'))
+    expect(headings()).toEqual(['このサイトからの助言', 'ユーザーとグループ'])
+    expect(heading('このサイトからの助言')?.nextElementSibling?.tagName).toBe('UL')
+    await type(dumpOf('07-duplicate-server-name'))
+    expect(list('nginx が出すメッセージ')).toEqual(['conflicting server name "example.com" on 0.0.0.0:80, ignored'])
     await choose('1.25')
     await type(dumpOf('11-http2-on-listen'))
-    expect(list('警告')).toEqual([
+    expect(list('nginx が出すメッセージ')).toEqual([
       '/etc/nginx/conf.d/site.conf の 2 行目：the "listen ... http2" directive is deprecated, use the "http2" directive instead',
     ])
+    expect(list('directive が指すファイル')).toHaveLength(2)
     await type(pasteFile('e-nested-too-deep.conf'))
-    expect(paragraphs()[1]).toBe('nginx.conf の 35 行目：blocks are nested too deeply to be read here')
+    expect(paragraphs()).toEqual([
+      'このページでは判定できません。',
+      'nginx.conf の 35 行目：ブロックの入れ子が深すぎて、このページでは読めません。32 段までです。',
+    ])
+    await type(pasteFile('a-fragment-server-only.conf'))
+    expect(paragraphs()).toEqual([
+      'nginx 1.25 では受け付けます。ただし、次のことは確かめていません。',
+      'http ブロックがないので、http の中身として読みました。',
+    ])
     await type(pasteFile('b-fragment-location-only.conf'))
-    expect(paragraphs()).toEqual(['nginx 1.25 では、この設定を受け付けます。', 'http ブロックがないので、http の中身として読みました。'])
+    expect(paragraphs()).toEqual([
+      'nginx 1.25 では受け付けます。ただし、次のことは確かめていません。',
+      'http ブロックがなく、いちばん外側に location があるので、server の中身として読みました。',
+    ])
     ask.mockRejectedValueOnce(new Error('offline'))
     await type(dumpOf('01-ok'))
     expect(paragraphs()).toEqual(['チェックを実行できませんでした。設定かバージョンを変えると、もう一度試します。'])

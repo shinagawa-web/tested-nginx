@@ -1,0 +1,237 @@
+// The answer of a check on the config check page (#207), laid out as decided on 2026-12-21 (#207, "How the page
+// shows a check"): the verdict, why right under it, what nginx says, this site's advice apart from it, and the
+// things not checked, folded. The parts come from src/check-view.ts; this file only words and places them.
+import type { Message } from '@shinagawa-web/twinx-engine'
+import type { Child } from 'hono/jsx'
+import type { CheckView, Note, Unjudged } from '../../src/check-view'
+import type { ConfigCheckText } from '../../src/config-check'
+import { fill } from '../../src/upgrade'
+import { Fmt } from './fmt'
+
+type Props = { view: CheckView; nginx: string; t: ConfigCheckText }
+
+// A template of ConfigCheckText with its {…} names shown as code. Plain values ({v}) are filled in before.
+const Words = ({ text, code }: { text: string; code: Record<string, string> }) => (
+  <>{text.split(/\{(\w+)\}/).map((s, i) => (i % 2 === 0 ? <Fmt text={s} /> : s in code ? <code>{code[s]}</code> : `{${s}}`))}</>
+)
+
+// The directive or value a note or an error is about, for the line of something the browser cannot judge.
+const subject = (n: Note): string | null => {
+  switch (n.kind) {
+    case 'needs-library':
+    case 'not-implemented':
+    case 'not-run':
+    case 'not-used':
+    case 'not-built':
+    case 'removed':
+    case 'misspelled':
+    case 'third-party':
+    case 'lua':
+      return n.name
+    case 'tunnel-pass':
+      return 'tunnel_pass'
+    case 'alpn-not-sent':
+      return 'proxy_ssl_alpn'
+    case 'ciphers-value':
+      return `ssl_ciphers ${n.list}`.trim()
+    case 'ciphers-dhe':
+      return 'ssl_ciphers'
+    case 'ticket-key-early-data':
+      return 'ssl_session_ticket_key'
+    case 'buffer-size-0':
+      return 'ssl_buffer_size 0'
+    case 'set-variable':
+      return `set $${n.variable}`
+    case 'charset-map-utf8':
+      return 'charset_map'
+    case 'variable-not-provided':
+    case 'variable-unknown':
+      return `$${n.variable}`
+    default:
+      return null
+  }
+}
+
+const unjudgedSubject = (u: Unjudged): string | null => {
+  switch (u.kind) {
+    case 'regex':
+      return u.regex
+    case 'command':
+      return u.command
+    case 'ciphers':
+      return `ssl_ciphers ${u.list}`.trim()
+    case 'tls13-suite':
+      return u.suite
+    case 'proxy-pass':
+      return `proxy_pass ${u.target}`
+    case 'ssl-on':
+      return 'ssl on'
+    case 'variable':
+      return `$${u.variable}`
+    default:
+      return null
+  }
+}
+
+export const CheckAnswer = ({ view, nginx, t }: Props) => {
+  const { why } = view
+  const where = ({ file, line }: Message) =>
+    line === null ? null : (
+      <span class="text-muted-foreground">{fill(file === null ? t.errLine : t.errFile, { n: line, f: file ?? '' })}</span>
+    )
+  const cantJudge = (x: string | null) => (x === null ? t.cantJudgePart : <Words text={t.cantJudge} code={{ x }} />)
+
+  // The words of a note. A directive not in stock nginx is worded from its template's data. Any other note shows
+  // the engine's own message after its place, except one that names twinx, which this site does not name: that
+  // shows the directive or value with a neutral line.
+  // For now: replaced by the wording slice of #207, which words every note template in en and ja.
+  const words = (n: Note): Child => {
+    switch (n.kind) {
+      case 'misspelled':
+        return <Words text={t.misspelled} code={{ d: n.name, s: n.suggestion }} />
+      case 'removed':
+        return (
+          <Words
+            text={fill(n.change === 'renamed' ? t.renamed : n.replacement === null ? t.removed : t.removedFor, { v: n.version })}
+            code={{ d: n.name, r: n.replacement ?? '' }}
+          />
+        )
+      case 'third-party':
+        return <Words text={t.thirdParty} code={{ d: n.name }} />
+      case 'not-built':
+        return <Words text={fill(t.notBuilt, { v: nginx })} code={{ d: n.name }} />
+      case 'lua':
+        return <Words text={t.lua} code={{ d: n.name }} />
+    }
+    return n.message.includes('twinx') ? cantJudge(subject(n)) : n.message
+  }
+
+  // Why the page cannot judge an error that is not of nginx (state 3).
+  const reason = (u: Unjudged): Child => {
+    switch (u.kind) {
+      case 'too-large':
+        return t.tooLarge
+      case 'too-deep':
+        return t.tooDeep
+      case 'too-many-files':
+        return t.tooManyFiles
+      case 'not-given':
+        return <Words text={t.notGiven} code={{ p: u.path }} />
+      case 'version':
+        return <Words text={t.unknownVersion} code={{ x: u.version }} />
+      case 'files':
+        return t.badFiles
+    }
+    return cantJudge(unjudgedSubject(u))
+  }
+
+  const items = (xs: Note[]) =>
+    xs.map((n) => (
+      <li>
+        {where(n)}
+        {words(n)}
+      </li>
+    ))
+  // A group under the verdict: its heading and its notes; nothing when it is empty.
+  const group = (heading: string, xs: Note[]) =>
+    xs.length ? (
+      <>
+        <h3 class="mt-6 mb-2 font-semibold">{heading}</h3>
+        <ul class="mb-4 list-disc pl-[1.2em] wrap-anywhere">{items(xs)}</ul>
+      </>
+    ) : null
+  // A group of the folded list, in smaller type: its heading, what real nginx -t does about it, and its notes.
+  const folded = (heading: string, note: string, xs: Note[]) =>
+    xs.length ? (
+      <>
+        <h3 class="mt-4 mb-1 text-sm font-semibold text-muted-foreground">{heading}</h3>
+        <p class="mb-1 text-sm text-muted-foreground">
+          <Fmt text={note} />
+        </p>
+        <ul class="mb-2 list-disc pl-[1.2em] text-sm wrap-anywhere">{items(xs)}</ul>
+      </>
+    ) : null
+
+  const verdict = {
+    refused: fill(t.refused, { v: nginx }),
+    stock: fill(t.stock, { v: nginx }),
+    unjudged: t.unjudged,
+    partial: fill(t.partial, { v: nginx }),
+    accepted: fill(t.accepted, { v: nginx }),
+  }[view.state]
+  const fragment = why.fragment
+  const read = (b: string | null) => (b === 'http' ? t.wrapped : b === 'server' ? t.wrappedServer : t.wrappedUnknown)
+  const said = [...view.nginx.warnings, ...view.nginx.conflicts, ...view.nginx.ignored]
+  const { users, hosts, files, cpu } = view.folded
+  const rest = users.length + hosts.length + files.length + cpu.length
+
+  return (
+    <>
+      <p class="text-lg font-semibold">{verdict}</p>
+      {why.error && view.state === 'refused' ? (
+        <p class="wrap-anywhere">
+          {where(why.error)}
+          {why.error.message}
+        </p>
+      ) : null}
+      {why.error && why.unjudged ? (
+        <p class="wrap-anywhere">
+          {where(why.error)}
+          {reason(why.unjudged)}
+        </p>
+      ) : null}
+      {why.error?.readAs ? (
+        <p>
+          <Fmt text={fill(t.readAs, { b: why.error.readAs })} />
+        </p>
+      ) : null}
+      {group(t.stockH, why.stock)}
+      {group(t.unreadH, why.unread)}
+      {group(t.possibleH, why.possible)}
+      {group(t.featuresH, why.features)}
+      {/* Notes of no known template make state 4 (src/check-view.ts), so they are shown here, not folded. */}
+      {group(t.otherH, view.other)}
+      {fragment && !why.error?.readAs ? (
+        <p>
+          <Fmt text={read(fragment.read)} />
+        </p>
+      ) : null}
+      {said.length ? (
+        <>
+          <h3 class="mt-6 mb-2 font-semibold">{t.nginxH}</h3>
+          <ul class="mb-4 list-disc pl-[1.2em] wrap-anywhere">
+            {said.map((m) => (
+              <li>
+                {where(m)}
+                {m.message}
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+      {view.advice.length ? (
+        <section class="mt-6 mb-4 rounded-lg bg-muted px-6 py-4 narrow:px-4">
+          <h3 class="mb-2 font-semibold">{t.adviceH}</h3>
+          {/* The engine's own words for now: replaced by the wording slice of #207. */}
+          <ul class="list-disc pl-[1.2em] wrap-anywhere">
+            {view.advice.map((m) => (
+              <li>
+                {where(m)}
+                {m.message}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+      {rest ? (
+        <details class="mt-6 border-t border-border pt-4">
+          <summary class="cursor-pointer font-semibold">{fill(t.foldedH, { n: rest })}</summary>
+          {folded(t.usersH, t.usersNote, users)}
+          {folded(t.hostsH, t.hostsNote, hosts)}
+          {folded(t.filesH, t.filesNote, files)}
+          {folded(t.cpuH, t.cpuNote, cpu)}
+        </details>
+      ) : null}
+    </>
+  )
+}

@@ -1,14 +1,15 @@
-import type { CheckAnswer, Message } from '@shinagawa-web/twinx-engine'
 import { useEffect, useRef, useState } from 'hono/jsx'
+import { checkView } from '../../src/check-view'
+import type { Checked } from '../../src/checked'
 import { type ConfigCheckProps, filesOf } from '../../src/config-check'
-import { fill } from '../../src/upgrade'
+import { CheckAnswer } from '../components/check-answer'
 import { field, label, noSpellcheck, row, textarea } from '../components/fields'
 import { Fmt } from '../components/fmt'
 import { ask, preload } from '../engine-client'
 
 // What the result shows: nothing for an empty box, the answer of the engine for one version, or a check that
 // could not run.
-type Result = { state: 'empty' | 'checking' | 'failed' } | { state: 'answered'; nginx: string; answer: CheckAnswer }
+type Result = { state: 'empty' | 'checking' | 'failed' } | { state: 'answered'; nginx: string; answer: Checked }
 
 export default function ConfigCheck(p: ConfigCheckProps) {
   const { t } = p
@@ -37,22 +38,6 @@ export default function ConfigCheck(p: ConfigCheckProps) {
       if (id === latest.current) setResult({ state: 'failed' })
     }
   }
-
-  const where = ({ file, line }: Message) => (line === null ? '' : fill(file === null ? t.errLine : t.errFile, { n: line, f: file ?? '' }))
-  const messages = (heading: string, xs: Message[]) =>
-    xs.length ? (
-      <>
-        <h3 class="mt-6 mb-2 font-semibold">{heading}</h3>
-        <ul class="mb-4 list-disc pl-[1.2em]">
-          {xs.map((m) => (
-            <li class="wrap-anywhere">
-              {where(m)}
-              {m.message}
-            </li>
-          ))}
-        </ul>
-      </>
-    ) : null
 
   return (
     <div>
@@ -103,22 +88,7 @@ export default function ConfigCheck(p: ConfigCheckProps) {
         ) : result.state === 'failed' ? (
           <p>{t.failed}</p>
         ) : result.state === 'answered' ? (
-          <>
-            <p>{fill(result.answer.refused ? t.refused : t.accepted, { v: result.nginx })}</p>
-            {result.answer.error ? (
-              <p class="wrap-anywhere">
-                {where(result.answer.error)}
-                {result.answer.error.message}
-              </p>
-            ) : null}
-            {result.answer.wrapped ? (
-              <p>
-                <Fmt text={t.wrapped} />
-              </p>
-            ) : null}
-            {messages(t.warnings, result.answer.warnings)}
-            {messages(t.notes, result.answer.notes)}
-          </>
+          <CheckAnswer view={checkView(result.answer, result.answer.topLevel)} nginx={result.nginx} t={t} />
         ) : null}
       </div>
     </div>

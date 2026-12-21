@@ -112,7 +112,7 @@ export type CheckView = {
   }
   /** What nginx itself says, unchanged. */
   nginx: { warnings: Message[]; conflicts: Message[]; ignored: Message[] }
-  /** Advice from this site's checker, unchanged. */
+  /** Advice from this site, unchanged. */
   advice: Message[]
   /** Other things not checked, folded. */
   folded: { users: Note[]; hosts: Note[]; files: Note[]; cpu: Note[] }
