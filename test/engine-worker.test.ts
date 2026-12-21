@@ -7,6 +7,7 @@ const engine = vi.hoisted(() => ({
   init: vi.fn<(input: unknown) => Promise<unknown>>(),
   check: vi.fn<(...args: unknown[]) => unknown>(),
   explain: vi.fn<(...args: unknown[]) => unknown>(),
+  parse: vi.fn<(...args: unknown[]) => unknown>(),
   version: vi.fn<() => unknown>(),
 }))
 // init returns a new promise, not the mock's: vi.fn handles the promises it returns, which would hide an unhandled rejection.
@@ -14,6 +15,7 @@ vi.mock('@shinagawa-web/twinx-engine', () => ({
   default: (input: unknown) => engine.init(input).then((x) => x),
   check: engine.check,
   explain: engine.explain,
+  parse: engine.parse,
   version: engine.version,
 }))
 
@@ -61,7 +63,7 @@ it('answers each ask with its id, and passes the nginx version on', async () => 
       { id: 9, kind: 'version' },
     ),
   ).toEqual([
-    { id: 7, answer: { refused: false } },
+    { id: 7, answer: { refused: false, topLevel: [] } },
     { id: 3, answer: { status: 404 } },
     { id: 9, answer: { default: '1.30' } },
   ])
@@ -82,8 +84,55 @@ it('answers failed when check throws, and goes on answering', async () => {
     ),
   ).toEqual([
     { id: 1, failed: 'Error: RuntimeError: unreachable' },
-    { id: 2, answer: { refused: true } },
+    { id: 2, answer: { refused: true, topLevel: [] } },
   ])
+})
+
+const at = (file: string) => ({ file, line: 1 })
+const directive = (name: string, file = 'nginx.conf') => ({ name, args: [], block: null, at: at(file) })
+
+it('answers a check with the names of the top-level directives of the main file, from parse after check', async () => {
+  engine.check.mockReturnValue({ refused: false })
+  // parse puts the directives of an included file in place of its include.
+  engine.parse.mockReturnValue({ directives: [directive('user'), directive('upstream', 'u.conf'), directive('events')] })
+  await start()
+  expect(await send({ id: 1, kind: 'check', files, main: 'nginx.conf', nginx: '1.24' })).toEqual([
+    { id: 1, answer: { refused: false, topLevel: ['user', 'events'] } },
+  ])
+  expect(engine.parse).toHaveBeenCalledWith(files, 'nginx.conf', '1.24')
+  expect(engine.check.mock.invocationCallOrder[0]).toBeLessThan(engine.parse.mock.invocationCallOrder[0])
+})
+
+it('gives an include that was not given to parse as an empty file, and asks it again', async () => {
+  engine.check.mockReturnValue({ refused: false })
+  engine.parse
+    .mockReturnValueOnce({ error: { ...at('nginx.conf'), message: 'file "/etc/nginx/a.conf" was not given' } })
+    .mockReturnValueOnce({ error: { ...at('/etc/nginx/a.conf'), message: 'file "b.conf" was not given' } })
+    .mockReturnValueOnce({ directives: [directive('location')] })
+  await start()
+  expect(await send({ id: 1, kind: 'check', files, main: 'nginx.conf', nginx: '1.30' })).toEqual([
+    { id: 1, answer: { refused: false, topLevel: ['location'] } },
+  ])
+  expect(engine.parse.mock.calls.map(([f]) => f)).toEqual([
+    files,
+    { ...files, '/etc/nginx/a.conf': '' },
+    { ...files, '/etc/nginx/a.conf': '', 'b.conf': '' },
+  ])
+})
+
+it('answers a check with no names when parse gives an error or throws, and the check as it is', async () => {
+  engine.check.mockReturnValue({ refused: true })
+  engine.parse
+    .mockReturnValueOnce({ error: { ...at('nginx.conf'), message: 'unexpected "}"' } })
+    // A file named as not given that was given (it cannot be read) ends the asking, too.
+    .mockReturnValueOnce({ error: { ...at('nginx.conf'), message: 'file "nginx.conf" was not given' } })
+    .mockImplementationOnce(() => {
+      throw new Error('RuntimeError: unreachable')
+    })
+  await start()
+  const asks = [1, 2, 3].map((id) => ({ id, kind: 'check' as const, files, main: 'nginx.conf', nginx: '1.30' }))
+  expect(await send(...asks)).toEqual([1, 2, 3].map((id) => ({ id, answer: { refused: true, topLevel: [] } })))
+  expect(engine.parse).toHaveBeenCalledTimes(3)
 })
 
 it('answers failed to every ask when the wasm does not load, and reports nothing before an ask comes', async () => {

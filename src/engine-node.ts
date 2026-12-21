@@ -7,4 +7,5 @@ initSync({ module: readFileSync(createRequire(import.meta.url).resolve('@shinaga
 
 export const parse: Parse = engineParse
 // For the tests of the config check, which give the engine's answers to the fake worker (test/fake-worker.ts).
-export { check, explain, version } from '@shinagawa-web/twinx-engine'
+// engineParse is the engine's own parse, which takes the nginx version, as the worker calls it.
+export { check, explain, parse as engineParse, version } from '@shinagawa-web/twinx-engine'
