@@ -31,7 +31,7 @@ const $ = <T extends HTMLElement = HTMLElement>(id: string): T => {
   if (!el) throw new Error(`#${id} is not on the page`)
   return el as T
 }
-const user = '/etc/nginx/nginx.conf, line 1: not checked: user "nginx" and group "nginx" cannot be looked up here'
+const user = '/etc/nginx/nginx.conf, line 1: User nginx, group nginx'
 
 let root: HTMLElement
 beforeEach(() => {
@@ -151,6 +151,115 @@ describe('config check island', () => {
     expect(list('The number of CPUs')).toHaveLength(1)
   })
 
+  // The real messages of the engine for the includes not read and the folded list (test/check-view.test.ts; the
+  // not loaded of ssl_client_certificate is a real one too). The not loaded of t.crt is left out, as t.crt is listed
+  // as not given.
+  const notes9 = [
+    [3, 'include "missing.conf" not read: file "missing.conf" was not given'],
+    [4, 'include "conf.d/*.conf" not read: no matching file was given'],
+    [7, 'whether "fastcgi_param SCRIPT_FILENAME" applies to "fastcgi_pass" is not known: an include was not read'],
+    [1, 'not checked: user "nginx" and group "nginx" cannot be looked up here'],
+    [5, 'not checked: host "lb.example" in "set_real_ip_from" cannot be looked up here'],
+    [3, 'host "dns.example" not resolved'],
+    [5, 'not checked: file "a.crt" in "ssl_certificate" was not given'],
+    [6, 'not checked: file "t.crt" in "ssl_trusted_certificate" was not given'],
+    [6, 'ssl_trusted_certificate "t.crt" not loaded'],
+    [8, 'ssl_client_certificate "c.crt" not loaded'],
+    [2, 'not checked: the number of "worker_cpu_affinity" masks, the number of CPUs is not known here'],
+  ] as const
+  // Each list under its heading: the text of each line, and the code in it.
+  type Lists = Record<string, [string, string[]][]>
+  it.each<{ L: 'en' | 'ja'; summary: string; lists: Lists }>([
+    {
+      L: 'en',
+      summary: 'Other things not checked (7)',
+      lists: {
+        'Includes not read': [
+          [
+            'nginx.conf, line 3: missing.conf was not pasted. Paste the output of nginx -T, which contains the included files.',
+            ['missing.conf', 'nginx -T'],
+          ],
+          [
+            'nginx.conf, line 4: No file matching conf.d/*.conf was pasted. If files on your machine match it, paste the output of nginx -T, which contains them.',
+            ['conf.d/*.conf', 'nginx -T'],
+          ],
+          [
+            'nginx.conf, line 7: It is not known whether fastcgi_param SCRIPT_FILENAME is set for this fastcgi_pass: it may be set in an include that was not read.',
+            ['fastcgi_param SCRIPT_FILENAME', 'fastcgi_pass'],
+          ],
+        ],
+        'Users and groups': [['nginx.conf, line 1: User nginx, group nginx', ['nginx', 'nginx']]],
+        'Host names': [
+          ['nginx.conf, line 5: lb.example (in set_real_ip_from)', ['lb.example', 'set_real_ip_from']],
+          ['nginx.conf, line 3: dns.example', ['dns.example']],
+        ],
+        'Files named by directives': [
+          ['nginx.conf, line 5: a.crt (in ssl_certificate)', ['a.crt', 'ssl_certificate']],
+          ['nginx.conf, line 6: t.crt (in ssl_trusted_certificate)', ['t.crt', 'ssl_trusted_certificate']],
+          ['nginx.conf, line 8: c.crt (in ssl_client_certificate)', ['c.crt', 'ssl_client_certificate']],
+        ],
+        'The number of CPUs': [['nginx.conf, line 2: The number of worker_cpu_affinity masks', ['worker_cpu_affinity']]],
+      },
+    },
+    {
+      L: 'ja',
+      summary: 'ほかに確かめていないこと（7 件）',
+      lists: {
+        '読んでいない include': [
+          [
+            'nginx.conf の 3 行目：missing.conf は貼られていません。include 先のファイルも入っている nginx -T の出力を貼ってください。',
+            ['missing.conf', 'nginx -T'],
+          ],
+          [
+            'nginx.conf の 4 行目：conf.d/*.conf に合うファイルは貼られていません。マシンにこれに合うファイルがあるなら、それも入っている nginx -T の出力を貼ってください。',
+            ['conf.d/*.conf', 'nginx -T'],
+          ],
+          [
+            'nginx.conf の 7 行目：この fastcgi_pass に fastcgi_param SCRIPT_FILENAME が設定されているかは、わかりません。読んでいない include の中で設定しているかもしれません。',
+            ['fastcgi_pass', 'fastcgi_param SCRIPT_FILENAME'],
+          ],
+        ],
+        ユーザーとグループ: [['nginx.conf の 1 行目：ユーザー nginx、グループ nginx', ['nginx', 'nginx']]],
+        ホスト名: [
+          ['nginx.conf の 5 行目：set_real_ip_from の lb.example', ['set_real_ip_from', 'lb.example']],
+          ['nginx.conf の 3 行目：dns.example', ['dns.example']],
+        ],
+        'directive が指すファイル': [
+          ['nginx.conf の 5 行目：ssl_certificate の a.crt', ['ssl_certificate', 'a.crt']],
+          ['nginx.conf の 6 行目：ssl_trusted_certificate の t.crt', ['ssl_trusted_certificate', 't.crt']],
+          ['nginx.conf の 8 行目：ssl_client_certificate の c.crt', ['ssl_client_certificate', 'c.crt']],
+        ],
+        'CPU の数': [['nginx.conf の 2 行目：worker_cpu_affinity の mask の数', ['worker_cpu_affinity']]],
+      },
+    },
+  ])('words the includes not read and the folded list in its own words ($L)', async ({ L, summary: folded, lists }) => {
+    ask.mockResolvedValueOnce({
+      error: null,
+      notes: notes9.map(([line, message]) => ({ message, file: 'nginx.conf', line })),
+      warnings: [],
+      ignored: [],
+      conflicts: [],
+      advice: [],
+      refused: false,
+      wrapped: false,
+      topLevel: ['events', 'http'],
+    })
+    await mount(L)
+    await type('events {}\nhttp {}\n')
+    expect(headings()).toEqual(Object.keys(lists))
+    expect(summary()).toBe(folded)
+    for (const [h, items] of Object.entries(lists)) {
+      expect(list(h)).toEqual(items.map(([text]) => text))
+      let ul = heading(h)?.nextElementSibling ?? null
+      while (ul && ul.tagName !== 'UL') ul = ul.nextElementSibling
+      const codes = [...(ul?.querySelectorAll('li') ?? [])].map((li) => [...li.querySelectorAll('code')].map((x) => x.textContent))
+      expect(codes).toEqual(items.map(([, code]) => code))
+    }
+    const text = $('cres').textContent
+    for (const [, message] of notes9) expect(text).not.toContain(message)
+    expect(text).not.toMatch(/twinx|not checked:|looked up here|" not/i)
+  })
+
   it('says that a refused configuration is refused, with the error, its file and its line (03-unclosed-block)', async () => {
     await mount()
     await type(dumpOf('03-unclosed-block'))
@@ -212,7 +321,7 @@ describe('config check island', () => {
     expect(paragraphs()).toEqual(['nginx 1.30 would accept this configuration, but some of it was not checked.'])
     expect(headings()).toEqual(['Includes not read', 'Users and groups'])
     expect(list('Includes not read')).toEqual([
-      '/etc/nginx/nginx.conf, line 12: include "/etc/nginx/sites-enabled/*" not read: no matching file was given',
+      '/etc/nginx/nginx.conf, line 12: No file matching /etc/nginx/sites-enabled/* was pasted. If files on your machine match it, paste the output of nginx -T, which contains them.',
     ])
   })
 
@@ -281,8 +390,8 @@ describe('config check island', () => {
     ])
     expect(summary()).toBe('Other things not checked (3)')
     expect(list('Files named by directives')).toEqual([
-      '/etc/nginx/conf.d/site.conf, line 5: not checked: file "/etc/nginx/ssl/example.crt" in "ssl_certificate" was not given',
-      '/etc/nginx/conf.d/site.conf, line 6: not checked: file "/etc/nginx/ssl/example.key" in "ssl_certificate_key" was not given',
+      '/etc/nginx/conf.d/site.conf, line 5: /etc/nginx/ssl/example.crt (in ssl_certificate)',
+      '/etc/nginx/conf.d/site.conf, line 6: /etc/nginx/ssl/example.key (in ssl_certificate_key)',
     ])
     await choose('1.25')
     expect(ask.mock.lastCall?.[0]).toEqual({ ...ask.mock.calls[0][0], nginx: '1.25' })
@@ -426,9 +535,7 @@ describe('config check island', () => {
     expect(details()?.querySelector('p')?.textContent).toBe(
       'root で nginx -t を動かすとき、マシンにこのユーザーやグループがないと、エラーで止まります。',
     )
-    expect(list('ユーザーとグループ')).toEqual([
-      '/etc/nginx/nginx.conf の 1 行目：not checked: user "nginx" and group "nginx" cannot be looked up here',
-    ])
+    expect(list('ユーザーとグループ')).toEqual(['/etc/nginx/nginx.conf の 1 行目：ユーザー nginx、グループ nginx'])
     await type(dumpOf('03-unclosed-block'))
     expect(paragraphs()).toEqual([
       'nginx 1.30 では、この設定を受け付けません。',
@@ -452,7 +559,7 @@ describe('config check island', () => {
     ])
     await type(dumpOf('12-include-not-given'))
     expect(list('読んでいない include')).toEqual([
-      '/etc/nginx/nginx.conf の 12 行目：include "/etc/nginx/sites-enabled/*" not read: no matching file was given',
+      '/etc/nginx/nginx.conf の 12 行目：/etc/nginx/sites-enabled/* に合うファイルは貼られていません。マシンにこれに合うファイルがあるなら、それも入っている nginx -T の出力を貼ってください。',
     ])
     await type(dumpOf('06-easy-to-get-wrong'))
     expect(headings()).toEqual(['このサイトからの助言', 'ユーザーとグループ'])
