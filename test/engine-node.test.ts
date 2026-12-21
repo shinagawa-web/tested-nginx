@@ -1,7 +1,9 @@
 // The engine calls of the config check (#207), through src/engine-node.ts as the fake worker makes them.
-import { expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import versions from '../data/versions.json'
-import { check, version } from '../src/engine-node'
+import { checked } from '../src/checked'
+import { filesOf } from '../src/config-check'
+import { check, engineParse, version } from '../src/engine-node'
 
 const whole = (server: string) => ({ 'nginx.conf': `events {}\nhttp {\n${server}\n}\n` })
 const none = { advice: [], conflicts: [], ignored: [], notes: [], warnings: [], wrapped: false }
@@ -34,5 +36,51 @@ it('refuses an unknown directive with a note, not an error', () => {
     error: null,
     notes: [{ file: 'nginx.conf', line: 3, message: 'unknown directive "no_such_directive", perhaps from a third-party module' }],
     refused: true,
+  })
+})
+
+// What the worker answers to a check (src/checked.ts), with the real engine.
+describe('the top-level names of a check', () => {
+  const checkOf = (text: string) => {
+    const read = filesOf(text)
+    if (!read) throw new Error('nothing to check')
+    return checked({ check, parse: engineParse }, read.files, read.main, '1.30')
+  }
+  const names = (text: string) => checkOf(text).topLevel
+
+  it('names the top-level directives of the text, in order', () => {
+    expect(names('location / {}')).toEqual(['location'])
+    expect(names('server {}')).toEqual(['server'])
+    expect(names('events {} http {}')).toEqual(['events', 'http'])
+  })
+
+  it('names nothing for a syntax error, and the check still answers', () => {
+    const text = 'http { server {'
+    expect(checkOf(text)).toEqual({ ...check({ 'nginx.conf': text }, 'nginx.conf', '1.30'), topLevel: [] })
+    expect(checkOf(text).error).toMatchObject({ message: 'unexpected end of file, expecting "}"' })
+  })
+
+  it('names only the directives of the main file of nginx -T output, not those of its includes', () => {
+    const dump = [
+      'nginx: the configuration file /etc/nginx/nginx.conf syntax is ok',
+      'nginx: configuration file /etc/nginx/nginx.conf test is successful',
+      '# configuration file /etc/nginx/nginx.conf:',
+      'user nginx;',
+      'events {}',
+      'include /etc/nginx/modules.conf;',
+      'http { include /etc/nginx/conf.d/*.conf; }',
+      '',
+      '# configuration file /etc/nginx/modules.conf:',
+      'worker_rlimit_nofile 1024;',
+      '',
+      '# configuration file /etc/nginx/conf.d/site.conf:',
+      'server { listen 80; location / {} }',
+      '',
+    ].join('\n')
+    expect(names(dump)).toEqual(['user', 'events', 'http'])
+  })
+
+  it('names the directives of a fragment whose include was not given', () => {
+    expect(names('include snippets/ssl.conf;\nlocation / {}')).toEqual(['location'])
   })
 })

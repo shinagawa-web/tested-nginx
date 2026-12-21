@@ -11,9 +11,9 @@ import { configCheckHandler } from '../app/pages'
 import renderer from '../app/routes/_renderer'
 import type { Answers, Question } from '../app/engine-worker'
 import { V } from '../src/data'
-import { check } from '../src/engine-node'
 import { strings } from '../src/i18n'
 import { configCheckProps } from '../src/island-props'
+import { checkByEngine } from './fake-worker'
 
 type Check = Extract<Question, { kind: 'check' }>
 const { ask, preload } = vi.hoisted(() => ({
@@ -22,7 +22,7 @@ const { ask, preload } = vi.hoisted(() => ({
 }))
 vi.mock('../app/engine-client', () => ({ ask, preload }))
 
-const byEngine = (q: Check) => Promise.resolve(check(q.files, q.main, q.nginx))
+const byEngine = (q: Check) => Promise.resolve(checkByEngine(q))
 // import.meta.url is not a file URL in jsdom.
 const samples = join(import.meta.dirname, 'fixtures/config-check')
 // A folder sample as nginx -T prints it: each file of /etc/nginx after its "# configuration file" line,
@@ -218,10 +218,10 @@ describe('config check island', () => {
     expect(paragraphs()).toEqual([t.cc.checking])
     await type(dumpOf('01-ok'))
     expect(held).toHaveLength(2)
-    held[1].ok(check(held[1].q.files, held[1].q.main, held[1].q.nginx))
+    held[1].ok(checkByEngine(held[1].q))
     await tick()
     expect(paragraphs()).toEqual(['nginx 1.30 would accept this configuration.'])
-    held[0].ok(check(held[0].q.files, held[0].q.main, held[0].q.nginx))
+    held[0].ok(checkByEngine(held[0].q))
     await tick()
     expect(paragraphs()).toEqual(['nginx 1.30 would accept this configuration.'])
     expect(list('Notes')).toEqual([user])
@@ -229,7 +229,7 @@ describe('config check island', () => {
 
   it('shows nothing when the box is emptied while an answer is pending', async () => {
     let answer = () => {}
-    ask.mockImplementationOnce((q) => new Promise((ok) => (answer = () => ok(check(q.files, q.main, q.nginx)))))
+    ask.mockImplementationOnce((q) => new Promise((ok) => (answer = () => ok(checkByEngine(q)))))
     await mount()
     await type(dumpOf('01-ok'))
     await type('')
