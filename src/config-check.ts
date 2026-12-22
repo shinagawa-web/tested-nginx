@@ -42,7 +42,26 @@ export type ConfigCheckText = {
   includeNotGiven: string
   includeNoMatch: string
   fastcgiScriptFilename: string
+  missingH: string
   possibleH: string
+  /**
+   * The lines of the missing settings, each saying what the text lacks, and of the possible errors (the host and
+   * the port), saying when nginx stops and what to check. {x} is a directive with its mode (`listen ... ssl`,
+   * `ssl on`), {c} a certificate, {f} a `log_format` with its name, {u} an upstream (or `upstream` with its name),
+   * {b} an `upstream` block, {d} a directive, {z} a zone, {p} the directive that defines it and {h} a host, all
+   * shown as code.
+   */
+  noCertificate: string
+  quicTls13: string
+  noKeyFor: string
+  noKey: string
+  unknownLogFormat: string
+  upstreamEmpty: string
+  upstreamBackupOnly: string
+  upstreamNoPort: string
+  cacheZone: string
+  upstreamHostNotFound: string
+  upstreamInvalidPort: string
   featuresH: string
   /** The heading of the notes of no known template, the last group under the verdict. */
   otherH: string

@@ -3,7 +3,7 @@
 // things not checked, folded. The parts come from src/check-view.ts; this file only words and places them.
 import type { Message } from '@shinagawa-web/twinx-engine'
 import type { Child } from 'hono/jsx'
-import type { CheckView, Note, Unjudged } from '../../src/check-view'
+import type { CertificateFor, CheckView, Note, Unjudged } from '../../src/check-view'
 import type { ConfigCheckText } from '../../src/config-check'
 import { fill } from '../../src/upgrade'
 import { Fmt } from './fmt'
@@ -52,6 +52,9 @@ const subject = (n: Note): string | null => {
   }
 }
 
+// The directive that needs a certificate, as written: the "ssl" of the engine's notes is `ssl on`.
+const mode = (f: CertificateFor): string => (f === 'ssl' ? 'ssl on' : f)
+
 const unjudgedSubject = (u: Unjudged): string | null => {
   switch (u.kind) {
     case 'regex':
@@ -81,13 +84,38 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     )
   const cantJudge = (x: string | null) => (x === null ? t.cantJudgePart : <Words text={t.cantJudge} code={{ x }} />)
 
-  // The words of a note. A directive not in stock nginx, an include not read and an item of the folded list are
-  // worded from their template's data; an item of the folded list names only its subject, as its group's heading
-  // and line say the rest. Any other note shows the engine's own message after its place, except one that names
-  // twinx, which this site does not name: that shows the directive or value with a neutral line.
+  // The words of a note. A directive not in stock nginx, an include not read, a possible error and an item of the
+  // folded list are worded from their template's data; an item of the folded list names only its subject, as its
+  // group's heading and line say the rest. Any other note shows the engine's own message after its place, except
+  // one that names twinx, which this site does not name: that shows the directive or value with a neutral line.
   // For now: the other kinds are worded by the next parts of #207.
   const words = (n: Note): Child => {
     switch (n.kind) {
+      case 'no-certificate':
+        return <Words text={t.noCertificate} code={{ x: mode(n.for) }} />
+      case 'quic-tls13':
+        return <Fmt text={t.quicTls13} />
+      case 'no-key':
+        // The template gives a certificate, a mode or both; with a certificate, it is what lacks the key.
+        return n.certificate === null && n.for !== null ? (
+          <Words text={t.noKey} code={{ x: mode(n.for) }} />
+        ) : (
+          <Words text={t.noKeyFor} code={{ c: n.certificate ?? '' }} />
+        )
+      case 'unknown-log-format':
+        return <Words text={t.unknownLogFormat} code={{ f: `log_format ${n.name}` }} />
+      case 'upstream-empty':
+        return <Fmt text={t.upstreamEmpty} />
+      case 'upstream-backup-only':
+        return <Words text={t.upstreamBackupOnly} code={{ u: `upstream ${n.upstream}` }} />
+      case 'upstream-no-port':
+        return <Words text={t.upstreamNoPort} code={{ u: n.upstream, b: `upstream ${n.upstream}` }} />
+      case 'cache-zone':
+        return <Words text={t.cacheZone} code={{ d: n.directive, z: n.zone, p: `${n.directive}_path` }} />
+      case 'upstream-host-not-found':
+        return <Words text={t.upstreamHostNotFound} code={{ h: n.host }} />
+      case 'upstream-invalid-port':
+        return <Words text={t.upstreamInvalidPort} code={{ u: n.upstream }} />
       case 'include-not-given':
         return <Words text={t.includeNotGiven} code={{ p: n.path }} />
       case 'include-no-match':
@@ -204,6 +232,7 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
         </p>
       ) : null}
       {group(t.stockH, why.stock)}
+      {group(t.missingH, why.missing)}
       {group(t.unreadH, why.unread)}
       {group(t.possibleH, why.possible)}
       {group(t.featuresH, why.features)}
