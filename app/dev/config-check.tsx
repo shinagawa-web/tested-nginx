@@ -1,7 +1,3 @@
-// A page of the dev server only: every sample of test/fixtures/config-check, with the answer the config check page
-// (#207) shows for it, so that each state can be seen without pasting the samples one by one. app/server.ts
-// mounts it only when import.meta.env.DEV is true, so the static build has no such page.
-// The answers are the real engine's, in Node, at each request, shown by the same CheckAnswer as on the page.
 import type { Context } from 'hono'
 import { Hono } from 'hono'
 import { checkView } from '../../src/check-view'
@@ -28,14 +24,11 @@ const words = {
   },
 }
 
-// The text of each sample as it would be pasted: the folders as nginx -T output, then the files of paste/.
 const samples = () => [
   ...folderSamples().map((name) => ({ name, text: dumpOf(name) })),
   ...pasteSamples().map((name) => ({ name: `paste/${name}`, text: pasteFile(name) })),
 ]
 
-// What the page's island shows for the text at the version, as the island gets it: nothing for an empty text,
-// the answer, or a check that could not run. The state is shown next to the sample's name.
 const Sample = ({ name, text, nginx, L }: { name: string; text: string; nginx: string; L: Lang }) => {
   const { t } = configCheckProps(L)
   const read = filesOf(text)
@@ -62,8 +55,6 @@ const Sample = ({ name, text, nginx, L }: { name: string; text: string; nginx: s
   )
 }
 
-// One sample at a time, chosen by ?s= (its name as listed), or all of them with ?s=all. The first sample when
-// none or an unknown one is asked for.
 const ALL = 'all'
 
 const page = (L: Lang) => (c: Context) => {
@@ -110,6 +101,4 @@ const page = (L: Lang) => (c: Context) => {
   )
 }
 
-// The paths are whole and without the base path, as the routes of app/routes are: app/server.ts hands this app
-// the request as it came.
 export default new Hono().use(renderer).get(`/${PATH}`, page('en')).get(`/ja/${PATH}`, page('ja'))

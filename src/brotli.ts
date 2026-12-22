@@ -1,10 +1,8 @@
-// Judges the directives of the brotli module (google/ngx_brotli), which the engine does not know, as nginx 1.30 does.
 import type { Directive, Message } from '@shinagawa-web/twinx-engine'
 
 const FILTER = 'ngx_http_brotli_filter_module.so'
 const STATIC = 'ngx_http_brotli_static_module.so'
 
-/** The file that load_module must name for each directive. */
 export const BROTLI_FILES: ReadonlyMap<string, string> = new Map([
   ['brotli', FILTER],
   ['brotli_buffers', FILTER],
@@ -17,8 +15,6 @@ export const BROTLI_FILES: ReadonlyMap<string, string> = new Map([
 
 type Place = 'main' | 'events' | 'http' | 'server' | 'location' | 'if in server' | 'if in location' | 'limit_except' | 'other'
 
-// The blocks that hold directives, by the place they are in. No other block is read: it holds data (map, types, geo),
-// or nginx refuses the block itself before it reads the inside.
 const BLOCKS: Record<Place, Record<string, Place>> = {
   main: { events: 'events', http: 'http', stream: 'other', mail: 'other' },
   events: {},
@@ -28,7 +24,6 @@ const BLOCKS: Record<Place, Record<string, Place>> = {
   'if in server': { if: 'if in server' },
   'if in location': { if: 'if in location' },
   limit_except: {},
-  // stream and mail, and the blocks in them.
   other: { server: 'other', upstream: 'other' },
 }
 
@@ -36,14 +31,12 @@ const PLACES: Place[] = ['http', 'server', 'location']
 
 const MAX = 2n ** 63n - 1n
 
-/** ngx_atoi: null when it is not a number. */
 const numberOf = (s: string): bigint | null => {
   if (!/^[0-9]+$/.test(s)) return null
   const n = BigInt(s)
   return n > MAX ? null : n
 }
 
-/** ngx_parse_size: null when it is not a size. */
 const sizeOf = (s: string): bigint | null => {
   const unit = /[km]$/i.exec(s)?.[0].toLowerCase()
   const n = numberOf(unit ? s.slice(0, -1) : s)
@@ -54,7 +47,6 @@ const sizeOf = (s: string): bigint | null => {
 
 const WINDOWS = new Set(Array.from({ length: 15 }, (_, i) => 1024n << BigInt(i)))
 
-/** What nginx says of the value, or null. The number of arguments is already right. */
 const valueError = (name: string, args: string[]): string | null => {
   const [value] = args
   switch (name) {
@@ -84,7 +76,6 @@ const valueError = (name: string, args: string[]): string | null => {
 
 const rightCount = (name: string, count: number) => (name === 'brotli_types' ? count >= 1 : count === (name === 'brotli_buffers' ? 2 : 1))
 
-/** What one block has set so far. */
 type Block = { place: Place; set: Set<string>; types: Set<string>; allTypes: boolean }
 
 const errorOf = ({ name, args, block }: Directive, within: Block): string | null => {
@@ -96,7 +87,6 @@ const errorOf = ({ name, args, block }: Directive, within: Block): string | null
   return valueError(name, args)
 }
 
-/** Adds the types to those of the block, and returns the ones already there. After a "*" nginx reads no more types. */
 const addTypes = (args: string[], within: Block): string[] => {
   const twice: string[] = []
   for (const arg of args) {
@@ -111,15 +101,9 @@ const addTypes = (args: string[], within: Block): string[] => {
 
 export type BrotliAnswer = { error: Message | null; warnings: Message[] }
 
-/**
- * The first error in reading order, and the warnings before it. Only the directives whose file is in loaded (file
- * names without a folder) are judged. The line is where a directive starts, as in the engine's own messages;
- * src/checked.ts makes it nginx's.
- */
 export const judgeBrotli = (directives: Directive[], loaded: ReadonlySet<string>): BrotliAnswer => {
   const warnings: Message[] = []
   const walk = (list: Directive[], place: Place): Message | null => {
-    // text/html is always compressed, so nginx starts the list with it.
     const within: Block = { place, set: new Set(), types: new Set(['text/html']), allTypes: false }
     for (const directive of list) {
       const { name, args, block, at } = directive

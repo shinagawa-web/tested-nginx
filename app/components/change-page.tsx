@@ -9,12 +9,9 @@ import { KindTag } from './kind-tag'
 type Props = { L: Lang; change: Change }
 type RequestBlocks = NonNullable<Exchange['blocks']>
 
-// The note beside a request line and the "repeated" heading: small grey sans-serif text that is not copied.
 const aside = 'font-sans text-xs text-muted-foreground select-none'
-// The old and the new answer side by side, each heading left of its box; stacked on narrow screens.
 const sides = 'grid grid-cols-[max-content_minmax(0,1fr)] items-start gap-x-4 gap-y-3 narrow:grid-cols-[minmax(0,1fr)]'
 
-// How to keep the old behavior, or why there is no way to. Not shown for an added change.
 const FixSection = ({ L, change: c }: Props) => {
   if (kindOf(c) === 'added') return null
   const { t } = makeText(L)
@@ -43,7 +40,6 @@ const FixSection = ({ L, change: c }: Props) => {
   )
 }
 
-// The config, what was sent, and what the old and new versions answered.
 const ExchangeBlock = ({ L, change: c }: Props) => {
   const { t, rg, shownRange } = makeText(L)
   const x = c.exchange
@@ -85,7 +81,6 @@ const ExchangeBlock = ({ L, change: c }: Props) => {
     after: boolean,
     text = conn(s.result) && s.result.type === 'closed' ? t.closed : vis(s.shown),
   ) => {
-    // The new version's headings are darker than the old version's.
     const h4 = `pt-3 text-sm font-medium whitespace-nowrap narrow:pt-0 ${after ? 'text-foreground' : 'text-muted-foreground'}`
     return (
       <div class="contents">
@@ -156,7 +151,6 @@ const ExchangeBlock = ({ L, change: c }: Props) => {
   )
 }
 
-// Links to the other changes of the same behavior, as rows of the facts list.
 const Steps = ({ L, change: c }: Props) => {
   if (!c.steps.length) return null
   const { t, outcome } = makeText(L)

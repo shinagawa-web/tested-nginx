@@ -18,8 +18,6 @@ const loadEngine = () =>
       throw e
     }))
 
-// Runs f once the page has loaded and the browser has nothing else to do, so that it delays neither the first
-// render nor the first input.
 const whenIdle = (f: () => void) => {
   if ('requestIdleCallback' in window) return void requestIdleCallback(() => f())
   const later = () => setTimeout(f, 200)
@@ -74,8 +72,6 @@ export default function UpgradeForm(p: UpgradeProps) {
   const text = useRef(p.conf)
   const parser = useRef<Parse>(null)
 
-  // Every visitor's browser loads the engine in advance, so that the first paste does not wait for it (#207).
-  // A paste during the load waits for the same load. A failed load shows nothing: the next input loads again.
   useEffect(
     () =>
       whenIdle(() => {
@@ -121,8 +117,6 @@ export default function UpgradeForm(p: UpgradeProps) {
     setFrom(a)
     setTo(b)
     if (upgradeResult(p, a, b, []).newer) return
-    // The heading and the URL take the versions from the list the page was built with, not the values read
-    // from the selects, so that only a known version goes into the address bar and the language link.
     const known = (x: string) => p.versions.find((v) => v.v === x)?.v
     const ka = known(a)
     const kb = known(b)
@@ -290,7 +284,6 @@ export default function UpgradeForm(p: UpgradeProps) {
                           <a href={r.href}>
                             <Fmt text={r.title} />
                           </a>
-                          {/* The class check has no style: test/islands.test.tsx finds the note by it. */}
                           {r.check.length ? (
                             <div class="check text-sm text-muted-foreground">
                               {t.check.split('{f}')[0]}

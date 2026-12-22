@@ -110,8 +110,6 @@ jobs:
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
-      # A pull request opened with this job's token starts no other workflow,
-      # so the checks of build.yml are run here and their outcome goes in the pull request.
       - if: steps.diff.outputs.changed == 'true'
         uses: actions/setup-node@v4
         with:
@@ -124,7 +122,6 @@ jobs:
           LOG: ${{ runner.temp }}/check.log
         run: |
           npm ci
-          # As in build.yml, BASE_PATH goes only to the build: the tests expect the site at /.
           if { npm run fmt:check && npm run lint && npm run typecheck && npm test && BASE_PATH=/tested-nginx/ npm run build; } > "$LOG" 2>&1; then
             echo "ok=true" >> "$GITHUB_OUTPUT"
           else

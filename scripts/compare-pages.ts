@@ -1,16 +1,3 @@
-// Builds the site from a base git ref and from the working tree, and compares the HTML of every page.
-// Used to show that a refactoring leaves the pages as they were (#238).
-//
-//   npm run compare-pages               compares with origin/main
-//   npm run compare-pages -- <ref>      compares with another commit, branch or tag
-//   npm run compare-pages -- --ignore-space-between-tags [<ref>]
-//                                       ignores text made only of whitespace between two tags, outside
-//                                       <pre> and <textarea> (see html-space.ts). For a change that moves
-//                                       markup from template strings to JSX, which leaves out the newlines
-//                                       and indentation between blocks. The flag and the ref go in any order.
-//
-// Exits with 1 when a page differs, is missing or is new. The base is built in a temporary git worktree
-// with its own npm ci, so a change of dependencies is built as it was at the base.
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -30,7 +17,6 @@ const ref = refs[0] ?? 'origin/main'
 const env = { ...process.env, BASE_PATH: '/tested-nginx/' }
 const sh = (cmd: string, args: string[], cwd: string) => execFileSync(cmd, args, { cwd, env, stdio: ['ignore', 'ignore', 'inherit'] })
 
-// The bundles' file names carry a content hash, which changes whenever the client code does.
 const withoutHash = (html: string) => html.replace(/(\/static\/[\w-]+?)-[\w-]{8}(\.(?:js|css|wasm))/g, '$1$2')
 const normalize = (html: string) => (ignoreSpace ? removeSpaceBetweenTags(withoutHash(html)) : withoutHash(html))
 

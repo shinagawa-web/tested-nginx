@@ -197,7 +197,6 @@ serve(a, auth)
 
 
 def sh(args, check=False, **kw):
-    # Most callers read returncode or the output; pass check=True to raise instead.
     return subprocess.run(args, capture_output=True, text=True, check=check, **kw)
 
 

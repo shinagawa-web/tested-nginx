@@ -5,12 +5,8 @@ import { url } from '../../src/urls'
 
 const REPO = 'https://github.com/shinagawa-web/tested-nginx'
 
-// The client build (vite build --mode client) writes this manifest before the pages are rendered.
 const manifests = import.meta.glob<Record<string, { file: string }>>('/dist/.vite/manifest.json', { eager: true, import: 'default' })
 
-// The URL of a built entry of the client build: app/client.ts or app/style.css.
-// honox's <Script> and <Link> would take the base from import.meta.env.BASE_URL, which the SSG build resets to /,
-// and <Script> would load the client on every page, since every route reaches the islands through app/pages.
 const built = (entry: 'app/client.ts' | 'app/style.css') => {
   if (!import.meta.env.PROD) return `/${entry}`
   const file = Object.values(manifests)[0]?.[entry]?.file
@@ -18,7 +14,6 @@ const built = (entry: 'app/client.ts' | 'app/style.css') => {
   return `${__BASE_PATH__}${file}`
 }
 
-// The page width and side padding of the header rows, main and footer.
 const wrap = 'mx-auto max-w-4xl px-[max(5vw,--spacing(6))]'
 
 export default jsxRenderer(({ children, lang, title, other, current, islands }) => {
@@ -56,7 +51,6 @@ export default jsxRenderer(({ children, lang, title, other, current, islands }) 
                 </>
               )}
             </div>
-            {/* The class lang has no style: the upgrade form finds this link by it and points it at the chosen pair. */}
             <a
               class="lang rounded-md bg-muted px-3 py-1 text-sm font-medium text-foreground no-underline hover:bg-border"
               href={other}

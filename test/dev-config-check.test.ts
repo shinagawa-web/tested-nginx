@@ -1,9 +1,6 @@
-// The samples page of the dev server (app/dev/config-check.tsx): every sample of test/fixtures/config-check with
-// the answer of the real engine, and no such page in the static build.
 import { toSSG } from 'hono/ssg'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-// The app of app/server.ts, loaded anew, as the dev server (DEV true) or the SSG build (DEV false) loads it.
 const server = async (dev: boolean) => {
   vi.stubEnv('DEV', dev)
   vi.resetModules()
@@ -11,10 +8,7 @@ const server = async (dev: boolean) => {
 }
 afterEach(() => vi.unstubAllEnvs())
 
-// Each sample's name and state, as the page lists them.
 const listed = (html: string) => [...html.matchAll(/data-sample="([^"]+)" data-state="([^"]+)"/g)].map((m) => [m[1], m[2]])
-// Every sample, in the order of the page, with its state at 1.30. At 1.24, 04 (ssl on) is accepted;
-// every other sample is as at 1.30.
 const at130 = [
   ['01-ok', 'accepted'],
   ['02-typo', 'refused'],
@@ -27,7 +21,6 @@ const at130 = [
   ['09-cannot-judge-in-browser', 'stock'],
   ['10-regex-not-readable', 'unjudged'],
   ['11-http2-on-listen', 'accepted'],
-  // nginx -T output: an include that matches no file is not shown.
   ['12-include-not-given', 'accepted'],
   ['13-directive-in-wrong-place', 'refused'],
   ['paste/a-fragment-server-only.conf', 'refused'],
@@ -35,7 +28,6 @@ const at130 = [
   ['paste/c-nginx-T-output.txt', 'accepted'],
   ['paste/d-nginx-T-with-error.txt', 'refused'],
   ['paste/e-nested-too-deep.conf', 'unjudged'],
-  // An empty text: the page shows nothing for it.
   ['paste/f-empty.conf', 'empty'],
 ]
 const at124 = at130.map(([name, state]) => [name, name === '04-ssl-on-old-style' ? 'accepted' : state])
@@ -55,7 +47,6 @@ describe('samples page of the config check (dev server)', () => {
     expect(html).toContain('<span class="text-sm font-normal text-muted-foreground">accepted</span>')
     expect(html).toContain('nginx 1.24 would accept this configuration.')
     expect(html).not.toContain('nginx 1.30')
-    // The folded list stays closed, as on the page.
     expect(html).toContain('<details class="mt-6 border-t border-border pt-4">')
     expect(html).not.toMatch(/<details[^>]* open/)
   })
@@ -83,14 +74,12 @@ describe('samples page of the config check (dev server)', () => {
     const app = await server(true)
     const html = await (await app.request('/dev/config-check/')).text()
     expect(listed(html)).toEqual([at130[0]])
-    // A link per sample and one to all, each keeping the version; the chosen one is current.
     expect(html).toContain('href="/dev/config-check/?v=1.30&amp;s=01-ok" aria-current="page">01-ok</a>')
     expect(html).toContain('href="/dev/config-check/?v=1.30&amp;s=02-typo">02-typo</a>')
     expect(html).toContain('href="/dev/config-check/?v=1.30&amp;s=paste%2Fa-fragment-server-only.conf">')
     expect(html).toContain('href="/dev/config-check/?v=1.30&amp;s=all">All</a>')
     const typo = await (await app.request('/ja/dev/config-check/?v=1.24&s=02-typo')).text()
     expect(listed(typo)).toEqual([at124[1]])
-    // The version and language links keep the sample.
     expect(typo).toContain('href="/ja/dev/config-check/?v=1.30&amp;s=02-typo">1.30</a>')
     expect(typo).toContain('href="/dev/config-check/?v=1.24&amp;s=02-typo"')
     expect(typo).toContain('>すべて</a>')

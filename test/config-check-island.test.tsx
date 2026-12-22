@@ -1,6 +1,4 @@
 // @vitest-environment jsdom
-// The island of the config check page (#207), rendered with hono/jsx/dom in jsdom. app/engine-client.ts is
-// replaced: its ask answers through the real engine (src/engine-node.ts), or as a test decides.
 import { Hono } from 'hono'
 import { render } from 'hono/jsx/dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -25,7 +23,6 @@ vi.mock('../app/engine-client', () => ({ ask, preload }))
 
 const byEngine = (q: Check) => Promise.resolve(checkByEngine(q))
 
-// What the server sends for an element: hono/jsx renders it to a string, which may be a promise.
 const serverHtml = async (el: string | Promise<string>): Promise<string> => await el
 const tick = () => new Promise((ok) => setTimeout(ok, 0))
 const $ = <T extends HTMLElement = HTMLElement>(id: string): T => {
@@ -34,7 +31,6 @@ const $ = <T extends HTMLElement = HTMLElement>(id: string): T => {
   return el as T
 }
 const user = '/etc/nginx/nginx.conf, line 1: User nginx, group nginx'
-// The nginx.conf of sample 12 alone, not nginx -T output.
 const nginxConf12 = readFileSync(join(samplesDir, '12-include-not-given/nginx/nginx.conf'), 'utf8')
 
 let root: HTMLElement
@@ -45,7 +41,6 @@ beforeEach(() => {
   preload.mockReset()
 })
 afterEach(async () => {
-  // hono/jsx/dom runs useEffect in the next animation frame.
   await new Promise((ok) => requestAnimationFrame(ok))
 })
 
@@ -66,7 +61,6 @@ const choose = async (value: string) => {
   select().dispatchEvent(new Event('change', { bubbles: true }))
   await tick()
 }
-// The text of the result: its paragraphs (the verdict first), each list under its heading, and the folded list.
 const paragraphs = () => [...$('cres').querySelectorAll(':scope > p')].map((x) => x.textContent)
 const heading = (text: string) => [...$('cres').querySelectorAll('h3')].find((x) => x.textContent === text)
 const list = (text: string) => {
@@ -77,7 +71,6 @@ const list = (text: string) => {
 const headings = () => [...$('cres').querySelectorAll('h3')].map((x) => x.textContent)
 const details = () => $('cres').querySelector<HTMLDetailsElement>(':scope > details')
 const summary = () => details()?.querySelector('summary')?.textContent ?? null
-// The text of the result outside the folded list.
 const unfolded = () =>
   [...$('cres').children]
     .filter((x) => x.tagName !== 'DETAILS')
@@ -155,9 +148,6 @@ describe('config check island', () => {
     expect(list('The number of CPUs')).toHaveLength(1)
   })
 
-  // The real messages of the engine for the includes not read and the folded list (test/check-view.test.ts; the
-  // not loaded of ssl_client_certificate is a real one too). The not loaded of t.crt is left out, as t.crt is listed
-  // as not given.
   const notes9 = [
     [3, 'include "missing.conf" not read: file "missing.conf" was not given'],
     [4, 'include "conf.d/*.conf" not read: no matching file was given'],
@@ -171,7 +161,6 @@ describe('config check island', () => {
     [8, 'ssl_client_certificate "c.crt" not loaded'],
     [2, 'not checked: the number of "worker_cpu_affinity" masks, the number of CPUs is not known here'],
   ] as const
-  // Each list under its heading: the text of each line, and the code in it.
   type Lists = Record<string, [string, string[]][]>
   it.each<{ L: 'en' | 'ja'; summary: string; lists: Lists }>([
     {
@@ -267,7 +256,6 @@ describe('config check island', () => {
     expect(text).not.toMatch(/twinx|not checked:|looked up here|" not/i)
   })
 
-  // The real messages of the engine for the possible errors, with every variant of each kind (test/check-view.test.ts).
   const possible = [
     [2, 'nginx refuses "modern_browser" with one parameter other than "unlisted" and prints no message'],
     [1, 'no "ssl_certificate" is defined for the "listen ... ssl" directive'],
@@ -394,7 +382,6 @@ describe('config check island', () => {
       L === 'en' ? 'nginx 1.30 would refuse this configuration.' : 'nginx 1.30 では、この設定を受け付けません。',
     ])
     expect(headings()).toEqual(hs)
-    // The last one, the host, is not missing from the text.
     expect(list(hs[0])).toEqual(items.slice(0, -1).map(([text]) => text))
     expect(list(hs[1])).toEqual(items.slice(-1).map(([text]) => text))
     const codes = [...$('cres').querySelectorAll('li')].map((li) => [...li.querySelectorAll('code')].map((x) => x.textContent))
@@ -448,8 +435,6 @@ describe('config check island', () => {
     ])
   })
 
-  // Directives nginx does not have, through the real engine: the text, whether a module could make nginx accept it,
-  // and each line with the names it shows as code. The variable of perl_set, js_set or set_by_lua gets no line.
   const http = (body: string) => `events {}\nhttp {\n${body}\n}\n`
   type Line = { n: number; en: string; ja: string; code: string[] }
   const needs = (n: number, d: string, m: string): Line => ({
@@ -607,8 +592,6 @@ describe('config check island', () => {
     }
   })
 
-  // geoip, and the modules that load_module loads, through the real engine: the verdict, the lines of the
-  // directives nginx does not have and those of the features the page cannot check, and any error.
   type At = { f?: string; n: number }
   const cannot = (n: number, d: string): Line => ({
     n,
@@ -995,7 +978,6 @@ describe('config check island', () => {
     ])
   })
 
-  // charset_map to utf-8 is a feature the page cannot check; image_filter needs a module, which leads the verdict.
   it.each([
     {
       L: 'en' as const,
@@ -1029,8 +1011,6 @@ describe('config check island', () => {
     expect(list(featuresH)).toEqual([feature])
   })
 
-  // The real messages of the engine for the features the page cannot check (test/check-view.test.ts), each with the
-  // directive, value or variable shown as code. The last one is made up: no directive of these defines a variable now.
   const toCheck: [message: string, code: string][] = [
     ['"ssl_engine" directive is not supported by twinx: it needs an OpenSSL ENGINE', 'ssl_engine'],
     ['"proxy_socket_rcvbuf" directive is not implemented by twinx', 'proxy_socket_rcvbuf'],
@@ -1109,7 +1089,6 @@ describe('config check island', () => {
     expect(headings()).toEqual(['Users and groups'])
   })
 
-  // nginx -T prints every file there is: an include that matches none of them matches none on the machine either.
   it('says accepted for nginx -T output with an include that matches no file, and shows nothing for it (12)', async () => {
     await mount()
     await type(dumpOf('12-include-not-given'))
@@ -1361,7 +1340,6 @@ describe('config check island', () => {
         expect($('cres').textContent).not.toMatch(/twinx/i)
       }
     }
-    // Every sample but the empty one was checked at each version (the last sample is the empty one).
     expect(ask).toHaveBeenCalledTimes(3 * all.filter((x) => x.trim() !== '').length)
     for (const L of ['en', 'ja'] as const) expect(JSON.stringify(strings[L].cc)).not.toMatch(/twinx/i)
   })

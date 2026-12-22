@@ -1,6 +1,3 @@
-// The answer of a check on the config check page (#207), laid out as decided on 2026-12-21 (#207, "How the page
-// shows a check"): the verdict, why right under it, what nginx says, this site's advice apart from it, and the
-// things not checked, folded. The parts come from src/check-view.ts; this file only words and places them.
 import type { Message } from '@shinagawa-web/twinx-engine'
 import type { Child } from 'hono/jsx'
 import { type CertificateFor, type CheckView, isPerl, type Note, type Unjudged } from '../../src/check-view'
@@ -11,13 +8,10 @@ import { Fmt } from './fmt'
 
 type Props = { view: CheckView; nginx: string; t: ConfigCheckText }
 
-// A template of ConfigCheckText with its {…} names shown as code. Plain values ({v}) are filled in before.
 const Words = ({ text, code }: { text: string; code: Record<string, string> }) => (
   <>{text.split(/\{(\w+)\}/).map((s, i) => (i % 2 === 0 ? <Fmt text={s} /> : s in code ? <code>{code[s]}</code> : `{${s}}`))}</>
 )
 
-// The directive or value a note or an error is about, for the line of something the browser cannot judge.
-// The directives of a module are here for when the module is loaded.
 const subject = (n: Note): string | null => {
   switch (n.kind) {
     case 'needs-library':
@@ -44,7 +38,6 @@ const subject = (n: Note): string | null => {
   }
 }
 
-// The directive that needs a certificate, as written: the "ssl" of the engine's notes is `ssl on`.
 const mode = (f: CertificateFor): string => (f === 'ssl' ? 'ssl on' : f)
 
 const unjudgedSubject = (u: Unjudged): string | null => {
@@ -66,11 +59,6 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     )
   const cantJudge = (x: string | null) => (x === null ? t.cantJudgePart : <Words text={t.cantJudge} code={{ x }} />)
 
-  // The words of a note. A directive nginx does not have, an include not read, a possible error and an item of the
-  // folded list are worded from their template's data; an item of the folded list names only its subject, as its
-  // group's heading and line say the rest. Any other note shows the engine's own message after its place, except
-  // one that names twinx, which this site does not name: that shows a neutral line. The features the page cannot
-  // check are worded by toCheck.
   const words = (n: Note): Child => {
     switch (n.kind) {
       case 'browser-version':
@@ -80,7 +68,6 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
       case 'quic-tls13':
         return <Fmt text={t.quicTls13} />
       case 'no-key':
-        // The template gives a certificate, a mode or both; with a certificate, it is what lacks the key.
         return n.certificate === null && n.for !== null ? (
           <Words text={t.noKey} code={{ x: mode(n.for) }} />
         ) : (
@@ -138,10 +125,8 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     return n.message.includes('twinx') ? cantJudge(subject(n)) : n.message
   }
 
-  // The words of a feature the page cannot check: what the reader does to check it.
   const toCheck = (n: Note): Child => <Words text={t.cannotCheck} code={{ x: subject(n) ?? '' }} />
 
-  // Why the page cannot judge an error that is not of nginx (state 3).
   const reason = (u: Unjudged): Child => {
     switch (u.kind) {
       case 'too-large':
@@ -160,7 +145,6 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     return cantJudge(unjudgedSubject(u))
   }
 
-  // What is wrong and how to fix it, under nginx's error.
   const explained = (e: Explanation): Child => {
     switch (e.kind) {
       case 'missing-semicolon':
@@ -188,7 +172,6 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
         {say(n)}
       </li>
     ))
-  // A group under the verdict: its heading and its notes; nothing when it is empty.
   const group = (heading: string, xs: Note[], say = words) =>
     xs.length ? (
       <>
@@ -196,7 +179,6 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
         <ul class="mb-4 list-disc pl-[1.2em] wrap-anywhere">{items(xs, say)}</ul>
       </>
     ) : null
-  // A group of the folded list, in smaller type: its heading, what real nginx -t does about it, and its notes.
   const folded = (heading: string, note: string, xs: Note[]) =>
     xs.length ? (
       <>
@@ -240,7 +222,6 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
       {group(t.unreadH, why.unread)}
       {group(t.possibleH, why.possible)}
       {group(t.featuresH, why.features, toCheck)}
-      {/* Notes of no known template make state 4 (src/check-view.ts), so they are shown here, not folded. */}
       {group(t.otherH, view.other)}
       {said.length ? (
         <>
@@ -258,7 +239,6 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
       {view.advice.length ? (
         <section class="mt-6 mb-4 rounded-lg bg-muted px-6 py-4 narrow:px-4">
           <h3 class="mb-2 font-semibold">{t.adviceH}</h3>
-          {/* The engine's own words for now: replaced by the wording slice of #207. */}
           <ul class="list-disc pl-[1.2em] wrap-anywhere">
             {view.advice.map((m) => (
               <li>

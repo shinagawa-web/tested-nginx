@@ -1,5 +1,3 @@
-// app/engine-worker.ts does not run in jsdom. Here it is imported as a module, with the engine mocked and the
-// worker's addEventListener and postMessage on globalThis (#207).
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { Ask, Reply } from '../app/engine-worker'
 
@@ -11,7 +9,6 @@ const engine = vi.hoisted(() => ({
   parse: vi.fn<(...args: unknown[]) => unknown>(),
   version: vi.fn<() => unknown>(),
 }))
-// init returns a new promise, not the mock's: vi.fn handles the promises it returns, which would hide an unhandled rejection.
 vi.mock('@shinagawa-web/twinx-engine', () => ({
   default: (input: unknown) => engine.init(input).then((x) => x),
   check: engine.check,
@@ -23,7 +20,6 @@ vi.mock('@shinagawa-web/twinx-engine', () => ({
 
 let onMessage: (e: { data: Ask }) => void
 let posted: ReturnType<typeof vi.fn<(reply: Reply) => void>>
-// Imports the worker afresh, as a browser starts each worker, and sends it the asks; resolves with its replies.
 const start = async () => {
   vi.resetModules()
   await import('../app/engine-worker')
@@ -34,9 +30,7 @@ const send = async (...asks: Ask[]) => {
   return posted.mock.calls.map(([reply]) => reply)
 }
 const files = { 'nginx.conf': 'events {}' }
-// What src/checked.ts adds to the engine's answer when there is no load_module and no geoip directive.
 const noTree = { loaded: [], geoip: [], variables: [] }
-// What nginx says besides the error: src/checked.ts gives each message nginx's line.
 const said = { warnings: [], ignored: [], conflicts: [] }
 const request = { scheme: 'http' as const, host: 'a.test', method: 'GET', path: '/' }
 
@@ -124,8 +118,6 @@ it('answers failed to every ask when the wasm does not load, and reports nothing
   process.on('unhandledRejection', onUnhandled)
   try {
     await start()
-    // The first ask may come long after the load failed. Until then the failed load is not reported as an
-    // unhandled rejection (in the browser, an error in the console).
     await new Promise((ok) => setTimeout(ok, 20))
     expect(unhandled).toEqual([])
   } finally {

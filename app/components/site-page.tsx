@@ -5,12 +5,9 @@ import { row } from './fields'
 
 type Props = { L: Lang }
 
-// The dark button that the first link of a section is shown as.
 const btn =
   'inline-flex min-h-10 items-center gap-[.35em] rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground no-underline hover:bg-[oklch(.205_0_0/.9)]'
 
-// One section of the top page. A section without a description or links is shown greyed out
-// with the "coming later" tag; otherwise its first link is shown as a button.
 const HomeBlock = ({ L, sectionKey }: Props & { sectionKey: string }) => {
   const t = strings[L]
   const b = t.home[sectionKey]
@@ -53,7 +50,6 @@ const HomeBlock = ({ L, sectionKey }: Props & { sectionKey: string }) => {
   )
 }
 
-// The top page: the site name, the introduction and one block per section.
 export const SitePage = ({ L }: Props) => {
   const t = strings[L]
   return (

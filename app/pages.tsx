@@ -43,7 +43,6 @@ export const sectionHandler = (L: Lang, key: string) => (c: Context) => {
   })
 }
 
-// The config check (#207): the section's name and line, then the island with the box, the version and the answer.
 export const configCheckHandler = (L: Lang) => (c: Context) => {
   const [, name, line] = makeText(L).t.sections.find(([k]) => k === 'config-check') ?? ['', '', '']
   return c.render(

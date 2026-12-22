@@ -5,7 +5,6 @@ import { strings } from '../src/i18n'
 import { url } from '../src/urls'
 
 const toHtml = (html: ReturnType<typeof SitePage>) => {
-  // A JSX element is typed as a string or a promise of one; these pages have no async parts.
   if (html instanceof Promise) throw new Error('the page rendered as a promise')
   return html.toString()
 }
