@@ -917,6 +917,7 @@ describe('a note that matches no template', () => {
   const answer = (notes: Message[], a: Partial<Checked> = {}): Checked => ({
     loaded: [],
     geoip: [],
+    variables: [],
     error: null,
     notes,
     warnings: [],
@@ -997,6 +998,7 @@ describe('the modules that load_module loads', () => {
     wrapped: false,
     loaded,
     geoip: [],
+    variables: [],
     ...a,
   })
   const LUA = '"lua_shared_dict" is Lua (lua-nginx-module), which twinx does not run'
@@ -1062,6 +1064,30 @@ describe('the modules that load_module loads', () => {
   ])('changes nothing for %s when a module this site does not know is loaded', (message, state) => {
     const v = checkView(answer(message, ['ngx_http_foo_module.so']))
     expect([v.state, v.why.stock.length, v.why.features]).toEqual([state, 1, []])
+  })
+})
+
+describe('the variables that a loaded module defines', () => {
+  const view = (file: string, inside: string) => run({ 'nginx.conf': `load_module ${file};\nevents {}\nhttp {\n${inside}\n}\n` }).view
+
+  it('leaves one of a module this site does not know to nginx -t', () => {
+    const v = view('ngx_http_vts_module.so', 'log_format m $vts_x;\nmap $vts_y $d { a b; }')
+    expect(v.why).toMatchObject({
+      error: null,
+      stock: [],
+      features: [
+        { kind: 'variable-not-provided', variable: 'vts_y', file: null, line: null },
+        { kind: 'variable-not-provided', variable: 'vts_x', file: 'nginx.conf', line: 4 },
+      ],
+    })
+    expect(v.state).toBe('partial')
+  })
+
+  it('adds nothing for one of a module this site knows', () => {
+    const geoip2 = view('ngx_http_geoip2_module.so', 'geoip2 /a { $c country; }\nlog_format m $c;')
+    expect([geoip2.state, geoip2.why.features.map((n) => n.kind)]).toEqual(['partial', ['needs-module']])
+    const brotli = view('ngx_http_brotli_filter_module.so', 'log_format m $brotli_ratio;')
+    expect([brotli.state, brotli.why.features]).toEqual(['accepted', []])
   })
 })
 

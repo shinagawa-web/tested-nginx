@@ -4,7 +4,8 @@
 // the variable parts of its template (paths, names) as data, for the page to word.
 import type { Message } from '@shinagawa-web/twinx-engine'
 import { BROTLI_FILES } from './brotli'
-import { type Checked, fileName } from './checked'
+import type { Checked } from './checked'
+import { fileName, loadsUnknownModule, MODULE_FILES, type Module } from './modules'
 
 /**
  * The five states of the verdict: refused by nginx; refused by an nginx with no modules added (it lacks a directive
@@ -41,6 +42,7 @@ export type NoteData =
   | { kind: 'buffer-size-0' }
   | { kind: 'set-variable'; variable: string }
   | { kind: 'charset-map-utf8' }
+  // checkView also makes one, with no message, for each variable that only a module this site does not know can define.
   | { kind: 'variable-not-provided'; variable: string }
   // Features nginx is known to accept, which only the engine's own server does not run.
   | { kind: 'not-run'; name: string }
@@ -382,28 +384,6 @@ const PLACE: Record<Exclude<Kind, 'variable-unknown'>, Place> = {
 /** Whether a directive the engine says is not built is one of the perl module; kqueue_events is not. */
 export const isPerl = (directive: string): boolean => /^perl(_modules|_require|_set)?$/.test(directive)
 
-type Module = 'lua' | 'njs' | 'perl' | Extract<NoteData, { kind: 'needs-module' }>['module']
-
-// The files of the modules this site names, as load_module gives them at the end of its path.
-const MODULE_FILES = new Map<string, Module>([
-  ['ngx_http_lua_module.so', 'lua'],
-  ['ngx_stream_lua_module.so', 'lua'],
-  ['ngx_http_js_module.so', 'njs'],
-  ['ngx_stream_js_module.so', 'njs'],
-  ['ngx_http_perl_module.so', 'perl'],
-  ['ngx_http_image_filter_module.so', 'image_filter'],
-  ['ngx_http_xslt_filter_module.so', 'xslt'],
-  ['ngx_http_geoip_module.so', 'geoip'],
-  ['ngx_stream_geoip_module.so', 'geoip'],
-  ...[...BROTLI_FILES.values()].map((file): [string, Module] => [file, 'brotli']),
-  ['ngx_http_subs_filter_module.so', 'subs_filter'],
-  ['ngx_http_geoip2_module.so', 'geoip2'],
-  ['ngx_stream_geoip2_module.so', 'geoip2'],
-])
-
-// Files that add no directive the engine does not know: the stream and mail modules, and the kit the Lua module needs.
-const NO_NEW_DIRECTIVES = new Set(['ngx_stream_module.so', 'ngx_mail_module.so', 'ndk_http_module.so'])
-
 // The modules whose directives the engine knows: it does not refuse for them.
 const KNOWN_TO_ENGINE = new Set<Module>(['image_filter', 'xslt', 'geoip'])
 
@@ -430,7 +410,7 @@ export const checkView = (answer: Checked, dump = false): CheckView => {
   const notes = answer.notes.map(noteOf)
   const loadedFiles = answer.loaded.map(fileName)
   const loaded = new Set(loadedFiles.map((file) => MODULE_FILES.get(file)))
-  const loadsUnknown = loadedFiles.some((file) => !MODULE_FILES.has(file) && !NO_NEW_DIRECTIVES.has(file))
+  const loadsUnknown = loadsUnknownModule(loadedFiles)
   // A directive whose module is loaded: nginx has it, but the engine cannot check how it is written. One this site does
   // not know may be of any loaded module this site does not know either. The brotli module comes as two files, each
   // with its own directives.
@@ -466,12 +446,20 @@ export const checkView = (answer: Checked, dump = false): CheckView => {
     ? []
     : answer.geoip.map((d): Note => ({ kind: 'needs-module', module: 'geoip', name: d.name, message: '', file: d.file, line: d.line }))
 
+  const variables = answer.variables.map((v): Note => ({
+    kind: 'variable-not-provided',
+    variable: v.name,
+    message: '',
+    file: v.file,
+    line: v.line,
+  }))
+
   const why = {
     stock: [...at('stock'), ...geoip],
     unread: at('unread'),
     missing: at('missing'),
     possible: at('possible'),
-    features: at('features'),
+    features: [...at('features'), ...variables],
   }
   const other = at('other')
 
