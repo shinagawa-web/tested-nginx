@@ -6,24 +6,13 @@ import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { type CheckView, checkView, type Note, type NoteData, type State, type Unjudged } from '../src/check-view'
+import { checked } from '../src/checked'
 import { dropTerminalLines, splitFiles } from '../src/config'
 import { filesOf } from '../src/config-check'
-import { check, parse } from '../src/engine-node'
+import { check } from '../src/engine-node'
 
 type Files = Record<string, string>
-type Where =
-  | 'stock'
-  | 'unread'
-  | 'missing'
-  | 'possible'
-  | 'features'
-  | 'fragment'
-  | 'users'
-  | 'hosts'
-  | 'files'
-  | 'cpu'
-  | 'dropped'
-  | 'other'
+type Where = 'stock' | 'unread' | 'missing' | 'possible' | 'features' | 'users' | 'hosts' | 'files' | 'cpu' | 'dropped' | 'other'
 
 const H = (body: string) => `events { }\nhttp {\n${body}\n}\n`
 const S = (body: string) => H(`server {\nlisten 80;\n${body}\n}`)
@@ -46,19 +35,14 @@ const pasted = (sample: string): Files => {
   return Object.fromEntries(files.map((f) => [f.path, f.text]))
 }
 
-const topLevel = (files: Files, main: string) => {
-  const p = parse(files, main)
-  return 'directives' in p ? p.directives.map((d) => d.name) : []
-}
 const run = (files: Files, nginx = '1.30', main = Object.keys(files)[0]) => {
-  const answer = check(files, main, nginx)
-  return { answer, view: checkView(answer, topLevel(files, main)) }
+  const answer = checked(check, files, main, nginx)
+  return { answer, view: checkView(answer) }
 }
 
 // Every note of a view with its place.
 const placed = (v: CheckView): [Where, Note][] => [
   ...(['stock', 'unread', 'missing', 'possible', 'features'] as const).flatMap((w) => v.why[w].map((n): [Where, Note] => [w, n])),
-  ...(v.why.fragment?.note ? [['fragment', v.why.fragment.note] as [Where, Note]] : []),
   ...(['users', 'hosts', 'files', 'cpu'] as const).flatMap((w) => v.folded[w].map((n): [Where, Note] => [w, n])),
   ...v.dropped.map((n): [Where, Note] => ['dropped', n]),
   ...v.other.map((n): [Where, Note] => ['other', n]),
@@ -388,33 +372,37 @@ const templates: { n: string; files: Files; nginx?: string; where: Where; note: 
   },
   {
     n: '30',
-    files: { 'site.conf': 'server {\nlisten 443 ssl;\n}\n' },
+    files: { 'nginx.conf': H('include missing.conf;\nserver {\nlisten 443 ssl;\n}') },
     where: 'missing',
-    note: note('site.conf', 1, 'no "ssl_certificate" is defined for the "listen ... ssl" directive', {
+    note: note('nginx.conf', 4, 'no "ssl_certificate" is defined for the "listen ... ssl" directive', {
       kind: 'no-certificate',
       for: 'listen ... ssl',
     }),
   },
   {
     n: '31',
-    files: { 'site.conf': 'server {\nlisten 443 quic;\n}\n' },
+    files: { 'nginx.conf': H('include missing.conf;\nserver {\nlisten 443 quic;\n}') },
     where: 'missing',
-    note: note('site.conf', 1, 'no "ssl_certificate" is defined for the "listen ... quic" directive', {
+    note: note('nginx.conf', 4, 'no "ssl_certificate" is defined for the "listen ... quic" directive', {
       kind: 'no-certificate',
       for: 'listen ... quic',
     }),
   },
   {
     n: '32',
-    files: { 'site.conf': 'server {\nlisten 443 quic;\nssl_certificate a.crt;\nssl_certificate_key a.key;\nssl_protocols TLSv1.2;\n}\n' },
+    files: {
+      'nginx.conf': H(
+        'include missing.conf;\nserver {\nlisten 443 quic;\nssl_certificate a.crt;\nssl_certificate_key a.key;\nssl_protocols TLSv1.2;\n}',
+      ),
+    },
     where: 'missing',
-    note: note('site.conf', 1, '"ssl_protocols" must enable TLSv1.3 for the "listen ... quic" directive', { kind: 'quic-tls13' }),
+    note: note('nginx.conf', 4, '"ssl_protocols" must enable TLSv1.3 for the "listen ... quic" directive', { kind: 'quic-tls13' }),
   },
   {
     n: '33',
-    files: { 'site.conf': 'server {\nlisten 443 ssl;\nssl_certificate a.crt;\n}\n' },
+    files: { 'nginx.conf': H('include missing.conf;\nserver {\nlisten 443 ssl;\nssl_certificate a.crt;\n}') },
     where: 'missing',
-    note: note('site.conf', 3, 'no "ssl_certificate_key" is defined for certificate "a.crt"', {
+    note: note('nginx.conf', 6, 'no "ssl_certificate_key" is defined for certificate "a.crt"', {
       kind: 'no-key',
       certificate: 'a.crt',
       for: null,
@@ -422,17 +410,17 @@ const templates: { n: string; files: Files; nginx?: string; where: Where; note: 
   },
   {
     n: '34',
-    files: { 'site.conf': 'server {\nlisten 443;\nssl on;\n}\n' },
+    files: { 'nginx.conf': H('include missing.conf;\nserver {\nlisten 443;\nssl on;\n}') },
     nginx: '1.24',
     where: 'missing',
-    note: note('site.conf', 3, 'no "ssl_certificate" is defined for the "ssl" directive', { kind: 'no-certificate', for: 'ssl' }),
+    note: note('nginx.conf', 6, 'no "ssl_certificate" is defined for the "ssl" directive', { kind: 'no-certificate', for: 'ssl' }),
   },
   {
     n: '35',
-    files: { 'site.conf': 'server {\nlisten 443;\nssl on;\nssl_certificate a.crt;\n}\n' },
+    files: { 'nginx.conf': H('include missing.conf;\nserver {\nlisten 443;\nssl on;\nssl_certificate a.crt;\n}') },
     nginx: '1.24',
     where: 'missing',
-    note: note('site.conf', 3, 'no "ssl_certificate_key" is defined for the "ssl" directive', {
+    note: note('nginx.conf', 6, 'no "ssl_certificate_key" is defined for the "ssl" directive', {
       kind: 'no-key',
       certificate: null,
       for: 'ssl',
@@ -441,11 +429,13 @@ const templates: { n: string; files: Files; nginx?: string; where: Where; note: 
   {
     n: '36',
     files: {
-      'site.conf': 'server {\nlisten 443;\nssl on;\nssl_certificate a.crt;\nssl_certificate b.crt;\nssl_certificate_key a.key;\n}\n',
+      'nginx.conf': H(
+        'include missing.conf;\nserver {\nlisten 443;\nssl on;\nssl_certificate a.crt;\nssl_certificate b.crt;\nssl_certificate_key a.key;\n}',
+      ),
     },
     nginx: '1.24',
     where: 'missing',
-    note: note('site.conf', 3, 'no "ssl_certificate_key" is defined for certificate "b.crt" and the "ssl" directive', {
+    note: note('nginx.conf', 6, 'no "ssl_certificate_key" is defined for certificate "b.crt" and the "ssl" directive', {
       kind: 'no-key',
       certificate: 'b.crt',
       for: 'ssl',
@@ -489,9 +479,9 @@ const templates: { n: string; files: Files; nginx?: string; where: Where; note: 
   },
   {
     n: '40a',
-    files: { 'site.conf': 'server {\nlisten 80;\naccess_log a.log main;\n}\n' },
+    files: { 'nginx.conf': H('include missing.conf;\nserver {\nlisten 80;\naccess_log a.log main;\n}') },
     where: 'missing',
-    note: note('site.conf', 3, 'unknown log format "main", read as "combined"', {
+    note: note('nginx.conf', 6, 'unknown log format "main", read as "combined"', {
       kind: 'unknown-log-format',
       name: 'main',
       combined: true,
@@ -511,9 +501,9 @@ const templates: { n: string; files: Files; nginx?: string; where: Where; note: 
   },
   {
     n: '42',
-    files: { 'site.conf': 'upstream u {\nserver 127.0.0.1:1 backup;\ninclude missing.conf;\n}\n' },
+    files: { 'nginx.conf': H('upstream u {\nserver 127.0.0.1:1 backup;\ninclude missing.conf;\n}') },
     where: 'missing',
-    note: note('site.conf', 1, 'no servers in upstream "u"', { kind: 'upstream-backup-only', upstream: 'u' }),
+    note: note('nginx.conf', 3, 'no servers in upstream "u"', { kind: 'upstream-backup-only', upstream: 'u' }),
   },
   {
     n: '43',
@@ -539,29 +529,11 @@ const templates: { n: string; files: Files; nginx?: string; where: Where; note: 
     where: 'possible',
     note: note('nginx.conf', 4, 'invalid port in upstream "UNIX:/tmp/s"', { kind: 'upstream-invalid-port', upstream: 'UNIX:/tmp/s' }),
   },
-  {
-    n: '46 (http)',
-    files: { 'site.conf': 'server {\nlisten 80;\n}\nproxy_timeout 1s;\n' },
-    where: 'fragment',
-    note: note('site.conf', 1, 'read as the inside of "http": the file has no http, events, stream or mail block', {
-      kind: 'read-as',
-      block: 'http',
-    }),
-  },
-  {
-    n: '46 (server)',
-    files: { 'site.conf': 'location / {\nlisten 80;\n}\n' },
-    where: 'fragment',
-    note: note('site.conf', 1, 'read as the inside of "server": the file has no http, events, stream or mail block', {
-      kind: 'read-as',
-      block: 'server',
-    }),
-  },
 ]
 
 describe('every note template', () => {
-  it('has a case for each of the 47 templates', () => {
-    expect(new Set(templates.map((t) => t.n.split(' ')[0])).size).toBe(47)
+  it('has a case for each of the 46 templates', () => {
+    expect(new Set(templates.map((t) => t.n.split(' ')[0])).size).toBe(46)
   })
 
   it.each(templates)('#$n goes to $where', ({ files, nginx, where, note }) => {
@@ -595,7 +567,7 @@ describe('notes in the folded list', () => {
 })
 
 // The parts under the verdict that are not the notes' groups.
-const whyOf = (v: CheckView) => ({ state: v.state, error: v.why.error, unjudged: v.why.unjudged, fragment: v.why.fragment })
+const whyOf = (v: CheckView) => ({ state: v.state, error: v.why.error, unjudged: v.why.unjudged })
 const at = (file: string | null, line: number | null, message: string): Message => ({ message, file, line })
 
 describe('the five states', () => {
@@ -603,34 +575,36 @@ describe('the five states', () => {
     const { view } = run({ 'nginx.conf': H('server {\nlisten 443 ssl;\n}') })
     expect(whyOf(view)).toEqual({
       state: 'refused',
-      error: { ...at('nginx.conf', 3, 'no "ssl_certificate" is defined for the "listen ... ssl" directive'), readAs: null },
+      error: at('nginx.conf', 3, 'no "ssl_certificate" is defined for the "listen ... ssl" directive'),
       unjudged: null,
-      fragment: null,
     })
   })
 
   it.each([
-    { files: { 'site.conf': 'proxy_cache_path /x keys_zone=z:1m;\nlocation / { }\n' }, block: 'http', line: 2, name: 'location' },
-    { files: { 'site.conf': 'location / {\nlisten 80;\n}\n' }, block: 'server', line: 2, name: 'listen' },
-  ] as const)('1, refused: a fragment read as the inside of $block', ({ files, block, line, name }) => {
-    const { view } = run(files)
-    const readAs = note('site.conf', 1, `read as the inside of "${block}": the file has no http, events, stream or mail block`, {
-      kind: 'read-as',
-      block,
-    })
+    { text: 'server {\nlisten 443 ssl;\n}\n', line: 1, name: 'server' },
+    { text: '# a location\nlocation / {\n}\n', line: 2, name: 'location' },
+    // The regex is one the engine cannot read, but nginx stops at the location before it reads the regex.
+    { text: 'location ~ ^/(a)?(?(1)b|c)$ {\n}\n', line: 1, name: 'location' },
+    { text: 'foo_bar 1;\nroot /x;\nlocation / { }\n', line: 2, name: 'root' },
+  ])('1, refused: a fragment, at its first directive that cannot be there ($name, line $line)', ({ text, line, name }) => {
+    const { view } = run({ 'site.conf': text })
     expect(whyOf(view)).toEqual({
       state: 'refused',
-      error: { ...at('site.conf', line, `"${name}" directive is not allowed here`), readAs: block },
+      error: at('site.conf', line, `"${name}" directive is not allowed here`),
       unjudged: null,
-      fragment: { read: block, note: readAs },
     })
+    expect(view.why.missing).toEqual([])
   })
 
-  it.each([
-    { what: 'a fragment', files: { 'site.conf': 'server {\nlisten 443 ssl;\n}\n' } },
-    { what: 'an include not read', files: { 'nginx.conf': H('include missing.conf;\nserver {\nlisten 443 ssl;\n}') } },
-  ])('1, refused: a setting missing from the text, though it may be in a file that was not given ($what)', ({ files }) => {
-    const { view } = run(files as unknown as Files)
+  it('1, refused: no events block', () => {
+    const { answer, view } = run({ 'nginx.conf': 'user nginx;\n' })
+    expect(whyOf(view)).toEqual({ state: 'refused', error: at(null, null, 'no "events" section in configuration'), unjudged: null })
+    expect(view.folded.users).toHaveLength(1)
+    once(answer, view)
+  })
+
+  it('1, refused: a setting missing from the text, though it may be in a file that was not given', () => {
+    const { view } = run({ 'nginx.conf': H('include missing.conf;\nserver {\nlisten 443 ssl;\n}') })
     expect(view.state).toBe('refused')
     expect(view.why.error).toBeNull()
     expect(view.why.missing.map((n) => n.kind)).toEqual(['no-certificate'])
@@ -639,7 +613,7 @@ describe('the five states', () => {
   it('1, refused: other notes keep their groups', () => {
     const { answer, view } = run({ 'nginx.conf': S('access_log a.log m1;\naccess_log b.log m2;') })
     expect(view.state).toBe('refused')
-    expect(view.why.error).toEqual({ ...at('nginx.conf', 5, 'unknown log format "m1"'), readAs: null })
+    expect(view.why.error).toEqual(at('nginx.conf', 5, 'unknown log format "m1"'))
     expect(view.why.missing.map((n) => n.message)).toEqual(['unknown log format "m2", read as "combined"'])
     once(answer, view)
   })
@@ -652,13 +626,13 @@ describe('the five states', () => {
     { files: { 'nginx.conf': S('location / {\ncontent_by_lua_block { ngx.say(1) }\n}') }, kind: 'lua' },
   ])('2, refused by stock nginx: $kind', ({ files, kind }) => {
     const { view } = run(files)
-    expect(whyOf(view)).toEqual({ state: 'stock', error: null, unjudged: null, fragment: null })
+    expect(whyOf(view)).toEqual({ state: 'stock', error: null, unjudged: null })
     expect(view.why.stock.map((n) => n.kind)).toEqual([kind])
   })
 
-  it('2, refused by stock nginx: a fragment read as the inside of server', () => {
-    const { view } = run({ 'nginx.conf': 'foo_bar 1;\nroot /x;\nlocation / { }\n' })
-    expect(whyOf(view)).toEqual({ state: 'stock', error: null, unjudged: null, fragment: { read: 'server', note: null } })
+  it('2, refused by stock nginx: an unknown directive, and nothing else', () => {
+    const { view } = run({ 'nginx.conf': 'foo_bar 1;\n' })
+    expect(whyOf(view)).toEqual({ state: 'stock', error: null, unjudged: null })
     expect(view.why.stock).toEqual([
       note('nginx.conf', 1, 'unknown directive "foo_bar", perhaps from a third-party module', { kind: 'third-party', name: 'foo_bar' }),
     ])
@@ -667,15 +641,13 @@ describe('the five states', () => {
   it.each([
     {
       what: 'a regex the engine cannot read',
-      files: { 'nginx.conf': 'location ~ ^/(a)?(?(1)b|c)$ {\n}\n' },
+      files: { 'nginx.conf': S('location ~ ^/(a)?(?(1)b|c)$ {\n}') },
       error: at(
         'nginx.conf',
-        1,
+        5,
         'pcre2_compile() failed: a conditional group is not supported by twinx in "^/(a)?(?(1)b|c)$" at "(1)b|c)$"',
       ),
       unjudged: { kind: 'regex', what: 'a conditional group', regex: '^/(a)?(?(1)b|c)$', rest: '(1)b|c)$' },
-      // The fragment has a top-level location, but the error came first.
-      fragment: { read: null, note: null },
     },
     {
       what: 'a regex the engine cannot read (sample 10)',
@@ -712,21 +684,12 @@ describe('the five states', () => {
       error: at('nginx.conf', 3, 'the configuration with "big.conf" is too large to be read here'),
       unjudged: { kind: 'too-large', path: 'big.conf' },
     },
-  ] as { what: string; files: Files; main?: string; error: Message; unjudged: Unjudged; fragment?: CheckView['why']['fragment'] }[])(
+  ] as { what: string; files: Files; main?: string; error: Message; unjudged: Unjudged }[])(
     '3, not judged here: $what',
-    ({ files, main, error, unjudged, fragment = null }) => {
-      expect(whyOf(run(files, '1.30', main).view)).toEqual({ state: 'unjudged', error: { ...error, readAs: null }, unjudged, fragment })
+    ({ files, main, error, unjudged }) => {
+      expect(whyOf(run(files, '1.30', main).view)).toEqual({ state: 'unjudged', error, unjudged })
     },
   )
-
-  it.each([
-    { text: 'proxy_cache_path;\nlocation / { }\n', read: null },
-    { text: 'root;\nlocation / { }\n', read: null },
-    { text: 'root;\n', read: 'http' },
-  ] as const)('1, refused: a fragment with an error that came before its reading showed: $text', ({ text, read }) => {
-    const { view } = run({ 'nginx.conf': text })
-    expect([view.state, view.why.fragment]).toEqual(['refused', { read, note: null }])
-  })
 
   it('3, not judged here: the main file not given, an unknown version, files that are not an object', () => {
     expect(checkView(check({ 'a.conf': 'x;' }, 'nginx.conf', '1.30')).why.unjudged).toEqual({ kind: 'not-given', path: 'nginx.conf' })
@@ -740,31 +703,24 @@ describe('the five states', () => {
   })
 
   it.each([
-    { what: 'an include not read', files: { 'nginx.conf': H('include missing.conf;') }, group: 'unread', fragment: null },
+    { what: 'an include not read', files: { 'nginx.conf': H('include missing.conf;') }, group: 'unread' },
     {
       what: 'a feature not judged',
       files: { 'nginx.conf': S('location / {\nimage_filter resize 10 10;\n}') },
       group: 'features',
-      fragment: null,
     },
-    {
-      what: 'a fragment, and nothing else',
-      files: { 'site.conf': 'server {\nlisten 80;\n}\n' },
-      group: null,
-      fragment: { read: 'http', note: null },
-    },
-  ] as { what: string; files: Files; group: 'unread' | 'possible' | 'features' | null; fragment: CheckView['why']['fragment'] }[])(
+  ] as { what: string; files: Files; group: 'unread' | 'possible' | 'features' }[])(
     '4, accepted, but partly not checked: $what',
-    ({ files, group, fragment }) => {
+    ({ files, group }) => {
       const { view } = run(files)
-      expect(whyOf(view)).toEqual({ state: 'partial', error: null, unjudged: null, fragment })
+      expect(whyOf(view)).toEqual({ state: 'partial', error: null, unjudged: null })
       for (const g of ['unread', 'possible', 'features'] as const) expect(view.why[g].length > 0).toBe(g === group)
     },
   )
 
   it('5, accepted: with only the user note, in the folded list', () => {
     const { answer, view } = run({ 'nginx.conf': `user nginx;\n${H('server {\nlisten 80;\n}')}` })
-    expect(whyOf(view)).toEqual({ state: 'accepted', error: null, unjudged: null, fragment: null })
+    expect(whyOf(view)).toEqual({ state: 'accepted', error: null, unjudged: null })
     expect(view.folded.users).toEqual([answer.notes[0]].map((n) => ({ ...n, kind: 'user', user: 'nginx', group: 'nginx' })))
   })
 
@@ -804,7 +760,7 @@ describe('nginx -T output', () => {
     const files = folder('12-include-not-given')
     const main = '/etc/nginx/nginx.conf'
     const answer = check(files, main, '1.30')
-    const view = checkView(answer, topLevel(files, main), true)
+    const view = checkView(answer, true)
     expect(view.state).toBe('accepted')
     expect(view.why.unread).toEqual([])
     expect(view.dropped).toEqual([
@@ -815,7 +771,7 @@ describe('nginx -T output', () => {
     ])
     once(answer, view)
     // Any other text: as before, not checked.
-    const text = checkView(answer, topLevel(files, main))
+    const text = checkView(answer)
     expect(text.state).toBe('partial')
     expect(text.why.unread).toEqual(view.dropped)
     expect(text.dropped).toEqual([])
@@ -824,7 +780,7 @@ describe('nginx -T output', () => {
   it('still shows an include of a named file that the output does not have', () => {
     const files = { '/etc/nginx/nginx.conf': H('include missing.conf;') }
     const answer = check(files, '/etc/nginx/nginx.conf', '1.30')
-    const view = checkView(answer, ['events', 'http'], true)
+    const view = checkView(answer, true)
     expect(view.state).toBe('partial')
     expect(view.why.unread.map((n) => n.kind)).toEqual(['include-not-given'])
     expect(view.dropped).toEqual([])
@@ -900,16 +856,17 @@ describe('the samples', () => {
   })
 
   it.each([
-    ['a-fragment-server-only.conf', 'partial', 'http'],
-    ['b-fragment-location-only.conf', 'partial', 'server'],
-    ['c-nginx-T-output.txt', 'accepted', null],
-    ['d-nginx-T-with-error.txt', 'refused', null],
-    ['e-nested-too-deep.conf', 'unjudged', null],
-    ['f-empty.conf', 'partial', 'http'],
-  ] as [string, State, string | null][])('paste/%s: %s', (sample, state, read) => {
+    ['a-fragment-server-only.conf', 'refused'],
+    ['b-fragment-location-only.conf', 'refused'],
+    ['c-nginx-T-output.txt', 'accepted'],
+    ['d-nginx-T-with-error.txt', 'refused'],
+    ['e-nested-too-deep.conf', 'unjudged'],
+    // The page does not ask about an empty text (filesOf in src/config-check.ts).
+    ['f-empty.conf', 'refused'],
+  ] as [string, State][])('paste/%s: %s', (sample, state) => {
     const files = pasted(sample)
     const { answer, view } = run(files)
-    expect([view.state, view.why.fragment?.read ?? null]).toEqual([state, read])
+    expect(view.state).toBe(state)
     expect(view.other).toEqual([])
     once(answer, view)
   })

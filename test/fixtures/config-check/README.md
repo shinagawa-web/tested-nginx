@@ -33,6 +33,10 @@ in every folder but 03; it is left out below.
 The two `nginx -T` files are split into files as the upgrade form does (`dropTerminalLines`, then `splitFiles`, in `src/config.ts`);
 the others are given as one `nginx.conf`.
 
+"Engine answers" is again the engine's own answer. The page takes every text as a whole `nginx.conf` (`src/checked.ts`), so its
+answer differs where the engine's is wrapped: it refuses a and b (`"server" directive is not allowed here`,
+`"location" directive is not allowed here`, both line 1), and shows nothing for f.
+
 | File                          | What it holds                                   | Engine answers                                                                                                            |
 | ----------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | a-fragment-server-only.conf   | Only a `server { … }`                           | Accepted, read as the inside of `http` (wrapped)                                                                          |
@@ -40,4 +44,4 @@ the others are given as one `nginx.conf`.
 | c-nginx-T-output.txt          | The output of `nginx -T`, with the prompt lines | Split into three files, and accepted                                                                                      |
 | d-nginx-T-with-error.txt      | The output of `nginx -T`, with a `;` missing    | Refused: `unexpected "}"` (`/etc/nginx/conf.d/site.conf` line 6)                                                          |
 | e-nested-too-deep.conf        | Blocks nested 33 deep                           | Refused: `blocks are nested too deeply to be read here` (line 35). The page should go on answering what is typed after it |
-| f-empty.conf                  | Nothing                                         | Accepted (wrapped); the page should give no verdict for it                                                                |
+| f-empty.conf                  | Nothing                                         | Accepted (wrapped)                                                                                                        |

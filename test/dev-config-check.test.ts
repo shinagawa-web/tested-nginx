@@ -30,8 +30,8 @@ const at130 = [
   // nginx -T output: an include that matches no file is not shown.
   ['12-include-not-given', 'accepted'],
   ['13-directive-in-wrong-place', 'refused'],
-  ['paste/a-fragment-server-only.conf', 'partial'],
-  ['paste/b-fragment-location-only.conf', 'partial'],
+  ['paste/a-fragment-server-only.conf', 'refused'],
+  ['paste/b-fragment-location-only.conf', 'refused'],
   ['paste/c-nginx-T-output.txt', 'accepted'],
   ['paste/d-nginx-T-with-error.txt', 'refused'],
   ['paste/e-nested-too-deep.conf', 'unjudged'],

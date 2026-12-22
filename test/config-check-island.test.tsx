@@ -246,7 +246,6 @@ describe('config check island', () => {
       advice: [],
       refused: false,
       wrapped: false,
-      topLevel: ['events', 'http'],
     })
     await mount(L)
     await type('events {}\nhttp {}\n')
@@ -386,7 +385,6 @@ describe('config check island', () => {
       advice: [],
       refused: false,
       wrapped: false,
-      topLevel: ['events', 'http'],
     })
     await mount(L)
     await type('events {}\nhttp {}\n')
@@ -404,17 +402,13 @@ describe('config check island', () => {
     expect(text).not.toMatch(/twinx|is defined for|is unknown|upstream "|" not/i)
   })
 
-  it('says that a setting missing from the text is refused, also when only a part was pasted', async () => {
+  it('says that a setting missing from the text is refused, also when an include was not read', async () => {
     const line = 'This server has listen ... ssl but no ssl_certificate.'
     await mount()
     await type('events {}\nhttp {\ninclude conf.d/*.conf;\nserver {\nlisten 443 ssl;\n}\n}\n')
     expect(paragraphs()).toEqual(['nginx 1.30 would refuse this configuration.'])
     expect(headings()).toEqual(['Missing settings', 'Includes not read'])
     expect(list('Missing settings')).toEqual([`nginx.conf, line 4: ${line}`])
-    await type('server {\nlisten 443 ssl;\n}\n')
-    expect(paragraphs()[0]).toBe('nginx 1.30 would refuse this configuration.')
-    expect($('cres').textContent).not.toContain('nginx -T')
-    expect(list('Missing settings')).toEqual([`nginx.conf, line 1: ${line}`])
   })
 
   it('says that a refused configuration is refused, with the error, its file and its line (03-unclosed-block)', async () => {
@@ -501,7 +495,6 @@ describe('config check island', () => {
       advice: [],
       refused: false,
       wrapped: false,
-      topLevel: ['events', 'http'],
     })
     ask.mockResolvedValueOnce(answer([{ message: 'a note the page does not know', file: 'nginx.conf', line: 3 }]))
     await mount()
@@ -581,7 +574,7 @@ describe('config check island', () => {
     expect(headings()).toEqual([])
   })
 
-  it('gives any other text as one file, nginx.conf, and says when it was read as the inside of http (paste/a)', async () => {
+  it('gives any other text as one file, nginx.conf, and refuses a server alone (paste/a)', async () => {
     await mount()
     await type(pasteFile('a-fragment-server-only.conf'))
     expect(ask.mock.calls[0][0]).toEqual({
@@ -591,20 +584,22 @@ describe('config check island', () => {
       nginx: '1.30',
     })
     expect(paragraphs()).toEqual([
-      'nginx 1.30 would accept this configuration, but some of it was not checked.',
-      'The text has no http block, so it was read as the inside of http.',
+      'nginx 1.30 would refuse this configuration.',
+      'nginx.conf, line 1: "server" directive is not allowed here',
     ])
-    expect([...$('cres').querySelectorAll('code')].map((x) => x.textContent)).toEqual(['http', 'http'])
     expect(headings()).toEqual([])
   })
 
-  it('says that text with a location at the top was read as the inside of server (paste/b)', async () => {
+  it('refuses locations alone (paste/b), and a text with no events block', async () => {
     await mount()
     await type(pasteFile('b-fragment-location-only.conf'))
     expect(paragraphs()).toEqual([
-      'nginx 1.30 would accept this configuration, but some of it was not checked.',
-      'The text has no http block and has a location at the top, so it was read as the inside of server.',
+      'nginx 1.30 would refuse this configuration.',
+      'nginx.conf, line 1: "location" directive is not allowed here',
     ])
+    expect(headings()).toEqual([])
+    await type('# a comment\n')
+    expect(paragraphs()).toEqual(['nginx 1.30 would refuse this configuration.', 'no "events" section in configuration'])
     expect(headings()).toEqual([])
   })
 
@@ -622,7 +617,7 @@ describe('config check island', () => {
       'nginx.conf, line 35: Blocks are nested deeper than this page can read: 32 levels.',
     ])
     await type(pasteFile('a-fragment-server-only.conf'))
-    expect(paragraphs()[0]).toBe('nginx 1.30 would accept this configuration, but some of it was not checked.')
+    expect(paragraphs()[0]).toBe('nginx 1.30 would refuse this configuration.')
   })
 
   it('shows no text that names twinx, for any sample at 1.24, 1.25 and 1.30', async () => {
@@ -745,13 +740,13 @@ describe('config check island', () => {
     ])
     await type(pasteFile('a-fragment-server-only.conf'))
     expect(paragraphs()).toEqual([
-      'nginx 1.25 では受け付けます。ただし、次のことは確かめていません。',
-      'http ブロックがないので、http の中身として読みました。',
+      'nginx 1.25 では、この設定を受け付けません。',
+      'nginx.conf の 1 行目："server" directive is not allowed here',
     ])
     await type(pasteFile('b-fragment-location-only.conf'))
     expect(paragraphs()).toEqual([
-      'nginx 1.25 では受け付けます。ただし、次のことは確かめていません。',
-      'http ブロックがなく、いちばん外側に location があるので、server の中身として読みました。',
+      'nginx 1.25 では、この設定を受け付けません。',
+      'nginx.conf の 1 行目："location" directive is not allowed here',
     ])
     ask.mockRejectedValueOnce(new Error('offline'))
     await type(dumpOf('01-ok'))

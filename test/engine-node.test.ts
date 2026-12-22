@@ -1,9 +1,9 @@
 // The engine calls of the config check (#207), through src/engine-node.ts as the fake worker makes them.
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import versions from '../data/versions.json'
 import { checked } from '../src/checked'
 import { filesOf } from '../src/config-check'
-import { check, engineParse, version } from '../src/engine-node'
+import { check, version } from '../src/engine-node'
 
 const whole = (server: string) => ({ 'nginx.conf': `events {}\nhttp {\n${server}\n}\n` })
 const none = { advice: [], conflicts: [], ignored: [], notes: [], warnings: [], wrapped: false }
@@ -39,48 +39,77 @@ it('refuses an unknown directive with a note, not an error', () => {
   })
 })
 
-// What the worker answers to a check (src/checked.ts), with the real engine.
-describe('the top-level names of a check', () => {
-  const checkOf = (text: string) => {
+// What the worker answers to a check (src/checked.ts), with the real engine: the text is judged as a whole
+// nginx.conf, so a fragment is refused with nginx's error.
+describe('a check of the text as pasted', () => {
+  const checkOf = (text: string, nginx = '1.30') => {
     const read = filesOf(text)
     if (!read) throw new Error('nothing to check')
-    return checked({ check, parse: engineParse }, read.files, read.main, '1.30')
+    const asked = vi.fn<typeof check>(check)
+    return { answer: checked(asked, read.files, read.main, nginx), asked: asked.mock.calls.length }
   }
-  const names = (text: string) => checkOf(text).topLevel
+  const at = (line: number, message: string) => ({ file: 'nginx.conf', line, message })
+  const noEvents = { file: null, line: null, message: 'no "events" section in configuration' }
 
-  it('names the top-level directives of the text, in order', () => {
-    expect(names('location / {}')).toEqual(['location'])
-    expect(names('server {}')).toEqual(['server'])
-    expect(names('events {} http {}')).toEqual(['events', 'http'])
+  it.each([
+    { what: 'server only', text: 'server {\nlisten 80;\n}\n', line: 1, name: 'server' },
+    { what: 'location only', text: 'location / {\n}\n', line: 1, name: 'location' },
+    { what: 'upstream only', text: 'upstream a {\nserver 127.0.0.1:80;\n}\n', line: 1, name: 'upstream' },
+    { what: 'a comment before and after, with no newline at the end', text: '# a\n\nserver {\n}\n# b', line: 3, name: 'server' },
+  ])('refuses a fragment at its first directive: $what', ({ text, line, name }) => {
+    for (const nginx of ['1.24', '1.30'])
+      expect(checkOf(text, nginx).answer).toEqual({ ...none, error: at(line, `"${name}" directive is not allowed here`), refused: true })
   })
 
-  it('names nothing for a syntax error, and the check still answers', () => {
-    const text = 'http { server {'
-    expect(checkOf(text)).toEqual({ ...check({ 'nginx.conf': text }, 'nginx.conf', '1.30'), topLevel: [] })
-    expect(checkOf(text).error).toMatchObject({ message: 'unexpected end of file, expecting "}"' })
+  it("has the engine's own words for a configuration with no events block", () => {
+    expect(check({ 'nginx.conf': 'http {}\n' }, 'nginx.conf', '1.30')).toEqual({ ...none, error: noEvents, refused: true })
   })
 
-  it('names only the directives of the main file of nginx -T output, not those of its includes', () => {
-    const dump = [
-      'nginx: the configuration file /etc/nginx/nginx.conf syntax is ok',
-      'nginx: configuration file /etc/nginx/nginx.conf test is successful',
-      '# configuration file /etc/nginx/nginx.conf:',
-      'user nginx;',
-      'events {}',
-      'include /etc/nginx/modules.conf;',
-      'http { include /etc/nginx/conf.d/*.conf; }',
-      '',
-      '# configuration file /etc/nginx/modules.conf:',
-      'worker_rlimit_nofile 1024;',
-      '',
-      '# configuration file /etc/nginx/conf.d/site.conf:',
-      'server { listen 80; location / {} }',
-      '',
-    ].join('\n')
-    expect(names(dump)).toEqual(['user', 'events', 'http'])
+  it.each([
+    { what: 'user only', text: 'user nginx;\n', notes: ['not checked: user "nginx" and group "nginx" cannot be looked up here'] },
+    {
+      what: 'load_module only',
+      text: 'load_module modules/x.so;\n',
+      notes: ['not checked: file "modules/x.so" in "load_module" was not given'],
+    },
+    { what: 'a comment only', text: '# a', notes: [] },
+    {
+      what: 'a comment at the end with no newline',
+      text: 'user nginx;\n# a',
+      notes: ['not checked: user "nginx" and group "nginx" cannot be looked up here'],
+    },
+    { what: 'an include only', text: 'include a.conf;\n', notes: ['include "a.conf" not read: file "a.conf" was not given'] },
+  ])('refuses a text with nothing wrong but the missing events block: $what', ({ text, notes }) => {
+    expect(checkOf(text).answer).toEqual({ ...none, error: noEvents, notes: notes.map((m) => at(1, m)), refused: true })
   })
 
-  it('names the directives of a fragment whose include was not given', () => {
-    expect(names('include snippets/ssl.conf;\nlocation / {}')).toEqual(['location'])
+  it('leaves an unknown directive alone as not in stock nginx, with no error', () => {
+    expect(checkOf('foo_bar 1;\n').answer).toEqual({
+      ...none,
+      error: null,
+      notes: [at(1, 'unknown directive "foo_bar", perhaps from a third-party module')],
+      refused: true,
+    })
+  })
+
+  it('names the file of an included fragment in nginx -T output', () => {
+    const dump = '# configuration file /etc/nginx/nginx.conf:\ninclude a.conf;\n\n# configuration file /etc/nginx/a.conf:\nserver {\n}\n'
+    expect(checkOf(dump).answer.error).toEqual({ file: '/etc/nginx/a.conf', line: 1, message: '"server" directive is not allowed here' })
+  })
+
+  it.each([
+    { what: 'a syntax error', text: 'server {\nlisten 80;\n', error: at(3, 'unexpected end of file, expecting "}"') },
+    { what: 'a whole nginx.conf', text: 'events {}\nhttp {\nserver {\nlisten 80;\n}\n}\n', error: null },
+  ])("gives the engine's answer as it is, asked once: $what", ({ text, error }) => {
+    const { answer, asked } = checkOf(text)
+    expect(answer).toEqual(check({ 'nginx.conf': text }, 'nginx.conf', '1.30'))
+    expect(answer.error).toEqual(error)
+    expect(asked).toBe(1)
+  })
+
+  it('takes the main file as bytes too', () => {
+    const bytes = new TextEncoder().encode('# a\nserver {\n}')
+    for (const main of [bytes, [...bytes]])
+      expect(checked(check, { 'nginx.conf': main }, 'nginx.conf', '1.30').error).toEqual(at(2, '"server" directive is not allowed here'))
   })
 })

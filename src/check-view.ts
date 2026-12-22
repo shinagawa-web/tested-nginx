@@ -11,9 +11,6 @@ import type { CheckAnswer, Message } from '@shinagawa-web/twinx-engine'
  */
 export type State = 'refused' | 'stock' | 'unjudged' | 'partial' | 'accepted'
 
-/** The block a fragment (wrapped: true) was read as the inside of. */
-export type Block = 'http' | 'server'
-
 /** The modes of `no "ssl_certificate" is defined for the "…" directive`. */
 export type CertificateFor = 'listen ... ssl' | 'listen ... quic' | 'ssl' | 'starttls'
 
@@ -63,8 +60,6 @@ export type NoteData =
   | { kind: 'file-not-given'; path: string; directive: string }
   | { kind: 'not-loaded'; directive: string; path: string }
   | { kind: 'cpu-affinity' }
-  // How a fragment was read, when an error came of it.
-  | { kind: 'read-as'; block: Block }
   // A note that matches no template above.
   | { kind: 'unknown' }
 
@@ -94,8 +89,8 @@ export type CheckView = {
   state: State
   /** Right under the verdict. The state says which part leads; every part is filled in every state. */
   why: {
-    /** The engine's error, unchanged (states 1 and 3); readAs is set when it came of reading a fragment. */
-    error: (Message & { readAs: Block | null }) | null
+    /** The engine's error, unchanged (states 1 and 3). */
+    error: Message | null
     /** State 3: why the error cannot be judged here. */
     unjudged: Unjudged | null
     /** Directives not in stock nginx, with their follow-ups (state 2). */
@@ -106,11 +101,6 @@ export type CheckView = {
     missing: Note[]
     possible: Note[]
     features: Note[]
-    /**
-     * For a fragment: how it was read, and the note that says so when an error came of it. read is null when the
-     * answer does not tell: an error stopped the check before the reading showed (see checkView).
-     */
-    fragment: { read: Block | null; note: Note | null } | null
   }
   /** What nginx itself says, unchanged. */
   nginx: { warnings: Message[]; conflicts: Message[]; ignored: Message[] }
@@ -240,10 +230,6 @@ const TEMPLATES: Template[] = [
     re: /^not checked: the number of "worker_cpu_affinity" masks, the number of CPUs is not known here$/,
     data: () => ({ kind: 'cpu-affinity' }),
   },
-  {
-    re: /^read as the inside of "(http|server)": the file has no http, events, stream or mail block$/,
-    data: (m) => ({ kind: 'read-as', block: m[1] as Block }),
-  },
 ]
 
 /** The note matched to its template; kind 'unknown' when none matches. */
@@ -290,19 +276,7 @@ export const unjudgedOf = (error: Message): Unjudged | null => {
   return null
 }
 
-type Place =
-  | 'stock'
-  | 'unread'
-  | 'missing'
-  | 'possible'
-  | 'features'
-  | 'users'
-  | 'hosts'
-  | 'files'
-  | 'cpu'
-  | 'fragment'
-  | 'dropped'
-  | 'other'
+type Place = 'stock' | 'unread' | 'missing' | 'possible' | 'features' | 'users' | 'hosts' | 'files' | 'cpu' | 'dropped' | 'other'
 
 const PLACE: Record<Exclude<Kind, 'variable-unknown'>, Place> = {
   'include-not-given': 'unread',
@@ -342,21 +316,14 @@ const PLACE: Record<Exclude<Kind, 'variable-unknown'>, Place> = {
   'file-not-given': 'files',
   'not-loaded': 'files',
   'cpu-affinity': 'cpu',
-  'read-as': 'fragment',
   unknown: 'other',
 }
 
 /**
- * What the page shows for an answer of check(). topLevel is the names of the top-level directives of the text
- * that was checked. For a fragment the answer says whether it was read inside http or server only when an error
- * came of the reading (the `read as the inside of "…"` note). Otherwise: the engine reads a fragment inside server
- * only when it has a top-level location, and every other top-level directive can be in a server; read inside http,
- * a top-level location is an error with that note. So with no error, a top-level location means server; without
- * one, http; and with an error that came first (`proxy_cache_path;` before a location, read inside http, or
- * `root;`, read inside server, give the same answer), the answer does not tell.
+ * What the page shows for an answer of check(), asked through src/checked.ts, so never a wrapped one.
  * dump is true when the text was nginx -T output (see filesOf in src/config-check.ts).
  */
-export const checkView = (answer: CheckAnswer, topLevel: readonly string[] = [], dump = false): CheckView => {
+export const checkView = (answer: CheckAnswer, dump = false): CheckView => {
   const notes = answer.notes.map(noteOf)
   const places: Place[] = []
   notes.forEach((n, i) => {
@@ -364,8 +331,7 @@ export const checkView = (answer: CheckAnswer, topLevel: readonly string[] = [],
     // either, and nginx accepts that: nothing to show (decided 2026-12-21).
     const place =
       n.kind === 'variable-unknown' ? (i > 0 ? places[i - 1] : 'other') : dump && n.kind === 'include-no-match' ? 'dropped' : PLACE[n.kind]
-    // The engine says how a fragment was read once at most; a second such note is not known.
-    places.push(place === 'fragment' && places.includes('fragment') ? 'other' : place)
+    places.push(place)
   })
   const at = (place: Place) => notes.filter((_, i) => places[i] === place)
 
@@ -380,12 +346,9 @@ export const checkView = (answer: CheckAnswer, topLevel: readonly string[] = [],
     features: at('features'),
   }
   const other = at('other')
-  const readAs = at('fragment')[0] ?? null
-  const block = readAs?.kind === 'read-as' ? readAs.block : !topLevel.includes('location') ? 'http' : answer.error ? null : 'server'
-  const fragment = answer.wrapped || readAs ? { read: block, note: readAs } : null
 
   const unjudged = answer.error && unjudgedOf(answer.error)
-  const matters = answer.wrapped || [why.unread, why.possible, why.features, other].some((l) => l.length > 0)
+  const matters = [why.unread, why.possible, why.features, other].some((l) => l.length > 0)
   // The verdict is for the text as given: what is missing from it is an error, though it may be in a file that was
   // not given (decided 2026-12-22).
   const state: State = answer.error
@@ -403,10 +366,9 @@ export const checkView = (answer: CheckAnswer, topLevel: readonly string[] = [],
   return {
     state,
     why: {
-      error: answer.error && { ...answer.error, readAs: readAs ? block : null },
+      error: answer.error,
       unjudged,
       ...why,
-      fragment,
     },
     nginx: { warnings: answer.warnings, conflicts: answer.conflicts, ignored: answer.ignored },
     advice: answer.advice,
