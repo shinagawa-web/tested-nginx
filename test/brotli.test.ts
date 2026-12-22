@@ -45,7 +45,7 @@ describe('the cases nginx was run with', () => {
   })
 })
 
-// From nginx's source, not from a run.
+// Written from nginx's source, then run on the same nginx too (they are not in nginx-t.json).
 describe('what the cases lack', () => {
   const LOAD = 'load_module modules/ngx_http_brotli_filter_module.so;'
   const http = (inside: string) => `${LOAD}\nevents {}\nhttp {\n${inside}\n}\n`
