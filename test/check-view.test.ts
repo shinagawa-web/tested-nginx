@@ -232,11 +232,31 @@ const templates: { n: string; files: Files; nginx?: string; where: Where; note: 
   {
     n: '15',
     files: { 'nginx.conf': S('location / {\nimage_filter resize 10 10;\n}') },
-    where: 'features',
+    where: 'stock',
     note: note('nginx.conf', 6, '"image_filter" directive is not supported by twinx: it needs libgd', {
-      kind: 'needs-library',
+      kind: 'needs-module',
       name: 'image_filter',
-      needs: 'libgd',
+      module: 'image_filter',
+    }),
+  },
+  {
+    n: '15 (xslt)',
+    files: { 'nginx.conf': S('location / {\nxslt_stylesheet a.xslt;\n}') },
+    where: 'stock',
+    note: note('nginx.conf', 6, '"xslt_stylesheet" directive is not supported by twinx: it needs libxslt', {
+      kind: 'needs-module',
+      name: 'xslt_stylesheet',
+      module: 'xslt',
+    }),
+  },
+  {
+    n: '15 (no module)',
+    files: { 'nginx.conf': `ssl_engine x;\n${H('')}` },
+    where: 'features',
+    note: note('nginx.conf', 1, '"ssl_engine" directive is not supported by twinx: it needs an OpenSSL ENGINE', {
+      kind: 'needs-library',
+      name: 'ssl_engine',
+      needs: 'an OpenSSL ENGINE',
     }),
   },
   {
@@ -636,10 +656,42 @@ describe('the five states', () => {
     { files: { 'nginx.conf': S('location / {\ncontent_by_lua_block { ngx.say(1) }\n}') }, kind: 'lua' },
     { files: { 'nginx.conf': S('location / {\njs_content a.b;\n}') }, kind: 'njs' },
     { files: { 'nginx.conf': H('js_engine qjs;') }, kind: 'njs' },
+    { files: { 'nginx.conf': S('location / {\nimage_filter resize 10 10;\n}') }, kind: 'needs-module' },
+    { files: { 'nginx.conf': S('location / {\nxslt_stylesheet a.xslt;\n}') }, kind: 'needs-module' },
   ])('2, refused by nginx with no modules added: $kind', ({ files, kind }) => {
     const { view } = run(files)
     expect(whyOf(view)).toEqual({ state: 'stock', error: null, unjudged: null })
     expect(view.why.stock.map((n) => n.kind)).toEqual([kind])
+  })
+
+  // The engine's refused is false for these.
+  it.each([
+    ...['image_filter_buffer 1m', 'image_filter_webp_quality 80'].map((line) => ({ line, module: 'image_filter' })),
+    ...['xslt_param a b', 'xslt_types a/b', 'xml_entities a.dtd'].map((line) => ({ line, module: 'xslt' })),
+  ])('2, refused by nginx with no modules added: $line needs the $module module', ({ line, module }) => {
+    const { answer, view } = run({ 'nginx.conf': H(`${line};`) })
+    expect(answer.refused).toBe(false)
+    expect(whyOf(view)).toEqual({ state: 'stock', error: null, unjudged: null })
+    expect(view.why.stock).toEqual([{ ...answer.notes[0], kind: 'needs-module', name: line.split(' ')[0], module }])
+    once(answer, view)
+  })
+
+  it('2, refused by nginx with no modules added: image_filter, and a feature not judged', () => {
+    const { answer, view } = run({ 'nginx.conf': TLS('ssl_buffer_size 0;\nlocation / {\nimage_filter resize 10 10;\n}') })
+    expect(whyOf(view)).toEqual({ state: 'stock', error: null, unjudged: null })
+    expect(view.why.stock.map((n) => n.kind)).toEqual(['needs-module'])
+    expect(view.why.features.map((n) => n.kind)).toEqual(['buffer-size-0'])
+    once(answer, view)
+  })
+
+  it('1, refused: the error leads over image_filter', () => {
+    const { view } = run({ 'nginx.conf': S('location / {\nimage_filter resize 10 10;\n}\nroot;') })
+    expect(whyOf(view)).toEqual({
+      state: 'refused',
+      error: at('nginx.conf', 8, 'invalid number of arguments in "root" directive'),
+      unjudged: null,
+    })
+    expect(view.why.stock.map((n) => n.kind)).toEqual(['needs-module'])
   })
 
   // No module adds these, so the state is that of any other refused configuration.
@@ -649,6 +701,10 @@ describe('the five states', () => {
     { files: { 'nginx.conf': S('lsiten 80;') }, kinds: ['misspelled'] },
     { files: { 'nginx.conf': S("lsiten 80;\nset_by_lua $x 'return 1';") }, kinds: ['misspelled', 'lua'] },
     { files: { 'nginx.conf': H('js_engine qjs;\nsecure_link_expires on;') }, kinds: ['njs', 'removed'] },
+    {
+      files: { 'nginx.conf': S('lsiten 80;\nlocation / {\nimage_filter resize 10 10;\n}') },
+      kinds: ['misspelled', 'needs-module'],
+    },
   ])('1, refused: a misspelled or removed directive ($kinds)', ({ files, kinds }) => {
     const { answer, view } = run(files)
     expect(whyOf(view)).toEqual({ state: 'refused', error: null, unjudged: null })
@@ -750,7 +806,7 @@ describe('the five states', () => {
     { what: 'an include not read', files: { 'nginx.conf': H('include missing.conf;') }, group: 'unread' },
     {
       what: 'a feature not judged',
-      files: { 'nginx.conf': S('location / {\nimage_filter resize 10 10;\n}') },
+      files: { 'nginx.conf': TLS('ssl_buffer_size 0;') },
       group: 'features',
     },
   ] as { what: string; files: Files; group: 'unread' | 'possible' | 'features' }[])(
@@ -951,7 +1007,7 @@ describe('the samples', () => {
     ['06-easy-to-get-wrong', '1.30', 'accepted'],
     ['07-duplicate-server-name', '1.30', 'accepted'],
     ['08-lua-and-third-party', '1.30', 'stock'],
-    ['09-cannot-judge-in-browser', '1.30', 'partial'],
+    ['09-cannot-judge-in-browser', '1.30', 'stock'],
     ['10-regex-not-readable', '1.30', 'unjudged'],
     ['11-http2-on-listen', '1.24', 'accepted'],
     ['11-http2-on-listen', '1.25', 'accepted'],

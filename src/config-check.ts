@@ -60,11 +60,9 @@ export type ConfigCheckText = {
   upstreamHostNotFound: string
   upstreamInvalidPort: string
   /**
-   * The features the page cannot check, each saying what to do: {d} is a directive and {x} a directive, a value or a
-   * variable, shown as code, and {m} the name of an nginx module, as plain text.
+   * The features the page cannot check, saying what to do: {x} is a directive, a value or a variable, shown as code.
    */
   featuresH: string
-  needsModule: string
   cannotCheck: string
   /** The heading of the notes of no known template, the last group under the verdict. */
   otherH: string

@@ -77,8 +77,6 @@ export const en = {
       'If the host {h} cannot be looked up on the machine nginx runs on, nginx stops with an error. Check that the name can be looked up there.',
     upstreamInvalidPort: 'If the port in {u} is not a number from 1 to 65535, nginx stops with an error. Check the port.',
     featuresH: 'Check these yourself',
-    needsModule:
-      '{d} needs the {m} module in nginx. Run `nginx -t` on the machine nginx runs on: without the module, it stops with an "unknown directive" error.',
     cannotCheck: 'This page cannot check {x}. Run `nginx -t` on the machine nginx runs on.',
     cantJudge: 'The browser check cannot judge this: {x}',
     cantJudgePart: 'The browser check cannot judge this part.',

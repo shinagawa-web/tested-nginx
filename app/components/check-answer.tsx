@@ -41,16 +41,8 @@ const subject = (n: Note): string | null => {
   }
 }
 
-// The nginx module a directive needs, for one the engine lacks something for or says is not built; null for one that
-// needs no such module (ssl_engine, ssl_ech_file, kqueue_events).
-const moduleOf = (directive: string): string | null =>
-  /^image_filter(_|$)/.test(directive)
-    ? 'image_filter'
-    : /^(xslt_|xml_entities$)/.test(directive)
-      ? 'xslt'
-      : /^perl(_modules|_require|_set)?$/.test(directive)
-        ? 'perl'
-        : null
+// Whether a directive the engine says is not built is one of the perl module; kqueue_events is not.
+const isPerl = (directive: string): boolean => /^perl(_modules|_require|_set)?$/.test(directive)
 
 // The directive that needs a certificate, as written: the "ssl" of the engine's notes is `ssl on`.
 const mode = (f: CertificateFor): string => (f === 'ssl' ? 'ssl on' : f)
@@ -144,24 +136,20 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
         )
       case 'third-party':
         return <Words text={fill(t.thirdParty, { v: nginx })} code={{ d: n.name }} />
-      case 'not-built': {
-        const m = moduleOf(n.name)
-        return <Words text={m === null ? fill(t.notBuilt, { v: nginx }) : fill(t.moduleFor, { m })} code={{ d: n.name }} />
-      }
+      case 'not-built':
+        return <Words text={isPerl(n.name) ? fill(t.moduleFor, { m: 'perl' }) : fill(t.notBuilt, { v: nginx })} code={{ d: n.name }} />
       case 'lua':
         return <Words text={t.lua} code={{ d: n.name }} />
       case 'njs':
         return <Words text={fill(t.moduleFor, { m: 'njs' })} code={{ d: n.name }} />
+      case 'needs-module':
+        return <Words text={fill(t.moduleFor, { m: n.module })} code={{ d: n.name }} />
     }
     return n.message.includes('twinx') ? cantJudge(subject(n)) : n.message
   }
 
   // The words of a feature the page cannot check: what the reader does to check it.
-  const toCheck = (n: Note): Child => {
-    const m = n.kind === 'needs-library' ? moduleOf(n.name) : null
-    const x = subject(n) ?? ''
-    return m === null ? <Words text={t.cannotCheck} code={{ x }} /> : <Words text={fill(t.needsModule, { m })} code={{ d: x }} />
-  }
+  const toCheck = (n: Note): Child => <Words text={t.cannotCheck} code={{ x: subject(n) ?? '' }} />
 
   // Why the page cannot judge an error that is not of nginx (state 3).
   const reason = (u: Unjudged): Child => {

@@ -24,7 +24,7 @@ const at130 = [
   ['06-easy-to-get-wrong', 'accepted'],
   ['07-duplicate-server-name', 'accepted'],
   ['08-lua-and-third-party', 'stock'],
-  ['09-cannot-judge-in-browser', 'partial'],
+  ['09-cannot-judge-in-browser', 'stock'],
   ['10-regex-not-readable', 'unjudged'],
   ['11-http2-on-listen', 'accepted'],
   // nginx -T output: an include that matches no file is not shown.
