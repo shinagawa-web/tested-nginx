@@ -42,7 +42,7 @@ proxy_intercept_errors on;
 
 it('runs the pinned engine', () => {
   expect(version()).toEqual({
-    engine: '0.14.0',
+    engine: '0.15.0',
     nginx: '1.30.6',
     versions: [
       { minor: '1.18', tag: 'release-1.18.0' },

@@ -149,7 +149,7 @@ const removal = (what: string): Pick<Extract<NoteData, { kind: 'removed' }>, 'ch
   return null
 }
 
-// The note templates of check() at twinx engine v0.14.0. Order matters only where one regex would also match
+// The note templates of check() at twinx engine v0.15.0. Order matters only where one regex would also match
 // another's notes ("did you mean" before the other "unknown directive …; …", and the directives of the image_filter
 // and xslt modules before the other "it needs …").
 const TEMPLATES: Template[] = [
@@ -178,7 +178,7 @@ const TEMPLATES: Template[] = [
     data: (m) => ({ kind: 'needs-module', name: m[1], module: 'image_filter' }),
   },
   {
-    re: /^"(xslt_[^"]+|xml_entities)" directive is not supported by twinx: it needs .+$/,
+    re: /^"(xslt_[^"]+|xml_(?:external_)?entities)" directive is not supported by twinx: it needs .+$/,
     data: (m) => ({ kind: 'needs-module', name: m[1], module: 'xslt' }),
   },
   {

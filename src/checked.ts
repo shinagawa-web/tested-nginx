@@ -1,18 +1,19 @@
 // What the worker of the config check (app/engine-worker.ts) answers to a check (#207): the engine's check, with
-// the main file always judged as a whole nginx.conf (decided 2026-12-22), what nginx says of the brotli directives
-// (src/brotli.ts), and what src/check-view.ts needs to know of the directives themselves, so that the tree of the
-// configuration stays in the worker.
+// the main file always judged as a whole nginx.conf (decided 2026-12-22), past the directives nginx does not have
+// (src/look-past.ts), what nginx says of the brotli directives (src/brotli.ts), and what src/check-view.ts needs to
+// know of the directives themselves, so that the tree of the configuration stays in the worker.
 import type { CheckAnswer, Directive, Files, Message, ParseAnswer, Place } from '@shinagawa-web/twinx-engine'
 import { judgeBrotli } from './brotli'
+import { changed, CONTEXTS, directivesIn, GEOIP, lookPast, statementsOf, stopsAtDirective } from './look-past'
 import { fileName, loadsUnknownModule } from './modules'
 
 type FromTree = {
   /** The path of every load_module, as written. */
   loaded: string[]
-  /** The directives of the geoip module, with their places: the engine accepts them and does not say so. */
+  /** The directives of the geoip module, with their places: the engine has no note for them. */
   geoip: { name: string; file: string | null; line: number | null }[]
 }
-/** The variables that only a module this site does not know can define, each once, where the engine met it first. */
+/** The variables that only a module this site does not know can define, each once, where it is first used. */
 type Variables = { name: string; file: string | null; line: number | null }[]
 export type Checked = CheckAnswer & FromTree & { variables: Variables }
 
@@ -25,11 +26,6 @@ type Engine = {
 const EVENTS = '\nevents {}\n'
 const withEvents = (text: Files[string]): Files[string] =>
   typeof text === 'string' ? text + EVENTS : [...text, ...new TextEncoder().encode(EVENTS)]
-
-const GEOIP = new Set(['geoip_country', 'geoip_city', 'geoip_org', 'geoip_proxy', 'geoip_proxy_recursive'])
-// The blocks that hold directives. The entries of map, geo, types and the like are data, and so is the inside of a
-// block nginx does not know.
-const CONTEXTS = new Set(['events', 'http', 'server', 'location', 'if', 'limit_except', 'upstream', 'stream', 'mail'])
 
 const walk = (directives: Directive[], found: FromTree): FromTree => {
   for (const { name, args, block, at } of directives) {
@@ -44,19 +40,23 @@ const walk = (directives: Directive[], found: FromTree): FromTree => {
 // empty one, and parse is asked again.
 const NOT_GIVEN = /^file "(.+)" was not given$/
 
-/** No directives when parse gives any other error (a syntax error, say) or throws: the check's answer is still shown. */
-const treeOf = (engine: Engine, files: Files, main: string, nginx: string): Directive[] => {
+/** The tree, or parse's error; null for one that has no place, and when parse throws. */
+type Parsed = { tree: Directive[]; error: null } | { tree: null; error: Message | null }
+
+const treeOf = (engine: Engine, files: Files, main: string, nginx: string): Parsed => {
   let given = files
   try {
     for (;;) {
       const parsed = engine.parse(given, main, nginx)
-      if ('directives' in parsed) return parsed.directives
-      const path = NOT_GIVEN.exec(parsed.error.message)?.[1]
-      if (path === undefined || Object.hasOwn(given, path)) return []
+      if ('directives' in parsed) return { tree: parsed.directives, error: null }
+      const { error } = parsed
+      const path = NOT_GIVEN.exec(error.message)?.[1]
+      if (path === undefined) return { tree: null, error: error.line === null ? null : error }
+      if (Object.hasOwn(given, path)) return { tree: null, error: null }
       given = { ...given, [path]: '' }
     }
   } catch {
-    return []
+    return { tree: null, error: null }
   }
 }
 
@@ -79,14 +79,23 @@ const comesFirst = (tree: Directive[], b: Message, a: Message): boolean => {
 
 type Protocol = 'http' | 'stream'
 
-/** Adds the variables, in lower case as nginx keeps them, that the loaded modules define in the block. */
+// These define a variable also when their module is not loaded: what is then wrong is the directive, not each use of
+// its variable.
+const DEFINES = /^(?:js_set|perl_set|set_by_lua(?:_block|_file)?)$/
+const GEOIP_VARIABLES = `area_code city city_continent_code city_country_code city_country_code3 city_country_name country_code
+  country_code3 country_name dma_code latitude longitude org postal_code region region_name`
+  .split(/\s+/)
+  .map((name) => `$geoip_${name}`)
+
+/** Adds the variables, in lower case as nginx keeps them, that the directives of modules define in the block. */
 const addVariables = (block: Directive[], protocol: Protocol, loaded: ReadonlySet<string>, found: Set<string>): Set<string> => {
   for (const { name, args, block: inner } of block) {
     let names: string[] = []
     if (name === 'geoip2' && loaded.has(`ngx_${protocol}_geoip2_module.so`)) names = (inner ?? []).map((entry) => entry.name)
-    else if ((name === 'js_var' || name === 'js_set') && loaded.has(`ngx_${protocol}_js_module.so`)) names = args.slice(0, 1)
+    else if (DEFINES.test(name) || (name === 'js_var' && loaded.has(`ngx_${protocol}_js_module.so`))) names = args.slice(0, 1)
+    else if (GEOIP.has(name) && !loaded.has(`ngx_${protocol}_geoip_module.so`)) names = GEOIP_VARIABLES
     else if (inner && CONTEXTS.has(name)) addVariables(inner, protocol, loaded, found)
-    for (const n of names) if (n.startsWith('$')) found.add(n.slice(1).toLowerCase())
+    for (const n of names) if (/^\$\w+$/.test(n)) found.add(n.slice(1).toLowerCase())
   }
   return found
 }
@@ -94,45 +103,39 @@ const addVariables = (block: Directive[], protocol: Protocol, loaded: ReadonlySe
 const hasPlace = (list: Directive[], place: Place): boolean =>
   list.some(({ at, block }) => samePlace(at, place) || hasPlace(block ?? [], place))
 
-// The tokens of a configuration: a comment, a quoted word, a sign, or a word, which may have ${name} in it.
-const TOKEN = /#[^\n]*|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|[;{}]|(?:\\[\s\S]|\$\{|[^\s;{\\])+/g
-
-/** The index after the "{" of the block that starts on the line, or null. */
-const insideOf = (text: string, name: string, line: number): number | null => {
-  // From the line, not from the top: what is above may be Lua code, which has other tokens.
-  let start = 0
-  for (let n = 1; n < line; n++) start = text.indexOf('\n', start) + 1
-  let words: string[] = []
-  for (const { 0: token, index } of text.slice(start).matchAll(TOKEN)) {
-    if (token.startsWith('#')) continue
-    if (token === '{' && words.length === 1 && words[0].replace(/^(["'])(.*)\1$/, '$2') === name) return start + index + 1
-    if (/^[;{}]$/.test(token)) words = []
-    else words.push(token)
-  }
-  return null
+/**
+ * The files with the variables defined right after the "{" of the block, so that no line number moves; null when the
+ * "{" is not found. With geo, not map: nginx refuses a map_hash_bucket_size that comes after a map.
+ */
+const define = (files: Files, variables: string[], protocol: Protocol, { file, line }: Place): Files | null => {
+  if (file === null || line === null || !Object.hasOwn(files, file)) return null
+  let found = false
+  const next = changed(files[file], (text) => {
+    const inside = statementsOf(text).find((s) => s.name === protocol && s.line === line && s.within.length === 0)?.inside
+    if (!inside) return text
+    found = true
+    return `${text.slice(0, inside)} ${variables.map((v) => `geo $${v} { default ""; } `).join('')}${text.slice(inside)}`
+  })
+  return found ? { ...files, [file]: next } : null
 }
 
 /**
- * The files with the variable defined right after the "{" of the block, so that no line number moves; null when the
- * "{" is not found. With geo, not map: nginx refuses a map_hash_bucket_size that comes after a map.
+ * Where the variable is first used, as nginx gives no place for one it does not know. None for a use in the arguments
+ * of a block with data in it, such as map.
  */
-const define = (files: Files, variable: string, protocol: Protocol, { file, line }: Place): Files | null => {
-  if (file === null || line === null || !Object.hasOwn(files, file)) return null
-  const given = files[file]
-  // Of bytes, one character for each, so that they come back as they were.
-  const text = typeof given === 'string' ? given : Array.from(given, (byte) => String.fromCharCode(byte)).join('')
-  const index = insideOf(text, protocol, line)
-  if (index === null) return null
-  const defined = `${text.slice(0, index)} geo $${variable} { default ""; }${text.slice(index)}`
-  return { ...files, [file]: typeof given === 'string' ? defined : Array.from(defined, (c) => c.charCodeAt(0)) }
+const placeOf = (variable: string, directives: Directive[]): Place => {
+  const use = new RegExp(`\\$(?:${variable}(?!\\w)|\\{${variable}\\})`, 'i')
+  const found = directives.find(({ name, args, block }) => (!block || CONTEXTS.has(name)) && args.some((arg) => use.test(arg)))
+  return found?.at ?? { file: null, line: null }
 }
 
 const UNKNOWN_VARIABLE = /^unknown "(\w+)" variable$/
+const DUPLICATE = /^the duplicate "(\w+)" variable$/
 const MAX_CHECKS = 50
 
 /**
- * The answer with the variables that the loaded modules define, which the engine does not know. It stops at its first
- * error, so the files are checked again with the variable defined.
+ * The answer with the variables that the directives of modules define, which the engine does not know. It stops at its
+ * first error, so the files are checked again with the variable defined.
  */
 const withVariables = (
   first: CheckAnswer,
@@ -141,7 +144,7 @@ const withVariables = (
   tree: Directive[],
   loaded: ReadonlySet<string>,
 ): { answer: CheckAnswer; variables: Variables } => {
-  const variables: Variables = []
+  const names: string[] = []
   const blocks = tree.flatMap(({ name, block, at }) => {
     if (!block || (name !== 'http' && name !== 'stream')) return []
     const own = addVariables(block, name, loaded, new Set())
@@ -150,7 +153,8 @@ const withVariables = (
   })
   const anyName = loadsUnknownModule([...loaded])
   let answer = first
-  for (let checks = 1; checks < MAX_CHECKS; checks++) {
+  let guessed = 0
+  for (;;) {
     const { error } = answer
     const name = error && UNKNOWN_VARIABLE.exec(error.message)?.[1].toLowerCase()
     if (!name) break
@@ -159,18 +163,44 @@ const withVariables = (
     const left = (around.length > 0 ? around : blocks).filter((b) => !b.added.has(name))
     const own = left.filter((b) => b.own.has(name))
     const into = own.length > 0 || !anyName ? own : left
-    if (into.length === 0) break
-    let next: Files | null = files
-    for (const b of into) {
-      next = next && define(next, name, b.protocol, b.at)
-      b.added.add(name)
+    // The directives define only so many, but a module this site does not know may define any number.
+    if (into.length === 0 || (own.length === 0 && ++guessed === MAX_CHECKS)) break
+    for (const b of into) b.added.add(name)
+    // Those the directives define all at once, as each check of a long configuration takes a while.
+    let next: Files | null
+    for (;;) {
+      next = files
+      for (const b of into) next = next && define(next, own.length > 0 ? [...b.own] : [name], b.protocol, b.at)
+      if (!next) break
+      answer = check(next)
+      // One that nginx has itself: the engine takes the directive that defines it.
+      const taken = answer.error && DUPLICATE.exec(answer.error.message)?.[1].toLowerCase()
+      if (!taken || !own.some((b) => b.own.delete(taken))) break
     }
     if (!next) break
-    if (own.length === 0 && !variables.some((v) => v.name === name)) variables.push({ name, file: error.file, line: error.line })
+    if (own.length === 0 && !names.includes(name)) names.push(name)
     files = next
-    answer = check(files)
   }
+  // In reading order, those with no place first.
+  const directives = directivesIn(tree)
+  const index = (v: Variables[number]) => directives.findIndex(({ at }) => samePlace(at, v))
+  const variables = names.map((name) => ({ name, ...placeOf(name, directives) })).sort((a, b) => index(a) - index(b))
   return { answer, variables }
+}
+
+// The engine reads the path of load_module from /etc/nginx, and every other path from the folder of the main file.
+const MODULE_NOTE = /^not checked: file "\/etc\/nginx\/(.+)" in "load_module" was not given$/
+
+/** The answer with the paths of load_module as those of other files: as written, for a text with no folder. */
+const withPaths = (answer: CheckAnswer, tree: Directive[], main: string): CheckAnswer => {
+  const written = new Set(tree.filter((d) => d.name === 'load_module').map((d) => d.args[0]))
+  const folder = main.slice(0, main.lastIndexOf('/') + 1)
+  const notes = answer.notes.map((n) => {
+    const path = MODULE_NOTE.exec(n.message)?.[1]
+    if (path === undefined || !written.has(path)) return n
+    return { ...n, message: `not checked: file "${folder}${path}" in "load_module" was not given` }
+  })
+  return { ...answer, notes }
 }
 
 /** The answer with what nginx says of the brotli directives, which the engine does not know. */
@@ -181,23 +211,30 @@ const withBrotli = (answer: CheckAnswer, tree: Directive[], loaded: ReadonlySet<
 }
 
 /**
- * The engine's check of the files, with the variables of the loaded modules and with this site's own check of the
- * brotli directives. The engine reads a main file with no http, events, stream or mail block as the inside of http or
- * server, and says so with wrapped. With an events block it reads the file as it is, so such a file is checked again
- * with one. When that finds nothing to refuse, the missing events block is the error, in the engine's words for
- * `http {}` alone. The answer is never wrapped. Check runs before parse, so that a parse that breaks the wasm never
- * takes the check's answer with it.
+ * The engine's check of the files, past the directives nginx does not have, with the variables of modules and with
+ * this site's own check of the brotli directives. The engine reads a main file with no http, events, stream or mail
+ * block as the inside of http or server, and says so with wrapped. With an events block it reads the file as it is, so
+ * such a file is checked again with one. When that finds nothing to refuse, the missing events block is the error, in
+ * the engine's words for `http {}` alone. The answer is never wrapped. Check runs before parse, so that a parse that
+ * breaks the wasm never takes the check's answer with it.
  */
 export const checked = (engine: Engine, files: Files, main: string, nginx: string): Checked => {
   const asGiven = engine.check(files, main, nginx)
   const { wrapped } = asGiven
   const given = wrapped ? { ...files, [main]: withEvents(files[main]) } : files
   const whole = wrapped ? engine.check(given, main, nginx) : asGiven
-  const tree = treeOf(engine, files, main, nginx)
+  const parsed = treeOf(engine, given, main, nginx)
+  const tree = parsed.tree ?? []
   const found = walk(tree, { loaded: [], geoip: [] })
   const loaded = new Set(found.loaded.map(fileName))
-  const { answer: known, variables } = withVariables(whole, (next) => engine.check(next, main, nginx), given, tree, loaded)
-  const answer = { ...withBrotli(known, tree, loaded), ...found, variables }
+  const check = (next: Files) => engine.check(next, main, nginx)
+  // With a syntax error in the text there is no tree, so no telling whether a loaded module has the directive the
+  // engine stops at: the syntax error is refused either way.
+  const first = parsed.error && stopsAtDirective(whole) ? { ...whole, error: parsed.error } : whole
+  const past = lookPast(first, given, tree, loaded, check, (next) => treeOf(engine, next, main, nginx).tree)
+  const { answer: known, variables } = withVariables(past.answer, check, past.files, tree, loaded)
+  const noted = withPaths(past.withNotes(known), tree, main)
+  const answer = { ...withBrotli(noted, tree, loaded), ...found, variables }
   // The engine's refused without an error may be only for a directive whose module is loaded: then the missing
   // events block is still what nginx refuses.
   if (!wrapped || answer.error || (answer.refused && found.loaded.length === 0)) return answer

@@ -18,6 +18,7 @@ const answer = (a: Partial<Answer>): Answer => ({
   ignored: [],
   conflicts: [],
   advice: [],
+  start: [],
   refused: false,
   wrapped: false,
   ...a,
@@ -42,6 +43,7 @@ const folders: { sample: string; nginx: string; answer: Answer }[] = [
     nginx: '1.30',
     answer: answer({
       refused: true,
+      error: etc('conf.d/site.conf', 5, 'unknown directive "proxy_pas"'),
       notes: [etc('conf.d/site.conf', 5, 'unknown directive "proxy_pas"; did you mean "proxy_pass"?'), user],
     }),
   },
@@ -123,6 +125,7 @@ const folders: { sample: string; nginx: string; answer: Answer }[] = [
     nginx: '1.30',
     answer: answer({
       refused: true,
+      error: etc('conf.d/site.conf', 5, 'unknown directive "content_by_lua_block"'),
       notes: [
         etc('conf.d/site.conf', 5, '"content_by_lua_block" is Lua (lua-nginx-module), which twinx does not run'),
         etc('conf.d/site.conf', 8, 'unknown directive "js_content", perhaps from a third-party module'),
@@ -134,6 +137,8 @@ const folders: { sample: string; nginx: string; answer: Answer }[] = [
     sample: '09-cannot-judge-in-browser',
     nginx: '1.30',
     answer: answer({
+      refused: true,
+      error: etc('conf.d/site.conf', 5, 'unknown directive "image_filter"'),
       notes: [
         etc('conf.d/site.conf', 5, '"image_filter" directive is not supported by twinx: it needs libgd'),
         etc('conf.d/site.conf', 8, '"xslt_stylesheet" directive is not supported by twinx: it needs libxslt'),
