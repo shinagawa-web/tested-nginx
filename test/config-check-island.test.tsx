@@ -422,27 +422,158 @@ describe('config check island', () => {
     expect(details()).toBeNull()
   })
 
-  it('says that stock nginx refuses a misspelled directive, with the likely name (02-typo)', async () => {
+  it('says that a misspelled directive is refused, with the likely name (02-typo)', async () => {
     await mount()
     await type(dumpOf('02-typo'))
-    expect(paragraphs()).toEqual(['Stock nginx 1.30 would refuse this configuration: it has directives that stock nginx does not have.'])
-    expect(headings()).toEqual(['Directives not in stock nginx', 'Users and groups'])
-    expect(list('Directives not in stock nginx')).toEqual([
+    expect(paragraphs()).toEqual(['nginx 1.30 would refuse this configuration.'])
+    expect(headings()).toEqual(['Directives this nginx does not have', 'Users and groups'])
+    expect(list('Directives this nginx does not have')).toEqual([
       '/etc/nginx/conf.d/site.conf, line 5: proxy_pas is not a directive; did you mean proxy_pass?',
     ])
-    const li = heading('Directives not in stock nginx')?.nextElementSibling?.querySelector('li')
+    const li = heading('Directives this nginx does not have')?.nextElementSibling?.querySelector('li')
     expect([...(li?.querySelectorAll('code') ?? [])].map((x) => x.textContent)).toEqual(['proxy_pas', 'proxy_pass'])
     expect(list('Users and groups')).toEqual([user])
   })
 
-  it('words Lua and a third-party directive from their notes (08-lua-and-third-party)', async () => {
+  it('says which module Lua and njs need (08-lua-and-third-party)', async () => {
     await mount()
     await type(dumpOf('08-lua-and-third-party'))
-    expect(paragraphs()[0]).toBe('Stock nginx 1.30 would refuse this configuration: it has directives that stock nginx does not have.')
-    expect(list('Directives not in stock nginx')).toEqual([
-      '/etc/nginx/conf.d/site.conf, line 5: content_by_lua_block is Lua (lua-nginx-module), which is not in stock nginx.',
-      '/etc/nginx/conf.d/site.conf, line 8: js_content is not in stock nginx; perhaps it is from a third-party module.',
+    expect(paragraphs()).toEqual(['nginx 1.30 with no modules added would refuse this configuration.'])
+    expect(headings()).toEqual(['Directives this nginx does not have', 'Users and groups'])
+    expect(list('Directives this nginx does not have')).toEqual([
+      '/etc/nginx/conf.d/site.conf, line 5: content_by_lua_block needs the Lua module (lua-nginx-module) in nginx.',
+      '/etc/nginx/conf.d/site.conf, line 8: js_content needs the njs module in nginx.',
     ])
+  })
+
+  // Directives nginx does not have, through the real engine: the text, whether a module could make nginx accept it,
+  // and each line with the names it shows as code. The variable of perl_set, js_set or set_by_lua gets no line.
+  const http = (body: string) => `events {}\nhttp {\n${body}\n}\n`
+  type Line = { n: number; en: string; ja: string; code: string[] }
+  const needs = (n: number, d: string, m: string): Line => ({
+    n,
+    en: `${d} needs the ${m} module in nginx.`,
+    ja: `${d} を使うには、nginx に ${m} モジュールが要ります。`,
+    code: [d],
+  })
+  const lua = (n: number, d: string): Line => ({
+    n,
+    en: `${d} needs the Lua module (lua-nginx-module) in nginx.`,
+    ja: `${d} を使うには、nginx に Lua モジュール（lua-nginx-module）が要ります。`,
+    code: [d],
+  })
+  const lsiten = (n: number): Line => ({
+    n,
+    en: 'lsiten is not a directive; did you mean listen?',
+    ja: 'lsiten という directive はありません。listen の書き間違いではありませんか。',
+    code: ['lsiten', 'listen'],
+  })
+  const notHad: { what: string; text: string; module: boolean; lines: Line[] }[] = [
+    { what: 'Lua only', text: http('lua_shared_dict d 1m;'), module: true, lines: [lua(3, 'lua_shared_dict')] },
+    {
+      what: 'set_by_lua, with its variable',
+      text: http("server {\nset_by_lua $x 'return 1';\nset_by_lua $y 'return 1';\n}"),
+      module: true,
+      lines: [lua(4, 'set_by_lua'), lua(5, 'set_by_lua')],
+    },
+    {
+      what: 'js_content',
+      text: http('server {\nlocation / {\njs_content a.b;\n}\n}'),
+      module: true,
+      lines: [needs(5, 'js_content', 'njs')],
+    },
+    {
+      what: 'js_preread in a stream server',
+      text: 'events {}\nstream {\nserver {\nlisten 9000;\njs_preread a.b;\nproxy_pass 127.0.0.1:1;\n}\n}\n',
+      module: true,
+      lines: [needs(5, 'js_preread', 'njs')],
+    },
+    { what: 'js_set, with its variable', text: http('js_set $a b.c;'), module: true, lines: [needs(3, 'js_set', 'njs')] },
+    {
+      what: 'the perl directives, with the variable of perl_set',
+      text: http("perl_modules p;\nperl_require a.pm;\nperl_set $a 'sub {}';\nserver {\nlocation / {\nperl a::b;\n}\n}"),
+      module: true,
+      lines: [needs(3, 'perl_modules', 'perl'), needs(4, 'perl_require', 'perl'), needs(5, 'perl_set', 'perl'), needs(8, 'perl', 'perl')],
+    },
+    {
+      what: 'kqueue_events',
+      text: 'events {\nkqueue_events 1;\n}\nhttp {}\n',
+      module: true,
+      lines: [
+        {
+          n: 2,
+          en: 'nginx 1.30 with no modules added does not have kqueue_events.',
+          ja: 'kqueue_events は、モジュールを足していない nginx 1.30 にはありません。',
+          code: ['kqueue_events'],
+        },
+      ],
+    },
+    {
+      what: 'an unknown name',
+      text: http('foo_bar 1;'),
+      module: true,
+      lines: [
+        {
+          n: 3,
+          en: 'nginx 1.30 does not have foo_bar. Unless it is misspelled, it needs a module that adds it.',
+          ja: 'foo_bar は、nginx 1.30 にない directive です。書き間違いでなければ、これを使えるようにするモジュールが要ります。',
+          code: ['foo_bar'],
+        },
+      ],
+    },
+    { what: 'a misspelling alone', text: http('server {\nlsiten 80;\n}'), module: false, lines: [lsiten(4)] },
+    {
+      what: 'Lua with a misspelling',
+      text: http('lua_shared_dict d 1m;\nserver {\nlsiten 80;\n}'),
+      module: false,
+      lines: [lua(3, 'lua_shared_dict'), lsiten(5)],
+    },
+    {
+      what: 'removed and renamed directives',
+      text: http('limit_zone a $b 1m;\nsecure_link_expires on;\nopen_file_cache_retest 1s;'),
+      module: false,
+      lines: [
+        {
+          n: 3,
+          en: 'limit_zone was removed in nginx 1.7.6; use limit_conn_zone instead.',
+          ja: 'limit_zone は nginx 1.7.6 で削除されました。代わりに limit_conn_zone を使います。',
+          code: ['limit_zone', 'limit_conn_zone'],
+        },
+        {
+          n: 4,
+          en: 'secure_link_expires was removed in nginx 0.8.51.',
+          ja: 'secure_link_expires は nginx 0.8.51 で削除されました。',
+          code: ['secure_link_expires'],
+        },
+        {
+          n: 5,
+          en: 'open_file_cache_retest was renamed to open_file_cache_valid in nginx 0.6.23.',
+          ja: 'open_file_cache_retest は nginx 0.6.23 で open_file_cache_valid に名前が変わりました。',
+          code: ['open_file_cache_retest', 'open_file_cache_valid'],
+        },
+      ],
+    },
+  ]
+  it.each(notHad)('words the directives nginx does not have: $what', async ({ text, module, lines }) => {
+    for (const L of ['en', 'ja'] as const) {
+      const en = L === 'en'
+      const h = en ? 'Directives this nginx does not have' : 'この nginx にない directive'
+      await mount(L)
+      await type(text)
+      expect(paragraphs()).toEqual([
+        module
+          ? en
+            ? 'nginx 1.30 with no modules added would refuse this configuration.'
+            : 'モジュールを足していない nginx 1.30 では、この設定を受け付けません。'
+          : en
+            ? 'nginx 1.30 would refuse this configuration.'
+            : 'nginx 1.30 では、この設定を受け付けません。',
+      ])
+      expect(headings()).toEqual([h])
+      expect(list(h)).toEqual(lines.map((l) => (en ? `nginx.conf, line ${l.n}: ${l.en}` : `nginx.conf の ${l.n} 行目：${l.ja}`)))
+      const codes = [...$('cres').querySelectorAll('li')].map((li) => [...li.querySelectorAll('code')].map((x) => x.textContent))
+      expect(codes).toEqual(lines.map((l) => l.code))
+    }
   })
 
   it('says accepted but partly not checked for features the page cannot check, saying what to do (09)', async () => {
@@ -778,9 +909,15 @@ describe('config check island', () => {
       '/etc/nginx/conf.d/site.conf の 8 行目：unexpected end of file, expecting "}"',
     ])
     await type(dumpOf('02-typo'))
-    expect(paragraphs()).toEqual(['標準の nginx 1.30 では受け付けません。標準にない directive があります。'])
-    expect(list('標準の nginx にない directive')).toEqual([
+    expect(paragraphs()).toEqual(['nginx 1.30 では、この設定を受け付けません。'])
+    expect(list('この nginx にない directive')).toEqual([
       '/etc/nginx/conf.d/site.conf の 5 行目：proxy_pas という directive はありません。proxy_pass の書き間違いではありませんか。',
+    ])
+    await type(dumpOf('08-lua-and-third-party'))
+    expect(paragraphs()).toEqual(['モジュールを足していない nginx 1.30 では、この設定を受け付けません。'])
+    expect(list('この nginx にない directive')).toEqual([
+      '/etc/nginx/conf.d/site.conf の 5 行目：content_by_lua_block を使うには、nginx に Lua モジュール（lua-nginx-module）が要ります。',
+      '/etc/nginx/conf.d/site.conf の 8 行目：js_content を使うには、nginx に njs モジュールが要ります。',
     ])
     await type(dumpOf('10-regex-not-readable'))
     expect(paragraphs()).toEqual([

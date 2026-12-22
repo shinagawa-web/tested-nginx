@@ -17,7 +17,7 @@ const listed = (html: string) => [...html.matchAll(/data-sample="([^"]+)" data-s
 // every other sample is as at 1.30.
 const at130 = [
   ['01-ok', 'accepted'],
-  ['02-typo', 'stock'],
+  ['02-typo', 'refused'],
   ['03-unclosed-block', 'refused'],
   ['04-ssl-on-old-style', 'refused'],
   ['05-listen-ssl-without-certificate', 'refused'],

@@ -5,9 +5,9 @@
 import type { CheckAnswer, Message } from '@shinagawa-web/twinx-engine'
 
 /**
- * The five states of the verdict: refused by nginx; refused by stock nginx (a directive it does not have, with
- * no error); not judged here (the error is one the browser cannot judge); accepted, but partly not checked;
- * accepted.
+ * The five states of the verdict: refused by nginx; refused by an nginx with no modules added (it lacks a directive
+ * that a module could add, with no error); not judged here (the error is one the browser cannot judge); accepted, but
+ * partly not checked; accepted.
  */
 export type State = 'refused' | 'stock' | 'unjudged' | 'partial' | 'accepted'
 
@@ -20,12 +20,13 @@ export type NoteData =
   | { kind: 'include-not-given'; path: string }
   | { kind: 'include-no-match'; pattern: string }
   | { kind: 'fastcgi-script-filename' }
-  // Directives not in stock nginx (these make refused true without an error).
+  // Directives an nginx with no modules added does not have (these make refused true without an error).
   | { kind: 'not-built'; name: string }
   | { kind: 'removed'; name: string; change: 'removed' | 'renamed'; version: string; replacement: string | null }
   | { kind: 'misspelled'; name: string; suggestion: string }
   | { kind: 'third-party'; name: string }
   | { kind: 'lua'; name: string }
+  | { kind: 'njs'; name: string }
   // Features the browser cannot judge.
   | { kind: 'needs-library'; name: string; needs: string }
   | { kind: 'not-implemented'; name: string }
@@ -41,7 +42,8 @@ export type NoteData =
   | { kind: 'tunnel-pass' }
   | { kind: 'not-used'; name: string }
   | { kind: 'alpn-not-sent' }
-  // The follow-up of a directive that defines a variable and is not run: it joins the group of the note before it.
+  // The follow-up of a directive that defines a variable and is not run: it joins the group of the note before it,
+  // or is left out after a directive nginx does not have.
   | { kind: 'variable-unknown'; variable: string; directive: string }
   // nginx errors kept as notes, because a part was not read.
   | { kind: 'no-certificate'; for: CertificateFor }
@@ -94,7 +96,10 @@ export type CheckView = {
     error: Message | null
     /** State 3: why the error cannot be judged here. */
     unjudged: Unjudged | null
-    /** Directives not in stock nginx, with their follow-ups (state 2). */
+    /**
+     * Directives an nginx with no modules added does not have (state 2). A misspelled or removed one makes the state
+     * refused, as no module adds it.
+     */
     stock: Note[]
     /** The notes that matter for the verdict (state 4). */
     unread: Note[]
@@ -111,7 +116,8 @@ export type CheckView = {
   folded: { users: Note[]; hosts: Note[]; files: Note[]; cpu: Note[] }
   /**
    * Notes left out: `… "…" not loaded` for a file that is in folded.files as not given, a feature nginx is known to
-   * accept, and, for nginx -T output, an include that matches no file.
+   * accept, the follow-up of a directive nginx does not have, and, for nginx -T output, an include that matches no
+   * file.
    */
   dropped: Note[]
   /** Notes that match no known template: shown as they are, so nothing is lost. */
@@ -233,12 +239,27 @@ const TEMPLATES: Template[] = [
   },
 ]
 
+// The directives of njs, from nginx.org's pages of ngx_http_js_module and ngx_stream_js_module. The engine does not
+// know them: it says "perhaps from a third-party module", or suggests another name (ssl_engine for js_engine).
+const NJS = new Set(
+  `js_access js_body_filter js_content js_context_reuse js_engine js_fetch_buffer_size js_fetch_ciphers
+  js_fetch_conf_command js_fetch_keepalive js_fetch_keepalive_requests js_fetch_keepalive_time
+  js_fetch_keepalive_timeout js_fetch_max_response_buffer_size js_fetch_protocols js_fetch_proxy js_fetch_timeout
+  js_fetch_trusted_certificate js_fetch_verify js_fetch_verify_depth js_filter js_header_filter js_import js_include
+  js_load_http_native_module js_load_stream_native_module js_path js_periodic js_preload_object js_preread js_set
+  js_shared_dict_zone js_var`.split(/\s+/),
+)
+
 /** The note matched to its template; kind 'unknown' when none matches. */
 export const noteOf = (message: Message): Note => {
   for (const t of TEMPLATES) {
     const m = t.re.exec(message.message)
     const data = m && t.data(m)
-    if (data) return { ...message, ...data }
+    if (!data) continue
+    if ((data.kind === 'third-party' || data.kind === 'misspelled') && NJS.has(data.name)) {
+      return { ...message, kind: 'njs', name: data.name }
+    }
+    return { ...message, ...data }
   }
   return { ...message, kind: 'unknown' }
 }
@@ -288,6 +309,7 @@ const PLACE: Record<Exclude<Kind, 'variable-unknown'>, Place> = {
   misspelled: 'stock',
   'third-party': 'stock',
   lua: 'stock',
+  njs: 'stock',
   'needs-library': 'features',
   'not-implemented': 'features',
   'ciphers-value': 'features',
@@ -329,11 +351,15 @@ export const checkView = (answer: CheckAnswer, dump = false): CheckView => {
   const notes = answer.notes.map(noteOf)
   const places: Place[] = []
   notes.forEach((n, i) => {
+    if (n.kind === 'variable-unknown') {
+      // After a directive nginx does not have, the reader has nothing more to do about its variable.
+      const before = i > 0 ? places[i - 1] : 'other'
+      places.push(before === 'stock' ? 'dropped' : before)
+      return
+    }
     // nginx -T prints every file there is, so an include that matches none of them matches none on the machine
     // either, and nginx accepts that: nothing to show (decided 2026-12-21).
-    const place =
-      n.kind === 'variable-unknown' ? (i > 0 ? places[i - 1] : 'other') : dump && n.kind === 'include-no-match' ? 'dropped' : PLACE[n.kind]
-    places.push(place)
+    places.push(dump && n.kind === 'include-no-match' ? 'dropped' : PLACE[n.kind])
   })
   const at = (place: Place) => notes.filter((_, i) => places[i] === place)
 
@@ -351,16 +377,18 @@ export const checkView = (answer: CheckAnswer, dump = false): CheckView => {
 
   const unjudged = answer.error && unjudgedOf(answer.error)
   const matters = [why.unread, why.possible, why.features, other].some((l) => l.length > 0)
-  // The verdict is for the text as given: what is missing from it is an error, though it may be in a file that was
-  // not given (decided 2026-12-22).
+  // Refused with any module: a misspelled or removed directive, which no module adds, and a setting missing from the
+  // text. The verdict is for the text as given, though that setting may be in a file that was not given (decided
+  // 2026-12-22).
+  const refused = why.missing.length > 0 || why.stock.some((n) => n.kind === 'misspelled' || n.kind === 'removed')
   const state: State = answer.error
     ? unjudged
       ? 'unjudged'
       : 'refused'
-    : answer.refused
-      ? 'stock'
-      : why.missing.length
-        ? 'refused'
+    : refused
+      ? 'refused'
+      : answer.refused
+        ? 'stock'
         : matters
           ? 'partial'
           : 'accepted'

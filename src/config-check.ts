@@ -18,8 +18,9 @@ export type ConfigCheckText = {
   unjudged: string
   partial: string
   /**
-   * The headings of the groups under the verdict, and the lines of the directives not in stock nginx. In the
-   * lines, {d}, {s} and {r} are names, shown as code; {v} is a version, shown as text.
+   * The headings of the groups under the verdict, and the lines of the directives nginx does not have. In the
+   * lines, {d}, {s} and {r} are names, shown as code; {v} is a version and {m} the name of an nginx module, shown as
+   * text.
    */
   stockH: string
   misspelled: string
@@ -29,6 +30,7 @@ export type ConfigCheckText = {
   thirdParty: string
   notBuilt: string
   lua: string
+  moduleFor: string
   unreadH: string
   /**
    * The lines of the includes not read: {p} is the include's path or pattern, shown as code. Each says what was
