@@ -5,6 +5,7 @@ import type { Message } from '@shinagawa-web/twinx-engine'
 import type { Child } from 'hono/jsx'
 import { type CertificateFor, type CheckView, isPerl, type Note, type Unjudged } from '../../src/check-view'
 import type { ConfigCheckText } from '../../src/config-check'
+import type { Explanation } from '../../src/explain'
 import { fill } from '../../src/upgrade'
 import { Fmt } from './fmt'
 
@@ -159,6 +160,27 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     return cantJudge(unjudgedSubject(u))
   }
 
+  // What is wrong and how to fix it, under nginx's error.
+  const explained = (e: Explanation): Child => {
+    switch (e.kind) {
+      case 'missing-semicolon':
+        return (
+          <>
+            <p class="wrap-anywhere">
+              <Words
+                text={fill(e.next ? t.noSemicolonBefore : t.noSemicolon, { n: e.line, m: e.next?.line ?? '' })}
+                code={{ x: e.text, d: e.directive, w: e.next?.name ?? '' }}
+              />
+            </p>
+            <p class="wrap-anywhere">
+              <strong>{t.fixH}</strong>
+              <Words text={fill(t.addSemicolon, { n: e.line })} code={{ x: e.fixed }} />
+            </p>
+          </>
+        )
+    }
+  }
+
   const items = (xs: Note[], say = words) =>
     xs.map((n) => (
       <li>
@@ -206,6 +228,7 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
           {why.error.message}
         </p>
       ) : null}
+      {why.explanation ? explained(why.explanation) : null}
       {why.error && why.unjudged ? (
         <p class="wrap-anywhere">
           {where(why.error)}

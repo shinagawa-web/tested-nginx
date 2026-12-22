@@ -2,8 +2,10 @@
 // the main file always judged as a whole nginx.conf (decided 2026-12-22), past the directives nginx does not have
 // (src/look-past.ts), what nginx says of the brotli directives (src/brotli.ts), and what src/check-view.ts needs to
 // know of the directives themselves, so that the tree of the configuration stays in the worker.
-import type { CheckAnswer, Directive, Files, Message, ParseAnswer, Place } from '@shinagawa-web/twinx-engine'
+import type { CheckAnswer, Directive, Files, Message, NginxDirective, ParseAnswer, Place } from '@shinagawa-web/twinx-engine'
 import { judgeBrotli } from './brotli'
+import { unjudgedOf } from './check-view'
+import { type Explanation, explain } from './explain'
 import { changed, CONTEXTS, directivesIn, GEOIP, lookPast, statementsOf, stopsAtDirective } from './look-past'
 import { fileName, loadsUnknownModule } from './modules'
 
@@ -15,11 +17,14 @@ type FromTree = {
 }
 /** The variables that only a module this site does not know can define, each once, where it is first used. */
 type Variables = { name: string; file: string | null; line: number | null }[]
-export type Checked = CheckAnswer & FromTree & { variables: Variables }
+type Judged = CheckAnswer & FromTree & { variables: Variables }
+/** explanation is there only when the cause of the error was found. */
+export type Checked = Judged & { explanation?: Explanation }
 
 type Engine = {
   check: (files: Files, main: string, nginx: string) => CheckAnswer
   parse: (files: Files, main: string, nginx: string) => ParseAnswer
+  directives: (nginx: string) => NginxDirective[]
 }
 
 // Put after the text, not before it: the line numbers stay, and load_module must come before events.
@@ -218,7 +223,7 @@ const withBrotli = (answer: CheckAnswer, tree: Directive[], loaded: ReadonlySet<
  * the engine's words for `http {}` alone. The answer is never wrapped. Check runs before parse, so that a parse that
  * breaks the wasm never takes the check's answer with it.
  */
-export const checked = (engine: Engine, files: Files, main: string, nginx: string): Checked => {
+const judged = (engine: Engine, files: Files, main: string, nginx: string): Judged => {
   const asGiven = engine.check(files, main, nginx)
   const { wrapped } = asGiven
   const given = wrapped ? { ...files, [main]: withEvents(files[main]) } : files
@@ -239,4 +244,22 @@ export const checked = (engine: Engine, files: Files, main: string, nginx: strin
   // events block is still what nginx refuses.
   if (!wrapped || answer.error || (answer.refused && found.loaded.length === 0)) return answer
   return { ...answer, error: { message: 'no "events" section in configuration', file: null, line: null }, refused: true }
+}
+
+/** What the worker answers: the check of the files, with what explains its error where the cause is found. */
+export const checked = (engine: Engine, files: Files, main: string, nginx: string): Checked => {
+  const answer = judged(engine, files, main, nginx)
+  if (!answer.error || unjudgedOf(answer.error)) return answer
+  try {
+    const explanation = explain(
+      files,
+      answer.error,
+      (next) => judged(engine, next, main, nginx).error,
+      () => engine.directives(nginx).map((d) => d.name),
+    )
+    return explanation ? { ...answer, explanation } : answer
+  } catch {
+    // A check of a changed text that breaks the wasm does not take the answer with it.
+    return answer
+  }
 }

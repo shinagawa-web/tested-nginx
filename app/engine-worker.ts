@@ -3,6 +3,7 @@
 // worker's error event has no message. The page talks to it through app/engine-client.ts.
 import init, {
   check,
+  directives,
   explain,
   parse,
   version,
@@ -31,7 +32,7 @@ ready.catch(() => {})
 const run = (q: Question): Answers[Question['kind']] => {
   switch (q.kind) {
     case 'check':
-      return checked({ check, parse }, q.files, q.main, q.nginx)
+      return checked({ check, parse, directives }, q.files, q.main, q.nginx)
     case 'explain':
       return explain(q.files, q.main, q.request, q.nginx)
     case 'version':

@@ -6,6 +6,7 @@ import type { Ask, Reply } from '../app/engine-worker'
 const engine = vi.hoisted(() => ({
   init: vi.fn<(input: unknown) => Promise<unknown>>(),
   check: vi.fn<(...args: unknown[]) => unknown>(),
+  directives: vi.fn<(...args: unknown[]) => unknown>(),
   explain: vi.fn<(...args: unknown[]) => unknown>(),
   parse: vi.fn<(...args: unknown[]) => unknown>(),
   version: vi.fn<() => unknown>(),
@@ -14,6 +15,7 @@ const engine = vi.hoisted(() => ({
 vi.mock('@shinagawa-web/twinx-engine', () => ({
   default: (input: unknown) => engine.init(input).then((x) => x),
   check: engine.check,
+  directives: engine.directives,
   explain: engine.explain,
   parse: engine.parse,
   version: engine.version,
@@ -40,6 +42,7 @@ beforeEach(() => {
   for (const f of Object.values(engine)) f.mockReset()
   engine.init.mockResolvedValue({})
   engine.parse.mockReturnValue({ directives: [] })
+  engine.directives.mockReturnValue([])
   posted = vi.fn<(reply: Reply) => void>()
   vi.stubGlobal('postMessage', posted)
   vi.stubGlobal('addEventListener', (type: string, f: typeof onMessage) => {

@@ -1,5 +1,5 @@
 // The engine calls of the config check (#207), through src/engine-node.ts as the fake worker makes them.
-import { type Message, parse } from '@shinagawa-web/twinx-engine'
+import { type Message, directives, parse } from '@shinagawa-web/twinx-engine'
 import { describe, expect, it, vi } from 'vitest'
 import versions from '../data/versions.json'
 import { checked } from '../src/checked'
@@ -50,7 +50,7 @@ describe('a check of the text as pasted', () => {
     const read = filesOf(text)
     if (!read) throw new Error('nothing to check')
     const asked = vi.fn<typeof check>(check)
-    return { answer: checked({ check: asked, parse }, read.files, read.main, nginx), asked: asked.mock.calls.length }
+    return { answer: checked({ check: asked, parse, directives }, read.files, read.main, nginx), asked: asked.mock.calls.length }
   }
   const at = (line: number, message: string) => ({ file: 'nginx.conf', line, message })
   const noEvents = { file: null, line: null, message: 'no "events" section in configuration' }
@@ -121,7 +121,7 @@ describe('a check of the text as pasted', () => {
   it('takes the main file as bytes too', () => {
     const bytes = new TextEncoder().encode('# a\nserver {\n}')
     for (const main of [bytes, [...bytes]])
-      expect(checked({ check, parse }, { 'nginx.conf': main }, 'nginx.conf', '1.30').error).toEqual(
+      expect(checked({ check, parse, directives }, { 'nginx.conf': main }, 'nginx.conf', '1.30').error).toEqual(
         at(2, '"server" directive is not allowed here'),
       )
   })
@@ -133,7 +133,7 @@ describe('what the tree of the configuration adds to the answer', () => {
 
   it('has every load_module and geoip directive, with an include that was not given read as empty', () => {
     const given = { ...files, [main]: `load_module x/a.so;\ninclude m.conf;\n${files[main]}`, 'm.conf': '\nload_module b.so;' }
-    const answer = checked({ check, parse }, given, main, '1.30')
+    const answer = checked({ check, parse, directives }, given, main, '1.30')
     expect(answer).toMatchObject({
       error: null,
       loaded: ['x/a.so', 'b.so'],
@@ -172,6 +172,7 @@ describe('what the tree of the configuration adds to the answer', () => {
         order.push('parse')
         return broken()
       },
+      directives,
     }
     expect(checked(engine, files, main, '1.30')).toEqual({ ...check(files, main, '1.30'), ...noTree })
     expect(order).toEqual(['check', 'parse'])
@@ -184,7 +185,7 @@ describe('the brotli directives in the answer', () => {
   const main = 'nginx.conf'
   const at = (line: number, message: string, file = main) => ({ file, line, message })
   const flag = (name: string) => `invalid value "yes" in "${name}" directive, it must be "on" or "off"`
-  const answerOf = (files: Record<string, string>) => checked({ check, parse }, files, main, '1.30')
+  const answerOf = (files: Record<string, string>) => checked({ check, parse, directives }, files, main, '1.30')
   const http = (inside: string) => ({ [main]: `${FILTER}events {}\nhttp {\n${inside}\n}\n` })
 
   it.each([
@@ -245,7 +246,7 @@ describe('the variables that a loaded module defines', () => {
     line,
     message: 'invalid value "yes" in "gzip" directive, it must be "on" or "off"',
   })
-  const answerOf = (files: Parameters<typeof check>[0]) => checked({ check, parse }, files, main, '1.30')
+  const answerOf = (files: Parameters<typeof check>[0]) => checked({ check, parse, directives }, files, main, '1.30')
   const conf = (modules: string, blocks: string) => answerOf({ [main]: `${modules}\nevents {}\n${blocks}` })
   const geoip2 = 'geoip2 /a { $C default=x country iso_code; auto_reload 5m; }\n'
 
@@ -367,15 +368,18 @@ describe('the variables that a loaded module defines', () => {
     expect(conf(modules, `http {\n${geoip2}log_format m $c;\ngzip yes;\nbrotli yes;\n}`).error).toEqual(yes(6))
   })
 
-  it('are followed up to a number of checks, then the error stays', () => {
-    const of = (n: number) => `http {\n${Array.from({ length: n }, (_, i) => `log_format m${i} $x${i};\n`).join('')}}`
-    expect(conf(load(VTS), of(49)).error).toBeNull()
-    expect(conf(load(VTS), of(50)).error).toEqual(unknown('x49'))
+  // Each is 50 checks, which take some seconds on the machines of the CI.
+  it.each([
+    { n: 49, error: null },
+    { n: 50, error: unknown('x49') },
+  ])('are followed up to a number of checks, then the error stays: $n', { timeout: 20_000 }, ({ n, error }) => {
+    const formats = Array.from({ length: n }, (_, i) => `log_format m${i} $x${i};\n`).join('')
+    expect(conf(load(VTS), `http {\n${formats}}`).error).toEqual(error)
   })
 
   it("keep the engine's error when parse gives no tree", () => {
     const broken = () => ({ error: { message: 'something else', file: null, line: null } })
     const files = { [main]: `${load(VTS)}\nevents {}\nhttp {\nlog_format m $x;\n}` }
-    expect(checked({ check, parse: broken }, files, main, '1.30')).toMatchObject({ error: unknown('x'), variables: [] })
+    expect(checked({ check, parse: broken, directives }, files, main, '1.30')).toMatchObject({ error: unknown('x'), variables: [] })
   })
 })
