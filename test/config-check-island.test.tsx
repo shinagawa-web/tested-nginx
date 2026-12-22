@@ -1266,7 +1266,7 @@ describe('config check island', () => {
       what: 'a directive after it',
       text: listen,
       said: [
-        ['nginx.conf, line 4: invalid parameter "server_name"', []],
+        ['nginx.conf, line 5: invalid parameter "server_name"', []],
         [
           'Line 4, listen 80, has no ; at its end, so server_name on line 5 is read as a value of listen.',
           ['listen 80', ';', 'server_name', 'listen'],
@@ -1279,7 +1279,7 @@ describe('config check island', () => {
       what: 'a directive after it',
       text: listen,
       said: [
-        ['nginx.conf の 4 行目：invalid parameter "server_name"', []],
+        ['nginx.conf の 5 行目：invalid parameter "server_name"', []],
         [
           '4 行目の listen 80 の末尾に ; がありません。そのため、5 行目の server_name まで listen の値として読まれています。',
           ['listen 80', ';', 'server_name', 'listen'],

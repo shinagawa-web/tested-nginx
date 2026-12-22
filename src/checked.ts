@@ -1,12 +1,13 @@
 // What the worker of the config check (app/engine-worker.ts) answers to a check (#207): the engine's check, with
 // the main file always judged as a whole nginx.conf (decided 2026-12-22), past the directives nginx does not have
 // (src/look-past.ts), what nginx says of the brotli directives (src/brotli.ts), and what src/check-view.ts needs to
-// know of the directives themselves, so that the tree of the configuration stays in the worker.
+// know of the directives themselves, so that the tree of the configuration stays in the worker. What nginx says has
+// nginx's lines.
 import type { CheckAnswer, Directive, Files, Message, NginxDirective, ParseAnswer, Place } from '@shinagawa-web/twinx-engine'
 import { judgeBrotli } from './brotli'
 import { unjudgedOf } from './check-view'
 import { type Explanation, explain } from './explain'
-import { changed, CONTEXTS, directivesIn, GEOIP, lookPast, statementsOf, stopsAtDirective } from './look-past'
+import { changed, CONTEXTS, directivesIn, GEOIP, lookPast, type Statement, statementsOf, stopsAtDirective } from './look-past'
 import { fileName, loadsUnknownModule } from './modules'
 
 type FromTree = {
@@ -246,8 +247,64 @@ const judged = (engine: Engine, files: Files, main: string, nginx: string): Judg
   return { ...answer, error: { message: 'no "events" section in configuration', file: null, line: null }, refused: true }
 }
 
-/** What the worker answers: the check of the files, with what explains its error where the cause is found. */
-export const checked = (engine: Engine, files: Files, main: string, nginx: string): Checked => {
+/**
+ * Whether the message is about the last of the directives that start on a line. When something else is on the line, it
+ * must quote more of that one than of any other: when that does not tell, the answer is no.
+ */
+const isAboutLast = (message: string, text: string, onLine: Statement[]): boolean => {
+  const last = onLine[onLine.length - 1]
+  const others = onLine.slice(0, -1)
+  // An error at the end of a block has the line of its "}".
+  const closes = text.slice(text.lastIndexOf('\n', last.start) + 1, last.start).includes('}')
+  // A message about the start of a block always quotes something.
+  if (!closes && (others.length === 0 || (!message.includes('"') && others.every((s) => s.inside !== null)))) return true
+  const quoted = [...message.matchAll(/"([^"]+)"/g)].map(
+    ([, part]) => new RegExp(`(?<!\\w)${part.replace(/[$()*+.?[\\\]^{|}]/g, '\\$&')}(?!\\w)`),
+  )
+  const quotes = (s: Statement) => {
+    const head = text.slice(s.start, s.inside ?? s.end)
+    return quoted.filter((part) => part.test(head)).length
+  }
+  return quotes(last) > Math.max(0, ...others.map(quotes))
+}
+
+/**
+ * The answer with nginx's lines for what nginx says: a directive has the line of the ";" or "{" that ends its values,
+ * where the engine gives the line it starts on. To be done last, as all else finds a directive by where it starts.
+ */
+const withNginxLines = (answer: Checked, files: Files): Checked => {
+  const read = new Map<string, { text: string; statements: Statement[] }>()
+  const moved = (m: Message): Message => {
+    const { file, line, message } = m
+    // The line of a parameter that is too long is the one the parameter starts on, in nginx too.
+    if (file === null || line === null || !Object.hasOwn(files, file) || message.startsWith('too long parameter')) return m
+    let known = read.get(file)
+    if (!known) {
+      const given = files[file]
+      const text = typeof given === 'string' ? given : new TextDecoder().decode(Uint8Array.from(given))
+      read.set(file, (known = { text, statements: statementsOf(text) }))
+    }
+    const { text, statements } = known
+    const onLine = statements.filter((s) => s.line === line)
+    if (onLine.length === 0) return m
+    // Only the last one can go on to another line.
+    const last = onLine[onLine.length - 1]
+    const more = text.slice(last.start, last.inside ?? last.end).split('\n').length - 1
+    return more > 0 && isAboutLast(message, text, onLine) ? { ...m, line: line + more } : m
+  }
+  const { error, warnings, ignored, conflicts } = answer
+  return {
+    ...answer,
+    // One the browser cannot judge is not nginx's.
+    error: error && !unjudgedOf(error) ? moved(error) : error,
+    warnings: warnings.map(moved),
+    ignored: ignored.map(moved),
+    conflicts: conflicts.map(moved),
+  }
+}
+
+/** The answer with what explains its error, where the cause is found. */
+const explained = (engine: Engine, files: Files, main: string, nginx: string): Checked => {
   const answer = judged(engine, files, main, nginx)
   if (!answer.error || unjudgedOf(answer.error)) return answer
   try {
@@ -263,3 +320,7 @@ export const checked = (engine: Engine, files: Files, main: string, nginx: strin
     return answer
   }
 }
+
+/** What the worker answers: the check of the files, explained, with the lines nginx gives. */
+export const checked = (engine: Engine, files: Files, main: string, nginx: string): Checked =>
+  withNginxLines(explained(engine, files, main, nginx), files)

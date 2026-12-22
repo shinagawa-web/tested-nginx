@@ -36,6 +36,8 @@ const send = async (...asks: Ask[]) => {
 const files = { 'nginx.conf': 'events {}' }
 // What src/checked.ts adds to the engine's answer when there is no load_module and no geoip directive.
 const noTree = { loaded: [], geoip: [], variables: [] }
+// What nginx says besides the error: src/checked.ts gives each message nginx's line.
+const said = { warnings: [], ignored: [], conflicts: [] }
 const request = { scheme: 'http' as const, host: 'a.test', method: 'GET', path: '/' }
 
 beforeEach(() => {
@@ -58,7 +60,7 @@ it('loads the wasm once, when it starts', async () => {
 })
 
 it('answers each ask with its id, and passes the nginx version on', async () => {
-  engine.check.mockReturnValue({ notes: [], refused: false })
+  engine.check.mockReturnValue({ ...said, notes: [], refused: false })
   engine.explain.mockReturnValue({ status: 404 })
   engine.version.mockReturnValue({ default: '1.30' })
   await start()
@@ -69,7 +71,7 @@ it('answers each ask with its id, and passes the nginx version on', async () => 
       { id: 9, kind: 'version' },
     ),
   ).toEqual([
-    { id: 7, answer: { notes: [], refused: false, ...noTree } },
+    { id: 7, answer: { ...said, notes: [], refused: false, ...noTree } },
     { id: 3, answer: { status: 404 } },
     { id: 9, answer: { default: '1.30' } },
   ])
@@ -82,7 +84,7 @@ it('answers failed when check throws, and goes on answering', async () => {
   engine.check.mockImplementationOnce(() => {
     throw new Error('RuntimeError: unreachable')
   })
-  engine.check.mockReturnValue({ notes: [], refused: true })
+  engine.check.mockReturnValue({ ...said, notes: [], refused: true })
   await start()
   expect(
     await send(
@@ -91,19 +93,20 @@ it('answers failed when check throws, and goes on answering', async () => {
     ),
   ).toEqual([
     { id: 1, failed: 'Error: RuntimeError: unreachable' },
-    { id: 2, answer: { notes: [], refused: true, ...noTree } },
+    { id: 2, answer: { ...said, notes: [], refused: true, ...noTree } },
   ])
 })
 
 it('answers a check of a text with no http or events block with the check of it as a whole nginx.conf', async () => {
   const fragment = { 'nginx.conf': 'server {}', 'a.conf': '' }
   const refused = {
+    ...said,
     error: { file: 'nginx.conf', line: 1, message: '"server" directive is not allowed here' },
     notes: [],
     refused: true,
     wrapped: false,
   }
-  engine.check.mockReturnValueOnce({ error: null, refused: false, wrapped: true }).mockReturnValueOnce(refused)
+  engine.check.mockReturnValueOnce({ ...said, error: null, refused: false, wrapped: true }).mockReturnValueOnce(refused)
   await start()
   expect(await send({ id: 1, kind: 'check', files: fragment, main: 'nginx.conf', nginx: '1.24' })).toEqual([
     { id: 1, answer: { ...refused, ...noTree } },

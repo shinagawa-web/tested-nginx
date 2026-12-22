@@ -113,8 +113,8 @@ export type BrotliAnswer = { error: Message | null; warnings: Message[] }
 
 /**
  * The first error in reading order, and the warnings before it. Only the directives whose file is in loaded (file
- * names without a folder) are judged. The line is where a directive starts, as in the engine's own messages; nginx
- * gives the line where it ends.
+ * names without a folder) are judged. The line is where a directive starts, as in the engine's own messages;
+ * src/checked.ts makes it nginx's.
  */
 export const judgeBrotli = (directives: Directive[], loaded: ReadonlySet<string>): BrotliAnswer => {
   const warnings: Message[] = []

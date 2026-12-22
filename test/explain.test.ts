@@ -31,40 +31,40 @@ describe.each(['1.18', '1.30'])('a missing ";" at nginx %s', (nginx) => {
     {
       what: 'listen',
       body: 'listen 80\nserver_name a;',
-      error: [4, 'invalid parameter "server_name"'],
+      error: [5, 'invalid parameter "server_name"'],
       explanation: missing(4, 'listen 80', 'listen', ['server_name', 5]),
     },
-    { what: 'root', body: 'root /a\nindex b;', error: [4, args('root')], explanation: missing(4, 'root /a', 'root', ['index', 5]) },
-    { what: 'gzip', body: 'gzip on\nsendfile on;', error: [4, args('gzip')], explanation: missing(4, 'gzip on', 'gzip', ['sendfile', 5]) },
+    { what: 'root', body: 'root /a\nindex b;', error: [5, args('root')], explanation: missing(4, 'root /a', 'root', ['index', 5]) },
+    { what: 'gzip', body: 'gzip on\nsendfile on;', error: [5, args('gzip')], explanation: missing(4, 'gzip on', 'gzip', ['sendfile', 5]) },
     {
       what: 'proxy_pass',
       body: 'location / {\nproxy_pass http://127.0.0.1\nproxy_set_header A b;\n}',
-      error: [5, args('proxy_pass')],
+      error: [6, args('proxy_pass')],
       explanation: missing(5, 'proxy_pass http://127.0.0.1', 'proxy_pass', ['proxy_set_header', 6]),
     },
     {
       what: 'return',
       body: 'return 301 /a\nroot /b;',
-      error: [4, args('return')],
+      error: [5, args('return')],
       explanation: missing(4, 'return 301 /a', 'return', ['root', 5]),
     },
     {
       what: 'add_header',
       body: 'add_header A b\nroot /c;',
-      error: [4, args('add_header')],
+      error: [5, args('add_header')],
       explanation: missing(4, 'add_header A b', 'add_header', ['root', 5]),
     },
     { what: 'a "}" after it', body: 'root /a', error: [5, 'unexpected "}"'], explanation: missing(4, 'root /a', 'root', null) },
     {
       what: 'a block after it',
       body: 'root /a\nlocation / {\n}',
-      error: [4, 'directive "root" is not terminated by ";"'],
+      error: [5, 'directive "root" is not terminated by ";"'],
       explanation: missing(4, 'root /a', 'root', ['location', 5]),
     },
     {
       what: 'a comment after the value, then blank lines and a comment',
       body: '  root /a # the files; all\n\n# more\n\tindex b;',
-      error: [4, args('root')],
+      error: [7, args('root')],
       explanation: missing(4, 'root /a', 'root', ['index', 7]),
     },
     {
@@ -73,17 +73,17 @@ describe.each(['1.18', '1.30'])('a missing ";" at nginx %s', (nginx) => {
       error: [6, 'unexpected "}"'],
       explanation: missing(4, 'root /a', 'root', null),
     },
-    { what: 'CRLF', body: 'root /a\r\nindex b;\r', error: [4, args('root')], explanation: missing(4, 'root /a', 'root', ['index', 5]) },
+    { what: 'CRLF', body: 'root /a\r\nindex b;\r', error: [5, args('root')], explanation: missing(4, 'root /a', 'root', ['index', 5]) },
     {
       what: 'a directive over several lines',
       body: 'add_header A\n  "b c"\nroot /c;',
-      error: [4, args('add_header')],
+      error: [6, args('add_header')],
       explanation: missing(5, '"b c"', 'add_header', ['root', 6]),
     },
     {
       what: 'a line with more on it before',
       body: 'index b; root /a\ngzip on;',
-      error: [4, args('root')],
+      error: [5, args('root')],
       explanation: missing(4, 'index b; root /a', 'root', ['gzip', 5]),
     },
     {
@@ -95,13 +95,13 @@ describe.each(['1.18', '1.30'])('a missing ";" at nginx %s', (nginx) => {
     {
       what: 'three in a row: the first',
       body: 'root /a\ngzip on\nsendfile on\nindex b;',
-      error: [4, args('root')],
+      error: [7, args('root')],
       explanation: missing(4, 'root /a', 'root', ['gzip', 5]),
     },
     {
       what: 'the flag of rewrite, which is a directive too',
       body: 'rewrite ^/a /b\nbreak\nlocation / {\n}',
-      error: [4, 'directive "rewrite" is not terminated by ";"'],
+      error: [6, 'directive "rewrite" is not terminated by ";"'],
       explanation: missing(5, 'break', 'rewrite', ['location', 6]),
     },
     {
@@ -191,7 +191,7 @@ it('takes the names of the chosen version: http2 is a directive from 1.25.1', ()
 it('explains the error of an included file, by the lines of that file', () => {
   const files = { [main]: 'events {}\nhttp {\ninclude a.conf;\n}\n', 'a.conf': 'server {\nroot /a\nindex b;\n}\n' }
   const answer = answerOf(files)
-  expect(answer.error).toEqual({ file: 'a.conf', line: 2, message: args('root') })
+  expect(answer.error).toEqual({ file: 'a.conf', line: 3, message: args('root') })
   expect(answer.explanation).toEqual(missing(2, 'root /a', 'root', ['index', 3]))
   expect(answerOf({ ...files, 'a.conf': 'server {}\ngzip on' }).explanation).toEqual(missing(2, 'gzip on', 'gzip', null))
 })

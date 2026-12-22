@@ -1,5 +1,5 @@
 // The engine calls of the config check (#207), through src/engine-node.ts as the fake worker makes them.
-import { type Message, directives, parse } from '@shinagawa-web/twinx-engine'
+import { type Files, type Message, directives, parse } from '@shinagawa-web/twinx-engine'
 import { describe, expect, it, vi } from 'vitest'
 import versions from '../data/versions.json'
 import { checked } from '../src/checked'
@@ -381,5 +381,86 @@ describe('the variables that a loaded module defines', () => {
     const broken = () => ({ error: { message: 'something else', file: null, line: null } })
     const files = { [main]: `${load(VTS)}\nevents {}\nhttp {\nlog_format m $x;\n}` }
     expect(checked({ check, parse: broken, directives }, files, main, '1.30')).toMatchObject({ error: unknown('x'), variables: [] })
+  })
+})
+
+// Real nginx gives the line of the ";" or "{" that ends the values of a directive: 4142 configurations were run on 1.30.9.
+// The lines here follow from that; these texts themselves were not run.
+describe('the lines of what nginx says, for a directive over several lines', () => {
+  const main = 'nginx.conf'
+  const answerOf = (files: Files) => checked({ check, parse, directives }, files, main, '1.30')
+  const flag = (name: string) => `invalid value "yes" in "${name}" directive, it must be "on" or "off"`
+  const FILTER = 'load_module modules/ngx_http_brotli_filter_module.so;'
+
+  // The body starts at line 3.
+  it.each([
+    { what: 'the ";" after the value', body: 'gzip\n  yes;', line: 4, message: flag('gzip') },
+    { what: 'the ";" on its own line', body: 'gzip\n  yes\n;', line: 5, message: flag('gzip') },
+    { what: 'a ";" in a comment and in quotes', body: 'log_format m # a;\n  "b;\n"\n  $status; gzip yes;', line: 6, message: flag('gzip') },
+    { what: 'CRLF', body: 'gzip\r\n  yes\r\n;', line: 5, message: flag('gzip') },
+    { what: 'the "{" of a block', body: 'server {\nlocation /a {}\nlocation\n/a\n{\n}\n}', line: 7, message: 'duplicate location "/a"' },
+    { what: 'one line', body: 'gzip yes;\nlog_format m\na;', line: 3, message: flag('gzip') },
+    // More than one directive on the line.
+    { what: 'another one after it', body: 'gzip yes; log_format m a\nb;', line: 3, message: flag('gzip') },
+    { what: 'another one before it', body: 'sendfile on; gzip\nyes;', line: 4, message: flag('gzip') },
+    { what: 'a block opened before it', body: 'server { location / { proxy_pass\nfoo; } }', line: 4, message: 'invalid URL prefix' },
+    {
+      what: 'the block around it',
+      body: 'server { listen 443\nssl; }',
+      line: 3,
+      message: 'no "ssl_certificate" is defined for the "listen ... ssl" directive',
+    },
+    // Not of a directive.
+    { what: 'a "}" too many', body: '}\n} gzip\non;', line: 4, message: 'unexpected "}"' },
+    { what: 'a "}" in place of the ";"', body: 'server {\nlisten\n80\n}', line: 6, message: 'unexpected "}"' },
+    { what: 'the "}" of a block', body: 'upstream\nu {\n} log_format m\na;', line: 5, message: 'no servers are inside upstream' },
+    {
+      what: 'a parameter that is too long',
+      body: `log_format m '${'x'.repeat(5000)}\n';`,
+      line: 3,
+      message: `too long parameter, probably missing terminating "'" character`,
+    },
+  ])('are those of nginx: $what', ({ body, line, message }) => {
+    expect(answerOf(whole(body)).error).toEqual({ file: main, line, message })
+  })
+
+  it('are given for the end of the file as they were', () => {
+    expect(answerOf({ [main]: 'events {}\nhttp { gzip\non;' }).error).toEqual({
+      file: main,
+      line: 3,
+      message: 'unexpected end of file, expecting "}"',
+    })
+  })
+
+  it('are given for warnings, each by its own directive', () => {
+    const twice = (type: string, line: number) => ({ file: main, line, message: `duplicate MIME type "${type}"` })
+    const { error, warnings } = answerOf(whole('gzip_types text/html; charset_types a/b\na/b;'))
+    expect(error).toBeNull()
+    expect(warnings).toEqual([twice('text/html', 3), twice('a/b', 4)])
+  })
+
+  it('are given for the brotli directives, and past the directives of modules', () => {
+    const text = (inside: string) => ({ [main]: `${FILTER}\nevents {}\nhttp {\n${inside}\n}\n` })
+    expect(answerOf(text('brotli\nyes;')).error).toEqual({ file: main, line: 5, message: flag('brotli') })
+    expect(answerOf(text('brotli_types\ntext/html\n;')).warnings).toEqual([
+      { file: main, line: 6, message: 'duplicate MIME type "text/html"' },
+    ])
+    expect(answerOf(text('more_set_headers\n"A: b"; gzip\nyes;')).error).toEqual({ file: main, line: 6, message: flag('gzip') })
+    // Which error comes first is still told by where the directives start.
+    expect(answerOf(text('brotli\nyes; gzip yes;')).error).toEqual({ file: main, line: 5, message: flag('brotli') })
+  })
+
+  it('are given in an included file and in bytes', () => {
+    const error = { file: 'a.conf', line: 3, message: flag('gzip') }
+    const text = '# あ\ngzip\nyes;\n'
+    const files = whole('include a.conf;')
+    expect(answerOf({ ...files, 'a.conf': text }).error).toEqual(error)
+    expect(answerOf({ ...files, 'a.conf': new TextEncoder().encode(text) }).error).toEqual(error)
+    expect(answerOf({ ...files, 'a.conf': [...new TextEncoder().encode(text)] }).error).toEqual(error)
+  })
+
+  it('are not given for an error the page cannot judge, nor for notes', () => {
+    expect(answerOf(whole('server { location ~\n"(?C1)a" { } }')).error).toMatchObject({ line: 3 })
+    expect(answerOf(whole('foo_bar\n1;')).notes).toMatchObject([{ line: 3 }])
   })
 })
