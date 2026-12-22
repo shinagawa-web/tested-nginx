@@ -241,21 +241,21 @@ const templates: { n: string; files: Files; nginx?: string; where: Where; note: 
     n: '17',
     files: { 'nginx.conf': H('json_set $a $request_body name;') },
     nginx: '1.31',
-    where: 'features',
+    where: 'dropped',
     note: note('nginx.conf', 3, `"json_set" is accepted by nginx; twinx's server does not run it`, { kind: 'not-run', name: 'json_set' }),
   },
   {
     n: '17 (ssl on)',
     files: { 'nginx.conf': TLS('ssl on;') },
     nginx: '1.24',
-    where: 'features',
+    where: 'dropped',
     note: note('nginx.conf', 7, `"ssl on" is accepted by nginx; twinx's server does not run it`, { kind: 'not-run', name: 'ssl on' }),
   },
   {
     n: '18',
     files: { 'nginx.conf': S('tunnel_pass;\ntunnel_read_timeout 5s;') },
     nginx: '1.31',
-    where: 'features',
+    where: 'dropped',
     note: note('nginx.conf', 5, `"tunnel_pass" is accepted by nginx; twinx's server does not open tunnels for CONNECT requests`, {
       kind: 'tunnel-pass',
     }),
@@ -264,7 +264,7 @@ const templates: { n: string; files: Files; nginx?: string; where: Where; note: 
     n: '19',
     files: { 'nginx.conf': S('tunnel_pass;\ntunnel_read_timeout 5s;') },
     nginx: '1.31',
-    where: 'features',
+    where: 'dropped',
     note: note('nginx.conf', 6, `"tunnel_read_timeout" is accepted by nginx; twinx's server does not use it`, {
       kind: 'not-used',
       name: 'tunnel_read_timeout',
@@ -274,7 +274,7 @@ const templates: { n: string; files: Files; nginx?: string; where: Where; note: 
     n: '20',
     files: { 'nginx.conf': 'stream {\nserver {\nlisten 9000;\nproxy_pass 127.0.0.1:1;\nproxy_ssl_alpn h2;\n}\n}\n' },
     nginx: '1.31',
-    where: 'features',
+    where: 'dropped',
     note: note('nginx.conf', 5, `"proxy_ssl_alpn" is accepted by nginx; twinx's server does not send it`, { kind: 'alpn-not-sent' }),
   },
   {
@@ -298,10 +298,10 @@ const templates: { n: string; files: Files; nginx?: string; where: Where; note: 
     }),
   },
   {
-    n: '21 (after a feature not judged)',
+    n: '21 (after a feature nginx accepts)',
     files: { 'nginx.conf': H('json_set $a $request_body name;') },
     nginx: '1.31',
-    where: 'features',
+    where: 'dropped',
     note: note('nginx.conf', 3, 'the value of $a ("json_set") is not known', {
       kind: 'variable-unknown',
       variable: 'a',
@@ -724,6 +724,24 @@ describe('the five states', () => {
     expect(view.folded.users).toEqual([answer.notes[0]].map((n) => ({ ...n, kind: 'user', user: 'nginx', group: 'nginx' })))
   })
 
+  // Every note of these is a feature nginx is known to accept, or the follow-up of one: nothing to show.
+  it.each([
+    { what: 'json_set', nginx: '1.31', conf: H('json_set $a $request_body name;\njson_set $b $request_body id;'), dropped: 4 },
+    { what: 'tunnel_pass', nginx: '1.31', conf: S('tunnel_pass;\ntunnel_read_timeout 5s;'), dropped: 2 },
+    {
+      what: 'proxy_ssl_alpn',
+      nginx: '1.31',
+      conf: 'events { }\nstream {\nserver {\nlisten 9000;\nproxy_pass 127.0.0.1:1;\nproxy_ssl_alpn h2;\n}\n}\n',
+      dropped: 1,
+    },
+  ])('5, accepted: with only notes that nginx accepts it ($what)', ({ nginx, conf, dropped }) => {
+    const { answer, view } = run({ 'nginx.conf': conf }, nginx)
+    expect(whyOf(view)).toEqual({ state: 'accepted', error: null, unjudged: null })
+    expect(view.dropped).toHaveLength(dropped)
+    expect(answer.notes).toHaveLength(dropped)
+    once(answer, view)
+  })
+
   it('keeps what nginx says and the advice as they are', () => {
     const { answer, view } = run({ 'nginx.conf': TLS('ssl on;') }, '1.24')
     expect(view.nginx).toEqual({ warnings: answer.warnings, conflicts: answer.conflicts, ignored: answer.ignored })
@@ -823,6 +841,19 @@ describe('a note that matches no template', () => {
     expect(checkView(answer(notes)).other.map((n) => n.kind)).toEqual(['unknown', 'variable-unknown'])
   })
 
+  it('a follow-up is left out only after a note that is left out', () => {
+    const notes = [
+      at('nginx.conf', 2, `"json_set" is accepted by nginx; twinx's server does not run it`),
+      at('nginx.conf', 2, 'the value of $a ("json_set") is not known'),
+      at('nginx.conf', 3, '"x_set" directive is not implemented by twinx'),
+      at('nginx.conf', 3, 'the value of $b ("x_set") is not known'),
+    ]
+    const v = checkView(answer(notes))
+    expect(v.state).toBe('partial')
+    expect(v.dropped.map((n) => n.line)).toEqual([2, 2])
+    expect(v.why.features.map((n) => n.kind)).toEqual(['not-implemented', 'variable-unknown'])
+  })
+
   it('an error that matches no template is an error of nginx', () => {
     const v = checkView(answer([], { error: at('nginx.conf', 1, 'something nginx says'), refused: true }))
     expect([v.state, v.why.unjudged]).toEqual(['refused', null])
@@ -834,7 +865,7 @@ describe('the samples', () => {
     ['01-ok', '1.30', 'accepted'],
     ['02-typo', '1.30', 'stock'],
     ['03-unclosed-block', '1.30', 'refused'],
-    ['04-ssl-on-old-style', '1.24', 'partial'],
+    ['04-ssl-on-old-style', '1.24', 'accepted'],
     ['04-ssl-on-old-style', '1.25', 'refused'],
     ['04-ssl-on-old-style', '1.30', 'refused'],
     ['05-listen-ssl-without-certificate', '1.30', 'refused'],

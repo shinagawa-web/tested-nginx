@@ -445,15 +445,91 @@ describe('config check island', () => {
     ])
   })
 
-  it('says accepted but partly not checked for features the browser cannot judge, naming each (09)', async () => {
+  it('says accepted but partly not checked for features the page cannot check, saying what to do (09)', async () => {
     await mount()
     await type(dumpOf('09-cannot-judge-in-browser'))
     expect(paragraphs()).toEqual(['nginx 1.30 would accept this configuration, but some of it was not checked.'])
-    expect(headings()).toEqual(['Not judged in the browser', 'Users and groups'])
-    expect(list('Not judged in the browser')).toEqual([
-      '/etc/nginx/conf.d/site.conf, line 5: The browser check cannot judge this: image_filter',
-      '/etc/nginx/conf.d/site.conf, line 8: The browser check cannot judge this: xslt_stylesheet',
+    expect(headings()).toEqual(['Check these yourself', 'Users and groups'])
+    expect(list('Check these yourself')).toEqual([
+      '/etc/nginx/conf.d/site.conf, line 5: image_filter needs the image_filter module in nginx. Run nginx -t on the machine nginx runs on: without the module, it stops with an "unknown directive" error.',
+      '/etc/nginx/conf.d/site.conf, line 8: xslt_stylesheet needs the xslt module in nginx. Run nginx -t on the machine nginx runs on: without the module, it stops with an "unknown directive" error.',
     ])
+  })
+
+  // The real messages of the engine for the features the page cannot check (test/check-view.test.ts), each with the
+  // directive, value or variable shown as code, and the module it needs, if any. The last one is made up: no
+  // directive of these defines a variable now.
+  const needsImageFilter = (d: string) => [`"${d}" directive is not supported by twinx: it needs libgd`, d, 'image_filter'] as const
+  const needsXslt = (d: string) => [`"${d}" directive is not supported by twinx: it needs libxslt`, d, 'xslt'] as const
+  const toCheck: (readonly [message: string, code: string, module: string | null])[] = [
+    ...['image_filter', 'image_filter_buffer', 'image_filter_webp_quality'].map(needsImageFilter),
+    ...['xslt_stylesheet', 'xslt_param', 'xml_entities'].map(needsXslt),
+    ['"ssl_engine" directive is not supported by twinx: it needs an OpenSSL ENGINE', 'ssl_engine', null],
+    ['"ssl_ech_file" directive is not supported by twinx: it needs ECH keys', 'ssl_ech_file', null],
+    ['"proxy_socket_rcvbuf" directive is not implemented by twinx', 'proxy_socket_rcvbuf', null],
+    ['"ssl_ciphers" value "@SECLEVEL=0:ECDHE" is not implemented by twinx', 'ssl_ciphers @SECLEVEL=0:ECDHE', null],
+    ['"ssl_ciphers" allowing only DHE cipher suites is not implemented by twinx', 'ssl_ciphers', null],
+    ['"ssl_session_ticket_key" with "ssl_early_data on" is not implemented by twinx', 'ssl_session_ticket_key', null],
+    ['"ssl_buffer_size" 0 is not implemented by twinx', 'ssl_buffer_size 0', null],
+    ['"set" of the "$proxy_host" variable is not implemented by twinx', 'set $proxy_host', null],
+    ['"charset_map" to "utf-8" is not implemented by twinx', 'charset_map', null],
+    ['the value of $ssl_curve is not known: twinx does not provide it', '$ssl_curve', null],
+    ['the value of $a ("x_set") is not known', '$a', null],
+  ]
+  it.each<{ L: 'en' | 'ja'; h: string; verdict: string; line: (n: number, x: string, m: string | null) => string }>([
+    {
+      L: 'en',
+      h: 'Check these yourself',
+      verdict: 'nginx 1.30 would accept this configuration, but some of it was not checked.',
+      line: (n, x, m) =>
+        m === null
+          ? `nginx.conf, line ${n}: This page cannot check ${x}. Run nginx -t on the machine nginx runs on.`
+          : `nginx.conf, line ${n}: ${x} needs the ${m} module in nginx. Run nginx -t on the machine nginx runs on: without the module, it stops with an "unknown directive" error.`,
+    },
+    {
+      L: 'ja',
+      h: '自分で確かめること',
+      verdict: 'nginx 1.30 では受け付けます。ただし、次のことは確かめていません。',
+      line: (n, x, m) =>
+        m === null
+          ? `nginx.conf の ${n} 行目：${x} は、このページでは確かめられません。nginx を動かすマシンで nginx -t を実行してください。`
+          : `nginx.conf の ${n} 行目：${x} を使うには、nginx に ${m} モジュールが要ります。nginx を動かすマシンで nginx -t を実行してください。モジュールがなければ、unknown directive というエラーが出ます。`,
+    },
+  ])('says what to do for each feature the page cannot check ($L)', async ({ L, h, verdict, line }) => {
+    ask.mockResolvedValueOnce({
+      error: null,
+      notes: toCheck.map(([message], i) => ({ message, file: 'nginx.conf', line: i + 1 })),
+      warnings: [],
+      ignored: [],
+      conflicts: [],
+      advice: [],
+      refused: false,
+      wrapped: false,
+    })
+    await mount(L)
+    await type('events {}\nhttp {}\n')
+    expect(paragraphs()).toEqual([verdict])
+    expect(headings()).toEqual([h])
+    expect(list(h)).toEqual(toCheck.map(([, x, m], i) => line(i + 1, x, m)))
+    // The module's name is plain text.
+    const codes = [...$('cres').querySelectorAll('li')].map((li) => [...li.querySelectorAll('code')].map((x) => x.textContent))
+    expect(codes).toEqual(toCheck.map(([, x]) => [x, 'nginx -t']))
+  })
+
+  it.each([
+    ['proxy_ssl_alpn', 'events {}\nstream {\nserver {\nlisten 9000;\nproxy_pass 127.0.0.1:1;\nproxy_ssl_alpn h2;\n}\n}\n'],
+    ['tunnel_pass', 'events {}\nhttp {\nserver {\nlisten 80;\ntunnel_pass;\ntunnel_read_timeout 5s;\n}\n}\n'],
+    ['json_set', 'events {}\nhttp {\njson_set $a $request_body name;\n}\n'],
+  ])('says plainly accepted, and nothing else, for a feature nginx is known to accept (%s)', async (_, text) => {
+    await mount()
+    await choose('1.31')
+    await type(text)
+    expect((await ask.mock.results[0].value).notes).not.toEqual([])
+    expect($('cres').textContent).toBe('nginx 1.31 would accept this configuration.')
+    await mount('ja')
+    await choose('1.31')
+    await type(text)
+    expect($('cres').textContent).toBe('nginx 1.31 では、この設定を受け付けます。')
   })
 
   it('says that the page cannot judge a regex it cannot read, not that nginx refuses it (10)', async () => {
@@ -541,9 +617,8 @@ describe('config check island', () => {
     expect(ask).not.toHaveBeenCalled()
     await type(dumpOf('04-ssl-on-old-style'))
     expect(ask.mock.lastCall?.[0].nginx).toBe('1.24')
-    expect(paragraphs()).toEqual(['nginx 1.24 would accept this configuration, but some of it was not checked.'])
-    expect(headings()).toEqual(['Not judged in the browser', 'What nginx says', 'Users and groups', 'Files named by directives'])
-    expect(list('Not judged in the browser')).toEqual(['/etc/nginx/conf.d/site.conf, line 4: The browser check cannot judge this: ssl on'])
+    expect(paragraphs()).toEqual(['nginx 1.24 would accept this configuration.'])
+    expect(headings()).toEqual(['What nginx says', 'Users and groups', 'Files named by directives'])
     expect(list('What nginx says')).toEqual([
       '/etc/nginx/conf.d/site.conf, line 4: the "ssl" directive is deprecated, use the "listen ... ssl" directive instead',
     ])
@@ -714,9 +789,9 @@ describe('config check island', () => {
     ])
     await type(dumpOf('09-cannot-judge-in-browser'))
     expect(paragraphs()).toEqual(['nginx 1.30 では受け付けます。ただし、次のことは確かめていません。'])
-    expect(list('ブラウザでは判定できないもの')).toEqual([
-      '/etc/nginx/conf.d/site.conf の 5 行目：ブラウザでのチェックでは判定できません：image_filter',
-      '/etc/nginx/conf.d/site.conf の 8 行目：ブラウザでのチェックでは判定できません：xslt_stylesheet',
+    expect(list('自分で確かめること')).toEqual([
+      '/etc/nginx/conf.d/site.conf の 5 行目：image_filter を使うには、nginx に image_filter モジュールが要ります。nginx を動かすマシンで nginx -t を実行してください。モジュールがなければ、unknown directive というエラーが出ます。',
+      '/etc/nginx/conf.d/site.conf の 8 行目：xslt_stylesheet を使うには、nginx に xslt モジュールが要ります。nginx を動かすマシンで nginx -t を実行してください。モジュールがなければ、unknown directive というエラーが出ます。',
     ])
     await type(nginxConf12)
     expect(list('読んでいない include')).toContain(

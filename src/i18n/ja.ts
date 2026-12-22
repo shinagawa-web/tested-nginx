@@ -73,7 +73,10 @@ export const ja: Strings = {
     upstreamHostNotFound:
       'nginx を動かすマシンでホスト {h} を引けないと、nginx はエラーで止まります。そのマシンでこの名前を引けるか確かめてください。',
     upstreamInvalidPort: '{u} のポートが 1 から 65535 までの数でないと、nginx はエラーで止まります。ポートを確かめてください。',
-    featuresH: 'ブラウザでは判定できないもの',
+    featuresH: '自分で確かめること',
+    needsModule:
+      '{d} を使うには、nginx に {m} モジュールが要ります。nginx を動かすマシンで `nginx -t` を実行してください。モジュールがなければ、unknown directive というエラーが出ます。',
+    cannotCheck: '{x} は、このページでは確かめられません。nginx を動かすマシンで `nginx -t` を実行してください。',
     cantJudge: 'ブラウザでのチェックでは判定できません：{x}',
     cantJudgePart: 'ブラウザでのチェックでは、この部分を判定できません。',
     tooLarge: '設定が大きすぎて、このページでは読めません。include 先も合わせて 4 MiB までです。',
