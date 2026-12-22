@@ -1,0 +1,1175 @@
+[
+  {
+    "name": "value brotli on",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli on;\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "value brotli off",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli off;\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "value brotli ON",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli ON;\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "value brotli Off",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli Off;\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "value brotli yes",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli yes;\n}\n",
+    "error": { "message": "invalid value \"yes\" in \"brotli\" directive, it must be \"on\" or \"off\"", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "value brotli 1",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli 1;\n}\n",
+    "error": { "message": "invalid value \"1\" in \"brotli\" directive, it must be \"on\" or \"off\"", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "value brotli \"on\"",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli \"on\";\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "value brotli $x",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli $x;\n}\n",
+    "error": { "message": "invalid value \"$x\" in \"brotli\" directive, it must be \"on\" or \"off\"", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "value brotli ",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli ;\n}\n",
+    "error": { "message": "invalid number of arguments in \"brotli\" directive", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "value brotli on off",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli on off;\n}\n",
+    "error": { "message": "invalid number of arguments in \"brotli\" directive", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "main brotli",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nbrotli on;\nevents {}\nhttp {\n}\n",
+    "error": { "message": "\"brotli\" directive is not allowed here", "line": 3 },
+    "warnings": []
+  },
+  {
+    "name": "events brotli",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {\nbrotli on;\n}\nhttp {\n}\n",
+    "error": { "message": "\"brotli\" directive is not allowed here", "line": 4 },
+    "warnings": []
+  },
+  {
+    "name": "stream brotli",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nstream {\nbrotli on;\n}\n",
+    "error": { "message": "\"brotli\" directive is not allowed here", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "server brotli",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nserver {\nbrotli on;\n}\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "location brotli",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nserver {\nlocation / {\nbrotli on;\n}\n}\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "location-if brotli",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nserver {\nlocation / {\nif ($uri) {\nbrotli on;\n}\n}\n}\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "server-if brotli",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nserver {\nif ($uri) {\nbrotli on;\n}\n}\n}\n",
+    "error": { "message": "\"brotli\" directive is not allowed here", "line": 7 },
+    "warnings": []
+  },
+  {
+    "name": "limit_except brotli",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nserver {\nlocation / {\nlimit_except GET {\nbrotli on;\n}\n}\n}\n}\n",
+    "error": { "message": "\"brotli\" directive is not allowed here", "line": 8 },
+    "warnings": []
+  },
+  {
+    "name": "upstream brotli",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nupstream u {\nserver 127.0.0.1;\nbrotli on;\n}\n}\n",
+    "error": { "message": "\"brotli\" directive is not allowed here", "line": 7 },
+    "warnings": []
+  },
+  {
+    "name": "types brotli",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\ntypes {\nbrotli on;\n}\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "map brotli",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nmap $uri $m {\nbrotli on;\n}\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "twice brotli",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli on;\nbrotli on;\n}\n",
+    "error": { "message": "\"brotli\" directive is duplicate", "line": 6 },
+    "warnings": []
+  },
+  {
+    "name": "block brotli",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli on {\n}\n}\n",
+    "error": { "message": "directive \"brotli\" is not terminated by \";\"", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "levels brotli",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli on;\nserver {\nbrotli on;\n}\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "value brotli_static on",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_static on;\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "value brotli_static off",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_static off;\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "value brotli_static always",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_static always;\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "value brotli_static Always",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_static Always;\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "value brotli_static yes",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_static yes;\n}\n",
+    "error": { "message": "invalid value \"yes\"", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "value brotli_static $x",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_static $x;\n}\n",
+    "error": { "message": "invalid value \"$x\"", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "value brotli_static ",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_static ;\n}\n",
+    "error": { "message": "invalid number of arguments in \"brotli_static\" directive", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "value brotli_static on on",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_static on on;\n}\n",
+    "error": { "message": "invalid number of arguments in \"brotli_static\" directive", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "main brotli_static",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nbrotli_static on;\nevents {}\nhttp {\n}\n",
+    "error": { "message": "\"brotli_static\" directive is not allowed here", "line": 3 },
+    "warnings": []
+  },
+  {
+    "name": "events brotli_static",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {\nbrotli_static on;\n}\nhttp {\n}\n",
+    "error": { "message": "\"brotli_static\" directive is not allowed here", "line": 4 },
+    "warnings": []
+  },
+  {
+    "name": "stream brotli_static",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nstream {\nbrotli_static on;\n}\n",
+    "error": { "message": "\"brotli_static\" directive is not allowed here", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "server brotli_static",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nserver {\nbrotli_static on;\n}\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "location brotli_static",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nserver {\nlocation / {\nbrotli_static on;\n}\n}\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "location-if brotli_static",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nserver {\nlocation / {\nif ($uri) {\nbrotli_static on;\n}\n}\n}\n}\n",
+    "error": { "message": "\"brotli_static\" directive is not allowed here", "line": 8 },
+    "warnings": []
+  },
+  {
+    "name": "server-if brotli_static",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nserver {\nif ($uri) {\nbrotli_static on;\n}\n}\n}\n",
+    "error": { "message": "\"brotli_static\" directive is not allowed here", "line": 7 },
+    "warnings": []
+  },
+  {
+    "name": "limit_except brotli_static",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nserver {\nlocation / {\nlimit_except GET {\nbrotli_static on;\n}\n}\n}\n}\n",
+    "error": { "message": "\"brotli_static\" directive is not allowed here", "line": 8 },
+    "warnings": []
+  },
+  {
+    "name": "upstream brotli_static",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nupstream u {\nserver 127.0.0.1;\nbrotli_static on;\n}\n}\n",
+    "error": { "message": "\"brotli_static\" directive is not allowed here", "line": 7 },
+    "warnings": []
+  },
+  {
+    "name": "types brotli_static",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\ntypes {\nbrotli_static on;\n}\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "map brotli_static",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nmap $uri $m {\nbrotli_static on;\n}\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "twice brotli_static",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_static on;\nbrotli_static on;\n}\n",
+    "error": { "message": "\"brotli_static\" directive is duplicate", "line": 6 },
+    "warnings": []
+  },
+  {
+    "name": "block brotli_static",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_static on {\n}\n}\n",
+    "error": { "message": "directive \"brotli_static\" is not terminated by \";\"", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "levels brotli_static",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_static on;\nserver {\nbrotli_static on;\n}\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "value brotli_comp_level 0",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_comp_level 0;\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "value brotli_comp_level 11",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_comp_level 11;\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "value brotli_comp_level 12",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_comp_level 12;\n}\n",
+    "error": { "message": "value must be between 0 and 11", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "value brotli_comp_level 20",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_comp_level 20;\n}\n",
+    "error": { "message": "value must be between 0 and 11", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "value brotli_comp_level -1",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_comp_level -1;\n}\n",
+    "error": { "message": "\"brotli_comp_level\" directive invalid number", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "value brotli_comp_level a",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_comp_level a;\n}\n",
+    "error": { "message": "\"brotli_comp_level\" directive invalid number", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "value brotli_comp_level 6k",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_comp_level 6k;\n}\n",
+    "error": { "message": "\"brotli_comp_level\" directive invalid number", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "value brotli_comp_level 06",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_comp_level 06;\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "value brotli_comp_level $x",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_comp_level $x;\n}\n",
+    "error": { "message": "\"brotli_comp_level\" directive invalid number", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "value brotli_comp_level ",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_comp_level ;\n}\n",
+    "error": { "message": "invalid number of arguments in \"brotli_comp_level\" directive", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "value brotli_comp_level 1 2",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_comp_level 1 2;\n}\n",
+    "error": { "message": "invalid number of arguments in \"brotli_comp_level\" directive", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "value brotli_comp_level 99999999999999999999",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_comp_level 99999999999999999999;\n}\n",
+    "error": { "message": "\"brotli_comp_level\" directive invalid number", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "main brotli_comp_level",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nbrotli_comp_level 6;\nevents {}\nhttp {\n}\n",
+    "error": { "message": "\"brotli_comp_level\" directive is not allowed here", "line": 3 },
+    "warnings": []
+  },
+  {
+    "name": "events brotli_comp_level",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {\nbrotli_comp_level 6;\n}\nhttp {\n}\n",
+    "error": { "message": "\"brotli_comp_level\" directive is not allowed here", "line": 4 },
+    "warnings": []
+  },
+  {
+    "name": "stream brotli_comp_level",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nstream {\nbrotli_comp_level 6;\n}\n",
+    "error": { "message": "\"brotli_comp_level\" directive is not allowed here", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "server brotli_comp_level",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nserver {\nbrotli_comp_level 6;\n}\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "location brotli_comp_level",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nserver {\nlocation / {\nbrotli_comp_level 6;\n}\n}\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "location-if brotli_comp_level",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nserver {\nlocation / {\nif ($uri) {\nbrotli_comp_level 6;\n}\n}\n}\n}\n",
+    "error": { "message": "\"brotli_comp_level\" directive is not allowed here", "line": 8 },
+    "warnings": []
+  },
+  {
+    "name": "server-if brotli_comp_level",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nserver {\nif ($uri) {\nbrotli_comp_level 6;\n}\n}\n}\n",
+    "error": { "message": "\"brotli_comp_level\" directive is not allowed here", "line": 7 },
+    "warnings": []
+  },
+  {
+    "name": "limit_except brotli_comp_level",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nserver {\nlocation / {\nlimit_except GET {\nbrotli_comp_level 6;\n}\n}\n}\n}\n",
+    "error": { "message": "\"brotli_comp_level\" directive is not allowed here", "line": 8 },
+    "warnings": []
+  },
+  {
+    "name": "upstream brotli_comp_level",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nupstream u {\nserver 127.0.0.1;\nbrotli_comp_level 6;\n}\n}\n",
+    "error": { "message": "\"brotli_comp_level\" directive is not allowed here", "line": 7 },
+    "warnings": []
+  },
+  {
+    "name": "types brotli_comp_level",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\ntypes {\nbrotli_comp_level 6;\n}\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "map brotli_comp_level",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nmap $uri $m {\nbrotli_comp_level 6;\n}\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "twice brotli_comp_level",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_comp_level 6;\nbrotli_comp_level 6;\n}\n",
+    "error": { "message": "\"brotli_comp_level\" directive is duplicate", "line": 6 },
+    "warnings": []
+  },
+  {
+    "name": "block brotli_comp_level",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_comp_level 6 {\n}\n}\n",
+    "error": { "message": "directive \"brotli_comp_level\" is not terminated by \";\"", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "levels brotli_comp_level",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_comp_level 6;\nserver {\nbrotli_comp_level 6;\n}\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "value brotli_window 1k",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_window 1k;\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "value brotli_window 2k",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_window 2k;\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "value brotli_window 512k",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_window 512k;\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "value brotli_window 16m",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_window 16m;\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "value brotli_window 32m",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_window 32m;\n}\n",
+    "error": {
+      "message": "\"brotli_window\" directive must be 1k, 2k, 4k, 8k, 16k, 32k, 64k, 128k, 256k, 512k, 1m, 2m, 4m, 8m or 16m",
+      "line": 5
+    },
+    "warnings": []
+  },
+  {
+    "name": "value brotli_window 512K",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_window 512K;\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "value brotli_window 1M",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_window 1M;\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "value brotli_window 1024",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_window 1024;\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "value brotli_window 3k",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_window 3k;\n}\n",
+    "error": {
+      "message": "\"brotli_window\" directive must be 1k, 2k, 4k, 8k, 16k, 32k, 64k, 128k, 256k, 512k, 1m, 2m, 4m, 8m or 16m",
+      "line": 5
+    },
+    "warnings": []
+  },
+  {
+    "name": "value brotli_window 500k",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_window 500k;\n}\n",
+    "error": {
+      "message": "\"brotli_window\" directive must be 1k, 2k, 4k, 8k, 16k, 32k, 64k, 128k, 256k, 512k, 1m, 2m, 4m, 8m or 16m",
+      "line": 5
+    },
+    "warnings": []
+  },
+  {
+    "name": "value brotli_window 0",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_window 0;\n}\n",
+    "error": {
+      "message": "\"brotli_window\" directive must be 1k, 2k, 4k, 8k, 16k, 32k, 64k, 128k, 256k, 512k, 1m, 2m, 4m, 8m or 16m",
+      "line": 5
+    },
+    "warnings": []
+  },
+  {
+    "name": "value brotli_window -1",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_window -1;\n}\n",
+    "error": { "message": "\"brotli_window\" directive invalid value", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "value brotli_window a",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_window a;\n}\n",
+    "error": { "message": "\"brotli_window\" directive invalid value", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "value brotli_window 19",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_window 19;\n}\n",
+    "error": {
+      "message": "\"brotli_window\" directive must be 1k, 2k, 4k, 8k, 16k, 32k, 64k, 128k, 256k, 512k, 1m, 2m, 4m, 8m or 16m",
+      "line": 5
+    },
+    "warnings": []
+  },
+  {
+    "name": "value brotli_window 524288",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_window 524288;\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "value brotli_window 1g",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_window 1g;\n}\n",
+    "error": { "message": "\"brotli_window\" directive invalid value", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "value brotli_window $x",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_window $x;\n}\n",
+    "error": { "message": "\"brotli_window\" directive invalid value", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "value brotli_window ",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_window ;\n}\n",
+    "error": { "message": "invalid number of arguments in \"brotli_window\" directive", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "value brotli_window 1k 1k",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_window 1k 1k;\n}\n",
+    "error": { "message": "invalid number of arguments in \"brotli_window\" directive", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "value brotli_window 99999999999999999999",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_window 99999999999999999999;\n}\n",
+    "error": { "message": "\"brotli_window\" directive invalid value", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "main brotli_window",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nbrotli_window 512k;\nevents {}\nhttp {\n}\n",
+    "error": { "message": "\"brotli_window\" directive is not allowed here", "line": 3 },
+    "warnings": []
+  },
+  {
+    "name": "events brotli_window",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {\nbrotli_window 512k;\n}\nhttp {\n}\n",
+    "error": { "message": "\"brotli_window\" directive is not allowed here", "line": 4 },
+    "warnings": []
+  },
+  {
+    "name": "stream brotli_window",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nstream {\nbrotli_window 512k;\n}\n",
+    "error": { "message": "\"brotli_window\" directive is not allowed here", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "server brotli_window",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nserver {\nbrotli_window 512k;\n}\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "location brotli_window",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nserver {\nlocation / {\nbrotli_window 512k;\n}\n}\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "location-if brotli_window",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nserver {\nlocation / {\nif ($uri) {\nbrotli_window 512k;\n}\n}\n}\n}\n",
+    "error": { "message": "\"brotli_window\" directive is not allowed here", "line": 8 },
+    "warnings": []
+  },
+  {
+    "name": "server-if brotli_window",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nserver {\nif ($uri) {\nbrotli_window 512k;\n}\n}\n}\n",
+    "error": { "message": "\"brotli_window\" directive is not allowed here", "line": 7 },
+    "warnings": []
+  },
+  {
+    "name": "limit_except brotli_window",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nserver {\nlocation / {\nlimit_except GET {\nbrotli_window 512k;\n}\n}\n}\n}\n",
+    "error": { "message": "\"brotli_window\" directive is not allowed here", "line": 8 },
+    "warnings": []
+  },
+  {
+    "name": "upstream brotli_window",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nupstream u {\nserver 127.0.0.1;\nbrotli_window 512k;\n}\n}\n",
+    "error": { "message": "\"brotli_window\" directive is not allowed here", "line": 7 },
+    "warnings": []
+  },
+  {
+    "name": "types brotli_window",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\ntypes {\nbrotli_window 512k;\n}\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "map brotli_window",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nmap $uri $m {\nbrotli_window 512k;\n}\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "twice brotli_window",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_window 512k;\nbrotli_window 512k;\n}\n",
+    "error": { "message": "\"brotli_window\" directive is duplicate", "line": 6 },
+    "warnings": []
+  },
+  {
+    "name": "block brotli_window",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_window 512k {\n}\n}\n",
+    "error": { "message": "directive \"brotli_window\" is not terminated by \";\"", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "levels brotli_window",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_window 512k;\nserver {\nbrotli_window 512k;\n}\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "value brotli_min_length 0",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_min_length 0;\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "value brotli_min_length 20",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_min_length 20;\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "value brotli_min_length 1k",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_min_length 1k;\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "value brotli_min_length 1M",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_min_length 1M;\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "value brotli_min_length 1g",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_min_length 1g;\n}\n",
+    "error": { "message": "\"brotli_min_length\" directive invalid value", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "value brotli_min_length -1",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_min_length -1;\n}\n",
+    "error": { "message": "\"brotli_min_length\" directive invalid value", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "value brotli_min_length a",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_min_length a;\n}\n",
+    "error": { "message": "\"brotli_min_length\" directive invalid value", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "value brotli_min_length 1kk",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_min_length 1kk;\n}\n",
+    "error": { "message": "\"brotli_min_length\" directive invalid value", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "value brotli_min_length k",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_min_length k;\n}\n",
+    "error": { "message": "\"brotli_min_length\" directive invalid value", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "value brotli_min_length $x",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_min_length $x;\n}\n",
+    "error": { "message": "\"brotli_min_length\" directive invalid value", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "value brotli_min_length ",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_min_length ;\n}\n",
+    "error": { "message": "invalid number of arguments in \"brotli_min_length\" directive", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "value brotli_min_length 1 2",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_min_length 1 2;\n}\n",
+    "error": { "message": "invalid number of arguments in \"brotli_min_length\" directive", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "value brotli_min_length 99999999999999999999",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_min_length 99999999999999999999;\n}\n",
+    "error": { "message": "\"brotli_min_length\" directive invalid value", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "main brotli_min_length",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nbrotli_min_length 20;\nevents {}\nhttp {\n}\n",
+    "error": { "message": "\"brotli_min_length\" directive is not allowed here", "line": 3 },
+    "warnings": []
+  },
+  {
+    "name": "events brotli_min_length",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {\nbrotli_min_length 20;\n}\nhttp {\n}\n",
+    "error": { "message": "\"brotli_min_length\" directive is not allowed here", "line": 4 },
+    "warnings": []
+  },
+  {
+    "name": "stream brotli_min_length",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nstream {\nbrotli_min_length 20;\n}\n",
+    "error": { "message": "\"brotli_min_length\" directive is not allowed here", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "server brotli_min_length",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nserver {\nbrotli_min_length 20;\n}\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "location brotli_min_length",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nserver {\nlocation / {\nbrotli_min_length 20;\n}\n}\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "location-if brotli_min_length",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nserver {\nlocation / {\nif ($uri) {\nbrotli_min_length 20;\n}\n}\n}\n}\n",
+    "error": { "message": "\"brotli_min_length\" directive is not allowed here", "line": 8 },
+    "warnings": []
+  },
+  {
+    "name": "server-if brotli_min_length",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nserver {\nif ($uri) {\nbrotli_min_length 20;\n}\n}\n}\n",
+    "error": { "message": "\"brotli_min_length\" directive is not allowed here", "line": 7 },
+    "warnings": []
+  },
+  {
+    "name": "limit_except brotli_min_length",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nserver {\nlocation / {\nlimit_except GET {\nbrotli_min_length 20;\n}\n}\n}\n}\n",
+    "error": { "message": "\"brotli_min_length\" directive is not allowed here", "line": 8 },
+    "warnings": []
+  },
+  {
+    "name": "upstream brotli_min_length",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nupstream u {\nserver 127.0.0.1;\nbrotli_min_length 20;\n}\n}\n",
+    "error": { "message": "\"brotli_min_length\" directive is not allowed here", "line": 7 },
+    "warnings": []
+  },
+  {
+    "name": "types brotli_min_length",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\ntypes {\nbrotli_min_length 20;\n}\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "map brotli_min_length",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nmap $uri $m {\nbrotli_min_length 20;\n}\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "twice brotli_min_length",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_min_length 20;\nbrotli_min_length 20;\n}\n",
+    "error": { "message": "\"brotli_min_length\" directive is duplicate", "line": 6 },
+    "warnings": []
+  },
+  {
+    "name": "block brotli_min_length",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_min_length 20 {\n}\n}\n",
+    "error": { "message": "directive \"brotli_min_length\" is not terminated by \";\"", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "levels brotli_min_length",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_min_length 20;\nserver {\nbrotli_min_length 20;\n}\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "value brotli_buffers 16 8k",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_buffers 16 8k;\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "value brotli_buffers 16 8K",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_buffers 16 8K;\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "value brotli_buffers 32 4",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_buffers 32 4;\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "value brotli_buffers 0 8k",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_buffers 0 8k;\n}\n",
+    "error": { "message": "\"brotli_buffers\" directive invalid value", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "value brotli_buffers 16 0",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_buffers 16 0;\n}\n",
+    "error": { "message": "\"brotli_buffers\" directive invalid value", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "value brotli_buffers a 8k",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_buffers a 8k;\n}\n",
+    "error": { "message": "\"brotli_buffers\" directive invalid value", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "value brotli_buffers 16 a",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_buffers 16 a;\n}\n",
+    "error": { "message": "\"brotli_buffers\" directive invalid value", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "value brotli_buffers 16",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_buffers 16;\n}\n",
+    "error": { "message": "invalid number of arguments in \"brotli_buffers\" directive", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "value brotli_buffers ",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_buffers ;\n}\n",
+    "error": { "message": "invalid number of arguments in \"brotli_buffers\" directive", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "value brotli_buffers 1 2 3",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_buffers 1 2 3;\n}\n",
+    "error": { "message": "invalid number of arguments in \"brotli_buffers\" directive", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "value brotli_buffers -1 8k",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_buffers -1 8k;\n}\n",
+    "error": { "message": "\"brotli_buffers\" directive invalid value", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "value brotli_buffers 4 1g",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_buffers 4 1g;\n}\n",
+    "error": { "message": "\"brotli_buffers\" directive invalid value", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "main brotli_buffers",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nbrotli_buffers 16 8k;\nevents {}\nhttp {\n}\n",
+    "error": { "message": "\"brotli_buffers\" directive is not allowed here", "line": 3 },
+    "warnings": []
+  },
+  {
+    "name": "events brotli_buffers",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {\nbrotli_buffers 16 8k;\n}\nhttp {\n}\n",
+    "error": { "message": "\"brotli_buffers\" directive is not allowed here", "line": 4 },
+    "warnings": []
+  },
+  {
+    "name": "stream brotli_buffers",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nstream {\nbrotli_buffers 16 8k;\n}\n",
+    "error": { "message": "\"brotli_buffers\" directive is not allowed here", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "server brotli_buffers",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nserver {\nbrotli_buffers 16 8k;\n}\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "location brotli_buffers",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nserver {\nlocation / {\nbrotli_buffers 16 8k;\n}\n}\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "location-if brotli_buffers",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nserver {\nlocation / {\nif ($uri) {\nbrotli_buffers 16 8k;\n}\n}\n}\n}\n",
+    "error": { "message": "\"brotli_buffers\" directive is not allowed here", "line": 8 },
+    "warnings": []
+  },
+  {
+    "name": "server-if brotli_buffers",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nserver {\nif ($uri) {\nbrotli_buffers 16 8k;\n}\n}\n}\n",
+    "error": { "message": "\"brotli_buffers\" directive is not allowed here", "line": 7 },
+    "warnings": []
+  },
+  {
+    "name": "limit_except brotli_buffers",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nserver {\nlocation / {\nlimit_except GET {\nbrotli_buffers 16 8k;\n}\n}\n}\n}\n",
+    "error": { "message": "\"brotli_buffers\" directive is not allowed here", "line": 8 },
+    "warnings": []
+  },
+  {
+    "name": "upstream brotli_buffers",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nupstream u {\nserver 127.0.0.1;\nbrotli_buffers 16 8k;\n}\n}\n",
+    "error": { "message": "\"brotli_buffers\" directive is not allowed here", "line": 7 },
+    "warnings": []
+  },
+  {
+    "name": "types brotli_buffers",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\ntypes {\nbrotli_buffers 16 8k;\n}\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "map brotli_buffers",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nmap $uri $m {\nbrotli_buffers 16 8k;\n}\n}\n",
+    "error": { "message": "invalid number of the map parameters", "line": 6 },
+    "warnings": []
+  },
+  {
+    "name": "twice brotli_buffers",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_buffers 16 8k;\nbrotli_buffers 16 8k;\n}\n",
+    "error": { "message": "\"brotli_buffers\" directive is duplicate", "line": 6 },
+    "warnings": []
+  },
+  {
+    "name": "block brotli_buffers",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_buffers 16 8k {\n}\n}\n",
+    "error": { "message": "directive \"brotli_buffers\" is not terminated by \";\"", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "levels brotli_buffers",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_buffers 16 8k;\nserver {\nbrotli_buffers 16 8k;\n}\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "value brotli_types *",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_types *;\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "value brotli_types text/plain",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_types text/plain;\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "value brotli_types text/plain text/css",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_types text/plain text/css;\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "value brotli_types text/html",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_types text/html;\n}\n",
+    "error": null,
+    "warnings": [{ "message": "duplicate MIME type \"text/html\"", "line": 5 }]
+  },
+  {
+    "name": "value brotli_types text/plain text/plain",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_types text/plain text/plain;\n}\n",
+    "error": null,
+    "warnings": [{ "message": "duplicate MIME type \"text/plain\"", "line": 5 }]
+  },
+  {
+    "name": "value brotli_types x",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_types x;\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "value brotli_types ",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_types ;\n}\n",
+    "error": { "message": "invalid number of arguments in \"brotli_types\" directive", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "value brotli_types $x",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_types $x;\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "value brotli_types \"text/plain; charset=utf-8\"",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_types \"text/plain; charset=utf-8\";\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "value brotli_types TEXT/HTML",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_types TEXT/HTML;\n}\n",
+    "error": null,
+    "warnings": [{ "message": "duplicate MIME type \"text/html\"", "line": 5 }]
+  },
+  {
+    "name": "value brotli_types * text/css",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_types * text/css;\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "main brotli_types",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nbrotli_types text/css;\nevents {}\nhttp {\n}\n",
+    "error": { "message": "\"brotli_types\" directive is not allowed here", "line": 3 },
+    "warnings": []
+  },
+  {
+    "name": "events brotli_types",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {\nbrotli_types text/css;\n}\nhttp {\n}\n",
+    "error": { "message": "\"brotli_types\" directive is not allowed here", "line": 4 },
+    "warnings": []
+  },
+  {
+    "name": "stream brotli_types",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nstream {\nbrotli_types text/css;\n}\n",
+    "error": { "message": "\"brotli_types\" directive is not allowed here", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "server brotli_types",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nserver {\nbrotli_types text/css;\n}\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "location brotli_types",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nserver {\nlocation / {\nbrotli_types text/css;\n}\n}\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "location-if brotli_types",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nserver {\nlocation / {\nif ($uri) {\nbrotli_types text/css;\n}\n}\n}\n}\n",
+    "error": { "message": "\"brotli_types\" directive is not allowed here", "line": 8 },
+    "warnings": []
+  },
+  {
+    "name": "server-if brotli_types",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nserver {\nif ($uri) {\nbrotli_types text/css;\n}\n}\n}\n",
+    "error": { "message": "\"brotli_types\" directive is not allowed here", "line": 7 },
+    "warnings": []
+  },
+  {
+    "name": "limit_except brotli_types",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nserver {\nlocation / {\nlimit_except GET {\nbrotli_types text/css;\n}\n}\n}\n}\n",
+    "error": { "message": "\"brotli_types\" directive is not allowed here", "line": 8 },
+    "warnings": []
+  },
+  {
+    "name": "upstream brotli_types",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nupstream u {\nserver 127.0.0.1;\nbrotli_types text/css;\n}\n}\n",
+    "error": { "message": "\"brotli_types\" directive is not allowed here", "line": 7 },
+    "warnings": []
+  },
+  {
+    "name": "types brotli_types",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\ntypes {\nbrotli_types text/css;\n}\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "map brotli_types",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nmap $uri $m {\nbrotli_types text/css;\n}\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "twice brotli_types",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_types text/css;\nbrotli_types text/css;\n}\n",
+    "error": null,
+    "warnings": [{ "message": "duplicate MIME type \"text/css\"", "line": 6 }]
+  },
+  {
+    "name": "block brotli_types",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_types text/css {\n}\n}\n",
+    "error": { "message": "directive \"brotli_types\" is not terminated by \";\"", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "levels brotli_types",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_types text/css;\nserver {\nbrotli_types text/css;\n}\n}\n",
+    "error": null,
+    "warnings": []
+  },
+  {
+    "name": "wrong place and value",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {\nbrotli yes;\n}\nhttp {\n}\n",
+    "error": { "message": "\"brotli\" directive is not allowed here", "line": 4 },
+    "warnings": []
+  },
+  {
+    "name": "two errors",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli_comp_level 20;\nbrotli yes;\n}\n",
+    "error": { "message": "value must be between 0 and 11", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "brotli error after nginx error",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\ngzip yes;\nbrotli yes;\n}\n",
+    "error": { "message": "invalid value \"yes\" in \"gzip\" directive, it must be \"on\" or \"off\"", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "brotli error before nginx error",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli yes;\ngzip yes;\n}\n",
+    "error": { "message": "invalid value \"yes\" in \"brotli\" directive, it must be \"on\" or \"off\"", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "brotli error before missing setting",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli yes;\nserver {\nlisten 443 ssl;\n}\n}\n",
+    "error": { "message": "invalid value \"yes\" in \"brotli\" directive, it must be \"on\" or \"off\"", "line": 5 },
+    "warnings": []
+  },
+  {
+    "name": "only filter, static used",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nevents {}\nhttp {\nbrotli_static on;\n}\n",
+    "error": { "message": "unknown directive \"brotli_static\"", "line": 4 },
+    "warnings": []
+  },
+  {
+    "name": "only static, filter used",
+    "conf": "load_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli on;\n}\n",
+    "error": { "message": "unknown directive \"brotli\"", "line": 4 },
+    "warnings": []
+  },
+  {
+    "name": "none loaded",
+    "conf": "events {}\nhttp {\nbrotli on;\n}\n",
+    "error": { "message": "unknown directive \"brotli\"", "line": 3 },
+    "warnings": []
+  },
+  {
+    "name": "loaded twice",
+    "conf": "load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nload_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\nevents {}\nhttp {\nbrotli on;\n}\n",
+    "error": { "message": "module \"ngx_http_brotli_filter_module\" is already loaded", "line": 3 },
+    "warnings": []
+  }
+]

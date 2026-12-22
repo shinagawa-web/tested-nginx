@@ -3,7 +3,8 @@
 // and the folded list of things not checked. No wording here: each note keeps its message, file and line, and
 // the variable parts of its template (paths, names) as data, for the page to word.
 import type { Message } from '@shinagawa-web/twinx-engine'
-import type { Checked } from './checked'
+import { BROTLI_FILES } from './brotli'
+import { type Checked, fileName } from './checked'
 
 /**
  * The five states of the verdict: refused by nginx; refused by an nginx with no modules added (it lacks a directive
@@ -21,8 +22,8 @@ export type NoteData =
   | { kind: 'include-not-given'; path: string }
   | { kind: 'include-no-match'; pattern: string }
   | { kind: 'fastcgi-script-filename' }
-  // Directives an nginx with no modules added does not have (all but needs-module make the engine's refused true,
-  // without an error).
+  // Directives an nginx with no modules added does not have. They make the engine's refused true, without an error,
+  // but for those of image_filter, xslt and geoip.
   | { kind: 'not-built'; name: string }
   | { kind: 'removed'; name: string; change: 'removed' | 'renamed'; version: string; replacement: string | null }
   | { kind: 'misspelled'; name: string; suggestion: string }
@@ -30,7 +31,7 @@ export type NoteData =
   | { kind: 'lua'; name: string }
   | { kind: 'njs'; name: string }
   // geoip has no note of the engine: checkView makes one, with no message, for each of its directives.
-  | { kind: 'needs-module'; name: string; module: 'image_filter' | 'xslt' | 'geoip' }
+  | { kind: 'needs-module'; name: string; module: 'image_filter' | 'xslt' | 'geoip' | 'brotli' | 'subs_filter' | 'geoip2' }
   // Features the browser cannot judge.
   | { kind: 'needs-library'; name: string; needs: string }
   | { kind: 'not-implemented'; name: string }
@@ -102,8 +103,9 @@ export type CheckView = {
     unjudged: Unjudged | null
     /**
      * Directives an nginx with no modules added does not have (state 2), but for those whose module the
-     * configuration loads, or may load (an unknown directive, with a module this site does not know): these are in features, or nowhere for geoip, which the engine does check. A misspelled
-     * or removed one makes the state refused, as no module adds it.
+     * configuration loads, or may load (an unknown directive, with a module this site does not know): these are in
+     * features. Those of geoip and brotli, which are checked (by the engine, and by src/brotli.ts), are then nowhere
+     * for geoip and in dropped for brotli. A misspelled or removed one makes the state refused, as no module adds it.
      */
     stock: Note[]
     /** The notes that matter for the verdict (state 4). */
@@ -121,8 +123,8 @@ export type CheckView = {
   folded: { users: Note[]; hosts: Note[]; files: Note[]; cpu: Note[] }
   /**
    * Notes left out: `… "…" not loaded` for a file that is in folded.files as not given, a feature nginx is known to
-   * accept, the follow-up of a directive of a module or of one nginx does not have, and, for nginx -T output, an
-   * include that matches no file.
+   * accept, a brotli directive whose module is loaded (src/brotli.ts has checked it), the follow-up of a directive of
+   * a module or of one nginx does not have, and, for nginx -T output, an include that matches no file.
    */
   dropped: Note[]
   /** Notes that match no known template: shown as they are, so nothing is lost. */
@@ -264,14 +266,33 @@ const NJS = new Set(
   js_shared_dict_zone js_var`.split(/\s+/),
 )
 
+type Named = 'brotli' | 'subs_filter' | 'geoip2'
+
+// The directives of other modules the engine does not know. As with njs, it may suggest another name (sub_filter for
+// subs_filter, geoip_proxy for geoip2_proxy).
+const NAMED = new Map<string, Named>([
+  ...[...BROTLI_FILES.keys()].map((name): [string, Named] => [name, 'brotli']),
+  ['subs_filter', 'subs_filter'],
+  ['subs_filter_bypass', 'subs_filter'],
+  ['subs_filter_types', 'subs_filter'],
+  ['subs_line_buffer_size', 'subs_filter'],
+  ['subs_buffers', 'subs_filter'],
+  ['geoip2', 'geoip2'],
+  ['geoip2_proxy', 'geoip2'],
+  ['geoip2_proxy_recursive', 'geoip2'],
+])
+
 /** The note matched to its template; kind 'unknown' when none matches. */
 export const noteOf = (message: Message): Note => {
   for (const t of TEMPLATES) {
     const m = t.re.exec(message.message)
     const data = m && t.data(m)
     if (!data) continue
-    if ((data.kind === 'third-party' || data.kind === 'misspelled') && NJS.has(data.name)) {
-      return { ...message, kind: 'njs', name: data.name }
+    if (data.kind === 'third-party' || data.kind === 'misspelled') {
+      const { name } = data
+      if (NJS.has(name)) return { ...message, kind: 'njs', name }
+      const module = NAMED.get(name)
+      if (module) return { ...message, kind: 'needs-module', name, module }
     }
     return { ...message, ...data }
   }
@@ -361,7 +382,7 @@ const PLACE: Record<Exclude<Kind, 'variable-unknown'>, Place> = {
 /** Whether a directive the engine says is not built is one of the perl module; kqueue_events is not. */
 export const isPerl = (directive: string): boolean => /^perl(_modules|_require|_set)?$/.test(directive)
 
-type Module = 'lua' | 'njs' | 'perl' | 'image_filter' | 'xslt' | 'geoip'
+type Module = 'lua' | 'njs' | 'perl' | Extract<NoteData, { kind: 'needs-module' }>['module']
 
 // The files of the modules this site names, as load_module gives them at the end of its path.
 const MODULE_FILES = new Map<string, Module>([
@@ -374,10 +395,17 @@ const MODULE_FILES = new Map<string, Module>([
   ['ngx_http_xslt_filter_module.so', 'xslt'],
   ['ngx_http_geoip_module.so', 'geoip'],
   ['ngx_stream_geoip_module.so', 'geoip'],
+  ...[...BROTLI_FILES.values()].map((file): [string, Module] => [file, 'brotli']),
+  ['ngx_http_subs_filter_module.so', 'subs_filter'],
+  ['ngx_http_geoip2_module.so', 'geoip2'],
+  ['ngx_stream_geoip2_module.so', 'geoip2'],
 ])
 
 // Files that add no directive the engine does not know: the stream and mail modules, and the kit the Lua module needs.
 const NO_NEW_DIRECTIVES = new Set(['ngx_stream_module.so', 'ngx_mail_module.so', 'ndk_http_module.so'])
+
+// The modules whose directives the engine knows: it does not refuse for them.
+const KNOWN_TO_ENGINE = new Set<Module>(['image_filter', 'xslt', 'geoip'])
 
 /** The module that has the directive of the note, or null when this site does not know one. */
 const moduleOf = (n: Note): Module | null => {
@@ -400,14 +428,16 @@ const moduleOf = (n: Note): Module | null => {
  */
 export const checkView = (answer: Checked, dump = false): CheckView => {
   const notes = answer.notes.map(noteOf)
-  const loadedFiles = answer.loaded.map((path) => path.slice(path.lastIndexOf('/') + 1))
+  const loadedFiles = answer.loaded.map(fileName)
   const loaded = new Set(loadedFiles.map((file) => MODULE_FILES.get(file)))
   const loadsUnknown = loadedFiles.some((file) => !MODULE_FILES.has(file) && !NO_NEW_DIRECTIVES.has(file))
   // A directive whose module is loaded: nginx has it, but the engine cannot check how it is written. One this site does
-  // not know may be of any loaded module this site does not know either.
+  // not know may be of any loaded module this site does not know either. The brotli module comes as two files, each
+  // with its own directives.
   const isLoaded = (n: Note) => {
     if (n.kind === 'third-party') return loadsUnknown
     const module = moduleOf(n)
+    if (n.kind === 'needs-module' && module === 'brotli') return loadedFiles.includes(BROTLI_FILES.get(n.name) ?? '')
     return module !== null && loaded.has(module)
   }
   const places: Place[] = []
@@ -420,7 +450,7 @@ export const checkView = (answer: Checked, dump = false): CheckView => {
       return
     }
     if (isLoaded(n)) {
-      places.push('features')
+      places.push(moduleOf(n) === 'brotli' ? 'dropped' : 'features')
       return
     }
     // nginx -T prints every file there is, so an include that matches none of them matches none on the machine
@@ -452,8 +482,11 @@ export const checkView = (answer: Checked, dump = false): CheckView => {
   // 2026-12-22).
   const refused = why.missing.length > 0 || why.stock.some((n) => n.kind === 'misspelled' || n.kind === 'removed')
   // The engine's refused is false for a directive of the image_filter, xslt or geoip module, so its place counts too.
-  // It is true for one of Lua, njs or perl even when the module is loaded; for any other reason, it still counts.
-  const refusedForLoaded = notes.some((n) => n.kind !== 'needs-module' && isLoaded(n))
+  // It is true for one of any other module even when the module is loaded; for any other reason, it still counts.
+  const refusedForLoaded = notes.some((n) => {
+    const module = moduleOf(n)
+    return isLoaded(n) && !(module && KNOWN_TO_ENGINE.has(module))
+  })
   const stock = why.stock.length > 0 || (answer.refused && !refusedForLoaded)
   const state: State = answer.error
     ? unjudged

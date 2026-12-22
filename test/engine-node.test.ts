@@ -169,3 +169,57 @@ describe('what the tree of the configuration adds to the answer', () => {
     expect(order).toEqual(['check', 'parse'])
   })
 })
+
+// src/brotli.ts is compared with nginx in test/brotli.test.ts; here, which error of the two is the answer's.
+describe('the brotli directives in the answer', () => {
+  const FILTER = 'load_module modules/ngx_http_brotli_filter_module.so;\n'
+  const main = 'nginx.conf'
+  const at = (line: number, message: string, file = main) => ({ file, line, message })
+  const flag = (name: string) => `invalid value "yes" in "${name}" directive, it must be "on" or "off"`
+  const answerOf = (files: Record<string, string>) => checked({ check, parse }, files, main, '1.30')
+  const http = (inside: string) => ({ [main]: `${FILTER}events {}\nhttp {\n${inside}\n}\n` })
+
+  it.each([
+    { what: 'no other error', inside: 'brotli yes;', error: at(4, flag('brotli')) },
+    { what: 'before an error of the engine', inside: 'brotli yes;\ngzip yes;', error: at(4, flag('brotli')) },
+    { what: 'after an error of the engine', inside: 'gzip yes;\nbrotli yes;', error: at(4, flag('gzip')) },
+    { what: 'on the same line as one', inside: 'brotli yes; gzip yes;', error: at(4, flag('gzip')) },
+    { what: 'in a block before one', inside: 'server {\nbrotli yes;\n}\ngzip yes;', error: at(5, flag('brotli')) },
+    { what: 'after a block with one', inside: 'server {\ngzip yes;\n}\nbrotli yes;', error: at(5, flag('gzip')) },
+    { what: 'before a missing setting', inside: 'brotli yes;\nserver {\nlisten 443 ssl;\n}', error: at(4, flag('brotli')) },
+    { what: 'a syntax error after it', inside: 'brotli yes;\n}', error: at(6, 'unexpected "}"') },
+  ])('gives the error nginx meets first: $what', ({ inside, error }) => {
+    expect(answerOf(http(inside))).toMatchObject({ error, refused: true })
+  })
+
+  it('follows the includes for the order, not the line numbers', () => {
+    const inA = { 'a.conf': '\n\n\n\n\n\n\n\nbrotli yes;\n' }
+    expect(answerOf({ ...http('include a.conf;\ngzip yes;'), ...inA }).error).toEqual(at(9, flag('brotli'), 'a.conf'))
+    expect(answerOf({ ...http('gzip yes;\ninclude a.conf;'), ...inA }).error).toEqual(at(4, flag('gzip')))
+  })
+
+  it('comes before an error that has no place', () => {
+    const conf = 'server {\nlisten 443 ssl;\nssl_certificate a.crt;\nssl_certificate_key a.key;\nssl_conf_command ChainCAFile c.pem;\n}'
+    expect(answerOf(http(conf)).error).toMatchObject({ file: null, line: null })
+    expect(answerOf(http(`${conf}\nbrotli yes;`)).error).toEqual(at(10, flag('brotli')))
+  })
+
+  it('comes before the missing events block', () => {
+    const noEvents = { file: null, line: null, message: 'no "events" section in configuration' }
+    expect(answerOf({ [main]: `${FILTER}brotli on;\n` }).error).toEqual(at(2, '"brotli" directive is not allowed here'))
+    expect(answerOf({ [main]: `${FILTER}http {\nbrotli yes;\n}\n` }).error).toEqual(at(3, flag('brotli')))
+    expect(answerOf({ [main]: `${FILTER}http {\nbrotli on;\n}\n` }).error).toEqual(noEvents)
+    expect(answerOf({ [main]: FILTER }).error).toEqual(noEvents)
+  })
+
+  it("adds its warnings to the engine's", () => {
+    const answer = answerOf(http('gzip_types text/html;\nbrotli_types text/html;'))
+    expect(answer.error).toBeNull()
+    expect(answer.warnings).toEqual([4, 5].map((line) => at(line, 'duplicate MIME type "text/html"')))
+  })
+
+  it("leaves the engine's answer as it is when the module is not loaded", () => {
+    const files = whole('brotli yes;\nbrotli_types text/html;')
+    expect(answerOf(files)).toEqual({ ...check(files, main, '1.30'), ...noTree })
+  })
+})

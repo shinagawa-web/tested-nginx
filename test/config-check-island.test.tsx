@@ -619,6 +619,8 @@ describe('config check island', () => {
     code: [d],
   })
   const load = (file: string, body: string) => `load_module modules/${file};\n${http(body)}`
+  const brotli = (conf: string) =>
+    `load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\n${conf}`
   const loc = (body: string) => `server {\nlocation / {\n${body}\n}\n}`
   const inDump = (files: Record<string, string>) =>
     Object.entries(files)
@@ -644,6 +646,7 @@ describe('config check island', () => {
     stock?: (Line & At)[]
     features?: (Line & At)[]
     unread?: Line[]
+    warnings?: (At & { message: string })[]
     error?: At & { message: string }
   }
   const modules: Case[] = [
@@ -798,29 +801,126 @@ describe('config check island', () => {
       features: [cannot(2, 'js_import')],
       error: { n: 0, message: 'no "events" section in configuration' },
     },
+    { what: 'brotli loaded', text: brotli(http('brotli on;\nbrotli_static on;\nbrotli_comp_level 6;')), state: 'accepted' },
+    {
+      what: 'brotli loaded, with a bad value',
+      text: brotli(http('brotli yes;')),
+      state: 'refused',
+      error: { n: 5, message: 'invalid value "yes" in "brotli" directive, it must be "on" or "off"' },
+    },
+    {
+      what: 'brotli loaded, with a level of 20',
+      text: brotli(http('brotli_comp_level 20;')),
+      state: 'refused',
+      error: { n: 5, message: 'value must be between 0 and 11' },
+    },
+    {
+      what: 'brotli loaded, in events',
+      text: brotli('events {\nbrotli on;\n}\nhttp {}\n'),
+      state: 'refused',
+      error: { n: 4, message: '"brotli" directive is not allowed here' },
+    },
+    {
+      what: 'brotli not loaded',
+      text: http('brotli yes;\nbrotli_static on;'),
+      state: 'stock',
+      stock: [needs(3, 'brotli', 'brotli'), needs(4, 'brotli_static', 'brotli')],
+    },
+    {
+      what: 'only the filter module of brotli loaded, with brotli_static used',
+      text: load('ngx_http_brotli_filter_module.so', 'brotli on;\nbrotli_static on;'),
+      state: 'stock',
+      stock: [needs(5, 'brotli_static', 'brotli')],
+    },
+    {
+      what: 'an error of brotli before one of gzip',
+      text: brotli(http('brotli yes;\ngzip yes;')),
+      state: 'refused',
+      error: { n: 5, message: 'invalid value "yes" in "brotli" directive, it must be "on" or "off"' },
+    },
+    {
+      what: 'an error of brotli after one of gzip',
+      text: brotli(http('gzip yes;\nbrotli yes;')),
+      state: 'refused',
+      error: { n: 5, message: 'invalid value "yes" in "gzip" directive, it must be "on" or "off"' },
+    },
+    {
+      what: 'an error of brotli, with no events block',
+      text: brotli('brotli on;\n'),
+      state: 'refused',
+      error: { n: 3, message: '"brotli" directive is not allowed here' },
+    },
+    {
+      what: 'a type written twice in brotli_types',
+      text: brotli(http('brotli_types text/css text/css;')),
+      state: 'accepted',
+      warnings: [{ n: 5, message: 'duplicate MIME type "text/css"' }],
+    },
+    {
+      what: 'brotli in an included file of nginx -T output',
+      text: inDump({ 'nginx.conf': brotli(http('include conf.d/*.conf;')), 'conf.d/br.conf': 'brotli on;\nbrotli_window 3k;\n' }),
+      state: 'refused',
+      error: {
+        f: '/etc/nginx/conf.d/br.conf',
+        n: 2,
+        message: '"brotli_window" directive must be 1k, 2k, 4k, 8k, 16k, 32k, 64k, 128k, 256k, 512k, 1m, 2m, 4m, 8m or 16m',
+      },
+    },
+    {
+      what: 'brotli loaded, with a misspelling',
+      text: brotli(http('brotli on;\nserver {\nlsiten 80;\n}')),
+      state: 'refused',
+      stock: [lsiten(7)],
+    },
+    {
+      what: 'subs_filter and geoip2_proxy not loaded',
+      text: http('subs_filter a b;\ngeoip2_proxy 10.0.0.0/8;'),
+      state: 'stock',
+      stock: [needs(3, 'subs_filter', 'subs_filter'), needs(4, 'geoip2_proxy', 'geoip2')],
+    },
+    {
+      what: 'subs_filter loaded',
+      text: load('ngx_http_subs_filter_module.so', 'subs_filter a b;'),
+      state: 'partial',
+      features: [cannot(4, 'subs_filter')],
+    },
+    {
+      what: 'geoip2 loaded',
+      text: load('ngx_http_geoip2_module.so', 'geoip2_proxy 10.0.0.0/8;'),
+      state: 'partial',
+      features: [cannot(4, 'geoip2_proxy')],
+    },
   ]
-  it.each(modules)('knows geoip and the loaded modules: $what', async ({ text, state, stock = [], features = [], unread = [], error }) => {
-    for (const L of ['en', 'ja'] as const) {
-      const en = L === 'en'
-      const place = ({ f = 'nginx.conf', n }: At) => (n === 0 ? '' : en ? `${f}, line ${n}: ` : `${f} の ${n} 行目：`)
-      await mount(L)
-      await type(text)
-      expect(paragraphs()).toEqual([verdicts[state][L], ...(error ? [place(error) + error.message] : [])])
-      const groups = [
-        { h: en ? 'Directives this nginx does not have' : 'この nginx にない directive', lines: stock },
-        { h: en ? 'Includes not read' : '読んでいない include', lines: unread },
-        { h: en ? 'Check these yourself' : '自分で確かめること', lines: features },
-      ].filter((g) => g.lines.length > 0)
-      expect([...$('cres').querySelectorAll(':scope > h3')].map((x) => x.textContent)).toEqual(groups.map((g) => g.h))
-      for (const { h, lines } of groups) {
-        expect(list(h)).toEqual(lines.map((l) => place(l) + l[L]))
-        const lis = [...(heading(h)?.nextElementSibling?.querySelectorAll('li') ?? [])]
-        expect(lis.map((li) => [...li.querySelectorAll('code')].map((x) => x.textContent))).toEqual(
-          lines.map((l) => (l.en.includes('nginx -t') ? [...l.code, 'nginx -t'] : l.code)),
-        )
+  it.each(modules)(
+    'knows geoip and the loaded modules: $what',
+    async ({ text, state, stock = [], features = [], unread = [], warnings = [], error }) => {
+      for (const L of ['en', 'ja'] as const) {
+        const en = L === 'en'
+        const place = ({ f = 'nginx.conf', n }: At) => (n === 0 ? '' : en ? `${f}, line ${n}: ` : `${f} の ${n} 行目：`)
+        await mount(L)
+        await type(text)
+        expect(paragraphs()).toEqual([verdicts[state][L], ...(error ? [place(error) + error.message] : [])])
+        const groups = [
+          { h: en ? 'Directives this nginx does not have' : 'この nginx にない directive', lines: stock },
+          { h: en ? 'Includes not read' : '読んでいない include', lines: unread },
+          { h: en ? 'Check these yourself' : '自分で確かめること', lines: features },
+        ].filter((g) => g.lines.length > 0)
+        const saidH = en ? 'What nginx says' : 'nginx が出すメッセージ'
+        expect([...$('cres').querySelectorAll(':scope > h3')].map((x) => x.textContent)).toEqual([
+          ...groups.map((g) => g.h),
+          ...(warnings.length > 0 ? [saidH] : []),
+        ])
+        expect(heading(saidH) ? list(saidH) : []).toEqual(warnings.map((w) => place(w) + w.message))
+        for (const { h, lines } of groups) {
+          expect(list(h)).toEqual(lines.map((l) => place(l) + l[L]))
+          const lis = [...(heading(h)?.nextElementSibling?.querySelectorAll('li') ?? [])]
+          expect(lis.map((li) => [...li.querySelectorAll('code')].map((x) => x.textContent))).toEqual(
+            lines.map((l) => (l.en.includes('nginx -t') ? [...l.code, 'nginx -t'] : l.code)),
+          )
+        }
       }
-    }
-  })
+    },
+  )
 
   it('says which module image_filter and xslt_stylesheet need (09-cannot-judge-in-browser)', async () => {
     await mount()

@@ -1065,6 +1065,74 @@ describe('the modules that load_module loads', () => {
   })
 })
 
+describe('the modules known by the names of their directives', () => {
+  const FILTER = 'ngx_http_brotli_filter_module.so'
+  const STATIC = 'ngx_http_brotli_static_module.so'
+  const SUBS = 'ngx_http_subs_filter_module.so'
+  const load = (files: string[]) => files.map((f) => `load_module modules/${f};\n`).join('')
+  const directives = [
+    ...['brotli on', 'brotli_buffers 16 8k', 'brotli_types a/b', 'brotli_comp_level 5', 'brotli_window 1k', 'brotli_min_length 20'].map(
+      (line) => ({ line, module: 'brotli', files: [FILTER], other: STATIC, where: 'dropped' }),
+    ),
+    { line: 'brotli_static on', module: 'brotli', files: [STATIC], other: FILTER, where: 'dropped' },
+    ...['subs_filter a b', 'subs_filter_bypass 1', 'subs_filter_types a/b', 'subs_line_buffer_size 1k', 'subs_buffers 4 8k'].map(
+      (line) => ({
+        line,
+        module: 'subs_filter',
+        files: [SUBS],
+        other: FILTER,
+        where: 'features',
+      }),
+    ),
+    ...['geoip2 /a.mmdb {\n}', 'geoip2_proxy 10.0.0.0/8', 'geoip2_proxy_recursive on'].map((line) => ({
+      line,
+      module: 'geoip2',
+      files: ['ngx_http_geoip2_module.so', 'ngx_stream_geoip2_module.so'],
+      other: 'ngx_http_geoip_module.so',
+      where: 'features',
+    })),
+  ]
+
+  it.each(directives)('$line is of $module', ({ line, module, files, other, where }) => {
+    const conf = H(line.endsWith('}') ? line : `${line};`)
+    const kinds = (v: CheckView) =>
+      placed(v)
+        .filter(([, n]) => n.kind !== 'file-not-given')
+        .map(([w, n]) => [w, n.kind, 'name' in n && n.name, 'module' in n && n.module])
+    const name = line.split(' ')[0]
+    for (const loaded of [[], [other]]) {
+      const { answer, view } = run({ 'nginx.conf': load(loaded) + conf })
+      expect(whyOf(view)).toEqual({ state: 'stock', error: null, unjudged: null })
+      expect(kinds(view)).toEqual([['stock', 'needs-module', name, module]])
+      once(answer, view)
+    }
+    for (const file of files) {
+      const { answer, view } = run({ 'nginx.conf': load([file]) + conf })
+      expect(whyOf(view)).toEqual({ state: where === 'dropped' ? 'accepted' : 'partial', error: null, unjudged: null })
+      expect(kinds(view)).toEqual([[where, 'needs-module', name, module]])
+      once(answer, view)
+    }
+  })
+
+  it.each([
+    { what: 'a misspelled directive', body: 'brotli on;\nserver {\nlsiten 80;\n}', state: 'refused', kinds: ['misspelled'] },
+    { what: 'an unknown directive', body: 'brotli on;\nfoo_bar 1;', state: 'stock', kinds: ['third-party'] },
+    { what: 'image_filter', body: 'brotli on;\nimage_filter_buffer 1m;', state: 'stock', kinds: ['needs-module'] },
+  ])('a loaded brotli module does not explain $what', ({ body, state, kinds }) => {
+    const { view } = run({ 'nginx.conf': load([FILTER, STATIC, SUBS]) + H(body) })
+    expect(view.state).toBe(state)
+    expect(view.why.stock.map((n) => n.kind)).toEqual(kinds)
+    expect(view.why.features).toEqual([])
+  })
+
+  it('a refusal no note explains still counts next to a loaded image_filter', () => {
+    const { answer } = run({ 'nginx.conf': load(['ngx_http_image_filter_module.so', FILTER]) + H('image_filter_buffer 1m;\nbrotli on;') })
+    expect(checkView(answer).state).toBe('partial')
+    const withoutBrotli = { ...answer, notes: answer.notes.filter((n) => !n.message.includes('"brotli"')) }
+    expect(checkView(withoutBrotli).state).toBe('stock')
+  })
+})
+
 describe('the directives of njs', () => {
   // nginx.org, ngx_http_js_module and ngx_stream_js_module.
   const names = `js_access js_body_filter js_content js_context_reuse js_engine js_fetch_buffer_size js_fetch_ciphers
