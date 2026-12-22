@@ -12,4 +12,5 @@ export { check, explain, version } from '@shinagawa-web/twinx-engine'
 
 // What the worker of the config check (app/engine-worker.ts) answers to a check, through the real engine: for the
 // fake worker of the tests (test/fake-worker.ts) and the samples page of the dev server (app/dev/config-check.tsx).
-export const checkByEngine = (q: { files: Files; main: string; nginx: string }) => checked(check, q.files, q.main, q.nginx)
+export const checkByEngine = (q: { files: Files; main: string; nginx: string }) =>
+  checked({ check, parse: engineParse }, q.files, q.main, q.nginx)

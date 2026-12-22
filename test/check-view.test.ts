@@ -1,15 +1,15 @@
 // What the config check page (#207) shows for an answer of the engine's check(): the state of the verdict and the
 // place of every note (src/check-view.ts), for real answers of the engine through src/engine-node.ts.
-import type { CheckAnswer, Message } from '@shinagawa-web/twinx-engine'
+import { type CheckAnswer, type Message, parse } from '@shinagawa-web/twinx-engine'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { type CheckView, checkView, type Note, type NoteData, type State, type Unjudged } from '../src/check-view'
-import { checked } from '../src/checked'
+import { type Checked, checked } from '../src/checked'
 import { dropTerminalLines, splitFiles } from '../src/config'
 import { filesOf } from '../src/config-check'
-import { check } from '../src/engine-node'
+import { check, checkByEngine } from '../src/engine-node'
 
 type Files = Record<string, string>
 type Where = 'stock' | 'unread' | 'missing' | 'possible' | 'features' | 'users' | 'hosts' | 'files' | 'cpu' | 'dropped' | 'other'
@@ -36,7 +36,7 @@ const pasted = (sample: string): Files => {
 }
 
 const run = (files: Files, nginx = '1.30', main = Object.keys(files)[0]) => {
-  const answer = checked(check, files, main, nginx)
+  const answer = checked({ check, parse }, files, main, nginx)
   return { answer, view: checkView(answer) }
 }
 
@@ -792,11 +792,19 @@ describe('the five states', () => {
   )
 
   it('3, not judged here: the main file not given, an unknown version, files that are not an object', () => {
-    expect(checkView(check({ 'a.conf': 'x;' }, 'nginx.conf', '1.30')).why.unjudged).toEqual({ kind: 'not-given', path: 'nginx.conf' })
-    expect(checkView(check({ 'nginx.conf': '' }, 'nginx.conf', '1.99')).why.unjudged).toEqual({ kind: 'version', version: '1.99' })
-    expect(checkView(check('x' as unknown as Files, 'nginx.conf', '1.30')).why.unjudged).toEqual({ kind: 'files' })
+    expect(checkView(checkByEngine({ files: { 'a.conf': 'x;' }, main: 'nginx.conf', nginx: '1.30' })).why.unjudged).toEqual({
+      kind: 'not-given',
+      path: 'nginx.conf',
+    })
+    expect(checkView(checkByEngine({ files: { 'nginx.conf': '' }, main: 'nginx.conf', nginx: '1.99' })).why.unjudged).toEqual({
+      kind: 'version',
+      version: '1.99',
+    })
+    expect(checkView(checkByEngine({ files: 'x' as unknown as Files, main: 'nginx.conf', nginx: '1.30' })).why.unjudged).toEqual({
+      kind: 'files',
+    })
     const many = checkView({
-      ...check({ 'nginx.conf': '' }, 'nginx.conf', '1.30'),
+      ...checkByEngine({ files: { 'nginx.conf': '' }, main: 'nginx.conf', nginx: '1.30' }),
       error: at(null, null, 'open() "a.conf" failed (24: Too many open files)'),
     })
     expect([many.state, many.why.unjudged]).toEqual(['unjudged', { kind: 'too-many-files', path: 'a.conf' }])
@@ -877,7 +885,7 @@ describe('nginx -T output', () => {
   it('leaves out an include that matches no file, so the check is accepted (12)', () => {
     const files = folder('12-include-not-given')
     const main = '/etc/nginx/nginx.conf'
-    const answer = check(files, main, '1.30')
+    const answer = checkByEngine({ files, main, nginx: '1.30' })
     const view = checkView(answer, true)
     expect(view.state).toBe('accepted')
     expect(view.why.unread).toEqual([])
@@ -897,7 +905,7 @@ describe('nginx -T output', () => {
 
   it('still shows an include of a named file that the output does not have', () => {
     const files = { '/etc/nginx/nginx.conf': H('include missing.conf;') }
-    const answer = check(files, '/etc/nginx/nginx.conf', '1.30')
+    const answer = checkByEngine({ files, main: '/etc/nginx/nginx.conf', nginx: '1.30' })
     const view = checkView(answer, true)
     expect(view.state).toBe('partial')
     expect(view.why.unread.map((n) => n.kind)).toEqual(['include-not-given'])
@@ -906,7 +914,9 @@ describe('nginx -T output', () => {
 })
 
 describe('a note that matches no template', () => {
-  const answer = (notes: Message[], a: Partial<CheckAnswer> = {}): CheckAnswer => ({
+  const answer = (notes: Message[], a: Partial<Checked> = {}): Checked => ({
+    loaded: [],
+    geoip: [],
     error: null,
     notes,
     warnings: [],
@@ -972,6 +982,86 @@ describe('a note that matches no template', () => {
   it('an error that matches no template is an error of nginx', () => {
     const v = checkView(answer([], { error: at('nginx.conf', 1, 'something nginx says'), refused: true }))
     expect([v.state, v.why.unjudged]).toEqual(['refused', null])
+  })
+})
+
+describe('the modules that load_module loads', () => {
+  const answer = (message: string, loaded: string[], a: Partial<Checked> = {}): Checked => ({
+    error: null,
+    notes: [{ message, file: 'nginx.conf', line: 1 }],
+    warnings: [],
+    ignored: [],
+    conflicts: [],
+    advice: [],
+    refused: true,
+    wrapped: false,
+    loaded,
+    geoip: [],
+    ...a,
+  })
+  const LUA = '"lua_shared_dict" is Lua (lua-nginx-module), which twinx does not run'
+  const NJS = 'unknown directive "js_content", perhaps from a third-party module'
+  const PERL = 'unknown directive "perl"'
+  const IMAGE = '"image_filter" directive is not supported by twinx: it needs libgd'
+  const XSLT = '"xslt_stylesheet" directive is not supported by twinx: it needs libxslt'
+
+  it.each([
+    ['ngx_http_lua_module.so', LUA],
+    ['ngx_stream_lua_module.so', LUA],
+    ['ngx_http_js_module.so', NJS],
+    ['ngx_stream_js_module.so', NJS],
+    ['ngx_http_perl_module.so', PERL],
+    ['ngx_http_image_filter_module.so', IMAGE],
+    ['ngx_http_xslt_filter_module.so', XSLT],
+  ])('%s is known by the end of its path', (file, message) => {
+    // As the engine answers: it does not refuse for image_filter and xslt.
+    const refused = message !== IMAGE && message !== XSLT
+    for (const path of [file, `modules/${file}`, `/usr/lib/nginx/modules/${file}`]) {
+      const v = checkView(answer(message, [path], { refused }))
+      expect([v.state, v.why.stock.length, v.why.features.length]).toEqual(['partial', 0, 1])
+    }
+    for (const path of [`${file}.old`, `my_${file}`, `${file}/x.so`]) {
+      const v = checkView(answer(message, [path], { refused }))
+      expect([v.state, v.why.stock.length, v.why.features.length]).toEqual(['stock', 1, 0])
+    }
+  })
+
+  it.each(['ngx_http_geoip_module.so', 'ngx_stream_geoip_module.so'])('%s leaves nothing to show for geoip', (file) => {
+    const geoip = [{ name: 'geoip_proxy', file: 'nginx.conf', line: 3 }]
+    const v = checkView(answer('', [`modules/${file}`], { notes: [], refused: false, geoip }))
+    expect([v.state, v.why.stock, v.why.features]).toEqual(['accepted', [], []])
+    expect(checkView(answer('', [], { notes: [], refused: false, geoip })).state).toBe('stock')
+  })
+
+  it('stays with stock when the engine refuses for a reason no note gives', () => {
+    expect(checkView(answer('', [], { notes: [] })).state).toBe('stock')
+    // The engine does not refuse for image_filter, so its loaded module does not explain it.
+    expect(checkView(answer(IMAGE, ['ngx_http_image_filter_module.so'])).state).toBe('stock')
+  })
+
+  const FOO = 'unknown directive "foo_bar", perhaps from a third-party module'
+
+  it('leaves an unknown directive to nginx -t when a module this site does not know is loaded', () => {
+    for (const loaded of [['modules/ngx_http_foo_module.so'], ['ngx_http_js_module.so', '/opt/foo.so']]) {
+      const v = checkView(answer(FOO, loaded))
+      expect([v.state, v.why.stock, v.why.features.map((n) => n.kind)]).toEqual(['partial', [], ['third-party']])
+    }
+  })
+
+  it('asks for the module of an unknown directive when every loaded module is known', () => {
+    const known = ['ngx_http_js_module.so', 'ngx_stream_module.so', 'ngx_mail_module.so', 'ndk_http_module.so']
+    const v = checkView(answer(FOO, known))
+    expect([v.state, v.why.stock.map((n) => n.kind), v.why.features]).toEqual(['stock', ['third-party'], []])
+  })
+
+  it.each([
+    ['unknown directive "kqueue_events"', 'stock'],
+    [NJS, 'stock'],
+    [LUA, 'stock'],
+    ['unknown directive "proxy_pas"; did you mean "proxy_pass"?', 'refused'],
+  ])('changes nothing for %s when a module this site does not know is loaded', (message, state) => {
+    const v = checkView(answer(message, ['ngx_http_foo_module.so']))
+    expect([v.state, v.why.stock.length, v.why.features]).toEqual([state, 1, []])
   })
 })
 

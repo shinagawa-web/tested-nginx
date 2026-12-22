@@ -2,7 +2,8 @@
 // 2026-12-21 (#207, "How the page shows a check"): the verdict's state, why, what nginx says, this site's advice,
 // and the folded list of things not checked. No wording here: each note keeps its message, file and line, and
 // the variable parts of its template (paths, names) as data, for the page to word.
-import type { CheckAnswer, Message } from '@shinagawa-web/twinx-engine'
+import type { Message } from '@shinagawa-web/twinx-engine'
+import type { Checked } from './checked'
 
 /**
  * The five states of the verdict: refused by nginx; refused by an nginx with no modules added (it lacks a directive
@@ -28,7 +29,8 @@ export type NoteData =
   | { kind: 'third-party'; name: string }
   | { kind: 'lua'; name: string }
   | { kind: 'njs'; name: string }
-  | { kind: 'needs-module'; name: string; module: 'image_filter' | 'xslt' }
+  // geoip has no note of the engine: checkView makes one, with no message, for each of its directives.
+  | { kind: 'needs-module'; name: string; module: 'image_filter' | 'xslt' | 'geoip' }
   // Features the browser cannot judge.
   | { kind: 'needs-library'; name: string; needs: string }
   | { kind: 'not-implemented'; name: string }
@@ -99,8 +101,9 @@ export type CheckView = {
     /** State 3: why the error cannot be judged here. */
     unjudged: Unjudged | null
     /**
-     * Directives an nginx with no modules added does not have (state 2). A misspelled or removed one makes the state
-     * refused, as no module adds it.
+     * Directives an nginx with no modules added does not have (state 2), but for those whose module the
+     * configuration loads, or may load (an unknown directive, with a module this site does not know): these are in features, or nowhere for geoip, which the engine does check. A misspelled
+     * or removed one makes the state refused, as no module adds it.
      */
     stock: Note[]
     /** The notes that matter for the verdict (state 4). */
@@ -118,8 +121,8 @@ export type CheckView = {
   folded: { users: Note[]; hosts: Note[]; files: Note[]; cpu: Note[] }
   /**
    * Notes left out: `… "…" not loaded` for a file that is in folded.files as not given, a feature nginx is known to
-   * accept, the follow-up of a directive nginx does not have, and, for nginx -T output, an include that matches no
-   * file.
+   * accept, the follow-up of a directive of a module or of one nginx does not have, and, for nginx -T output, an
+   * include that matches no file.
    */
   dropped: Note[]
   /** Notes that match no known template: shown as they are, so nothing is lost. */
@@ -355,18 +358,69 @@ const PLACE: Record<Exclude<Kind, 'variable-unknown'>, Place> = {
   unknown: 'other',
 }
 
+/** Whether a directive the engine says is not built is one of the perl module; kqueue_events is not. */
+export const isPerl = (directive: string): boolean => /^perl(_modules|_require|_set)?$/.test(directive)
+
+type Module = 'lua' | 'njs' | 'perl' | 'image_filter' | 'xslt' | 'geoip'
+
+// The files of the modules this site names, as load_module gives them at the end of its path.
+const MODULE_FILES = new Map<string, Module>([
+  ['ngx_http_lua_module.so', 'lua'],
+  ['ngx_stream_lua_module.so', 'lua'],
+  ['ngx_http_js_module.so', 'njs'],
+  ['ngx_stream_js_module.so', 'njs'],
+  ['ngx_http_perl_module.so', 'perl'],
+  ['ngx_http_image_filter_module.so', 'image_filter'],
+  ['ngx_http_xslt_filter_module.so', 'xslt'],
+  ['ngx_http_geoip_module.so', 'geoip'],
+  ['ngx_stream_geoip_module.so', 'geoip'],
+])
+
+// Files that add no directive the engine does not know: the stream and mail modules, and the kit the Lua module needs.
+const NO_NEW_DIRECTIVES = new Set(['ngx_stream_module.so', 'ngx_mail_module.so', 'ndk_http_module.so'])
+
+/** The module that has the directive of the note, or null when this site does not know one. */
+const moduleOf = (n: Note): Module | null => {
+  switch (n.kind) {
+    case 'lua':
+    case 'njs':
+      return n.kind
+    case 'needs-module':
+      return n.module
+    case 'not-built':
+      return isPerl(n.name) ? 'perl' : null
+    default:
+      return null
+  }
+}
+
 /**
  * What the page shows for an answer of check(), asked through src/checked.ts, so never a wrapped one.
  * dump is true when the text was nginx -T output (see filesOf in src/config-check.ts).
  */
-export const checkView = (answer: CheckAnswer, dump = false): CheckView => {
+export const checkView = (answer: Checked, dump = false): CheckView => {
   const notes = answer.notes.map(noteOf)
+  const loadedFiles = answer.loaded.map((path) => path.slice(path.lastIndexOf('/') + 1))
+  const loaded = new Set(loadedFiles.map((file) => MODULE_FILES.get(file)))
+  const loadsUnknown = loadedFiles.some((file) => !MODULE_FILES.has(file) && !NO_NEW_DIRECTIVES.has(file))
+  // A directive whose module is loaded: nginx has it, but the engine cannot check how it is written. One this site does
+  // not know may be of any loaded module this site does not know either.
+  const isLoaded = (n: Note) => {
+    if (n.kind === 'third-party') return loadsUnknown
+    const module = moduleOf(n)
+    return module !== null && loaded.has(module)
+  }
   const places: Place[] = []
   notes.forEach((n, i) => {
     if (n.kind === 'variable-unknown') {
-      // After a directive nginx does not have, the reader has nothing more to do about its variable.
+      // After a directive nginx does not have, or one of a loaded module, the reader has nothing more to do about
+      // its variable.
       const before = i > 0 ? places[i - 1] : 'other'
-      places.push(before === 'stock' ? 'dropped' : before)
+      places.push(before === 'stock' || (i > 0 && isLoaded(notes[i - 1])) ? 'dropped' : before)
+      return
+    }
+    if (isLoaded(n)) {
+      places.push('features')
       return
     }
     // nginx -T prints every file there is, so an include that matches none of them matches none on the machine
@@ -378,8 +432,12 @@ export const checkView = (answer: CheckAnswer, dump = false): CheckView => {
   const notGiven = new Set(notes.filter((n) => n.kind === 'file-not-given').map((n) => n.path))
   const isDropped = (n: Note) => n.kind === 'not-loaded' && notGiven.has(n.path)
 
+  const geoip = loaded.has('geoip')
+    ? []
+    : answer.geoip.map((d): Note => ({ kind: 'needs-module', module: 'geoip', name: d.name, message: '', file: d.file, line: d.line }))
+
   const why = {
-    stock: at('stock'),
+    stock: [...at('stock'), ...geoip],
     unread: at('unread'),
     missing: at('missing'),
     possible: at('possible'),
@@ -393,8 +451,10 @@ export const checkView = (answer: CheckAnswer, dump = false): CheckView => {
   // text. The verdict is for the text as given, though that setting may be in a file that was not given (decided
   // 2026-12-22).
   const refused = why.missing.length > 0 || why.stock.some((n) => n.kind === 'misspelled' || n.kind === 'removed')
-  // The engine's refused is false for a directive of the image_filter or xslt module, so its place counts too.
-  const stock = answer.refused || why.stock.length > 0
+  // The engine's refused is false for a directive of the image_filter, xslt or geoip module, so its place counts too.
+  // It is true for one of Lua, njs or perl even when the module is loaded; for any other reason, it still counts.
+  const refusedForLoaded = notes.some((n) => n.kind !== 'needs-module' && isLoaded(n))
+  const stock = why.stock.length > 0 || (answer.refused && !refusedForLoaded)
   const state: State = answer.error
     ? unjudged
       ? 'unjudged'

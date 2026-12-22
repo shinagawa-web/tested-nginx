@@ -4,15 +4,15 @@
 import init, {
   check,
   explain,
+  parse,
   version,
-  type CheckAnswer,
   type ExplainAnswer,
   type ExplainRequest,
   type Files,
   type Version,
 } from '@shinagawa-web/twinx-engine'
 import wasmUrl from '@shinagawa-web/twinx-engine/twinx_engine_wasm_bg.wasm?url'
-import { checked } from '../src/checked'
+import { type Checked, checked } from '../src/checked'
 
 // nginx is a minor such as "1.30". version asks for nothing but the loaded engine: the client sends it to load
 // the engine in advance.
@@ -21,7 +21,7 @@ export type Question =
   | { kind: 'explain'; files: Files; main: string; nginx: string; request: ExplainRequest }
   | { kind: 'version' }
 export type Ask = { id: number } & Question
-export type Answers = { check: CheckAnswer; explain: ExplainAnswer; version: Version }
+export type Answers = { check: Checked; explain: ExplainAnswer; version: Version }
 export type Reply = { id: number } & ({ answer: Answers[Question['kind']] } | { failed: string })
 
 const ready = init({ module_or_path: wasmUrl })
@@ -31,7 +31,7 @@ ready.catch(() => {})
 const run = (q: Question): Answers[Question['kind']] => {
   switch (q.kind) {
     case 'check':
-      return checked(check, q.files, q.main, q.nginx)
+      return checked({ check, parse }, q.files, q.main, q.nginx)
     case 'explain':
       return explain(q.files, q.main, q.request, q.nginx)
     case 'version':

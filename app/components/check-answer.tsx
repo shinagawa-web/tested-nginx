@@ -3,7 +3,7 @@
 // things not checked, folded. The parts come from src/check-view.ts; this file only words and places them.
 import type { Message } from '@shinagawa-web/twinx-engine'
 import type { Child } from 'hono/jsx'
-import type { CertificateFor, CheckView, Note, Unjudged } from '../../src/check-view'
+import { type CertificateFor, type CheckView, isPerl, type Note, type Unjudged } from '../../src/check-view'
 import type { ConfigCheckText } from '../../src/config-check'
 import { fill } from '../../src/upgrade'
 import { Fmt } from './fmt'
@@ -16,10 +16,16 @@ const Words = ({ text, code }: { text: string; code: Record<string, string> }) =
 )
 
 // The directive or value a note or an error is about, for the line of something the browser cannot judge.
+// The directives of a module are here for when the module is loaded.
 const subject = (n: Note): string | null => {
   switch (n.kind) {
     case 'needs-library':
     case 'not-implemented':
+    case 'lua':
+    case 'njs':
+    case 'needs-module':
+    case 'not-built':
+    case 'third-party':
       return n.name
     case 'ciphers-value':
       return `ssl_ciphers ${n.list}`.trim()
@@ -40,9 +46,6 @@ const subject = (n: Note): string | null => {
       return null
   }
 }
-
-// Whether a directive the engine says is not built is one of the perl module; kqueue_events is not.
-const isPerl = (directive: string): boolean => /^perl(_modules|_require|_set)?$/.test(directive)
 
 // The directive that needs a certificate, as written: the "ssl" of the engine's notes is `ssl on`.
 const mode = (f: CertificateFor): string => (f === 'ssl' ? 'ssl on' : f)

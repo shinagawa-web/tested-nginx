@@ -246,6 +246,8 @@ describe('config check island', () => {
       advice: [],
       refused: false,
       wrapped: false,
+      loaded: [],
+      geoip: [],
     })
     await mount(L)
     await type('events {}\nhttp {}\n')
@@ -385,6 +387,8 @@ describe('config check island', () => {
       advice: [],
       refused: false,
       wrapped: false,
+      loaded: [],
+      geoip: [],
     })
     await mount(L)
     await type('events {}\nhttp {}\n')
@@ -605,6 +609,219 @@ describe('config check island', () => {
     }
   })
 
+  // geoip, and the modules that load_module loads, through the real engine: the verdict, the lines of the
+  // directives nginx does not have and those of the features the page cannot check, and any error.
+  type At = { f?: string; n: number }
+  const cannot = (n: number, d: string): Line => ({
+    n,
+    en: `This page cannot check ${d}. Run nginx -t on the machine nginx runs on.`,
+    ja: `${d} は、このページでは確かめられません。nginx を動かすマシンで nginx -t を実行してください。`,
+    code: [d],
+  })
+  const load = (file: string, body: string) => `load_module modules/${file};\n${http(body)}`
+  const loc = (body: string) => `server {\nlocation / {\n${body}\n}\n}`
+  const inDump = (files: Record<string, string>) =>
+    Object.entries(files)
+      .map(([f, text]) => `# configuration file /etc/nginx/${f}:\n${text}`)
+      .join('\n')
+  type State = 'refused' | 'stock' | 'partial' | 'accepted'
+  const verdicts: Record<State, { en: string; ja: string }> = {
+    refused: { en: 'nginx 1.30 would refuse this configuration.', ja: 'nginx 1.30 では、この設定を受け付けません。' },
+    stock: {
+      en: 'nginx 1.30 with no modules added would refuse this configuration.',
+      ja: 'モジュールを足していない nginx 1.30 では、この設定を受け付けません。',
+    },
+    partial: {
+      en: 'nginx 1.30 would accept this configuration, but some of it was not checked.',
+      ja: 'nginx 1.30 では受け付けます。ただし、次のことは確かめていません。',
+    },
+    accepted: { en: 'nginx 1.30 would accept this configuration.', ja: 'nginx 1.30 では、この設定を受け付けます。' },
+  }
+  type Case = {
+    what: string
+    text: string
+    state: State
+    stock?: (Line & At)[]
+    features?: (Line & At)[]
+    unread?: Line[]
+    error?: At & { message: string }
+  }
+  const modules: Case[] = [
+    { what: 'geoip_country in http', text: http('geoip_country /g.dat;'), state: 'stock', stock: [needs(3, 'geoip_country', 'geoip')] },
+    { what: 'geoip_proxy alone', text: http('geoip_proxy 10.0.0.0/8;'), state: 'stock', stock: [needs(3, 'geoip_proxy', 'geoip')] },
+    {
+      what: 'every geoip directive, one line each',
+      text: http(
+        'geoip_country a;\ngeoip_city b;\ngeoip_org c;\ngeoip_proxy 10.0.0.0/8;\ngeoip_proxy 10.1.0.0/16;\ngeoip_proxy_recursive on;',
+      ),
+      state: 'stock',
+      stock: ['geoip_country', 'geoip_city', 'geoip_org', 'geoip_proxy', 'geoip_proxy', 'geoip_proxy_recursive'].map((d, i) =>
+        needs(i + 3, d, 'geoip'),
+      ),
+    },
+    {
+      what: 'geoip in an included file of nginx -T output',
+      text: inDump({ 'nginx.conf': http('include conf.d/*.conf;'), 'conf.d/geo.conf': '# geo\n\ngeoip_country /g.dat;\n' }),
+      state: 'stock',
+      stock: [{ ...needs(3, 'geoip_country', 'geoip'), f: '/etc/nginx/conf.d/geo.conf' }],
+    },
+    {
+      what: 'geoip in stream',
+      text: 'events {}\nstream {\ngeoip_country /g.dat;\n}\n',
+      state: 'stock',
+      stock: [needs(3, 'geoip_country', 'geoip')],
+    },
+    {
+      what: 'geoip beside Lua',
+      text: http('geoip_country /g.dat;\nlua_shared_dict d 1m;'),
+      state: 'stock',
+      stock: [lua(4, 'lua_shared_dict'), needs(3, 'geoip_country', 'geoip')],
+    },
+    {
+      what: 'geoip beside an include that was not given',
+      text: http('include /x/a.conf;\ninclude /x/b.conf;\ngeoip_country /g.dat;'),
+      state: 'stock',
+      stock: [needs(5, 'geoip_country', 'geoip')],
+      unread: ['/x/a.conf', '/x/b.conf'].map((f, i) => ({
+        n: i + 3,
+        en: `${f} was not pasted. Paste the output of nginx -T, which contains the included files.`,
+        ja: `${f} は貼られていません。include 先のファイルも入っている nginx -T の出力を貼ってください。`,
+        code: [f, 'nginx -T'],
+      })),
+    },
+    {
+      what: 'names of geoip that are no directives',
+      text: http('map $uri $m {\ngeoip_country 1;\n}\ntypes {\ngeoip_org x;\n}\ngeo $g {\ndefault geoip_city;\n}'),
+      state: 'accepted',
+    },
+    {
+      what: 'names of geoip and load_module in Lua code',
+      text: http(loc('content_by_lua_block {\ngeoip_country x;\nload_module ngx_http_lua_module.so;\n}')),
+      state: 'stock',
+      stock: [lua(5, 'content_by_lua_block')],
+    },
+    {
+      what: 'names of geoip in a block nginx does not have',
+      text: http('foo_bar {\ngeoip_country x;\n}'),
+      state: 'stock',
+      stock: [
+        {
+          n: 3,
+          en: 'nginx 1.30 does not have foo_bar. Unless it is misspelled, it needs a module that adds it.',
+          ja: 'foo_bar は、nginx 1.30 にない directive です。書き間違いでなければ、これを使えるようにするモジュールが要ります。',
+          code: ['foo_bar'],
+        },
+      ],
+    },
+    {
+      what: 'a syntax error after geoip',
+      text: 'events {}\nhttp {\ngeoip_country /g.dat\n}\n',
+      state: 'refused',
+      error: { n: 4, message: 'unexpected "}"' },
+    },
+    { what: 'geoip loaded', text: load('ngx_http_geoip_module.so', 'geoip_country /g.dat;\ngeoip_proxy 10.0.0.0/8;'), state: 'accepted' },
+    {
+      what: 'Lua loaded',
+      text: load('ngx_http_lua_module.so', loc('content_by_lua_block { ngx.say(1) }')),
+      state: 'partial',
+      features: [cannot(6, 'content_by_lua_block')],
+    },
+    {
+      what: 'njs loaded',
+      text: load('ngx_http_js_module.so', loc('js_content a.b;')),
+      state: 'partial',
+      features: [cannot(6, 'js_content')],
+    },
+    {
+      what: 'perl loaded',
+      text: load('ngx_http_perl_module.so', loc('perl a::b;')),
+      state: 'partial',
+      features: [cannot(6, 'perl')],
+    },
+    {
+      what: 'image_filter loaded',
+      text: load('ngx_http_image_filter_module.so', loc('image_filter resize 10 10;')),
+      state: 'partial',
+      features: [cannot(6, 'image_filter')],
+    },
+    {
+      what: 'xslt loaded',
+      text: load('ngx_http_xslt_filter_module.so', loc('xslt_stylesheet a.xslt;')),
+      state: 'partial',
+      features: [cannot(6, 'xslt_stylesheet')],
+    },
+    {
+      what: 'a module this site does not know loaded',
+      text: load('ngx_http_foo_module.so', 'foo on;'),
+      state: 'partial',
+      features: [cannot(4, 'foo')],
+    },
+    {
+      what: 'load_module in an included file',
+      text: inDump({
+        'nginx.conf': `include modules-enabled/*.conf;\n${http('js_import a.js;')}`,
+        'modules-enabled/50-njs.conf': 'load_module /usr/lib/nginx/modules/ngx_http_js_module.so;\n',
+      }),
+      state: 'partial',
+      features: [{ ...cannot(4, 'js_import'), f: '/etc/nginx/nginx.conf' }],
+    },
+    {
+      what: 'js_set with its variable, njs loaded',
+      text: load('ngx_http_js_module.so', `js_set $a b.c;\n${loc('return 200 $a;')}`),
+      state: 'partial',
+      features: [cannot(4, 'js_set')],
+    },
+    {
+      what: 'perl_set with its variable, perl loaded',
+      text: load('ngx_http_perl_module.so', `perl_set $a 'sub {}';\n${loc('return 200 $a;')}`),
+      state: 'partial',
+      features: [cannot(4, 'perl_set')],
+    },
+    {
+      what: 'only njs loaded, with Lua used too',
+      text: load('ngx_http_js_module.so', 'js_import a.js;\nlua_shared_dict d 1m;'),
+      state: 'stock',
+      stock: [lua(5, 'lua_shared_dict')],
+      features: [cannot(4, 'js_import')],
+    },
+    {
+      what: 'njs loaded, with a misspelling',
+      text: load('ngx_http_js_module.so', 'js_import a.js;\nserver {\nlsiten 80;\n}'),
+      state: 'refused',
+      stock: [lsiten(6)],
+      features: [cannot(4, 'js_import')],
+    },
+    {
+      what: 'njs loaded, with no events block',
+      text: 'load_module modules/ngx_http_js_module.so;\njs_import a.js;\n',
+      state: 'refused',
+      features: [cannot(2, 'js_import')],
+      error: { n: 0, message: 'no "events" section in configuration' },
+    },
+  ]
+  it.each(modules)('knows geoip and the loaded modules: $what', async ({ text, state, stock = [], features = [], unread = [], error }) => {
+    for (const L of ['en', 'ja'] as const) {
+      const en = L === 'en'
+      const place = ({ f = 'nginx.conf', n }: At) => (n === 0 ? '' : en ? `${f}, line ${n}: ` : `${f} の ${n} 行目：`)
+      await mount(L)
+      await type(text)
+      expect(paragraphs()).toEqual([verdicts[state][L], ...(error ? [place(error) + error.message] : [])])
+      const groups = [
+        { h: en ? 'Directives this nginx does not have' : 'この nginx にない directive', lines: stock },
+        { h: en ? 'Includes not read' : '読んでいない include', lines: unread },
+        { h: en ? 'Check these yourself' : '自分で確かめること', lines: features },
+      ].filter((g) => g.lines.length > 0)
+      expect([...$('cres').querySelectorAll(':scope > h3')].map((x) => x.textContent)).toEqual(groups.map((g) => g.h))
+      for (const { h, lines } of groups) {
+        expect(list(h)).toEqual(lines.map((l) => place(l) + l[L]))
+        const lis = [...(heading(h)?.nextElementSibling?.querySelectorAll('li') ?? [])]
+        expect(lis.map((li) => [...li.querySelectorAll('code')].map((x) => x.textContent))).toEqual(
+          lines.map((l) => (l.en.includes('nginx -t') ? [...l.code, 'nginx -t'] : l.code)),
+        )
+      }
+    }
+  })
+
   it('says which module image_filter and xslt_stylesheet need (09-cannot-judge-in-browser)', async () => {
     await mount()
     await type(dumpOf('09-cannot-judge-in-browser'))
@@ -691,6 +908,8 @@ describe('config check island', () => {
       advice: [],
       refused: false,
       wrapped: false,
+      loaded: [],
+      geoip: [],
     })
     await mount(L)
     await type('events {}\nhttp {}\n')
@@ -756,6 +975,8 @@ describe('config check island', () => {
       advice: [],
       refused: false,
       wrapped: false,
+      loaded: [],
+      geoip: [],
     })
     ask.mockResolvedValueOnce(answer([{ message: 'a note the page does not know', file: 'nginx.conf', line: 3 }]))
     await mount()

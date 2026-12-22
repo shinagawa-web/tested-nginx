@@ -1,6 +1,6 @@
-import type { CheckAnswer as Answer } from '@shinagawa-web/twinx-engine'
 import { useEffect, useRef, useState } from 'hono/jsx'
 import { checkView } from '../../src/check-view'
+import type { Checked } from '../../src/checked'
 import { type ConfigCheckProps, filesOf } from '../../src/config-check'
 import { CheckAnswer } from '../components/check-answer'
 import { field, label, noSpellcheck, row, textarea } from '../components/fields'
@@ -9,7 +9,7 @@ import { ask, preload } from '../engine-client'
 
 // What the result shows: nothing for an empty box, the answer of the engine for one version, or a check that
 // could not run.
-type Result = { state: 'empty' | 'checking' | 'failed' } | { state: 'answered'; nginx: string; answer: Answer; dump: boolean }
+type Result = { state: 'empty' | 'checking' | 'failed' } | { state: 'answered'; nginx: string; answer: Checked; dump: boolean }
 
 export default function ConfigCheck(p: ConfigCheckProps) {
   const { t } = p
