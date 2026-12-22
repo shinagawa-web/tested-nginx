@@ -7,6 +7,7 @@ const engine = vi.hoisted(() => ({
   init: vi.fn<(input: unknown) => Promise<unknown>>(),
   check: vi.fn<(...args: unknown[]) => unknown>(),
   explain: vi.fn<(...args: unknown[]) => unknown>(),
+  parse: vi.fn<(...args: unknown[]) => unknown>(),
   version: vi.fn<() => unknown>(),
 }))
 // init returns a new promise, not the mock's: vi.fn handles the promises it returns, which would hide an unhandled rejection.
@@ -14,6 +15,7 @@ vi.mock('@shinagawa-web/twinx-engine', () => ({
   default: (input: unknown) => engine.init(input).then((x) => x),
   check: engine.check,
   explain: engine.explain,
+  parse: engine.parse,
   version: engine.version,
 }))
 
@@ -30,11 +32,14 @@ const send = async (...asks: Ask[]) => {
   return posted.mock.calls.map(([reply]) => reply)
 }
 const files = { 'nginx.conf': 'events {}' }
+// What src/checked.ts adds to the engine's answer when there is no load_module and no geoip directive.
+const noTree = { loaded: [], geoip: [] }
 const request = { scheme: 'http' as const, host: 'a.test', method: 'GET', path: '/' }
 
 beforeEach(() => {
   for (const f of Object.values(engine)) f.mockReset()
   engine.init.mockResolvedValue({})
+  engine.parse.mockReturnValue({ directives: [] })
   posted = vi.fn<(reply: Reply) => void>()
   vi.stubGlobal('postMessage', posted)
   vi.stubGlobal('addEventListener', (type: string, f: typeof onMessage) => {
@@ -61,11 +66,12 @@ it('answers each ask with its id, and passes the nginx version on', async () => 
       { id: 9, kind: 'version' },
     ),
   ).toEqual([
-    { id: 7, answer: { refused: false } },
+    { id: 7, answer: { refused: false, ...noTree } },
     { id: 3, answer: { status: 404 } },
     { id: 9, answer: { default: '1.30' } },
   ])
   expect(engine.check).toHaveBeenCalledWith(files, 'nginx.conf', '1.24')
+  expect(engine.parse).toHaveBeenCalledWith(files, 'nginx.conf', '1.24')
   expect(engine.explain).toHaveBeenCalledWith(files, 'nginx.conf', request, '1.25')
 })
 
@@ -82,7 +88,7 @@ it('answers failed when check throws, and goes on answering', async () => {
     ),
   ).toEqual([
     { id: 1, failed: 'Error: RuntimeError: unreachable' },
-    { id: 2, answer: { refused: true } },
+    { id: 2, answer: { refused: true, ...noTree } },
   ])
 })
 
@@ -95,7 +101,9 @@ it('answers a check of a text with no http or events block with the check of it 
   }
   engine.check.mockReturnValueOnce({ error: null, refused: false, wrapped: true }).mockReturnValueOnce(refused)
   await start()
-  expect(await send({ id: 1, kind: 'check', files: fragment, main: 'nginx.conf', nginx: '1.24' })).toEqual([{ id: 1, answer: refused }])
+  expect(await send({ id: 1, kind: 'check', files: fragment, main: 'nginx.conf', nginx: '1.24' })).toEqual([
+    { id: 1, answer: { ...refused, ...noTree } },
+  ])
   expect(engine.check.mock.calls).toEqual([
     [fragment, 'nginx.conf', '1.24'],
     [{ ...fragment, 'nginx.conf': 'server {}\nevents {}\n' }, 'nginx.conf', '1.24'],

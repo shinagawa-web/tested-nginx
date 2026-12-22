@@ -1,4 +1,5 @@
 // The engine calls of the config check (#207), through src/engine-node.ts as the fake worker makes them.
+import { parse } from '@shinagawa-web/twinx-engine'
 import { describe, expect, it, vi } from 'vitest'
 import versions from '../data/versions.json'
 import { checked } from '../src/checked'
@@ -7,6 +8,8 @@ import { check, version } from '../src/engine-node'
 
 const whole = (server: string) => ({ 'nginx.conf': `events {}\nhttp {\n${server}\n}\n` })
 const none = { advice: [], conflicts: [], ignored: [], notes: [], warnings: [], wrapped: false }
+// What src/checked.ts adds to the engine's answer, for a text with no load_module and no geoip directive.
+const noTree = { loaded: [], geoip: [] }
 
 it('reads the nginx minors of data/versions.json', () => {
   expect(version().versions.map((v) => v.minor)).toEqual(versions)
@@ -46,7 +49,7 @@ describe('a check of the text as pasted', () => {
     const read = filesOf(text)
     if (!read) throw new Error('nothing to check')
     const asked = vi.fn<typeof check>(check)
-    return { answer: checked(asked, read.files, read.main, nginx), asked: asked.mock.calls.length }
+    return { answer: checked({ check: asked, parse }, read.files, read.main, nginx), asked: asked.mock.calls.length }
   }
   const at = (line: number, message: string) => ({ file: 'nginx.conf', line, message })
   const noEvents = { file: null, line: null, message: 'no "events" section in configuration' }
@@ -58,7 +61,12 @@ describe('a check of the text as pasted', () => {
     { what: 'a comment before and after, with no newline at the end', text: '# a\n\nserver {\n}\n# b', line: 3, name: 'server' },
   ])('refuses a fragment at its first directive: $what', ({ text, line, name }) => {
     for (const nginx of ['1.24', '1.30'])
-      expect(checkOf(text, nginx).answer).toEqual({ ...none, error: at(line, `"${name}" directive is not allowed here`), refused: true })
+      expect(checkOf(text, nginx).answer).toEqual({
+        ...none,
+        ...noTree,
+        error: at(line, `"${name}" directive is not allowed here`),
+        refused: true,
+      })
   })
 
   it("has the engine's own words for a configuration with no events block", () => {
@@ -70,6 +78,7 @@ describe('a check of the text as pasted', () => {
     {
       what: 'load_module only',
       text: 'load_module modules/x.so;\n',
+      loaded: ['modules/x.so'],
       notes: ['not checked: file "modules/x.so" in "load_module" was not given'],
     },
     { what: 'a comment only', text: '# a', notes: [] },
@@ -79,13 +88,14 @@ describe('a check of the text as pasted', () => {
       notes: ['not checked: user "nginx" and group "nginx" cannot be looked up here'],
     },
     { what: 'an include only', text: 'include a.conf;\n', notes: ['include "a.conf" not read: file "a.conf" was not given'] },
-  ])('refuses a text with nothing wrong but the missing events block: $what', ({ text, notes }) => {
-    expect(checkOf(text).answer).toEqual({ ...none, error: noEvents, notes: notes.map((m) => at(1, m)), refused: true })
+  ])('refuses a text with nothing wrong but the missing events block: $what', ({ text, notes, loaded = [] }) => {
+    expect(checkOf(text).answer).toEqual({ ...none, ...noTree, loaded, error: noEvents, notes: notes.map((m) => at(1, m)), refused: true })
   })
 
   it('leaves an unknown directive alone as not in stock nginx, with no error', () => {
     expect(checkOf('foo_bar 1;\n').answer).toEqual({
       ...none,
+      ...noTree,
       error: null,
       notes: [at(1, 'unknown directive "foo_bar", perhaps from a third-party module')],
       refused: true,
@@ -102,7 +112,7 @@ describe('a check of the text as pasted', () => {
     { what: 'a whole nginx.conf', text: 'events {}\nhttp {\nserver {\nlisten 80;\n}\n}\n', error: null },
   ])("gives the engine's answer as it is, asked once: $what", ({ text, error }) => {
     const { answer, asked } = checkOf(text)
-    expect(answer).toEqual(check({ 'nginx.conf': text }, 'nginx.conf', '1.30'))
+    expect(answer).toEqual({ ...check({ 'nginx.conf': text }, 'nginx.conf', '1.30'), ...noTree })
     expect(answer.error).toEqual(error)
     expect(asked).toBe(1)
   })
@@ -110,6 +120,52 @@ describe('a check of the text as pasted', () => {
   it('takes the main file as bytes too', () => {
     const bytes = new TextEncoder().encode('# a\nserver {\n}')
     for (const main of [bytes, [...bytes]])
-      expect(checked(check, { 'nginx.conf': main }, 'nginx.conf', '1.30').error).toEqual(at(2, '"server" directive is not allowed here'))
+      expect(checked({ check, parse }, { 'nginx.conf': main }, 'nginx.conf', '1.30').error).toEqual(
+        at(2, '"server" directive is not allowed here'),
+      )
+  })
+})
+
+describe('what the tree of the configuration adds to the answer', () => {
+  const main = 'nginx.conf'
+  const files = whole('include a.conf;\ngeoip_country g.dat;')
+
+  it('has every load_module and geoip directive, with an include that was not given read as empty', () => {
+    const given = { ...files, [main]: `load_module x/a.so;\ninclude m.conf;\n${files[main]}`, 'm.conf': '\nload_module b.so;' }
+    const answer = checked({ check, parse }, given, main, '1.30')
+    expect(answer).toEqual({
+      ...check(given, main, '1.30'),
+      loaded: ['x/a.so', 'b.so'],
+      geoip: [{ name: 'geoip_country', file: main, line: 6 }],
+    })
+    expect(answer.notes.map((n) => n.message)).toContain('include "a.conf" not read: file "a.conf" was not given')
+  })
+
+  it.each([
+    { what: 'gives an error', broken: () => ({ error: { message: 'something else', file: null, line: null } }) },
+    {
+      what: 'gives the same missing file again',
+      broken: () => ({ error: { message: `file "${main}" was not given`, file: null, line: null } }),
+    },
+    {
+      what: 'throws',
+      broken: () => {
+        throw new Error('RuntimeError: unreachable')
+      },
+    },
+  ])("keeps the check's answer when parse $what", ({ broken }) => {
+    const order: string[] = []
+    const engine = {
+      check: (...args: Parameters<typeof check>) => {
+        order.push('check')
+        return check(...args)
+      },
+      parse: () => {
+        order.push('parse')
+        return broken()
+      },
+    }
+    expect(checked(engine, files, main, '1.30')).toEqual({ ...check(files, main, '1.30'), ...noTree })
+    expect(order).toEqual(['check', 'parse'])
   })
 })
