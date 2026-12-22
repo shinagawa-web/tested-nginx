@@ -1,4 +1,3 @@
-// What explains the error of a config check (src/explain.ts, #207), with the real engine through src/engine-node.ts.
 import { directives, type Files, parse } from '@shinagawa-web/twinx-engine'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -15,7 +14,6 @@ import type { Explanation } from '../src/explain'
 const main = 'nginx.conf'
 const answerOf = (given: string | Files, nginx = '1.30') =>
   checkByEngine({ files: typeof given === 'string' ? { [main]: given } : given, main, nginx })
-// The body starts at line 4.
 const inServer = (body: string) => `events {}\nhttp {\nserver {\n${body}\n}\n}\n`
 const missing = (
   line: number,
@@ -213,7 +211,6 @@ describe('the checks it takes', () => {
     { what: 'no error', body: 'listen 80;\nserver_name a\nb\nindex c;', explained: false, checks: 1, names: 0 },
     { what: 'an error on one line', body: 'listen 80 bogus;', explained: false, checks: 1, names: 0 },
     { what: 'a missing ";"', body: 'root /a\nindex b;', explained: true, checks: 2, names: 1 },
-    // Every line has the name of a directive, so there are more places than checks.
     { what: 'more places than it tries', body: `root /a${'\ngzip'.repeat(30)};`, explained: false, checks: 11, names: 1 },
   ])('$what', ({ body, explained, checks, names }) => {
     expect(asked(inServer(body))).toEqual({ explained, checks, names })
@@ -231,8 +228,6 @@ describe('the checks it takes', () => {
   })
 })
 
-// Every configuration of this repository: only one lacks a ";". With one ";" taken out, the explanation is of that line,
-// or there is none.
 describe('the configurations of tests/ and of the samples', () => {
   const folder = fileURLToPath(new URL('../tests', import.meta.url))
   const cases = readdirSync(folder)

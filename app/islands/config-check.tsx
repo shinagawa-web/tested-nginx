@@ -7,8 +7,6 @@ import { field, label, noSpellcheck, row, textarea } from '../components/fields'
 import { Fmt } from '../components/fmt'
 import { ask, preload } from '../engine-client'
 
-// What the result shows: nothing for an empty box, the answer of the engine for one version, or a check that
-// could not run.
 type Result = { state: 'empty' | 'checking' | 'failed' } | { state: 'answered'; nginx: string; answer: Checked; dump: boolean }
 
 export default function ConfigCheck(p: ConfigCheckProps) {
@@ -19,11 +17,8 @@ export default function ConfigCheck(p: ConfigCheckProps) {
   const version = useRef(p.nginx)
   const latest = useRef(0)
 
-  // Every visitor's browser loads the engine in advance, so that the first check does not wait for it (#207).
   useEffect(() => preload(), [])
 
-  // Checks the text in the box at the chosen version. Only the answer to the latest input is shown: an answer
-  // that comes after a newer input, and a failure of an older ask, change nothing.
   const run = async () => {
     latest.current = (latest.current ?? 0) + 1
     const id = latest.current

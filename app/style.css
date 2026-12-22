@@ -1,15 +1,9 @@
-/* The site's stylesheet. The client build (vite build --mode client) turns it into dist/static/style-<hash>.css,
-   and app/routes/_renderer.tsx links it from every page. Tailwind only reads the class names under app/. */
 @import 'tailwindcss' source(none);
 @source './';
 
-/* The one breakpoint: phones and narrow windows. */
 @custom-variant narrow (@media (max-width: 700px));
-/* Hover styles apply on touch screens too, as they did before Tailwind. */
 @custom-variant hover (&:hover);
 
-/* The shadcn/ui tokens (neutral, oklch) and the colors of #1: green added, orange changed, red removed,
-   blue links, grey secondary text (muted-foreground). Only these colors exist. */
 @theme {
   --color-*: initial;
   --color-background: oklch(1 0 0);
@@ -35,7 +29,6 @@
   --radius-sm: calc(0.625rem - 4px);
   --radius-xs: calc(0.625rem - 6px);
 
-  /* Sizes only: the line height is inherited from the body (1.7), not set with the size. */
   --text-*: initial;
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
@@ -50,13 +43,11 @@
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
-/* Rules on elements that hold for every page, kept here rather than repeated on each element. */
 @layer base {
   :root {
     color-scheme: light;
   }
   html {
-    /* Preflight sets 4; browsers draw a tab in a pre or the textarea as 8 spaces. */
     tab-size: 8;
   }
   * {
@@ -150,7 +141,6 @@
     border-bottom: 0;
   }
   ::placeholder {
-    /* The browser's own placeholder color, not preflight's. */
     color: revert;
   }
   select:focus-visible,

@@ -1,5 +1,3 @@
-// The sample configurations of test/fixtures/config-check (see its README.md), meant to be tried on the
-// config check page (#207), and what twinx's engine answers for each, through src/engine-node.ts.
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -11,7 +9,6 @@ type Answer = ReturnType<typeof check>
 type Message = Answer['notes'][number]
 
 const root = fileURLToPath(new URL('fixtures/config-check', import.meta.url))
-// The start log is not pinned: the page does not show it.
 const answer = (a: Partial<Answer>): Answer => ({
   error: null,
   notes: [],
@@ -25,9 +22,7 @@ const answer = (a: Partial<Answer>): Answer => ({
   ...a,
 })
 const at = (file: string | null, line: number | null, message: string): Message => ({ message, file, line })
-// A place in a folder sample, given as /etc/nginx.
 const etc = (file: string, line: number, message: string) => at(`/etc/nginx/${file}`, line, message)
-// Every folder's nginx.conf starts with "user nginx;".
 const user = etc('nginx.conf', 1, 'not checked: user "nginx" and group "nginx" cannot be looked up here')
 const certificate = (line: number, name: string) =>
   etc(
@@ -36,7 +31,6 @@ const certificate = (line: number, name: string) =>
     `not checked: file "/etc/nginx/ssl/example.${name.endsWith('key') ? 'key' : 'crt'}" in "${name}" was not given`,
   )
 
-// The folders are given as /etc/nginx, with nginx.conf as the main file.
 const folders: { sample: string; nginx: string; answer: Answer }[] = [
   { sample: '01-ok', nginx: '1.30', answer: answer({ notes: [user] }) },
   {
@@ -185,8 +179,6 @@ const folders: { sample: string; nginx: string; answer: Answer }[] = [
   },
 ]
 
-// The paste files are given as { 'nginx.conf': text }; the nginx -T ones are split as the upgrade form does
-// (dropTerminalLines, then splitFiles), into the files listed in split, the first of them the main file.
 const pastes: { sample: string; split?: string[]; answer: Answer }[] = [
   { sample: 'a-fragment-server-only.conf', answer: answer({ wrapped: true }) },
   { sample: 'b-fragment-location-only.conf', answer: answer({ wrapped: true }) },

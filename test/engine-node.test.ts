@@ -1,4 +1,3 @@
-// The engine calls of the config check (#207), through src/engine-node.ts as the fake worker makes them.
 import { type Files, type Message, directives, parse } from '@shinagawa-web/twinx-engine'
 import { describe, expect, it, vi } from 'vitest'
 import versions from '../data/versions.json'
@@ -7,16 +6,13 @@ import { filesOf } from '../src/config-check'
 import { check, version } from '../src/engine-node'
 
 const whole = (server: string) => ({ 'nginx.conf': `events {}\nhttp {\n${server}\n}\n` })
-// The start log is not pinned: the page does not show it.
 const none = { advice: [], start: expect.any(Array) as Message[], conflicts: [], ignored: [], notes: [], warnings: [], wrapped: false }
-// What src/checked.ts adds to the engine's answer, for a text with no load_module and no geoip directive.
 const noTree = { loaded: [], geoip: [], variables: [] }
 
 it('reads the nginx minors of data/versions.json', () => {
   expect(version().versions.map((v) => v.minor)).toEqual(versions)
 })
 
-// ssl was deprecated in 1.15.0 and removed in 1.25.1; the engine reads 1.25 as 1.25.5.
 it('follows the chosen nginx version: ssl on is deprecated in 1.24 and gone in 1.25', () => {
   const files = whole('server { listen 443 ssl; ssl on; ssl_certificate a.crt; ssl_certificate_key a.key; }')
   const at = { file: 'nginx.conf', line: 3 }
@@ -43,8 +39,6 @@ it('refuses an unknown directive with an error, and a note for it', () => {
   })
 })
 
-// What the worker answers to a check (src/checked.ts), with the real engine: the text is judged as a whole
-// nginx.conf, so a fragment is refused with nginx's error.
 describe('a check of the text as pasted', () => {
   const checkOf = (text: string, nginx = '1.30') => {
     const read = filesOf(text)
@@ -140,7 +134,6 @@ describe('what the tree of the configuration adds to the answer', () => {
       geoip: [{ name: 'geoip_country', file: main, line: 6 }],
       variables: [],
     })
-    // The paths of load_module as written, not from /etc/nginx as the engine gives them.
     expect(answer.notes.map((n) => n.message)).toEqual([
       'include "a.conf" not read: file "a.conf" was not given',
       'not checked: file "g.dat" in "geoip_country" was not given',
@@ -179,7 +172,6 @@ describe('what the tree of the configuration adds to the answer', () => {
   })
 })
 
-// src/brotli.ts is compared with nginx in test/brotli.test.ts; here, which error of the two is the answer's.
 describe('the brotli directives in the answer', () => {
   const FILTER = 'load_module modules/ngx_http_brotli_filter_module.so;\n'
   const main = 'nginx.conf'
@@ -233,13 +225,11 @@ describe('the brotli directives in the answer', () => {
   })
 })
 
-// The engine stops at a variable it does not know, so src/checked.ts defines those of a loaded module and asks again.
 describe('the variables that a loaded module defines', () => {
   const main = 'nginx.conf'
   const load = (...files: string[]) => files.map((f) => `load_module modules/${f};`).join(' ')
   const GEOIP2 = 'ngx_http_geoip2_module.so'
   const VTS = 'ngx_http_vts_module.so'
-  // nginx reads everything before it looks for the variables, and gives no place for one it does not know.
   const unknown = (name: string) => ({ file: null, line: null, message: `unknown "${name}" variable` })
   const yes = (line: number, file = main) => ({
     file,
@@ -264,7 +254,6 @@ describe('the variables that a loaded module defines', () => {
   ])('are known, and the rest is checked: $what', ({ modules, inside }) => {
     const answer = conf(modules, `http {\n${inside}\n}`)
     expect(answer).toMatchObject({ error: null, variables: [], warnings: [], conflicts: [], advice: [], ignored: [] })
-    // Nothing of the added definition: every note is one of the text without the variable's use.
     expect(answer.notes).toEqual(conf(modules, `http {\n${inside.split('\n')[0]}\n}`).notes)
     expect(conf(modules, `http {\n${inside}\ngzip yes;\n}`).error).toEqual(yes(6))
     expect(conf('', `http {\n${inside}\n}`).error?.message).toMatch(/^unknown "(c|brotli_ratio)" variable$/)
@@ -293,18 +282,15 @@ describe('the variables that a loaded module defines', () => {
 
   it('may be any when a module this site does not know is loaded, each listed once', () => {
     const inside = 'log_format a $Vts_x;\nlog_format b $vts_x$vts_y;\nmap $vts_z $d { a b; }\ngzip on;'
-    // No place for what a map uses.
     const variables = [
       { name: 'vts_z', file: null, line: null },
       { name: 'vts_x', file: main, line: 4 },
       { name: 'vts_y', file: main, line: 5 },
     ]
     expect(conf(load(VTS), `http {\n${inside}\n}`)).toMatchObject({ error: null, variables })
-    // Another error leads: the variables are listed once it is fixed.
     expect(conf(load(VTS), `http {\n${inside.replace('on', 'yes')}\n}`)).toMatchObject({ error: yes(7), variables: [] })
     const both = 'http {\nlog_format a $x;\n}\nstream {\nlog_format a $x;\n}'
     expect(conf(load(VTS), both)).toMatchObject({ error: null, variables: [{ name: 'x', file: main, line: 4 }] })
-    // The variables of a module this site knows are not listed.
     expect(conf(load(VTS, GEOIP2), `http {\n${geoip2}map $c $d { a b; }\n}\nstream {}`)).toMatchObject({ error: null, variables: [] })
   })
 
@@ -316,7 +302,6 @@ describe('the variables that a loaded module defines', () => {
     })
   })
 
-  // A map would make nginx refuse these two as duplicates.
   it('leave map_hash_bucket_size and map_hash_max_size as they are', () => {
     const inside = 'map_hash_bucket_size 128;\nmap_hash_max_size 4096;\nlog_format m $x;'
     for (const block of ['http', 'stream']) expect(conf(load(VTS), `${block} {\n${inside}\n}`).error).toBeNull()
@@ -368,7 +353,6 @@ describe('the variables that a loaded module defines', () => {
     expect(conf(modules, `http {\n${geoip2}log_format m $c;\ngzip yes;\nbrotli yes;\n}`).error).toEqual(yes(6))
   })
 
-  // Each is 50 checks, which take some seconds on the machines of the CI.
   it.each([
     { n: 49, error: null },
     { n: 50, error: unknown('x49') },
@@ -384,15 +368,12 @@ describe('the variables that a loaded module defines', () => {
   })
 })
 
-// Real nginx gives the line of the ";" or "{" that ends the values of a directive: 4142 configurations were run on 1.30.9.
-// The lines here follow from that; these texts themselves were not run.
 describe('the lines of what nginx says, for a directive over several lines', () => {
   const main = 'nginx.conf'
   const answerOf = (files: Files) => checked({ check, parse, directives }, files, main, '1.30')
   const flag = (name: string) => `invalid value "yes" in "${name}" directive, it must be "on" or "off"`
   const FILTER = 'load_module modules/ngx_http_brotli_filter_module.so;'
 
-  // The body starts at line 3.
   it.each([
     { what: 'the ";" after the value', body: 'gzip\n  yes;', line: 4, message: flag('gzip') },
     { what: 'the ";" on its own line', body: 'gzip\n  yes\n;', line: 5, message: flag('gzip') },
@@ -400,7 +381,6 @@ describe('the lines of what nginx says, for a directive over several lines', () 
     { what: 'CRLF', body: 'gzip\r\n  yes\r\n;', line: 5, message: flag('gzip') },
     { what: 'the "{" of a block', body: 'server {\nlocation /a {}\nlocation\n/a\n{\n}\n}', line: 7, message: 'duplicate location "/a"' },
     { what: 'one line', body: 'gzip yes;\nlog_format m\na;', line: 3, message: flag('gzip') },
-    // More than one directive on the line.
     { what: 'another one after it', body: 'gzip yes; log_format m a\nb;', line: 3, message: flag('gzip') },
     { what: 'another one before it', body: 'sendfile on; gzip\nyes;', line: 4, message: flag('gzip') },
     { what: 'a block opened before it', body: 'server { location / { proxy_pass\nfoo; } }', line: 4, message: 'invalid URL prefix' },
@@ -410,7 +390,6 @@ describe('the lines of what nginx says, for a directive over several lines', () 
       line: 3,
       message: 'no "ssl_certificate" is defined for the "listen ... ssl" directive',
     },
-    // Not of a directive.
     { what: 'a "}" too many', body: '}\n} gzip\non;', line: 4, message: 'unexpected "}"' },
     { what: 'a "}" in place of the ";"', body: 'server {\nlisten\n80\n}', line: 6, message: 'unexpected "}"' },
     { what: 'the "}" of a block', body: 'upstream\nu {\n} log_format m\na;', line: 5, message: 'no servers are inside upstream' },
@@ -446,7 +425,6 @@ describe('the lines of what nginx says, for a directive over several lines', () 
       { file: main, line: 6, message: 'duplicate MIME type "text/html"' },
     ])
     expect(answerOf(text('more_set_headers\n"A: b"; gzip\nyes;')).error).toEqual({ file: main, line: 6, message: flag('gzip') })
-    // Which error comes first is still told by where the directives start.
     expect(answerOf(text('brotli\nyes; gzip yes;')).error).toEqual({ file: main, line: 5, message: flag('brotli') })
   })
 

@@ -1,4 +1,3 @@
-// Small numbers as words, as in "all three answered". Larger ones stay digits.
 const numberWord = (n: number) =>
   ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'][n] ?? String(n)
 
@@ -35,7 +34,6 @@ export const en = {
     },
   } as Record<string, { h: string; when: string; what?: (n: number, r: string) => string; links?: [string, string][] }>,
   notready: 'Not ready yet.',
-  // The config check page (#207).
   cc: {
     ta: 'Paste your `nginx.conf`, or the output of `nginx -T`, into this box.',
     local: 'The configuration is checked only inside this browser; it is not sent or stored anywhere.',
@@ -168,7 +166,6 @@ export const en = {
   steps: 'Other changes to the same behavior',
   msgsh: 'Messages nginx prints',
   log: 'nginx CHANGES',
-  // Around the list of documentation links.
   docs: { before: 'For details, see ', after: ' in the nginx documentation.' },
   nolog: 'Not listed',
   nologc: 'Not listed. Commit that made the change: ',
@@ -212,12 +209,10 @@ export const en = {
     nginx: 'nginx closes the connection to the backend after the response',
     open: 'nginx keeps the connection to the backend open for the next request',
   } as Record<string, string>,
-  // n of the sent commands, sent together in one write, were answered.
   answered: (n: number, sent: number) =>
     n === sent ? `all ${numberWord(n)} answered` : n === 1 ? 'only the first command answered' : `only the first ${n} commands answered`,
   answeredClosed: (n: number) =>
     `${n === 1 ? 'only the first command answered' : `only the first ${n} commands answered`}, then the connection closed`,
-  // n commands were answered, and they were all the commands named command that were sent.
   answeredAllOf: (n: number, command: string) => `all ${numberWord(n)} \`${command}\` commands answered`,
   status: (s: number) => `status ${s}`,
   reason: (r: string) => (r ? `reason phrase \`${r}\`` : 'no reason phrase'),

@@ -1,64 +1,40 @@
-// What the config check page (#207) shows for an answer of the engine's check(), in the order decided on
-// 2026-12-21 (#207, "How the page shows a check"): the verdict's state, why, what nginx says, this site's advice,
-// and the folded list of things not checked. No wording here: each note keeps its message, file and line, and
-// the variable parts of its template (paths, names) as data, for the page to word.
 import type { Message } from '@shinagawa-web/twinx-engine'
 import { BROTLI_FILES } from './brotli'
 import type { Checked } from './checked'
 import type { Explanation } from './explain'
 import { fileName, loadsUnknownModule, MODULE_FILES, type Module } from './modules'
 
-/**
- * The five states of the verdict: refused by nginx; refused by an nginx with no modules added (it lacks a directive
- * that a module could add, with no error); not judged here (the error is one the browser cannot judge); accepted, but
- * partly not checked; accepted.
- */
 export type State = 'refused' | 'stock' | 'unjudged' | 'partial' | 'accepted'
 
-/** The modes of `no "ssl_certificate" is defined for the "…" directive`. */
 export type CertificateFor = 'listen ... ssl' | 'listen ... quic' | 'ssl' | 'starttls'
 
-/** A note of the engine matched to its template, with the template's variable parts. */
 export type NoteData =
-  // Includes not read, and what that leaves unknown.
   | { kind: 'include-not-given'; path: string }
   | { kind: 'include-no-match'; pattern: string }
   | { kind: 'fastcgi-script-filename' }
-  // Directives an nginx with no modules added does not have. They make the engine's refused true, without an error,
-  // but for those of image_filter, xslt and geoip.
   | { kind: 'not-built'; name: string }
   | { kind: 'removed'; name: string; change: 'removed' | 'renamed'; version: string; replacement: string | null }
   | { kind: 'misspelled'; name: string; suggestion: string }
   | { kind: 'third-party'; name: string }
   | { kind: 'lua'; name: string }
   | { kind: 'njs'; name: string }
-  // geoip has no note of the engine: checkView makes one, with no message, for each of its directives.
   | { kind: 'needs-module'; name: string; module: 'image_filter' | 'xslt' | 'geoip' | 'brotli' | 'subs_filter' | 'geoip2' }
-  // Features the browser cannot judge.
   | { kind: 'needs-library'; name: string; needs: string }
   | { kind: 'not-implemented'; name: string }
   | { kind: 'tls-list'; directive: string; list: string }
   | { kind: 'ciphers-dhe'; directive: string }
   | { kind: 'command'; command: string; directive: string }
   | { kind: 'charset-map-utf8' }
-  // Settings the engine cannot check, and nginx always accepts.
   | { kind: 'ticket-key-early-data' }
   | { kind: 'buffer-size-0' }
   | { kind: 'set-variable'; variable: string }
-  // The engine's note is for a variable nginx has. checkView also makes one, with no message, for each variable that
-  // only a module this site does not know can define: nginx may not accept that one, so it is in features.
   | { kind: 'variable-not-provided'; variable: string }
-  // Features nginx is known to accept, which only the engine's own server does not run.
   | { kind: 'not-run'; name: string }
   | { kind: 'tunnel-pass' }
   | { kind: 'not-used'; name: string }
   | { kind: 'alpn-not-sent' }
-  // The follow-up of a directive that defines a variable and is not run: it joins the group of the note before it,
-  // or is left out after a directive nginx does not have.
   | { kind: 'variable-unknown'; variable: string; directive: string }
-  // nginx refuses modern_browser with a browser and no version, and prints no message.
   | { kind: 'browser-version' }
-  // nginx errors kept as notes, because a part was not read.
   | { kind: 'no-certificate'; for: CertificateFor }
   | { kind: 'quic-tls13' }
   | { kind: 'no-key'; certificate: string | null; for: Exclude<CertificateFor, 'listen ... quic'> | null }
@@ -68,26 +44,21 @@ export type NoteData =
   | { kind: 'upstream-no-port'; upstream: string }
   | { kind: 'cache-zone'; directive: string; zone: string }
   | { kind: 'upstream-host-not-found'; host: string }
-  // Machine and files: the folded list.
   | { kind: 'user'; user: string; group: string }
   | { kind: 'host-not-looked-up'; host: string; directive: string }
   | { kind: 'host-not-resolved'; host: string }
   | { kind: 'file-not-given'; path: string; directive: string }
   | { kind: 'not-loaded'; directive: string; path: string }
   | { kind: 'cpu-affinity' }
-  // A note that matches no template above.
   | { kind: 'unknown' }
 
 export type Kind = NoteData['kind']
 export type Note = Message & NoteData
 
-/** Why the page cannot judge a configuration (state 3), from the error. */
 export type Unjudged =
-  // Errors that name twinx.
   | { kind: 'regex'; what: string; regex: string; rest: string }
   | { kind: 'command'; command: string; directive: string }
   | { kind: 'twinx' }
-  // Limits of this page, and input errors.
   | { kind: 'too-large'; path: string }
   | { kind: 'too-deep' }
   | { kind: 'too-many-files'; path: string }
@@ -97,44 +68,20 @@ export type Unjudged =
 
 export type CheckView = {
   state: State
-  /** Right under the verdict. The state says which part leads; every part is filled in every state. */
   why: {
-    /** The engine's error, unchanged (states 1 and 3). */
     error: Message | null
-    /** State 1: what is wrong and how to fix it, where src/explain.ts found the cause of the error. */
     explanation: Explanation | null
-    /** State 3: why the error cannot be judged here. */
     unjudged: Unjudged | null
-    /**
-     * Directives an nginx with no modules added does not have (state 2), but for those whose module the
-     * configuration loads, or may load (an unknown directive, with a module this site does not know): these are in
-     * features. Those of geoip and brotli, which are checked (by the engine, and by src/brotli.ts), are then nowhere
-     * for geoip and in dropped for brotli. A misspelled or removed one makes the state refused, as no module adds it.
-     */
     stock: Note[]
-    /** The notes that matter for the verdict (state 4). */
     unread: Note[]
-    /**
-     * Settings that are nowhere in the text and that nginx stops without, and the version a modern_browser lacks: they
-     * make the state refused.
-     */
     missing: Note[]
     possible: Note[]
     features: Note[]
   }
-  /** What nginx itself says, unchanged. */
   nginx: { warnings: Message[]; conflicts: Message[]; ignored: Message[] }
-  /** Advice from this site, unchanged. */
   advice: Message[]
-  /** Other things not checked, folded. */
   folded: { users: Note[]; hosts: Note[]; files: Note[]; cpu: Note[] }
-  /**
-   * Notes left out: `… "…" not loaded` for a file that is in folded.files as not given, a feature or setting nginx
-   * is known to accept, a brotli directive whose module is loaded (src/brotli.ts has checked it), the follow-up of a
-   * directive of a module or of one nginx does not have, and, for nginx -T output, an include that matches no file.
-   */
   dropped: Note[]
-  /** Notes that match no known template: shown as they are, so nothing is lost. */
   other: Note[]
 }
 
@@ -152,9 +99,6 @@ const removal = (what: string): Pick<Extract<NoteData, { kind: 'removed' }>, 'ch
   return null
 }
 
-// The note templates of check() at twinx engine v0.15.0. Order matters only where one regex would also match
-// another's notes ("did you mean" before the other "unknown directive …; …", and the directives of the image_filter
-// and xslt modules before the other "it needs …").
 const TEMPLATES: Template[] = [
   { re: /^include "(.+)" not read: file "(.+)" was not given$/, data: (m) => ({ kind: 'include-not-given', path: m[1] }) },
   { re: /^include "(.+)" not read: no matching file was given$/, data: (m) => ({ kind: 'include-no-match', pattern: m[1] }) },
@@ -200,7 +144,6 @@ const TEMPLATES: Template[] = [
   },
   { re: /^"([^"]+)" is accepted by nginx; twinx's server does not use it$/, data: (m) => ({ kind: 'not-used', name: m[1] }) },
   { re: /^"proxy_ssl_alpn" is accepted by nginx; twinx's server does not send it$/, data: () => ({ kind: 'alpn-not-sent' }) },
-  // ssl_ciphers, also of a module that connects to a server (proxy_ssl_ciphers), and ssl_ecdh_curve.
   {
     re: /^"([^"]+)" value "(.*)" is not implemented by twinx$/s,
     data: (m) => ({ kind: 'tls-list', directive: m[1], list: m[2] }),
@@ -280,8 +223,6 @@ const TEMPLATES: Template[] = [
   },
 ]
 
-// The directives of njs, from nginx.org's pages of ngx_http_js_module and ngx_stream_js_module. The engine does not
-// know them: it says "perhaps from a third-party module", or suggests another name (ssl_engine for js_engine).
 const NJS = new Set(
   `js_access js_body_filter js_content js_context_reuse js_engine js_fetch_buffer_size js_fetch_ciphers
   js_fetch_conf_command js_fetch_keepalive js_fetch_keepalive_requests js_fetch_keepalive_time
@@ -293,8 +234,6 @@ const NJS = new Set(
 
 type Named = 'brotli' | 'subs_filter' | 'geoip2'
 
-// The directives of other modules the engine does not know. As with njs, it may suggest another name (sub_filter for
-// subs_filter, geoip_proxy for geoip2_proxy).
 const NAMED = new Map<string, Named>([
   ...[...BROTLI_FILES.keys()].map((name): [string, Named] => [name, 'brotli']),
   ['subs_filter', 'subs_filter'],
@@ -307,11 +246,9 @@ const NAMED = new Map<string, Named>([
   ['geoip2_proxy_recursive', 'geoip2'],
 ])
 
-/** Whether it is a directive of a module that this site knows and the engine does not. */
 export const isOfModule = (directive: string): boolean =>
   NJS.has(directive) || NAMED.has(directive) || /^lua_\w+$|_by_lua(?:_\w+)?$/.test(directive)
 
-/** The note matched to its template; kind 'unknown' when none matches. */
 export const noteOf = (message: Message): Note => {
   for (const t of TEMPLATES) {
     const m = t.re.exec(message.message)
@@ -328,7 +265,6 @@ export const noteOf = (message: Message): Note => {
   return { ...message, kind: 'unknown' }
 }
 
-// The errors that the browser cannot judge (state 3).
 const UNJUDGED: { re: RegExp; data: (m: RegExpExecArray) => Unjudged }[] = [
   {
     re: /^pcre2_compile\(\) failed: (.+) is not supported by twinx in "(.*)" at "(.*)"$/,
@@ -341,11 +277,9 @@ const UNJUDGED: { re: RegExp; data: (m: RegExpExecArray) => Unjudged }[] = [
   { re: /^file "(.+)" was not given$/, data: (m) => ({ kind: 'not-given', path: m[1] }) },
   { re: /^unknown nginx version "(.*)"$/, data: (m) => ({ kind: 'version', version: m[1] }) },
   { re: /^files must be an object that maps paths to text or bytes$/, data: () => ({ kind: 'files' }) },
-  // Any other error that says twinx does not support or implement something.
   { re: / is not (?:supported|implemented) by twinx\b|: twinx does not provide it$/, data: () => ({ kind: 'twinx' }) },
 ]
 
-/** Why the browser cannot judge this error, or null for an error of nginx (state 1). */
 export const unjudgedOf = (error: Message): Unjudged | null => {
   for (const u of UNJUDGED) {
     const m = u.re.exec(error.message)
@@ -373,8 +307,6 @@ const PLACE: Record<Exclude<Kind, 'variable-unknown'>, Place> = {
   'ciphers-dhe': 'features',
   command: 'features',
   'charset-map-utf8': 'features',
-  // nginx accepts these, so there is nothing for the reader to do (decided 2026-12-22). The first four were compared
-  // with nginx -t of 1.18.0, 1.24.0, 1.30.9 and 1.31.11. checkView puts the variables of answer.variables in features.
   'ticket-key-early-data': 'dropped',
   'buffer-size-0': 'dropped',
   'set-variable': 'dropped',
@@ -402,13 +334,10 @@ const PLACE: Record<Exclude<Kind, 'variable-unknown'>, Place> = {
   unknown: 'other',
 }
 
-/** Whether a directive the engine says is not built is one of the perl module; kqueue_events is not. */
 export const isPerl = (directive: string): boolean => /^perl(_modules|_require|_set)?$/.test(directive)
 
-// The modules whose directives the engine knows: it does not refuse for them.
 const KNOWN_TO_ENGINE = new Set<Module>(['image_filter', 'xslt', 'geoip'])
 
-/** The module that has the directive of the note, or null when this site does not know one. */
 const moduleOf = (n: Note): Module | null => {
   switch (n.kind) {
     case 'lua':
@@ -423,18 +352,11 @@ const moduleOf = (n: Note): Module | null => {
   }
 }
 
-/**
- * What the page shows for an answer of check(), asked through src/checked.ts, so never a wrapped one.
- * dump is true when the text was nginx -T output (see filesOf in src/config-check.ts).
- */
 export const checkView = (answer: Checked, dump = false): CheckView => {
   const notes = answer.notes.map(noteOf)
   const loadedFiles = answer.loaded.map(fileName)
   const loaded = new Set(loadedFiles.map((file) => MODULE_FILES.get(file)))
   const loadsUnknown = loadsUnknownModule(loadedFiles)
-  // A directive whose module is loaded: nginx has it, but the engine cannot check how it is written. One this site does
-  // not know may be of any loaded module this site does not know either. The brotli module comes as two files, each
-  // with its own directives.
   const isLoaded = (n: Note) => {
     if (n.kind === 'third-party') return loadsUnknown
     const module = moduleOf(n)
@@ -444,8 +366,6 @@ export const checkView = (answer: Checked, dump = false): CheckView => {
   const places: Place[] = []
   notes.forEach((n, i) => {
     if (n.kind === 'variable-unknown') {
-      // After a directive nginx does not have, or one of a loaded module, the reader has nothing more to do about
-      // its variable.
       const before = i > 0 ? places[i - 1] : 'other'
       places.push(before === 'stock' || (i > 0 && isLoaded(notes[i - 1])) ? 'dropped' : before)
       return
@@ -454,8 +374,6 @@ export const checkView = (answer: Checked, dump = false): CheckView => {
       places.push(moduleOf(n) === 'brotli' ? 'dropped' : 'features')
       return
     }
-    // nginx -T prints every file there is, so an include that matches none of them matches none on the machine
-    // either, and nginx accepts that: nothing to show (decided 2026-12-21).
     places.push(dump && n.kind === 'include-no-match' ? 'dropped' : PLACE[n.kind])
   })
   const at = (place: Place) => notes.filter((_, i) => places[i] === place)
@@ -486,12 +404,7 @@ export const checkView = (answer: Checked, dump = false): CheckView => {
 
   const unjudged = answer.error && unjudgedOf(answer.error)
   const matters = [why.unread, why.possible, why.features, other].some((l) => l.length > 0)
-  // Refused with any module: a misspelled or removed directive, which no module adds, and a setting missing from the
-  // text. The verdict is for the text as given, though that setting may be in a file that was not given (decided
-  // 2026-12-22).
   const refused = why.missing.length > 0 || why.stock.some((n) => n.kind === 'misspelled' || n.kind === 'removed')
-  // The engine's refused is false for a directive of the image_filter, xslt or geoip module, so its place counts too.
-  // It is true for one of any other module even when the module is loaded; for any other reason, it still counts.
   const refusedForLoaded = notes.some((n) => {
     const module = moduleOf(n)
     return isLoaded(n) && !(module && KNOWN_TO_ENGINE.has(module))

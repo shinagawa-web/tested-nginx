@@ -1,5 +1,3 @@
-// What the config check page (#207) shows for an answer of the engine's check(): the state of the verdict and the
-// place of every note (src/check-view.ts), for real answers of the engine through src/engine-node.ts.
 import { type CheckAnswer, type Message, directives, parse } from '@shinagawa-web/twinx-engine'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
@@ -18,7 +16,6 @@ const H = (body: string) => `events { }\nhttp {\n${body}\n}\n`
 const S = (body: string) => H(`server {\nlisten 80;\n${body}\n}`)
 const TLS = (body: string) => H(`server {\nlisten 443 ssl;\nssl_certificate a.crt;\nssl_certificate_key a.key;\n${body}\n}`)
 
-// The samples of test/fixtures/config-check (see its README.md), as test/config-check-samples.test.ts reads them.
 const root = fileURLToPath(new URL('fixtures/config-check', import.meta.url))
 const folder = (sample: string): Files => {
   const base = join(root, sample, 'nginx')
@@ -40,14 +37,12 @@ const run = (files: Files, nginx = '1.30', main = Object.keys(files)[0]) => {
   return { answer, view: checkView(answer) }
 }
 
-// Every note of a view with its place.
 const placed = (v: CheckView): [Where, Note][] => [
   ...(['stock', 'unread', 'missing', 'possible', 'features'] as const).flatMap((w) => v.why[w].map((n): [Where, Note] => [w, n])),
   ...(['users', 'hosts', 'files', 'cpu'] as const).flatMap((w) => v.folded[w].map((n): [Where, Note] => [w, n])),
   ...v.dropped.map((n): [Where, Note] => ['dropped', n]),
   ...v.other.map((n): [Where, Note] => ['other', n]),
 ]
-// Each note of the answer is in exactly one place.
 const once = (answer: CheckAnswer, v: CheckView) =>
   expect(
     placed(v)
@@ -57,8 +52,6 @@ const once = (answer: CheckAnswer, v: CheckView) =>
 
 const note = (file: string, line: number, message: string, data: NoteData): Note => ({ message, file, line, ...data })
 
-// One case per note template of check() at v0.15.0 that can appear on the page (#3, glob() failed, cannot), with
-// the numbers of the list made for #207. The inputs are those of that list; #46 and up are of v0.15.0.
 const templates: { n: string; files: Files; nginx?: string; where: Where; note: Note }[] = [
   {
     n: '1',
@@ -684,7 +677,6 @@ describe('notes in the folded list', () => {
   })
 })
 
-// The parts under the verdict that are not the notes' groups.
 const whyOf = (v: CheckView) => ({ state: v.state, error: v.why.error, unjudged: v.why.unjudged })
 const at = (file: string | null, line: number | null, message: string): Message => ({ message, file, line })
 
@@ -701,7 +693,6 @@ describe('the five states', () => {
   it.each([
     { text: 'server {\nlisten 443 ssl;\n}\n', line: 1, name: 'server' },
     { text: '# a location\nlocation / {\n}\n', line: 2, name: 'location' },
-    // The regex is one the engine cannot read, but nginx stops at the location before it reads the regex.
     { text: 'location ~ ^/(a)?(?(1)b|c)$ {\n}\n', line: 1, name: 'location' },
     { text: 'foo_bar 1;\nroot /x;\nlocation / { }\n', line: 2, name: 'root' },
   ])('1, refused: a fragment, at its first directive that cannot be there ($name, line $line)', ({ text, line, name }) => {
@@ -728,7 +719,6 @@ describe('the five states', () => {
     expect(view.why.missing.map((n) => n.kind)).toEqual(['no-certificate'])
   })
 
-  // The engine gives no error for it, as nginx prints none.
   it('1, refused: modern_browser with no version, also beside a directive that needs a module', () => {
     const { answer, view } = run({ 'nginx.conf': H('modern_browser msie;') })
     expect(answer.refused).toBe(true)
@@ -763,7 +753,6 @@ describe('the five states', () => {
     expect(view.why.stock.map((n) => n.kind)).toEqual([kind])
   })
 
-  // The engine's refused is false for these.
   it.each([
     ...['image_filter_buffer 1m', 'image_filter_webp_quality 80'].map((line) => ({ line, module: 'image_filter' })),
     ...['xslt_param a b', 'xslt_types a/b', 'xml_entities a.dtd'].map((line) => ({ line, module: 'xslt' })),
@@ -795,7 +784,6 @@ describe('the five states', () => {
     expect(view.why.stock.map((n) => n.kind)).toEqual(['needs-module'])
   })
 
-  // No module adds these, so the state is that of any other refused configuration.
   it.each([
     { files: { 'nginx.conf': H('secure_link_expires on;') }, kinds: ['removed'] },
     { files: { 'nginx.conf': H('open_file_cache_retest 1s;') }, kinds: ['removed'] },
@@ -933,7 +921,6 @@ describe('the five states', () => {
     expect(view.folded.users).toEqual([answer.notes[0]].map((n) => ({ ...n, kind: 'user', user: 'nginx', group: 'nginx' })))
   })
 
-  // Every note of these is a feature nginx is known to accept, or the follow-up of one: nothing to show.
   it.each([
     { what: 'json_set', nginx: '1.31', conf: H('json_set $a $request_body name;\njson_set $b $request_body id;'), dropped: 4 },
     { what: 'tunnel_pass', nginx: '1.31', conf: S('tunnel_pass;\ntunnel_read_timeout 5s;'), dropped: 2 },
@@ -951,7 +938,6 @@ describe('the five states', () => {
     once(answer, view)
   })
 
-  // The engine cannot check these, and nginx always accepts them.
   it.each([
     { what: 'ssl_buffer_size 0', conf: TLS('ssl_buffer_size 0;'), kind: 'buffer-size-0' },
     { what: 'set $proxy_host', conf: S('set $proxy_host x;'), kind: 'set-variable' },
@@ -987,8 +973,6 @@ describe('the five states', () => {
   })
 })
 
-// nginx -T prints every file there is, so for its output an include that matches no file matches none on the
-// machine either, and nginx accepts that (decided 2026-12-21).
 describe('nginx -T output', () => {
   it('is told by filesOf from a "# configuration file" line', () => {
     const paste = (name: string) => readFileSync(join(root, 'paste', name), 'utf8')
@@ -1021,7 +1005,6 @@ describe('nginx -T output', () => {
       }),
     ])
     once(answer, view)
-    // Any other text: as before, not checked.
     const text = checkView(answer)
     expect(text.state).toBe('partial')
     expect(text.why.unread).toEqual(view.dropped)
@@ -1143,7 +1126,6 @@ describe('the modules that load_module loads', () => {
     ['ngx_http_image_filter_module.so', IMAGE],
     ['ngx_http_xslt_filter_module.so', XSLT],
   ])('%s is known by the end of its path', (file, message) => {
-    // As the engine answers: it does not refuse for image_filter and xslt.
     const refused = message !== IMAGE && message !== XSLT
     for (const path of [file, `modules/${file}`, `/usr/lib/nginx/modules/${file}`]) {
       const v = checkView(answer(message, [path], { refused }))
@@ -1164,7 +1146,6 @@ describe('the modules that load_module loads', () => {
 
   it('stays with stock when the engine refuses for a reason no note gives', () => {
     expect(checkView(answer('', [], { notes: [] })).state).toBe('stock')
-    // The engine does not refuse for image_filter, so its loaded module does not explain it.
     expect(checkView(answer(IMAGE, ['ngx_http_image_filter_module.so'])).state).toBe('stock')
   })
 
@@ -1294,7 +1275,6 @@ describe('the modules known by the names of their directives', () => {
 })
 
 describe('the directives of njs', () => {
-  // nginx.org, ngx_http_js_module and ngx_stream_js_module.
   const names = `js_access js_body_filter js_content js_context_reuse js_engine js_fetch_buffer_size js_fetch_ciphers
     js_fetch_conf_command js_fetch_keepalive js_fetch_keepalive_requests js_fetch_keepalive_time
     js_fetch_keepalive_timeout js_fetch_max_response_buffer_size js_fetch_protocols js_fetch_proxy js_fetch_timeout
@@ -1345,7 +1325,6 @@ describe('the samples', () => {
     ['c-nginx-T-output.txt', 'accepted'],
     ['d-nginx-T-with-error.txt', 'refused'],
     ['e-nested-too-deep.conf', 'unjudged'],
-    // The page does not ask about an empty text (filesOf in src/config-check.ts).
     ['f-empty.conf', 'refused'],
   ] as [string, State][])('paste/%s: %s', (sample, state) => {
     const files = pasted(sample)

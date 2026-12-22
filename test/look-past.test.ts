@@ -1,5 +1,3 @@
-// The directives an nginx with no modules added does not have (src/look-past.ts), with the real engine: each of them is
-// listed as before engine 0.15.0, which stops at the first, and the rest of the text is still checked.
 import { directives, parse } from '@shinagawa-web/twinx-engine'
 import { describe, expect, it, vi } from 'vitest'
 import { checkView, type Note } from '../src/check-view'
@@ -138,7 +136,6 @@ describe('the variables of a directive nginx does not have', () => {
 
 it("keeps the engine's own answer when the text without the directive has another tree", () => {
   const files = { [main]: http('foo_a 1;\nroot /a;') }
-  // As if the change had taken more than the directive.
   const other: typeof parse = (given, ...rest) => (given[main] === files[main] ? parse(given, ...rest) : { directives: [] })
   const v = checkView(checked({ check, parse: other, directives }, files, main, '1.30'))
   expect([v.state, v.why.error?.message, v.why.stock]).toEqual(['refused', 'unknown directive "foo_a"', []])

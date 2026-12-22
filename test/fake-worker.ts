@@ -1,6 +1,3 @@
-// A stand-in for the Worker of app/engine-client.ts, for jsdom, which has no Worker (#207). It takes the same
-// Ask, gives it to the engine through src/engine-node.ts, and posts the same Reply. A test decides when each
-// ask is answered, and can answer out of order, answer failed, or fire error without a reply.
 import type { Ask, Question, Reply } from '../app/engine-worker'
 import { checkByEngine, explain, version } from '../src/engine-node'
 
@@ -37,7 +34,6 @@ export class FakeWorker extends EventTarget {
   private reply(data: Reply) {
     this.dispatchEvent(new MessageEvent('message', { data }))
   }
-  // Answers the ask with this id as the worker would, through the real engine.
   answer(id: number) {
     const ask = this.asks.find((a) => a.id === id)
     if (!ask) throw new Error(`no ask with id ${id}`)
@@ -49,7 +45,6 @@ export class FakeWorker extends EventTarget {
   fail(id: number, failed = 'RuntimeError: unreachable') {
     this.reply({ id, failed })
   }
-  // What a browser fires when the worker's script does not load: an error event, and no reply.
   crash(message = '') {
     this.dispatchEvent(new ErrorEvent('error', { message }))
   }

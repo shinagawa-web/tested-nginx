@@ -1,6 +1,4 @@
 // @vitest-environment jsdom
-// The islands in app/islands run in the browser with hono/jsx/dom. These tests render them that way in jsdom,
-// and compare the first render with what the server sends.
 import { render } from 'hono/jsx/dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import ChangeList from '../app/islands/change-list'
@@ -17,7 +15,6 @@ vi.mock('../src/engine', () => ({ startEngine }))
 
 const t = strings.en
 const [first, last] = [V[0], V[V.length - 1]]
-// What the server sends for an element: hono/jsx renders it to a string, which may be a promise.
 const serverHtml = async (el: string | Promise<string>): Promise<string> => await el
 const tick = () => new Promise((ok) => setTimeout(ok, 0))
 const $ = <T extends HTMLElement = HTMLElement>(id: string): T => {
@@ -31,8 +28,6 @@ const type = async (el: HTMLTextAreaElement | HTMLInputElement, value: string) =
   el.dispatchEvent(new Event('input', { bubbles: true }))
   await tick()
 }
-// What a browser fires when the user picks an option or files: input, then change.
-// hono/jsx/dom, like React, listens to input for onChange.
 const changed = (el: HTMLElement) => {
   el.dispatchEvent(new Event('input', { bubbles: true }))
   el.dispatchEvent(new Event('change', { bubbles: true }))
@@ -57,9 +52,6 @@ describe('upgrade form island', () => {
     render(<UpgradeForm {...props()} />, root)
     await tick()
   }
-  // The form loads the engine when the browser is idle. jsdom has no requestIdleCallback: the stub keeps the
-  // callbacks, and idle() runs them, so a test says when the browser is idle. hono/jsx/dom runs useEffect in the
-  // next animation frame, so a test waits for a frame before it looks at them, and again before it ends.
   let waiting: (() => void)[] = []
   const frame = () => new Promise((ok) => requestAnimationFrame(ok))
   const idle = () => {
@@ -74,9 +66,6 @@ describe('upgrade form island', () => {
     await frame()
     vi.unstubAllGlobals()
   })
-  // The form keeps the loaded engine in its module, for the whole page. These tests mount a fresh module, so
-  // that no engine is loaded yet. hono is loaded afresh with it, so the render and the JSX come from that hono too.
-  // before runs between the render and the frame that runs the effects, so a test can fake the timers there.
   const mountFresh = async (before = () => {}) => {
     vi.resetModules()
     const [{ default: Form }, dom, { jsx }] = await Promise.all([
@@ -129,8 +118,6 @@ describe('upgrade form island', () => {
     expect(startEngine).toHaveBeenCalledTimes(1)
   })
 
-  // Safari, and so every browser on iOS, has no requestIdleCallback: the form waits for the load event, then 200 ms.
-  // These tests remove the stub, and fake only setTimeout, since the frames and vi.waitFor need the real timers.
   describe('without requestIdleCallback', () => {
     const later = () => vi.useFakeTimers({ toFake: ['setTimeout'] })
     beforeEach(() => {

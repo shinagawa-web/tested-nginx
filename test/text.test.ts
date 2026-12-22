@@ -4,12 +4,10 @@ import { makeText } from '../src/text'
 
 const en = makeText('en')
 const ja = makeText('ja')
-// condText reads only the condition, so any change can carry the condition under test.
 const withCondition = (condition: Condition): Change => ({ ...changes[0], condition })
 const change = (id: string) => findChange(id) ?? expect.unreachable(`no change ${id}`)
 const noops = [...Array.from({ length: 10 }, () => 'NOOP'), 'QUIT']
 
-// One list of cases per type, so that a type without a case fails the type check.
 type ByType<T extends { type: string }> = { [K in T['type']]: [Extract<T, { type: K }>, string][] }
 const flat = <T extends { type: string }>(x: ByType<T>) => Object.values<[T, string][]>(x).flat()
 
@@ -164,7 +162,6 @@ describe('the mail tests that send commands together', () => {
     expect(change('smtp-pipelining-full-buffer').after.result).toEqual({ type: 'answered', count: 10, sent: noops })
   })
 
-  // The sentences as the site showed them before the text moved into src/text.ts.
   it.each([
     [
       'mail-imap-pipelining',

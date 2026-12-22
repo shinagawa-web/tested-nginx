@@ -1,4 +1,3 @@
-// What src/brotli.ts says of the brotli directives, against what nginx itself said (test/fixtures/brotli).
 import { describe, expect, it } from 'vitest'
 import { type BrotliAnswer, judgeBrotli } from '../src/brotli'
 import { parse } from '../src/engine-node'
@@ -13,7 +12,6 @@ const judge = (files: Record<string, string>): BrotliAnswer => {
 const at = (line: number, message: string, file = 'nginx.conf') => ({ message, file, line })
 const accepted: BrotliAnswer = { error: null, warnings: [] }
 
-// The cases where nginx's error is not about a brotli directive it knows: what nginx says, and what the function gives.
 const NOT_BROTLI: Record<string, { nginx: string; ours: BrotliAnswer }> = {
   'map brotli_buffers': { nginx: 'invalid number of the map parameters', ours: accepted },
   'brotli error after nginx error': {
@@ -45,7 +43,6 @@ describe('the cases nginx was run with', () => {
   })
 })
 
-// Written from nginx's source, then run on the same nginx too (they are not in nginx-t.json).
 describe('what the cases lack', () => {
   const LOAD = 'load_module modules/ngx_http_brotli_filter_module.so;'
   const http = (inside: string) => `${LOAD}\nevents {}\nhttp {\n${inside}\n}\n`

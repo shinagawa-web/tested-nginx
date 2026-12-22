@@ -1,6 +1,3 @@
-// The props the server gives the islands in app/islands: data and plain text, no HTML.
-// Names in backticks stay as text; the islands show them with app/components/fmt.tsx.
-// Only the server uses this module: it reads the change data and starts the Node build of the config reader.
 import { readConfig } from './config'
 import type { ConfigCheckProps } from './config-check'
 import { type Change, type Lang, V, kindOf, minor, patchOf } from './data'
@@ -9,15 +6,12 @@ import { makeText } from './text'
 import type { ChangeListProps, UpgradeProps } from './upgrade'
 import { changeUrl, versionsUrl } from './urls'
 
-// The configuration the upgrade form starts with, and its directives.
 const EXAMPLE_CONF =
   'server {\n    listen 443 ssl http2;\n    server_name example.com;\n    ssl_certificate     /etc/ssl/example.crt;\n    ssl_certificate_key /etc/ssl/example.key;\n\n    location /api/ {\n        proxy_pass http://app:8000/;\n        proxy_set_header X-User $http_x_user;\n    }\n}'
 const EXAMPLE_TREE = readConfig(EXAMPLE_CONF, parse).directives
 
-// The index in V of the minor version of a version string (1.25.3 → the index of 1.25).
 const versionIndex = (v: string) => V.indexOf(v.split('.').slice(0, 2).join('.'))
 
-// The directive names in a change's condition, for the change list's word search.
 const directives = (c: Change) => {
   const k = c.condition as { directive?: string; directives?: readonly string[] }
   return [k.directive ?? '', ...(k.directives ?? [])]
@@ -69,7 +63,6 @@ export const upgradeProps = (L: Lang, xs: Change[], a: string, b: string, otherB
   }
 }
 
-// The version the config check starts with: the engine's default (#207).
 const CHECK_DEFAULT = '1.30'
 
 export const configCheckProps = (L: Lang): ConfigCheckProps => {

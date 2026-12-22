@@ -5,7 +5,6 @@ import { strings } from '../src/i18n'
 
 const page = (id: string) => {
   const html = <ChangePage L="ja" change={changes.find((c) => c.id === id)!} />
-  // A JSX element is typed as a string or a promise of one; the change page has no async parts.
   if (html instanceof Promise) throw new Error('the change page rendered as a promise')
   return html.toString()
 }

@@ -3,27 +3,22 @@ import type { ChangeKind, Condition } from './data'
 import { matches, toCheck } from './match'
 
 export type UpgradeRow = {
-  /** Index in the version list of the minor version the change came in. */
   v: number
   condition: Condition
   minor: string
   href: string
   kind: ChangeKind
-  /** Plain text; names in backticks are shown as code. */
   title: string
 }
 
-/** A template for a count of 1 and one for any other count. */
 export type Plural = { one: string; other: string }
 
 export type UpgradeText = {
-  /** Templates with {a}, {b}, {n} and {m}. */
   h1: string
   cnt: Plural
   cnt0: Plural
   from: string
   to: string
-  /** The help text under the box, one entry per line. These three are plain text with names in backticks. */
   ta: string[]
   pickdir: string
   local: string
@@ -32,7 +27,6 @@ export type UpgradeText = {
   chs: string
   ver: string
   kindh: string
-  /** The label of each kind of change. */
   kinds: Record<ChangeKind, string>
   ch: string
   none: string
@@ -52,7 +46,6 @@ export type UpgradeProps = {
   conf: string
   tree: Directive[]
   rows: UpgradeRow[]
-  /** The upgrade pages' URL prefix in this language and in the other one. */
   base: string
   other: string
   t: UpgradeText
@@ -62,10 +55,8 @@ export type ChangeRow = {
   minor: string
   kind: ChangeKind
   href: string
-  /** Plain text; names in backticks are shown as code. */
   title: string
   inlog: boolean
-  /** Everything the word search looks in, lower case. */
   text: string
 }
 
@@ -84,7 +75,6 @@ export const fill = (s: string, o: Record<string, string | number>) =>
 
 export type UpgradeResult = { newer: true } | { newer: false; rows: (UpgradeRow & { check: string[] })[]; count: string }
 
-/** The changes between two versions that a configuration is affected by. */
 export const upgradeResult = (
   p: Pick<UpgradeProps, 'versions' | 'rows' | 't'>,
   from: string,

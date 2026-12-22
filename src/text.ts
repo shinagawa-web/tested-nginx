@@ -1,12 +1,8 @@
-// The sentences of the site as plain text. A name in backticks (`listen`) is still text here;
-// app/components/fmt.tsx turns it into a code element, on the pages and in the islands.
 import type { Change, ConnResult, Lang, ObservedResult, Part, Result, RespResult } from './data'
 import { strings } from './i18n'
 
-// A tab shown as a visible marker, for request lines and bodies.
 export const vis = (s: string) => s.replace(/\t/g, '<TAB>')
 
-// The default branch of a switch over a union: a type left out of the switch fails the type check here.
 const unknownType = (x: never): never => {
   throw new Error(`unknown type: ${JSON.stringify(x)}`)
 }
@@ -14,7 +10,6 @@ const unknownType = (x: never): never => {
 const observed = (r: Result): r is ObservedResult => typeof r === 'object' && 'observed' in r
 export const conn = (r: Result): r is ConnResult => typeof r === 'object' && 'type' in r
 
-// Content-Type without its parameters (; charset=...), so that only the media type is compared and shown.
 const bare = (h: string[] = []) => h.map((l) => (/^content-type:/i.test(l) ? l.replace(/\s*;.*$/, '') : l))
 
 export const makeText = (L: Lang) => {
@@ -105,8 +100,6 @@ export const makeText = (L: Lang) => {
     return r.type === 'tls' ? t.rq.tls(r.protocol) : r.type === 'header' ? t.rq.header(r.name) : t.rq[r.type]
   }
   const beText = (c: Change) => (c.backend ? t.be[c.backend.type] : '')
-  // nginx answered the first n of the commands sent together. When those n are every command of one name
-  // that was sent (all the NOOP commands before a QUIT), the sentence names the command.
   const answeredText = (n: number, sent: string[]) => {
     const first = sent.slice(0, n)
     if (n > 1 && n < sent.length && first.every((x) => x === first[0]) && sent.filter((x) => x === first[0]).length === n)
@@ -131,7 +124,6 @@ export const makeText = (L: Lang) => {
         return unknownType(r)
     }
   }
-  // One side's result, told by how it differs from the other side's result o.
   const resPart = (c: Change, r: Result, o: Result) => {
     if (observed(r)) return r.log ? t.logobs(r.observed, r.present) : t.obs(r.observed, r.present)
     if (c.test.kind === 'start') return t.start[r as string]
@@ -165,7 +157,6 @@ export const makeText = (L: Lang) => {
   const rg = (a: string, b: string) => (a === b ? a : t.range(a, b))
   const shownRange = (s: Change['before']) => (s.shownAt ? t.shownAt(rg(s.from, s.to), s.shownAt) : rg(s.from, s.to))
 
-  // The [warn] and [emerg] lines nginx printed on start, before and after the change.
   const messages = (c: Change) => {
     const out: { level: string; text: string; side: 'before' | 'after' }[] = []
     for (const side of ['before', 'after'] as const) {
