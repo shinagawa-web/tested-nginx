@@ -368,10 +368,13 @@ describe('the variables that a loaded module defines', () => {
     expect(conf(modules, `http {\n${geoip2}log_format m $c;\ngzip yes;\nbrotli yes;\n}`).error).toEqual(yes(6))
   })
 
-  it('are followed up to a number of checks, then the error stays', () => {
-    const of = (n: number) => `http {\n${Array.from({ length: n }, (_, i) => `log_format m${i} $x${i};\n`).join('')}}`
-    expect(conf(load(VTS), of(49)).error).toBeNull()
-    expect(conf(load(VTS), of(50)).error).toEqual(unknown('x49'))
+  // Each is 50 checks, which take some seconds on the machines of the CI.
+  it.each([
+    { n: 49, error: null },
+    { n: 50, error: unknown('x49') },
+  ])('are followed up to a number of checks, then the error stays: $n', { timeout: 20_000 }, ({ n, error }) => {
+    const formats = Array.from({ length: n }, (_, i) => `log_format m${i} $x${i};\n`).join('')
+    expect(conf(load(VTS), `http {\n${formats}}`).error).toEqual(error)
   })
 
   it("keep the engine's error when parse gives no tree", () => {
