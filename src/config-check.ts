@@ -18,6 +18,15 @@ export type ConfigCheckText = {
   unjudged: string
   partial: string
   /**
+   * What explains the error (src/explain.ts), then how to fix it after its label. A missing ";": {n} is a line
+   * number, {x} the text of that line; the second template is for when the directive {d} goes on to the word {w} on
+   * line {m}. {x}, {w} and {d} are shown as code.
+   */
+  noSemicolon: string
+  noSemicolonBefore: string
+  fixH: string
+  addSemicolon: string
+  /**
    * The headings of the groups under the verdict, and the lines of the directives nginx does not have. In the
    * lines, {d}, {s} and {r} are names, shown as code; {v} is a version and {m} the name of an nginx module, shown as
    * text.

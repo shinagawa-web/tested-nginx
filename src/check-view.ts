@@ -5,6 +5,7 @@
 import type { Message } from '@shinagawa-web/twinx-engine'
 import { BROTLI_FILES } from './brotli'
 import type { Checked } from './checked'
+import type { Explanation } from './explain'
 import { fileName, loadsUnknownModule, MODULE_FILES, type Module } from './modules'
 
 /**
@@ -100,6 +101,8 @@ export type CheckView = {
   why: {
     /** The engine's error, unchanged (states 1 and 3). */
     error: Message | null
+    /** State 1: what is wrong and how to fix it, where src/explain.ts found the cause of the error. */
+    explanation: Explanation | null
     /** State 3: why the error cannot be judged here. */
     unjudged: Unjudged | null
     /**
@@ -304,6 +307,10 @@ const NAMED = new Map<string, Named>([
   ['geoip2_proxy_recursive', 'geoip2'],
 ])
 
+/** Whether it is a directive of a module that this site knows and the engine does not. */
+export const isOfModule = (directive: string): boolean =>
+  NJS.has(directive) || NAMED.has(directive) || /^lua_\w+$|_by_lua(?:_\w+)?$/.test(directive)
+
 /** The note matched to its template; kind 'unknown' when none matches. */
 export const noteOf = (message: Message): Note => {
   for (const t of TEMPLATES) {
@@ -506,6 +513,7 @@ export const checkView = (answer: Checked, dump = false): CheckView => {
     state,
     why: {
       error: answer.error,
+      explanation: (state === 'refused' && answer.explanation) || null,
       unjudged,
       ...why,
     },

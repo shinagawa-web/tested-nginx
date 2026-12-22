@@ -1,6 +1,6 @@
 // What the config check page (#207) shows for an answer of the engine's check(): the state of the verdict and the
 // place of every note (src/check-view.ts), for real answers of the engine through src/engine-node.ts.
-import { type CheckAnswer, type Message, parse } from '@shinagawa-web/twinx-engine'
+import { type CheckAnswer, type Message, directives, parse } from '@shinagawa-web/twinx-engine'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -36,7 +36,7 @@ const pasted = (sample: string): Files => {
 }
 
 const run = (files: Files, nginx = '1.30', main = Object.keys(files)[0]) => {
-  const answer = checked({ check, parse }, files, main, nginx)
+  const answer = checked({ check, parse, directives }, files, main, nginx)
   return { answer, view: checkView(answer) }
 }
 

@@ -27,7 +27,7 @@ const CHECKED = new Map<string, Module>([
 // The directives the engine gives no note for, or not in every place, with its words for them in the places where it
 // does. Those of geoip never have a note: src/check-view.ts makes theirs. The first list is what nginx has only when
 // it is built with an option or for another system, and the perl module.
-const NO_NOTE = new Map<string, string | null>([
+export const NO_NOTE = new Map<string, string | null>([
   ...words(`acceptex_read degradation degrade devpoll_changes devpoll_events eventport_events iocp_threads kqueue_changes
     kqueue_events post_acceptex perl perl_modules perl_require perl_set`).map((name) => [name, `unknown directive "${name}"`] as const),
   ...IMAGE_FILTER.map((name) => [name, `"${name}" directive is not supported by twinx: it needs libgd`] as const),
@@ -36,7 +36,7 @@ const NO_NOTE = new Map<string, string | null>([
 ])
 
 /** A directive in the text of a file: from its name to its ";" or "}". */
-type Statement = {
+export type Statement = {
   name: string
   line: number
   start: number
@@ -71,8 +71,11 @@ const afterLua = (text: string, inside: number): number | null => {
   }
 }
 
-/** The directives of the text in reading order, those in blocks too, up to the first thing that is not nginx's syntax. */
-export const statementsOf = (text: string): Statement[] => {
+/**
+ * The directives of the text in reading order, those in blocks too, up to the first thing that is not nginx's syntax,
+ * and the directive that was not finished there.
+ */
+export const scan = (text: string): { found: Statement[]; unfinished: Statement | null } => {
   const found: Statement[] = []
   const open: Statement[] = []
   let current: Statement | null = null
@@ -80,7 +83,7 @@ export const statementsOf = (text: string): Statement[] => {
   let counted = 0
   for (let i = 0; ;) {
     i = after(SPACE, text, i)
-    if (i >= text.length) return found
+    if (i >= text.length) return { found, unfinished: current }
     if (current && (text[i] === ';' || text[i] === '{')) {
       i++
       found.push(current)
@@ -89,18 +92,18 @@ export const statementsOf = (text: string): Statement[] => {
         current.inside = i
         if (current.name.endsWith('_by_lua_block')) {
           const end = afterLua(text, i)
-          if (end === null) return found
+          if (end === null) return { found, unfinished: null }
           current.end = i = end
         } else open.push(current)
       }
       current = null
     } else if (!current && text[i] === '}') {
       const block = open.pop()
-      if (!block) return found
+      if (!block) return { found, unfinished: current }
       block.end = ++i
     } else {
       const end = after(WORD, text, i)
-      if (end === i || text[i] === ';' || text[i] === '{' || text[i] === '}') return found
+      if (end === i || text[i] === ';' || text[i] === '{' || text[i] === '}') return { found, unfinished: current }
       if (!current) {
         for (; counted < i; counted++) if (text[counted] === '\n') line++
         const name = text.slice(i, end).replace(/^(["'])([\s\S]*)\1$/, '$2')
@@ -111,7 +114,24 @@ export const statementsOf = (text: string): Statement[] => {
   }
 }
 
-const latin1 = (bytes: Uint8Array | number[]) => Array.from(bytes, (byte) => String.fromCharCode(byte)).join('')
+export const statementsOf = (text: string): Statement[] => scan(text).found
+
+/**
+ * The words of the directive that starts at the index, its name first, and the index of what follows the last one: its
+ * ";" or "{", a "}", the end of the text, or something that is not nginx's syntax.
+ */
+export const headOf = (text: string, start: number): { words: { start: number; end: number }[]; end: number } => {
+  const words: { start: number; end: number }[] = []
+  for (let i = start; ;) {
+    i = after(SPACE, text, i)
+    const end = i >= text.length || /[;{}]/.test(text[i]) ? i : after(WORD, text, i)
+    if (end === i) return { words, end }
+    words.push({ start: i, end })
+    i = end
+  }
+}
+
+export const latin1 = (bytes: Uint8Array | number[]) => Array.from(bytes, (byte) => String.fromCharCode(byte)).join('')
 
 /** The file with its text changed. Bytes are given as one character for each, so that they come back as they were. */
 export const changed = (given: Files[string], change: (text: string) => string): Files[string] =>

@@ -716,9 +716,9 @@ describe('config check island', () => {
     },
     {
       what: 'a syntax error after geoip',
-      text: 'events {}\nhttp {\ngeoip_country /g.dat\n}\n',
+      text: 'events {}\nhttp {\ngeoip_country /g.dat;\n}\n}\n',
       state: 'refused',
-      error: { n: 4, message: 'unexpected "}"' },
+      error: { n: 5, message: 'unexpected "}"' },
     },
     { what: 'geoip loaded', text: load('ngx_http_geoip_module.so', 'geoip_country /g.dat;\ngeoip_proxy 10.0.0.0/8;'), state: 'accepted' },
     {
@@ -1252,7 +1252,92 @@ describe('config check island', () => {
   it('names the file of an error in nginx -T output (paste/d)', async () => {
     await mount()
     await type(pasteFile('d-nginx-T-with-error.txt'))
-    expect(paragraphs()).toEqual(['nginx 1.30 would refuse this configuration.', '/etc/nginx/conf.d/site.conf, line 6: unexpected "}"'])
+    expect(paragraphs().slice(0, 2)).toEqual([
+      'nginx 1.30 would refuse this configuration.',
+      '/etc/nginx/conf.d/site.conf, line 6: unexpected "}"',
+    ])
+  })
+
+  const listen = 'events {}\nhttp {\nserver {\n  listen 80 # all\n  server_name a;\n}\n}\n'
+  const beforeEnd = 'events {}\nhttp {\nserver {\nroot /a\n}\n}\n'
+  it.each<{ L: 'en' | 'ja'; what: string; text: string; said: [string, string[]][] }>([
+    {
+      L: 'en',
+      what: 'a directive after it',
+      text: listen,
+      said: [
+        ['nginx.conf, line 4: invalid parameter "server_name"', []],
+        [
+          'Line 4, listen 80, has no ; at its end, so server_name on line 5 is read as a value of listen.',
+          ['listen 80', ';', 'server_name', 'listen'],
+        ],
+        ['How to fix it: make line 4 listen 80;.', ['listen 80;']],
+      ],
+    },
+    {
+      L: 'ja',
+      what: 'a directive after it',
+      text: listen,
+      said: [
+        ['nginx.conf の 4 行目：invalid parameter "server_name"', []],
+        [
+          '4 行目の listen 80 の末尾に ; がありません。そのため、5 行目の server_name まで listen の値として読まれています。',
+          ['listen 80', ';', 'server_name', 'listen'],
+        ],
+        ['直し方：4 行目を listen 80; にします。', ['listen 80;']],
+      ],
+    },
+    {
+      L: 'en',
+      what: 'a "}" after it',
+      text: beforeEnd,
+      said: [
+        ['nginx.conf, line 5: unexpected "}"', []],
+        ['Line 4, root /a, has no ; at its end.', ['root /a', ';']],
+        ['How to fix it: make line 4 root /a;.', ['root /a;']],
+      ],
+    },
+    {
+      L: 'ja',
+      what: 'a "}" after it',
+      text: beforeEnd,
+      said: [
+        ['nginx.conf の 5 行目：unexpected "}"', []],
+        ['4 行目の root /a の末尾に ; がありません。', ['root /a', ';']],
+        ['直し方：4 行目を root /a; にします。', ['root /a;']],
+      ],
+    },
+  ])('explains a missing ";" right under the error, and how to fix it ($L, $what)', async ({ L, text, said }) => {
+    await mount(L)
+    await type(text)
+    const shown = [...$('cres').children].slice(1)
+    expect(shown.map((x) => [x.textContent, [...x.querySelectorAll('code')].map((c) => c.textContent)])).toEqual(said)
+    expect(shown.map((x) => x.outerHTML.startsWith('<p class="wrap-anywhere">'))).toEqual([true, true, true])
+    expect([...$('cres').querySelectorAll('strong')].map((x) => x.textContent?.trim())).toEqual([
+      L === 'en' ? 'How to fix it:' : '直し方：',
+    ])
+  })
+
+  it('shows the text of the line as it is, also with braces in it', async () => {
+    await mount()
+    await type('events {}\nhttp {\nserver {\nreturn 200 "{n} {d} `x`"\nroot /a;\n}\n}\n')
+    expect(paragraphs().slice(2)).toEqual([
+      'Line 4, return 200 "{n} {d} `x`", has no ; at its end, so root on line 5 is read as a value of return.',
+      'How to fix it: make line 4 return 200 "{n} {d} `x`";.',
+    ])
+  })
+
+  it('explains nothing for any other sample, in any state', async () => {
+    const explained: string[] = []
+    const longer: string[] = []
+    for (const [name, text] of [...folderSamples().map((x) => [x, dumpOf(x)]), ...pasteSamples().map((x) => [x, pasteFile(x)])]) {
+      await mount()
+      await type(text)
+      if ($('cres').querySelector('strong')) explained.push(name)
+      if (paragraphs().length > 2) longer.push(name)
+    }
+    expect(explained).toEqual(['d-nginx-T-with-error.txt'])
+    expect(longer).toEqual(explained)
   })
 
   it('gives only the line of an error in text that is one file (paste/e), and goes on answering after it', async () => {
