@@ -218,6 +218,18 @@ const templates: { n: string; files: Files; nginx?: string; where: Where; note: 
     }),
   },
   {
+    n: '13 (njs)',
+    files: { 'nginx.conf': S('location / {\njs_content a.b;\n}') },
+    where: 'stock',
+    note: note('nginx.conf', 6, 'unknown directive "js_content", perhaps from a third-party module', { kind: 'njs', name: 'js_content' }),
+  },
+  {
+    n: '12 (njs)',
+    files: { 'nginx.conf': 'events { }\nstream {\nserver {\nlisten 9000;\njs_preread a.b;\nproxy_pass 127.0.0.1:1;\n}\n}\n' },
+    where: 'stock',
+    note: note('nginx.conf', 5, 'unknown directive "js_preread"; did you mean "ssl_preread"?', { kind: 'njs', name: 'js_preread' }),
+  },
+  {
     n: '15',
     files: { 'nginx.conf': S('location / {\nimage_filter resize 10 10;\n}') },
     where: 'features',
@@ -278,9 +290,9 @@ const templates: { n: string; files: Files; nginx?: string; where: Where; note: 
     note: note('nginx.conf', 5, `"proxy_ssl_alpn" is accepted by nginx; twinx's server does not send it`, { kind: 'alpn-not-sent' }),
   },
   {
-    n: '21 (after a directive not in stock nginx)',
+    n: '21 (after a directive nginx does not have)',
     files: { 'nginx.conf': H("perl_set $a 'sub {}';") },
-    where: 'stock',
+    where: 'dropped',
     note: note('nginx.conf', 3, 'the value of $a ("perl_set") is not known', {
       kind: 'variable-unknown',
       variable: 'a',
@@ -290,7 +302,7 @@ const templates: { n: string; files: Files; nginx?: string; where: Where; note: 
   {
     n: '21 (after Lua)',
     files: { 'nginx.conf': S("set_by_lua $x 'return 1';") },
-    where: 'stock',
+    where: 'dropped',
     note: note('nginx.conf', 5, 'the value of $x ("set_by_lua") is not known', {
       kind: 'variable-unknown',
       variable: 'x',
@@ -620,17 +632,49 @@ describe('the five states', () => {
 
   it.each([
     { files: { 'nginx.conf': S('location / {\nperl x;\n}') }, kind: 'not-built' },
-    { files: { 'nginx.conf': H('secure_link_expires on;') }, kind: 'removed' },
-    { files: { 'nginx.conf': S('lsiten 80;') }, kind: 'misspelled' },
     { files: { 'nginx.conf': S("more_set_headers 'X: y';") }, kind: 'third-party' },
     { files: { 'nginx.conf': S('location / {\ncontent_by_lua_block { ngx.say(1) }\n}') }, kind: 'lua' },
-  ])('2, refused by stock nginx: $kind', ({ files, kind }) => {
+    { files: { 'nginx.conf': S('location / {\njs_content a.b;\n}') }, kind: 'njs' },
+    { files: { 'nginx.conf': H('js_engine qjs;') }, kind: 'njs' },
+  ])('2, refused by nginx with no modules added: $kind', ({ files, kind }) => {
     const { view } = run(files)
     expect(whyOf(view)).toEqual({ state: 'stock', error: null, unjudged: null })
     expect(view.why.stock.map((n) => n.kind)).toEqual([kind])
   })
 
-  it('2, refused by stock nginx: an unknown directive, and nothing else', () => {
+  // No module adds these, so the state is that of any other refused configuration.
+  it.each([
+    { files: { 'nginx.conf': H('secure_link_expires on;') }, kinds: ['removed'] },
+    { files: { 'nginx.conf': H('open_file_cache_retest 1s;') }, kinds: ['removed'] },
+    { files: { 'nginx.conf': S('lsiten 80;') }, kinds: ['misspelled'] },
+    { files: { 'nginx.conf': S("lsiten 80;\nset_by_lua $x 'return 1';") }, kinds: ['misspelled', 'lua'] },
+    { files: { 'nginx.conf': H('js_engine qjs;\nsecure_link_expires on;') }, kinds: ['njs', 'removed'] },
+  ])('1, refused: a misspelled or removed directive ($kinds)', ({ files, kinds }) => {
+    const { answer, view } = run(files)
+    expect(whyOf(view)).toEqual({ state: 'refused', error: null, unjudged: null })
+    expect(view.why.stock.map((n) => n.kind)).toEqual(kinds)
+    once(answer, view)
+  })
+
+  it('1, refused: the error leads over a misspelled directive', () => {
+    const { view } = run({ 'nginx.conf': S('lsiten 80;\nroot;') })
+    expect(whyOf(view)).toEqual({
+      state: 'refused',
+      error: at('nginx.conf', 6, 'invalid number of arguments in "root" directive'),
+      unjudged: null,
+    })
+    expect(view.why.stock.map((n) => n.kind)).toEqual(['misspelled'])
+  })
+
+  it('1, refused: a directive that needs a module, and a setting missing from the text', () => {
+    const { answer, view } = run({ 'nginx.conf': H('include missing.conf;\nserver {\nlisten 443 ssl;\njs_content a.b;\n}') })
+    expect(whyOf(view)).toEqual({ state: 'refused', error: null, unjudged: null })
+    expect(view.why.stock.map((n) => n.kind)).toEqual(['njs'])
+    expect(view.why.missing.map((n) => n.kind)).toEqual(['no-certificate'])
+    once(answer, view)
+  })
+
+  it('2, refused by nginx with no modules added: an unknown directive, and nothing else', () => {
     const { view } = run({ 'nginx.conf': 'foo_bar 1;\n' })
     expect(whyOf(view)).toEqual({ state: 'stock', error: null, unjudged: null })
     expect(view.why.stock).toEqual([
@@ -854,16 +898,51 @@ describe('a note that matches no template', () => {
     expect(v.why.features.map((n) => n.kind)).toEqual(['not-implemented', 'variable-unknown'])
   })
 
+  it('every follow-up in a row is left out after a directive nginx does not have', () => {
+    const notes = [
+      at('nginx.conf', 2, 'unknown directive "x_set", perhaps from a third-party module'),
+      at('nginx.conf', 2, 'the value of $a ("x_set") is not known'),
+      at('nginx.conf', 2, 'the value of $b ("x_set") is not known'),
+      at('nginx.conf', 3, 'something new'),
+      at('nginx.conf', 3, 'the value of $c ("y_set") is not known'),
+    ]
+    const v = checkView(answer(notes, { refused: true }))
+    expect(v.state).toBe('stock')
+    expect(v.why.stock.map((n) => n.kind)).toEqual(['third-party'])
+    expect(v.dropped.map((n) => n.message)).toEqual([notes[1].message, notes[2].message])
+    expect(v.other.map((n) => n.line)).toEqual([3, 3])
+  })
+
   it('an error that matches no template is an error of nginx', () => {
     const v = checkView(answer([], { error: at('nginx.conf', 1, 'something nginx says'), refused: true }))
     expect([v.state, v.why.unjudged]).toEqual(['refused', null])
   })
 })
 
+describe('the directives of njs', () => {
+  // nginx.org, ngx_http_js_module and ngx_stream_js_module.
+  const names = `js_access js_body_filter js_content js_context_reuse js_engine js_fetch_buffer_size js_fetch_ciphers
+    js_fetch_conf_command js_fetch_keepalive js_fetch_keepalive_requests js_fetch_keepalive_time
+    js_fetch_keepalive_timeout js_fetch_max_response_buffer_size js_fetch_protocols js_fetch_proxy js_fetch_timeout
+    js_fetch_trusted_certificate js_fetch_verify js_fetch_verify_depth js_filter js_header_filter js_import js_include
+    js_load_http_native_module js_load_stream_native_module js_path js_periodic js_preload_object js_preread js_set
+    js_shared_dict_zone js_var`.split(/\s+/)
+
+  it.each(names)('%s is of njs, whatever the engine says of it', (name) => {
+    const { view } = run({ 'nginx.conf': H(`${name} $a b;`) })
+    expect(whyOf(view)).toEqual({ state: 'stock', error: null, unjudged: null })
+    expect(view.why.stock.map((n) => [n.kind, 'name' in n && n.name])).toEqual([['njs', name]])
+  })
+
+  it('another js_ name keeps what the engine says', () => {
+    expect(run({ 'nginx.conf': H('js_foo 1;') }).view.why.stock.map((n) => n.kind)).toEqual(['third-party'])
+  })
+})
+
 describe('the samples', () => {
   it.each([
     ['01-ok', '1.30', 'accepted'],
-    ['02-typo', '1.30', 'stock'],
+    ['02-typo', '1.30', 'refused'],
     ['03-unclosed-block', '1.30', 'refused'],
     ['04-ssl-on-old-style', '1.24', 'accepted'],
     ['04-ssl-on-old-style', '1.25', 'refused'],

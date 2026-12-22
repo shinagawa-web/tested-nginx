@@ -41,10 +41,16 @@ const subject = (n: Note): string | null => {
   }
 }
 
-// The nginx module a directive needs, for one the engine lacks something for; null for one that needs no such module
-// (ssl_engine, ssl_ech_file).
+// The nginx module a directive needs, for one the engine lacks something for or says is not built; null for one that
+// needs no such module (ssl_engine, ssl_ech_file, kqueue_events).
 const moduleOf = (directive: string): string | null =>
-  /^image_filter(_|$)/.test(directive) ? 'image_filter' : /^(xslt_|xml_entities$)/.test(directive) ? 'xslt' : null
+  /^image_filter(_|$)/.test(directive)
+    ? 'image_filter'
+    : /^(xslt_|xml_entities$)/.test(directive)
+      ? 'xslt'
+      : /^perl(_modules|_require|_set)?$/.test(directive)
+        ? 'perl'
+        : null
 
 // The directive that needs a certificate, as written: the "ssl" of the engine's notes is `ssl on`.
 const mode = (f: CertificateFor): string => (f === 'ssl' ? 'ssl on' : f)
@@ -78,7 +84,7 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     )
   const cantJudge = (x: string | null) => (x === null ? t.cantJudgePart : <Words text={t.cantJudge} code={{ x }} />)
 
-  // The words of a note. A directive not in stock nginx, an include not read, a possible error and an item of the
+  // The words of a note. A directive nginx does not have, an include not read, a possible error and an item of the
   // folded list are worded from their template's data; an item of the folded list names only its subject, as its
   // group's heading and line say the rest. Any other note shows the engine's own message after its place, except
   // one that names twinx, which this site does not name: that shows a neutral line. The features the page cannot
@@ -137,11 +143,15 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
           />
         )
       case 'third-party':
-        return <Words text={t.thirdParty} code={{ d: n.name }} />
-      case 'not-built':
-        return <Words text={fill(t.notBuilt, { v: nginx })} code={{ d: n.name }} />
+        return <Words text={fill(t.thirdParty, { v: nginx })} code={{ d: n.name }} />
+      case 'not-built': {
+        const m = moduleOf(n.name)
+        return <Words text={m === null ? fill(t.notBuilt, { v: nginx }) : fill(t.moduleFor, { m })} code={{ d: n.name }} />
+      }
       case 'lua':
         return <Words text={t.lua} code={{ d: n.name }} />
+      case 'njs':
+        return <Words text={fill(t.moduleFor, { m: 'njs' })} code={{ d: n.name }} />
     }
     return n.message.includes('twinx') ? cantJudge(subject(n)) : n.message
   }
