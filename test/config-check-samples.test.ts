@@ -11,6 +11,7 @@ type Answer = ReturnType<typeof check>
 type Message = Answer['notes'][number]
 
 const root = fileURLToPath(new URL('fixtures/config-check', import.meta.url))
+// The start log is not pinned: the page does not show it.
 const answer = (a: Partial<Answer>): Answer => ({
   error: null,
   notes: [],
@@ -18,7 +19,7 @@ const answer = (a: Partial<Answer>): Answer => ({
   ignored: [],
   conflicts: [],
   advice: [],
-  start: [],
+  start: expect.any(Array) as Answer['start'],
   refused: false,
   wrapped: false,
   ...a,

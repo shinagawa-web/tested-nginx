@@ -1,5 +1,5 @@
 // The engine calls of the config check (#207), through src/engine-node.ts as the fake worker makes them.
-import { parse } from '@shinagawa-web/twinx-engine'
+import { type Message, parse } from '@shinagawa-web/twinx-engine'
 import { describe, expect, it, vi } from 'vitest'
 import versions from '../data/versions.json'
 import { checked } from '../src/checked'
@@ -7,7 +7,8 @@ import { filesOf } from '../src/config-check'
 import { check, version } from '../src/engine-node'
 
 const whole = (server: string) => ({ 'nginx.conf': `events {}\nhttp {\n${server}\n}\n` })
-const none = { advice: [], start: [], conflicts: [], ignored: [], notes: [], warnings: [], wrapped: false }
+// The start log is not pinned: the page does not show it.
+const none = { advice: [], start: expect.any(Array) as Message[], conflicts: [], ignored: [], notes: [], warnings: [], wrapped: false }
 // What src/checked.ts adds to the engine's answer, for a text with no load_module and no geoip directive.
 const noTree = { loaded: [], geoip: [], variables: [] }
 
@@ -298,7 +299,8 @@ describe('the variables that a loaded module defines', () => {
       { name: 'vts_y', file: main, line: 5 },
     ]
     expect(conf(load(VTS), `http {\n${inside}\n}`)).toMatchObject({ error: null, variables })
-    expect(conf(load(VTS), `http {\n${inside.replace('on', 'yes')}\n}`)).toMatchObject({ error: yes(7), variables })
+    // Another error leads: the variables are listed once it is fixed.
+    expect(conf(load(VTS), `http {\n${inside.replace('on', 'yes')}\n}`)).toMatchObject({ error: yes(7), variables: [] })
     const both = 'http {\nlog_format a $x;\n}\nstream {\nlog_format a $x;\n}'
     expect(conf(load(VTS), both)).toMatchObject({ error: null, variables: [{ name: 'x', file: main, line: 4 }] })
     // The variables of a module this site knows are not listed.
@@ -334,10 +336,11 @@ describe('the variables that a loaded module defines', () => {
   })
 
   it('are known in a file of bytes, which keeps its other bytes', () => {
-    const text = `${load(VTS)}\nevents {}\n# あ\nhttp {\nlog_format m "あ$x";\ngzip yes;\n}`
-    const bytes = new TextEncoder().encode(text)
-    for (const file of [bytes, [...bytes], text])
-      expect(answerOf({ [main]: file })).toMatchObject({ error: yes(6), variables: [{ name: 'x', file: main, line: 5 }] })
+    const text = (gzip: string) => `${load(VTS)}\nevents {}\n# あ\nhttp {\nlog_format m "あ$x";\ngzip ${gzip};\n}`
+    const forms = (s: string) => [new TextEncoder().encode(s), [...new TextEncoder().encode(s)], s]
+    for (const file of forms(text('on')))
+      expect(answerOf({ [main]: file })).toMatchObject({ error: null, variables: [{ name: 'x', file: main, line: 5 }] })
+    for (const file of forms(text('yes'))) expect(answerOf({ [main]: file }).error).toEqual(yes(6))
   })
 
   it('are known in included files, with http in one too', () => {

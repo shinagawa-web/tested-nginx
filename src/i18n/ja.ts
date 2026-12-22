@@ -62,6 +62,7 @@ export const ja: Strings = {
       'この `fastcgi_pass` に `fastcgi_param SCRIPT_FILENAME` が設定されているかは、わかりません。読んでいない include の中で設定しているかもしれません。',
     missingH: '足りない設定',
     possibleH: 'エラーになるかもしれないこと',
+    browserVersion: 'この `modern_browser` にはバージョンがありません。',
     noCertificate: 'この server には {x} がありますが、`ssl_certificate` がありません。',
     quicTls13: '`listen ... quic` には `TLSv1.3` が要りますが、`ssl_protocols` で有効になっていません。',
     noKeyFor: '証明書 {c} の `ssl_certificate_key` がありません。',
@@ -73,7 +74,6 @@ export const ja: Strings = {
     cacheZone: '{d} がゾーン {z} を使っていますが、これを定義する {p} がありません。',
     upstreamHostNotFound:
       'nginx を動かすマシンでホスト {h} を引けないと、nginx はエラーで止まります。そのマシンでこの名前を引けるか確かめてください。',
-    upstreamInvalidPort: '{u} のポートが 1 から 65535 までの数でないと、nginx はエラーで止まります。ポートを確かめてください。',
     featuresH: '自分で確かめること',
     cannotCheck: '{x} は、このページでは確かめられません。nginx を動かすマシンで `nginx -t` を実行してください。',
     cantJudge: 'ブラウザでのチェックでは判定できません：{x}',

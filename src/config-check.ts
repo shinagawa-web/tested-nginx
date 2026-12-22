@@ -42,12 +42,13 @@ export type ConfigCheckText = {
   missingH: string
   possibleH: string
   /**
-   * The lines of the missing settings, each saying what the text lacks, and of the possible errors (the host and
-   * the port), saying when nginx stops and what to check. {x} is a directive with its mode (`listen ... ssl`,
+   * The lines of the missing settings, each saying what the text lacks, and of the possible error (a host that is
+   * not found), saying when nginx stops and what to check. {x} is a directive with its mode (`listen ... ssl`,
    * `ssl on`), {c} a certificate, {f} a `log_format` with its name, {u} an upstream (or `upstream` with its name),
    * {b} an `upstream` block, {d} a directive, {z} a zone, {p} the directive that defines it and {h} a host, all
    * shown as code.
    */
+  browserVersion: string
   noCertificate: string
   quicTls13: string
   noKeyFor: string
@@ -58,7 +59,6 @@ export type ConfigCheckText = {
   upstreamNoPort: string
   cacheZone: string
   upstreamHostNotFound: string
-  upstreamInvalidPort: string
   /**
    * The features the page cannot check, saying what to do: {x} is a directive, a value or a variable, shown as code.
    */

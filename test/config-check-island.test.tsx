@@ -269,6 +269,7 @@ describe('config check island', () => {
 
   // The real messages of the engine for the possible errors, with every variant of each kind (test/check-view.test.ts).
   const possible = [
+    [2, 'nginx refuses "modern_browser" with one parameter other than "unlisted" and prints no message'],
     [1, 'no "ssl_certificate" is defined for the "listen ... ssl" directive'],
     [1, 'no "ssl_certificate" is defined for the "listen ... quic" directive'],
     [3, 'no "ssl_certificate" is defined for the "ssl" directive'],
@@ -286,13 +287,13 @@ describe('config check island', () => {
     [5, 'no port in upstream "backend"'],
     [6, '"proxy_cache" zone "z" is unknown'],
     [4, 'host not found in upstream "a b"'],
-    [4, 'invalid port in upstream "UNIX:/tmp/s"'],
   ] as const
   it.each<{ L: 'en' | 'ja'; hs: [string, string]; items: [string, string[]][] }>([
     {
       L: 'en',
       hs: ['Missing settings', 'Possible errors'],
       items: [
+        ['nginx.conf, line 2: This modern_browser has no version.', ['modern_browser']],
         [`nginx.conf, line 1: This server has listen ... ssl but no ssl_certificate.`, ['listen ... ssl', 'ssl_certificate']],
         [`nginx.conf, line 1: This server has listen ... quic but no ssl_certificate.`, ['listen ... quic', 'ssl_certificate']],
         [`nginx.conf, line 3: This server has ssl on but no ssl_certificate.`, ['ssl on', 'ssl_certificate']],
@@ -322,16 +323,13 @@ describe('config check island', () => {
           'nginx.conf, line 4: If the host a b cannot be looked up on the machine nginx runs on, nginx stops with an error. Check that the name can be looked up there.',
           ['a b'],
         ],
-        [
-          'nginx.conf, line 4: If the port in UNIX:/tmp/s is not a number from 1 to 65535, nginx stops with an error. Check the port.',
-          ['UNIX:/tmp/s'],
-        ],
       ],
     },
     {
       L: 'ja',
       hs: ['足りない設定', 'エラーになるかもしれないこと'],
       items: [
+        ['nginx.conf の 2 行目：この modern_browser にはバージョンがありません。', ['modern_browser']],
         [
           `nginx.conf の 1 行目：この server には listen ... ssl がありますが、ssl_certificate がありません。`,
           ['listen ... ssl', 'ssl_certificate'],
@@ -373,10 +371,6 @@ describe('config check island', () => {
           'nginx.conf の 4 行目：nginx を動かすマシンでホスト a b を引けないと、nginx はエラーで止まります。そのマシンでこの名前を引けるか確かめてください。',
           ['a b'],
         ],
-        [
-          'nginx.conf の 4 行目：UNIX:/tmp/s のポートが 1 から 65535 までの数でないと、nginx はエラーで止まります。ポートを確かめてください。',
-          ['UNIX:/tmp/s'],
-        ],
       ],
     },
   ])('words the missing settings and the possible errors in its own words ($L)', async ({ L, hs, items }) => {
@@ -400,9 +394,9 @@ describe('config check island', () => {
       L === 'en' ? 'nginx 1.30 would refuse this configuration.' : 'nginx 1.30 では、この設定を受け付けません。',
     ])
     expect(headings()).toEqual(hs)
-    // The last two, the host and the port, are not missing from the text.
-    expect(list(hs[0])).toEqual(items.slice(0, -2).map(([text]) => text))
-    expect(list(hs[1])).toEqual(items.slice(-2).map(([text]) => text))
+    // The last one, the host, is not missing from the text.
+    expect(list(hs[0])).toEqual(items.slice(0, -1).map(([text]) => text))
+    expect(list(hs[1])).toEqual(items.slice(-1).map(([text]) => text))
     const codes = [...$('cres').querySelectorAll('li')].map((li) => [...li.querySelectorAll('code')].map((x) => x.textContent))
     expect(codes).toEqual(items.map(([, code]) => code))
     const text = $('cres').textContent
@@ -1039,10 +1033,13 @@ describe('config check island', () => {
   // directive, value or variable shown as code. The last one is made up: no directive of these defines a variable now.
   const toCheck: [message: string, code: string][] = [
     ['"ssl_engine" directive is not supported by twinx: it needs an OpenSSL ENGINE', 'ssl_engine'],
-    ['"ssl_ech_file" directive is not supported by twinx: it needs ECH keys', 'ssl_ech_file'],
     ['"proxy_socket_rcvbuf" directive is not implemented by twinx', 'proxy_socket_rcvbuf'],
     ['"ssl_ciphers" value "@SECLEVEL=0:ECDHE" is not implemented by twinx', 'ssl_ciphers @SECLEVEL=0:ECDHE'],
     ['"ssl_ciphers" allowing only DHE cipher suites is not implemented by twinx', 'ssl_ciphers'],
+    ['"proxy_ssl_ciphers" value "AES128-SHA" is not implemented by twinx', 'proxy_ssl_ciphers AES128-SHA'],
+    ['"proxy_ssl_ciphers" allowing only DHE cipher suites is not implemented by twinx', 'proxy_ssl_ciphers'],
+    ['"ssl_ecdh_curve" value "X448" is not implemented by twinx', 'ssl_ecdh_curve X448'],
+    ['"Groups X448" in "ssl_conf_command" is not implemented by twinx', 'Groups X448'],
     ['"charset_map" to "utf-8" is not implemented by twinx', 'charset_map'],
     ['the value of $a ("x_set") is not known', '$a'],
   ]
@@ -1089,7 +1086,7 @@ describe('config check island', () => {
     ['tunnel_pass', 'events {}\nhttp {\nserver {\nlisten 80;\ntunnel_pass;\ntunnel_read_timeout 5s;\n}\n}\n'],
     ['json_set', 'events {}\nhttp {\njson_set $a $request_body name;\n}\n'],
     ['set $proxy_host', 'events {}\nhttp {\nserver {\nlisten 80;\nset $proxy_host x;\n}\n}\n'],
-    ['$http3', 'events {}\nhttp {\nlog_format m $http3;\n}\n'],
+    ['$upstream_cache_etag', 'events {}\nhttp {\nlog_format m $upstream_cache_etag;\n}\n'],
   ])('says plainly accepted, and nothing else, for a feature nginx is known to accept (%s)', async (_, text) => {
     await mount()
     await choose('1.31')

@@ -27,10 +27,12 @@ const subject = (n: Note): string | null => {
     case 'not-built':
     case 'third-party':
       return n.name
-    case 'ciphers-value':
-      return `ssl_ciphers ${n.list}`.trim()
+    case 'tls-list':
+      return `${n.directive} ${n.list}`.trim()
     case 'ciphers-dhe':
-      return 'ssl_ciphers'
+      return n.directive
+    case 'command':
+      return n.command
     case 'charset-map-utf8':
       return 'charset_map'
     case 'variable-not-provided':
@@ -50,16 +52,6 @@ const unjudgedSubject = (u: Unjudged): string | null => {
       return u.regex
     case 'command':
       return u.command
-    case 'ciphers':
-      return `ssl_ciphers ${u.list}`.trim()
-    case 'tls13-suite':
-      return u.suite
-    case 'proxy-pass':
-      return `proxy_pass ${u.target}`
-    case 'ssl-on':
-      return 'ssl on'
-    case 'variable':
-      return `$${u.variable}`
     default:
       return null
   }
@@ -80,6 +72,8 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
   // check are worded by toCheck.
   const words = (n: Note): Child => {
     switch (n.kind) {
+      case 'browser-version':
+        return <Fmt text={t.browserVersion} />
       case 'no-certificate':
         return <Words text={t.noCertificate} code={{ x: mode(n.for) }} />
       case 'quic-tls13':
@@ -103,8 +97,6 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
         return <Words text={t.cacheZone} code={{ d: n.directive, z: n.zone, p: `${n.directive}_path` }} />
       case 'upstream-host-not-found':
         return <Words text={t.upstreamHostNotFound} code={{ h: n.host }} />
-      case 'upstream-invalid-port':
-        return <Words text={t.upstreamInvalidPort} code={{ u: n.upstream }} />
       case 'include-not-given':
         return <Words text={t.includeNotGiven} code={{ p: n.path }} />
       case 'include-no-match':

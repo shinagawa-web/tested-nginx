@@ -64,6 +64,7 @@ export const en = {
       'It is not known whether `fastcgi_param SCRIPT_FILENAME` is set for this `fastcgi_pass`: it may be set in an include that was not read.',
     missingH: 'Missing settings',
     possibleH: 'Possible errors',
+    browserVersion: 'This `modern_browser` has no version.',
     noCertificate: 'This server has {x} but no `ssl_certificate`.',
     quicTls13: '`listen ... quic` needs `TLSv1.3`, which `ssl_protocols` does not enable here.',
     noKeyFor: 'The certificate {c} has no `ssl_certificate_key`.',
@@ -75,7 +76,6 @@ export const en = {
     cacheZone: '{d} uses the zone {z}, but no {p} defines it.',
     upstreamHostNotFound:
       'If the host {h} cannot be looked up on the machine nginx runs on, nginx stops with an error. Check that the name can be looked up there.',
-    upstreamInvalidPort: 'If the port in {u} is not a number from 1 to 65535, nginx stops with an error. Check the port.',
     featuresH: 'Check these yourself',
     cannotCheck: 'This page cannot check {x}. Run `nginx -t` on the machine nginx runs on.',
     cantJudge: 'The browser check cannot judge this: {x}',

@@ -57,8 +57,8 @@ const once = (answer: CheckAnswer, v: CheckView) =>
 
 const note = (file: string, line: number, message: string, data: NoteData): Note => ({ message, file, line, ...data })
 
-// One case per note template of check() at v0.14.0 that can appear on the page (#3, glob() failed, cannot), with
-// the numbers of the list made for #207. The inputs are those of that list.
+// One case per note template of check() at v0.15.0 that can appear on the page (#3, glob() failed, cannot), with
+// the numbers of the list made for #207. The inputs are those of that list; #46 and up are of v0.15.0.
 const templates: { n: string; files: Files; nginx?: string; where: Where; note: Note }[] = [
   {
     n: '1',
@@ -209,6 +209,15 @@ const templates: { n: string; files: Files; nginx?: string; where: Where; note: 
     }),
   },
   {
+    n: '13 (a quote in the name)',
+    files: { 'nginx.conf': S('more"headers 1;') },
+    where: 'stock',
+    note: note('nginx.conf', 5, 'unknown directive "more"headers", perhaps from a third-party module', {
+      kind: 'third-party',
+      name: 'more"headers',
+    }),
+  },
+  {
     n: '14',
     files: { 'nginx.conf': S('location / {\ncontent_by_lua_block { ngx.say(1) }\n}') },
     where: 'stock',
@@ -345,15 +354,58 @@ const templates: { n: string; files: Files; nginx?: string; where: Where; note: 
     files: { 'nginx.conf': TLS('ssl_protocols TLSv1.2;\nssl_ciphers @SECLEVEL=0:ECDHE;') },
     where: 'features',
     note: note('nginx.conf', 8, '"ssl_ciphers" value "@SECLEVEL=0:ECDHE" is not implemented by twinx', {
-      kind: 'ciphers-value',
+      kind: 'tls-list',
+      directive: 'ssl_ciphers',
       list: '@SECLEVEL=0:ECDHE',
+    }),
+  },
+  {
+    n: '22 (on two lines)',
+    files: { 'nginx.conf': TLS('ssl_protocols TLSv1.2;\nssl_ciphers "AES128-SHA:\nAES256-SHA";') },
+    where: 'features',
+    note: note('nginx.conf', 8, '"ssl_ciphers" value "AES128-SHA:\nAES256-SHA" is not implemented by twinx', {
+      kind: 'tls-list',
+      directive: 'ssl_ciphers',
+      list: 'AES128-SHA:\nAES256-SHA',
+    }),
+  },
+  {
+    n: '22 (to a server)',
+    files: { 'nginx.conf': S('location / {\nproxy_pass https://127.0.0.1:1;\nproxy_ssl_ciphers AES128-SHA;\n}') },
+    where: 'features',
+    note: note('nginx.conf', 7, '"proxy_ssl_ciphers" value "AES128-SHA" is not implemented by twinx', {
+      kind: 'tls-list',
+      directive: 'proxy_ssl_ciphers',
+      list: 'AES128-SHA',
+    }),
+  },
+  {
+    n: '22 (ssl_ecdh_curve)',
+    files: { 'nginx.conf': TLS('ssl_ecdh_curve X448;') },
+    where: 'features',
+    note: note('nginx.conf', 7, '"ssl_ecdh_curve" value "X448" is not implemented by twinx', {
+      kind: 'tls-list',
+      directive: 'ssl_ecdh_curve',
+      list: 'X448',
     }),
   },
   {
     n: '23',
     files: { 'nginx.conf': TLS('ssl_protocols TLSv1.2;\nssl_ciphers DHE-RSA-AES128-GCM-SHA256;') },
     where: 'features',
-    note: note('nginx.conf', 8, '"ssl_ciphers" allowing only DHE cipher suites is not implemented by twinx', { kind: 'ciphers-dhe' }),
+    note: note('nginx.conf', 8, '"ssl_ciphers" allowing only DHE cipher suites is not implemented by twinx', {
+      kind: 'ciphers-dhe',
+      directive: 'ssl_ciphers',
+    }),
+  },
+  {
+    n: '23 (to a server)',
+    files: { 'nginx.conf': S('location / {\ngrpc_pass grpcs://127.0.0.1:1;\ngrpc_ssl_ciphers DHE-RSA-AES128-GCM-SHA256;\n}') },
+    where: 'features',
+    note: note('nginx.conf', 7, '"grpc_ssl_ciphers" allowing only DHE cipher suites is not implemented by twinx', {
+      kind: 'ciphers-dhe',
+      directive: 'grpc_ssl_ciphers',
+    }),
   },
   {
     n: '24',
@@ -510,6 +562,19 @@ const templates: { n: string; files: Files; nginx?: string; where: Where; note: 
     }),
   },
   {
+    n: '39 (no key)',
+    files: {
+      'nginx.conf':
+        'mail {\nauth_http 127.0.0.1:1;\ninclude missing.conf;\nserver {\nlisten 143;\nprotocol imap;\nstarttls on;\nssl_certificate a.crt;\n}\n}\n',
+    },
+    where: 'missing',
+    note: note('nginx.conf', 7, 'no "ssl_certificate_key" is defined for the "starttls" directive', {
+      kind: 'no-key',
+      certificate: null,
+      for: 'starttls',
+    }),
+  },
+  {
     n: '40a',
     files: { 'nginx.conf': H('include missing.conf;\nserver {\nlisten 80;\naccess_log a.log main;\n}') },
     where: 'missing',
@@ -529,7 +594,7 @@ const templates: { n: string; files: Files; nginx?: string; where: Where; note: 
     n: '41',
     files: { 'nginx.conf': H('upstream u {\ninclude missing.conf;\n}') },
     where: 'missing',
-    note: note('nginx.conf', 3, 'no servers are inside upstream', { kind: 'upstream-empty' }),
+    note: note('nginx.conf', 5, 'no servers are inside upstream', { kind: 'upstream-empty' }),
   },
   {
     n: '42',
@@ -550,22 +615,43 @@ const templates: { n: string; files: Files; nginx?: string; where: Where; note: 
     note: note('nginx.conf', 6, '"proxy_cache" zone "z" is unknown', { kind: 'cache-zone', directive: 'proxy_cache', zone: 'z' }),
   },
   {
-    n: '45a',
+    n: '45',
     files: { 'nginx.conf': 'stream {\nserver {\nlisten 9000;\nproxy_pass "a b:9001";\n}\n}\n' },
     where: 'possible',
     note: note('nginx.conf', 4, 'host not found in upstream "a b"', { kind: 'upstream-host-not-found', host: 'a b' }),
   },
+  ...[
+    { n: '46', directive: 'ssl_conf_command', body: '', command: 'Groups X448' },
+    { n: '46 (a file)', directive: 'ssl_conf_command', body: '', command: 'ChainCAFile', value: ' chain.pem' },
+    { n: '46 (to a server)', directive: 'proxy_ssl_conf_command', body: 'proxy_pass https://127.0.0.1:1;', command: 'Options -Bugs' },
+  ].map(({ n, directive, body, command, value = '' }) => ({
+    n,
+    files: { 'nginx.conf': TLS(`location / {\n${body}\n}\n${directive} ${command}${value};`) },
+    where: 'features' as const,
+    note: note('nginx.conf', 10, `"${command}" in "${directive}" is not implemented by twinx`, { kind: 'command', command, directive }),
+  })),
   {
-    n: '45b',
-    files: { 'nginx.conf': 'stream {\nserver {\nlisten 9000;\nproxy_pass UNIX:/tmp/s;\n}\n}\n' },
-    where: 'possible',
-    note: note('nginx.conf', 4, 'invalid port in upstream "UNIX:/tmp/s"', { kind: 'upstream-invalid-port', upstream: 'UNIX:/tmp/s' }),
+    n: '47',
+    files: { 'nginx.conf': H('resolver unix:/tmp/dns;') },
+    where: 'dropped',
+    note: note('nginx.conf', 3, `resolver "unix:/tmp/dns" is accepted by nginx; twinx's server does not run it`, {
+      kind: 'not-run',
+      name: 'resolver unix:/tmp/dns',
+    }),
+  },
+  {
+    n: '48',
+    files: { 'nginx.conf': H('modern_browser msie;') },
+    where: 'missing',
+    note: note('nginx.conf', 3, 'nginx refuses "modern_browser" with one parameter other than "unlisted" and prints no message', {
+      kind: 'browser-version',
+    }),
   },
 ]
 
 describe('every note template', () => {
-  it('has a case for each of the 46 templates', () => {
-    expect(new Set(templates.map((t) => t.n.split(' ')[0])).size).toBe(46)
+  it('has a case for each of the 48 templates', () => {
+    expect(new Set(templates.map((t) => t.n.split(' ')[0])).size).toBe(48)
   })
 
   it.each(templates)('#$n goes to $where', ({ files, nginx, where, note }) => {
@@ -640,6 +726,19 @@ describe('the five states', () => {
     expect(view.state).toBe('refused')
     expect(view.why.error).toBeNull()
     expect(view.why.missing.map((n) => n.kind)).toEqual(['no-certificate'])
+  })
+
+  // The engine gives no error for it, as nginx prints none.
+  it('1, refused: modern_browser with no version, also beside a directive that needs a module', () => {
+    const { answer, view } = run({ 'nginx.conf': H('modern_browser msie;') })
+    expect(answer.refused).toBe(true)
+    expect(whyOf(view)).toEqual({ state: 'refused', error: null, unjudged: null })
+    expect(view.why.missing.map((n) => [n.kind, n.line])).toEqual([['browser-version', 3]])
+    const both = run({ 'nginx.conf': H('js_engine qjs;\nmodern_browser msie;') }).view
+    expect(whyOf(both)).toEqual({ state: 'refused', error: null, unjudged: null })
+    expect([both.why.stock.map((n) => n.kind), both.why.missing.map((n) => n.kind)]).toEqual([['njs'], ['browser-version']])
+    for (const ok of ['modern_browser unlisted;', 'modern_browser msie 5.5;'])
+      expect(run({ 'nginx.conf': H(ok) }).view.state).toBe('accepted')
   })
 
   it('1, refused: other notes keep their groups', () => {
@@ -769,10 +868,10 @@ describe('the five states', () => {
       unjudged: { kind: 'too-deep' },
     },
     {
-      what: 'a file command of ssl_conf_command',
-      files: { 'nginx.conf': TLS('ssl_conf_command ChainCAFile chain.pem;') },
-      error: at(null, null, '"ChainCAFile" in "ssl_conf_command" is not implemented by twinx'),
-      unjudged: { kind: 'command', command: 'ChainCAFile', directive: 'ssl_conf_command' },
+      what: 'a command of ssl_conf_command',
+      files: { 'nginx.conf': TLS('ssl_conf_command CipherString AES128-SHA;') },
+      error: at(null, null, '"CipherString AES128-SHA" in "ssl_conf_command" is not implemented by twinx'),
+      unjudged: { kind: 'command', command: 'CipherString AES128-SHA', directive: 'ssl_conf_command' },
     },
     {
       what: 'a text too large',
@@ -862,7 +961,7 @@ describe('the five states', () => {
       conf: TLS('ssl_early_data on;\nssl_session_ticket_key t.key;'),
       kind: 'ticket-key-early-data',
     },
-    { what: '$http3 in http', conf: H('log_format m $http3;'), kind: 'variable-not-provided' },
+    { what: '$upstream_cache_etag in http', conf: H('log_format m $upstream_cache_etag;'), kind: 'variable-not-provided' },
     {
       what: '$ssl_curve in stream',
       conf: 'events { }\nstream {\nserver {\nlisten 9000;\nreturn $ssl_curve;\n}\n}\n',
@@ -1112,9 +1211,9 @@ describe('the variables that a loaded module defines', () => {
   })
 
   it('leaves it to nginx -t beside a variable nginx has, which is left out', () => {
-    const v = view('ngx_http_foo_module.so', 'log_format m "$foo_x $http3";')
+    const v = view('ngx_http_foo_module.so', 'log_format m "$foo_x $upstream_cache_etag";')
     expect(v.why.features).toEqual([{ kind: 'variable-not-provided', variable: 'foo_x', message: '', file: 'nginx.conf', line: 4 }])
-    expect(v.dropped).toMatchObject([{ kind: 'variable-not-provided', variable: 'http3' }])
+    expect(v.dropped).toMatchObject([{ kind: 'variable-not-provided', variable: 'upstream_cache_etag' }])
     expect(v.state).toBe('partial')
   })
 
