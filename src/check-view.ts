@@ -20,13 +20,15 @@ export type NoteData =
   | { kind: 'include-not-given'; path: string }
   | { kind: 'include-no-match'; pattern: string }
   | { kind: 'fastcgi-script-filename' }
-  // Directives an nginx with no modules added does not have (these make refused true without an error).
+  // Directives an nginx with no modules added does not have (all but needs-module make the engine's refused true,
+  // without an error).
   | { kind: 'not-built'; name: string }
   | { kind: 'removed'; name: string; change: 'removed' | 'renamed'; version: string; replacement: string | null }
   | { kind: 'misspelled'; name: string; suggestion: string }
   | { kind: 'third-party'; name: string }
   | { kind: 'lua'; name: string }
   | { kind: 'njs'; name: string }
+  | { kind: 'needs-module'; name: string; module: 'image_filter' | 'xslt' }
   // Features the browser cannot judge.
   | { kind: 'needs-library'; name: string; needs: string }
   | { kind: 'not-implemented'; name: string }
@@ -139,7 +141,8 @@ const removal = (what: string): Pick<Extract<NoteData, { kind: 'removed' }>, 'ch
 }
 
 // The note templates of check() at twinx engine v0.14.0. Order matters only where one regex would also match
-// another's notes ("did you mean" before the other "unknown directive …; …").
+// another's notes ("did you mean" before the other "unknown directive …; …", and the directives of the image_filter
+// and xslt modules before the other "it needs …").
 const TEMPLATES: Template[] = [
   { re: /^include "(.+)" not read: file "(.+)" was not given$/, data: (m) => ({ kind: 'include-not-given', path: m[1] }) },
   { re: /^include "(.+)" not read: no matching file was given$/, data: (m) => ({ kind: 'include-no-match', pattern: m[1] }) },
@@ -161,6 +164,14 @@ const TEMPLATES: Template[] = [
   },
   { re: /^unknown directive "([^"]+)", perhaps from a third-party module$/, data: (m) => ({ kind: 'third-party', name: m[1] }) },
   { re: /^"([^"]+)" is Lua \(lua-nginx-module\), which twinx does not run$/, data: (m) => ({ kind: 'lua', name: m[1] }) },
+  {
+    re: /^"(image_filter(?:_[^"]+)?)" directive is not supported by twinx: it needs .+$/,
+    data: (m) => ({ kind: 'needs-module', name: m[1], module: 'image_filter' }),
+  },
+  {
+    re: /^"(xslt_[^"]+|xml_entities)" directive is not supported by twinx: it needs .+$/,
+    data: (m) => ({ kind: 'needs-module', name: m[1], module: 'xslt' }),
+  },
   {
     re: /^"([^"]+)" directive is not supported by twinx: it needs (.+)$/,
     data: (m) => ({ kind: 'needs-library', name: m[1], needs: m[2] }),
@@ -310,6 +321,7 @@ const PLACE: Record<Exclude<Kind, 'variable-unknown'>, Place> = {
   'third-party': 'stock',
   lua: 'stock',
   njs: 'stock',
+  'needs-module': 'stock',
   'needs-library': 'features',
   'not-implemented': 'features',
   'ciphers-value': 'features',
@@ -381,13 +393,15 @@ export const checkView = (answer: CheckAnswer, dump = false): CheckView => {
   // text. The verdict is for the text as given, though that setting may be in a file that was not given (decided
   // 2026-12-22).
   const refused = why.missing.length > 0 || why.stock.some((n) => n.kind === 'misspelled' || n.kind === 'removed')
+  // The engine's refused is false for a directive of the image_filter or xslt module, so its place counts too.
+  const stock = answer.refused || why.stock.length > 0
   const state: State = answer.error
     ? unjudged
       ? 'unjudged'
       : 'refused'
     : refused
       ? 'refused'
-      : answer.refused
+      : stock
         ? 'stock'
         : matters
           ? 'partial'
