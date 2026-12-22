@@ -13,8 +13,8 @@ afterEach(() => vi.unstubAllEnvs())
 
 // Each sample's name and state, as the page lists them.
 const listed = (html: string) => [...html.matchAll(/data-sample="([^"]+)" data-state="([^"]+)"/g)].map((m) => [m[1], m[2]])
-// Every sample, in the order of the page, with its state at 1.30. At 1.24, 04 (ssl on) is accepted but partly
-// not checked; every other sample is as at 1.30.
+// Every sample, in the order of the page, with its state at 1.30. At 1.24, 04 (ssl on) is accepted;
+// every other sample is as at 1.30.
 const at130 = [
   ['01-ok', 'accepted'],
   ['02-typo', 'stock'],
@@ -38,7 +38,7 @@ const at130 = [
   // An empty text: the page shows nothing for it.
   ['paste/f-empty.conf', 'empty'],
 ]
-const at124 = at130.map(([name, state]) => [name, name === '04-ssl-on-old-style' ? 'partial' : state])
+const at124 = at130.map(([name, state]) => [name, name === '04-ssl-on-old-style' ? 'accepted' : state])
 
 describe('samples page of the config check (dev server)', () => {
   it('lists every sample with its state at 1.24, in English', async () => {

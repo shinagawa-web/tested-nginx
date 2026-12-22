@@ -20,18 +20,7 @@ const subject = (n: Note): string | null => {
   switch (n.kind) {
     case 'needs-library':
     case 'not-implemented':
-    case 'not-run':
-    case 'not-used':
-    case 'not-built':
-    case 'removed':
-    case 'misspelled':
-    case 'third-party':
-    case 'lua':
       return n.name
-    case 'tunnel-pass':
-      return 'tunnel_pass'
-    case 'alpn-not-sent':
-      return 'proxy_ssl_alpn'
     case 'ciphers-value':
       return `ssl_ciphers ${n.list}`.trim()
     case 'ciphers-dhe':
@@ -51,6 +40,11 @@ const subject = (n: Note): string | null => {
       return null
   }
 }
+
+// The nginx module a directive needs, for one the engine lacks something for; null for one that needs no such module
+// (ssl_engine, ssl_ech_file).
+const moduleOf = (directive: string): string | null =>
+  /^image_filter(_|$)/.test(directive) ? 'image_filter' : /^(xslt_|xml_entities$)/.test(directive) ? 'xslt' : null
 
 // The directive that needs a certificate, as written: the "ssl" of the engine's notes is `ssl on`.
 const mode = (f: CertificateFor): string => (f === 'ssl' ? 'ssl on' : f)
@@ -87,8 +81,8 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
   // The words of a note. A directive not in stock nginx, an include not read, a possible error and an item of the
   // folded list are worded from their template's data; an item of the folded list names only its subject, as its
   // group's heading and line say the rest. Any other note shows the engine's own message after its place, except
-  // one that names twinx, which this site does not name: that shows the directive or value with a neutral line.
-  // For now: the other kinds are worded by the next parts of #207.
+  // one that names twinx, which this site does not name: that shows a neutral line. The features the page cannot
+  // check are worded by toCheck.
   const words = (n: Note): Child => {
     switch (n.kind) {
       case 'no-certificate':
@@ -152,6 +146,13 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     return n.message.includes('twinx') ? cantJudge(subject(n)) : n.message
   }
 
+  // The words of a feature the page cannot check: what the reader does to check it.
+  const toCheck = (n: Note): Child => {
+    const m = n.kind === 'needs-library' ? moduleOf(n.name) : null
+    const x = subject(n) ?? ''
+    return m === null ? <Words text={t.cannotCheck} code={{ x }} /> : <Words text={fill(t.needsModule, { m })} code={{ d: x }} />
+  }
+
   // Why the page cannot judge an error that is not of nginx (state 3).
   const reason = (u: Unjudged): Child => {
     switch (u.kind) {
@@ -171,19 +172,19 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     return cantJudge(unjudgedSubject(u))
   }
 
-  const items = (xs: Note[]) =>
+  const items = (xs: Note[], say = words) =>
     xs.map((n) => (
       <li>
         {where(n)}
-        {words(n)}
+        {say(n)}
       </li>
     ))
   // A group under the verdict: its heading and its notes; nothing when it is empty.
-  const group = (heading: string, xs: Note[]) =>
+  const group = (heading: string, xs: Note[], say = words) =>
     xs.length ? (
       <>
         <h3 class="mt-6 mb-2 font-semibold">{heading}</h3>
-        <ul class="mb-4 list-disc pl-[1.2em] wrap-anywhere">{items(xs)}</ul>
+        <ul class="mb-4 list-disc pl-[1.2em] wrap-anywhere">{items(xs, say)}</ul>
       </>
     ) : null
   // A group of the folded list, in smaller type: its heading, what real nginx -t does about it, and its notes.
@@ -228,7 +229,7 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
       {group(t.missingH, why.missing)}
       {group(t.unreadH, why.unread)}
       {group(t.possibleH, why.possible)}
-      {group(t.featuresH, why.features)}
+      {group(t.featuresH, why.features, toCheck)}
       {/* Notes of no known template make state 4 (src/check-view.ts), so they are shown here, not folded. */}
       {group(t.otherH, view.other)}
       {said.length ? (

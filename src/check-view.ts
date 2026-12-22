@@ -29,10 +29,6 @@ export type NoteData =
   // Features the browser cannot judge.
   | { kind: 'needs-library'; name: string; needs: string }
   | { kind: 'not-implemented'; name: string }
-  | { kind: 'not-run'; name: string }
-  | { kind: 'tunnel-pass' }
-  | { kind: 'not-used'; name: string }
-  | { kind: 'alpn-not-sent' }
   | { kind: 'ciphers-value'; list: string }
   | { kind: 'ciphers-dhe' }
   | { kind: 'ticket-key-early-data' }
@@ -40,6 +36,11 @@ export type NoteData =
   | { kind: 'set-variable'; variable: string }
   | { kind: 'charset-map-utf8' }
   | { kind: 'variable-not-provided'; variable: string }
+  // Features nginx is known to accept, which only the engine's own server does not run.
+  | { kind: 'not-run'; name: string }
+  | { kind: 'tunnel-pass' }
+  | { kind: 'not-used'; name: string }
+  | { kind: 'alpn-not-sent' }
   // The follow-up of a directive that defines a variable and is not run: it joins the group of the note before it.
   | { kind: 'variable-unknown'; variable: string; directive: string }
   // nginx errors kept as notes, because a part was not read.
@@ -109,8 +110,8 @@ export type CheckView = {
   /** Other things not checked, folded. */
   folded: { users: Note[]; hosts: Note[]; files: Note[]; cpu: Note[] }
   /**
-   * Notes left out: `… "…" not loaded` for a file that is in folded.files as not given, and, for nginx -T output,
-   * an include that matches no file.
+   * Notes left out: `… "…" not loaded` for a file that is in folded.files as not given, a feature nginx is known to
+   * accept, and, for nginx -T output, an include that matches no file.
    */
   dropped: Note[]
   /** Notes that match no known template: shown as they are, so nothing is lost. */
@@ -289,10 +290,6 @@ const PLACE: Record<Exclude<Kind, 'variable-unknown'>, Place> = {
   lua: 'stock',
   'needs-library': 'features',
   'not-implemented': 'features',
-  'not-run': 'features',
-  'tunnel-pass': 'features',
-  'not-used': 'features',
-  'alpn-not-sent': 'features',
   'ciphers-value': 'features',
   'ciphers-dhe': 'features',
   'ticket-key-early-data': 'features',
@@ -300,6 +297,11 @@ const PLACE: Record<Exclude<Kind, 'variable-unknown'>, Place> = {
   'set-variable': 'features',
   'charset-map-utf8': 'features',
   'variable-not-provided': 'features',
+  // nginx accepts these, so there is nothing for the reader to do (decided 2026-12-22).
+  'not-run': 'dropped',
+  'tunnel-pass': 'dropped',
+  'not-used': 'dropped',
+  'alpn-not-sent': 'dropped',
   'no-certificate': 'missing',
   'quic-tls13': 'missing',
   'no-key': 'missing',
