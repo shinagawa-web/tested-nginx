@@ -31,12 +31,6 @@ const subject = (n: Note): string | null => {
       return `ssl_ciphers ${n.list}`.trim()
     case 'ciphers-dhe':
       return 'ssl_ciphers'
-    case 'ticket-key-early-data':
-      return 'ssl_session_ticket_key'
-    case 'buffer-size-0':
-      return 'ssl_buffer_size 0'
-    case 'set-variable':
-      return `set $${n.variable}`
     case 'charset-map-utf8':
       return 'charset_map'
     case 'variable-not-provided':
