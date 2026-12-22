@@ -358,7 +358,7 @@ const templates: { n: string; files: Files; nginx?: string; where: Where; note: 
   {
     n: '24',
     files: { 'nginx.conf': TLS('ssl_early_data on;\nssl_session_ticket_key t.key;') },
-    where: 'features',
+    where: 'dropped',
     note: note('nginx.conf', 8, '"ssl_session_ticket_key" with "ssl_early_data on" is not implemented by twinx', {
       kind: 'ticket-key-early-data',
     }),
@@ -366,13 +366,13 @@ const templates: { n: string; files: Files; nginx?: string; where: Where; note: 
   {
     n: '25',
     files: { 'nginx.conf': TLS('ssl_buffer_size 0;') },
-    where: 'features',
+    where: 'dropped',
     note: note('nginx.conf', 7, '"ssl_buffer_size" 0 is not implemented by twinx', { kind: 'buffer-size-0' }),
   },
   {
     n: '26',
     files: { 'nginx.conf': S('set $proxy_host x;') },
-    where: 'features',
+    where: 'dropped',
     note: note('nginx.conf', 5, '"set" of the "$proxy_host" variable is not implemented by twinx', {
       kind: 'set-variable',
       variable: 'proxy_host',
@@ -388,7 +388,7 @@ const templates: { n: string; files: Files; nginx?: string; where: Where; note: 
   {
     n: '28',
     files: { 'nginx.conf': 'stream {\nserver {\nlisten 9000;\nreturn $ssl_curve;\n}\n}\n' },
-    where: 'features',
+    where: 'dropped',
     note: note('nginx.conf', 4, 'the value of $ssl_curve is not known: twinx does not provide it', {
       kind: 'variable-not-provided',
       variable: 'ssl_curve',
@@ -677,10 +677,12 @@ describe('the five states', () => {
   })
 
   it('2, refused by nginx with no modules added: image_filter, and a feature not judged', () => {
-    const { answer, view } = run({ 'nginx.conf': TLS('ssl_buffer_size 0;\nlocation / {\nimage_filter resize 10 10;\n}') })
+    const { answer, view } = run({
+      'nginx.conf': H('charset_map koi8-r utf-8 { C0 D18E; }\nserver {\nlocation / {\nimage_filter resize 10 10;\n}\n}'),
+    })
     expect(whyOf(view)).toEqual({ state: 'stock', error: null, unjudged: null })
     expect(view.why.stock.map((n) => n.kind)).toEqual(['needs-module'])
-    expect(view.why.features.map((n) => n.kind)).toEqual(['buffer-size-0'])
+    expect(view.why.features.map((n) => n.kind)).toEqual(['charset-map-utf8'])
     once(answer, view)
   })
 
@@ -814,7 +816,7 @@ describe('the five states', () => {
     { what: 'an include not read', files: { 'nginx.conf': H('include missing.conf;') }, group: 'unread' },
     {
       what: 'a feature not judged',
-      files: { 'nginx.conf': TLS('ssl_buffer_size 0;') },
+      files: { 'nginx.conf': H('charset_map koi8-r utf-8 { C0 D18E; }') },
       group: 'features',
     },
   ] as { what: string; files: Files; group: 'unread' | 'possible' | 'features' }[])(
@@ -847,6 +849,30 @@ describe('the five states', () => {
     expect(whyOf(view)).toEqual({ state: 'accepted', error: null, unjudged: null })
     expect(view.dropped).toHaveLength(dropped)
     expect(answer.notes).toHaveLength(dropped)
+    once(answer, view)
+  })
+
+  // The engine cannot check these, and nginx always accepts them.
+  it.each([
+    { what: 'ssl_buffer_size 0', conf: TLS('ssl_buffer_size 0;'), kind: 'buffer-size-0' },
+    { what: 'set $proxy_host', conf: S('set $proxy_host x;'), kind: 'set-variable' },
+    { what: 'set $proxy_port', conf: S('set $proxy_port 1;'), kind: 'set-variable' },
+    {
+      what: 'ssl_session_ticket_key with ssl_early_data on',
+      conf: TLS('ssl_early_data on;\nssl_session_ticket_key t.key;'),
+      kind: 'ticket-key-early-data',
+    },
+    { what: '$http3 in http', conf: H('log_format m $http3;'), kind: 'variable-not-provided' },
+    {
+      what: '$ssl_curve in stream',
+      conf: 'events { }\nstream {\nserver {\nlisten 9000;\nreturn $ssl_curve;\n}\n}\n',
+      kind: 'variable-not-provided',
+    },
+  ])('5, accepted: with only a setting nginx always accepts ($what)', ({ conf, kind }) => {
+    const { answer, view } = run({ 'nginx.conf': conf })
+    expect(whyOf(view)).toEqual({ state: 'accepted', error: null, unjudged: null })
+    expect(view.why.features).toEqual([])
+    expect(view.dropped.map((n) => n.kind)).toEqual([kind])
     once(answer, view)
   })
 
@@ -1080,6 +1106,13 @@ describe('the variables that a loaded module defines', () => {
         { kind: 'variable-not-provided', variable: 'vts_x', file: 'nginx.conf', line: 4 },
       ],
     })
+    expect(v.state).toBe('partial')
+  })
+
+  it('leaves it to nginx -t beside a variable nginx has, which is left out', () => {
+    const v = view('ngx_http_foo_module.so', 'log_format m "$foo_x $http3";')
+    expect(v.why.features).toEqual([{ kind: 'variable-not-provided', variable: 'foo_x', message: '', file: 'nginx.conf', line: 4 }])
+    expect(v.dropped).toMatchObject([{ kind: 'variable-not-provided', variable: 'http3' }])
     expect(v.state).toBe('partial')
   })
 

@@ -999,7 +999,7 @@ describe('config check island', () => {
     ])
   })
 
-  // ssl_buffer_size 0 is a feature the page cannot check; image_filter needs a module, which leads the verdict.
+  // charset_map to utf-8 is a feature the page cannot check; image_filter needs a module, which leads the verdict.
   it.each([
     {
       L: 'en' as const,
@@ -1007,8 +1007,8 @@ describe('config check island', () => {
       stock: 'nginx 1.30 with no modules added would refuse this configuration.',
       stockH: 'Directives this nginx does not have',
       featuresH: 'Check these yourself',
-      module: 'nginx.conf, line 9: image_filter needs the image_filter module in nginx.',
-      feature: 'nginx.conf, line 7: This page cannot check ssl_buffer_size 0. Run nginx -t on the machine nginx runs on.',
+      module: 'nginx.conf, line 6: image_filter needs the image_filter module in nginx.',
+      feature: 'nginx.conf, line 3: This page cannot check charset_map. Run nginx -t on the machine nginx runs on.',
     },
     {
       L: 'ja' as const,
@@ -1016,19 +1016,17 @@ describe('config check island', () => {
       stock: 'モジュールを足していない nginx 1.30 では、この設定を受け付けません。',
       stockH: 'この nginx にない directive',
       featuresH: '自分で確かめること',
-      module: 'nginx.conf の 9 行目：image_filter を使うには、nginx に image_filter モジュールが要ります。',
-      feature:
-        'nginx.conf の 7 行目：ssl_buffer_size 0 は、このページでは確かめられません。nginx を動かすマシンで nginx -t を実行してください。',
+      module: 'nginx.conf の 6 行目：image_filter を使うには、nginx に image_filter モジュールが要ります。',
+      feature: 'nginx.conf の 3 行目：charset_map は、このページでは確かめられません。nginx を動かすマシンで nginx -t を実行してください。',
     },
-  ])('shows ssl_buffer_size 0 alone, and with image_filter ($L)', async ({ L, partial, stock, stockH, featuresH, module, feature }) => {
-    const tls = (body: string) =>
-      http(`server {\nlisten 443 ssl;\nssl_certificate a.crt; ssl_certificate_key a.key;\n\nssl_buffer_size 0;\n${body}\n}`)
+  ])('shows charset_map to utf-8 alone, and with image_filter ($L)', async ({ L, partial, stock, stockH, featuresH, module, feature }) => {
+    const charset = (body: string) => http(`charset_map koi8-r utf-8 { C0 D18E; }\nserver {\n${body}\n}`)
     await mount(L)
-    await type(tls(''))
+    await type(charset(''))
     expect(paragraphs()).toEqual([partial])
     expect(heading(stockH)).toBeUndefined()
     expect(list(featuresH)).toEqual([feature])
-    await type(tls('location / {\nimage_filter resize 10 10;\n}'))
+    await type(charset('location / {\nimage_filter resize 10 10;\n}'))
     expect(paragraphs()).toEqual([stock])
     expect(headings().slice(0, 2)).toEqual([stockH, featuresH])
     expect(list(stockH)).toEqual([module])
@@ -1043,11 +1041,7 @@ describe('config check island', () => {
     ['"proxy_socket_rcvbuf" directive is not implemented by twinx', 'proxy_socket_rcvbuf'],
     ['"ssl_ciphers" value "@SECLEVEL=0:ECDHE" is not implemented by twinx', 'ssl_ciphers @SECLEVEL=0:ECDHE'],
     ['"ssl_ciphers" allowing only DHE cipher suites is not implemented by twinx', 'ssl_ciphers'],
-    ['"ssl_session_ticket_key" with "ssl_early_data on" is not implemented by twinx', 'ssl_session_ticket_key'],
-    ['"ssl_buffer_size" 0 is not implemented by twinx', 'ssl_buffer_size 0'],
-    ['"set" of the "$proxy_host" variable is not implemented by twinx', 'set $proxy_host'],
     ['"charset_map" to "utf-8" is not implemented by twinx', 'charset_map'],
-    ['the value of $ssl_curve is not known: twinx does not provide it', '$ssl_curve'],
     ['the value of $a ("x_set") is not known', '$a'],
   ]
   it.each<{ L: 'en' | 'ja'; h: string; verdict: string; line: (n: number, x: string) => string }>([
@@ -1091,6 +1085,8 @@ describe('config check island', () => {
     ['proxy_ssl_alpn', 'events {}\nstream {\nserver {\nlisten 9000;\nproxy_pass 127.0.0.1:1;\nproxy_ssl_alpn h2;\n}\n}\n'],
     ['tunnel_pass', 'events {}\nhttp {\nserver {\nlisten 80;\ntunnel_pass;\ntunnel_read_timeout 5s;\n}\n}\n'],
     ['json_set', 'events {}\nhttp {\njson_set $a $request_body name;\n}\n'],
+    ['set $proxy_host', 'events {}\nhttp {\nserver {\nlisten 80;\nset $proxy_host x;\n}\n}\n'],
+    ['$http3', 'events {}\nhttp {\nlog_format m $http3;\n}\n'],
   ])('says plainly accepted, and nothing else, for a feature nginx is known to accept (%s)', async (_, text) => {
     await mount()
     await choose('1.31')

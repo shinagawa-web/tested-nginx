@@ -38,11 +38,13 @@ export type NoteData =
   | { kind: 'not-implemented'; name: string }
   | { kind: 'ciphers-value'; list: string }
   | { kind: 'ciphers-dhe' }
+  | { kind: 'charset-map-utf8' }
+  // Settings the engine cannot check, and nginx always accepts.
   | { kind: 'ticket-key-early-data' }
   | { kind: 'buffer-size-0' }
   | { kind: 'set-variable'; variable: string }
-  | { kind: 'charset-map-utf8' }
-  // checkView also makes one, with no message, for each variable that only a module this site does not know can define.
+  // The engine's note is for a variable nginx has. checkView also makes one, with no message, for each variable that
+  // only a module this site does not know can define: nginx may not accept that one, so it is in features.
   | { kind: 'variable-not-provided'; variable: string }
   // Features nginx is known to accept, which only the engine's own server does not run.
   | { kind: 'not-run'; name: string }
@@ -124,9 +126,9 @@ export type CheckView = {
   /** Other things not checked, folded. */
   folded: { users: Note[]; hosts: Note[]; files: Note[]; cpu: Note[] }
   /**
-   * Notes left out: `… "…" not loaded` for a file that is in folded.files as not given, a feature nginx is known to
-   * accept, a brotli directive whose module is loaded (src/brotli.ts has checked it), the follow-up of a directive of
-   * a module or of one nginx does not have, and, for nginx -T output, an include that matches no file.
+   * Notes left out: `… "…" not loaded` for a file that is in folded.files as not given, a feature or setting nginx
+   * is known to accept, a brotli directive whose module is loaded (src/brotli.ts has checked it), the follow-up of a
+   * directive of a module or of one nginx does not have, and, for nginx -T output, an include that matches no file.
    */
   dropped: Note[]
   /** Notes that match no known template: shown as they are, so nothing is lost. */
@@ -352,12 +354,13 @@ const PLACE: Record<Exclude<Kind, 'variable-unknown'>, Place> = {
   'not-implemented': 'features',
   'ciphers-value': 'features',
   'ciphers-dhe': 'features',
-  'ticket-key-early-data': 'features',
-  'buffer-size-0': 'features',
-  'set-variable': 'features',
   'charset-map-utf8': 'features',
-  'variable-not-provided': 'features',
-  // nginx accepts these, so there is nothing for the reader to do (decided 2026-12-22).
+  // nginx accepts these, so there is nothing for the reader to do (decided 2026-12-22). The first four were compared
+  // with nginx -t of 1.18.0, 1.24.0, 1.30.9 and 1.31.11. checkView puts the variables of answer.variables in features.
+  'ticket-key-early-data': 'dropped',
+  'buffer-size-0': 'dropped',
+  'set-variable': 'dropped',
+  'variable-not-provided': 'dropped',
   'not-run': 'dropped',
   'tunnel-pass': 'dropped',
   'not-used': 'dropped',
