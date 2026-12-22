@@ -17,11 +17,6 @@ export type ConfigCheckText = {
   stock: string
   unjudged: string
   partial: string
-  /** How a fragment was read: plain text with names in backticks; readAs is a template with {b}, the block. */
-  wrapped: string
-  wrappedServer: string
-  wrappedUnknown: string
-  readAs: string
   /**
    * The headings of the groups under the verdict, and the lines of the directives not in stock nginx. In the
    * lines, {d}, {s} and {r} are names, shown as code; {v} is a version, shown as text.

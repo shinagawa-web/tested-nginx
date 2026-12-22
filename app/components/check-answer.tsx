@@ -205,8 +205,6 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     partial: fill(t.partial, { v: nginx }),
     accepted: fill(t.accepted, { v: nginx }),
   }[view.state]
-  const fragment = why.fragment
-  const read = (b: string | null) => (b === 'http' ? t.wrapped : b === 'server' ? t.wrappedServer : t.wrappedUnknown)
   const said = [...view.nginx.warnings, ...view.nginx.conflicts, ...view.nginx.ignored]
   const { users, hosts, files, cpu } = view.folded
   const rest = users.length + hosts.length + files.length + cpu.length
@@ -226,11 +224,6 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
           {reason(why.unjudged)}
         </p>
       ) : null}
-      {why.error?.readAs ? (
-        <p>
-          <Fmt text={fill(t.readAs, { b: why.error.readAs })} />
-        </p>
-      ) : null}
       {group(t.stockH, why.stock)}
       {group(t.missingH, why.missing)}
       {group(t.unreadH, why.unread)}
@@ -238,11 +231,6 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
       {group(t.featuresH, why.features)}
       {/* Notes of no known template make state 4 (src/check-view.ts), so they are shown here, not folded. */}
       {group(t.otherH, view.other)}
-      {fragment && !why.error?.readAs ? (
-        <p>
-          <Fmt text={read(fragment.read)} />
-        </p>
-      ) : null}
       {said.length ? (
         <>
           <h3 class="mt-6 mb-2 font-semibold">{t.nginxH}</h3>

@@ -45,7 +45,7 @@ const Sample = ({ name, text, nginx, L }: { name: string; text: string; nginx: s
   else
     try {
       const answer = checkByEngine({ ...read, nginx })
-      const view = checkView(answer, answer.topLevel, read.dump)
+      const view = checkView(answer, read.dump)
       state = view.state
       body = <CheckAnswer view={view} nginx={nginx} t={t} />
     } catch {
