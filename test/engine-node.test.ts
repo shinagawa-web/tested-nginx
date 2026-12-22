@@ -9,7 +9,7 @@ import { check, version } from '../src/engine-node'
 const whole = (server: string) => ({ 'nginx.conf': `events {}\nhttp {\n${server}\n}\n` })
 const none = { advice: [], conflicts: [], ignored: [], notes: [], warnings: [], wrapped: false }
 // What src/checked.ts adds to the engine's answer, for a text with no load_module and no geoip directive.
-const noTree = { loaded: [], geoip: [] }
+const noTree = { loaded: [], geoip: [], variables: [] }
 
 it('reads the nginx minors of data/versions.json', () => {
   expect(version().versions.map((v) => v.minor)).toEqual(versions)
@@ -137,6 +137,7 @@ describe('what the tree of the configuration adds to the answer', () => {
       ...check(given, main, '1.30'),
       loaded: ['x/a.so', 'b.so'],
       geoip: [{ name: 'geoip_country', file: main, line: 6 }],
+      variables: [],
     })
     expect(answer.notes.map((n) => n.message)).toContain('include "a.conf" not read: file "a.conf" was not given')
   })
@@ -221,5 +222,150 @@ describe('the brotli directives in the answer', () => {
   it("leaves the engine's answer as it is when the module is not loaded", () => {
     const files = whole('brotli yes;\nbrotli_types text/html;')
     expect(answerOf(files)).toEqual({ ...check(files, main, '1.30'), ...noTree })
+  })
+})
+
+// The engine stops at a variable it does not know, so src/checked.ts defines those of a loaded module and asks again.
+describe('the variables that a loaded module defines', () => {
+  const main = 'nginx.conf'
+  const load = (...files: string[]) => files.map((f) => `load_module modules/${f};`).join(' ')
+  const GEOIP2 = 'ngx_http_geoip2_module.so'
+  const VTS = 'ngx_http_vts_module.so'
+  const unknown = (line: number, name: string, file = main) => ({ file, line, message: `unknown "${name}" variable` })
+  const yes = (line: number, file = main) => ({
+    file,
+    line,
+    message: 'invalid value "yes" in "gzip" directive, it must be "on" or "off"',
+  })
+  const answerOf = (files: Parameters<typeof check>[0]) => checked({ check, parse }, files, main, '1.30')
+  const conf = (modules: string, blocks: string) => answerOf({ [main]: `${modules}\nevents {}\n${blocks}` })
+  const geoip2 = 'geoip2 /a { $C default=x country iso_code; auto_reload 5m; }\n'
+
+  it.each([
+    { what: 'geoip2, in return', modules: load(GEOIP2), inside: `${geoip2}server { return 200 $c; }` },
+    { what: 'geoip2, in log_format', modules: load(GEOIP2), inside: `${geoip2}log_format m $c;` },
+    { what: 'geoip2, in map', modules: load(GEOIP2), inside: `${geoip2}map $c $d { a b; }` },
+    { what: 'js_var', modules: load('ngx_http_js_module.so'), inside: 'js_var $c;\nserver { return 200 $c; }' },
+    {
+      what: 'js_var in a location',
+      modules: load('ngx_http_js_module.so'),
+      inside: 'server { location / { js_var $c; } }\nlog_format m $c;',
+    },
+    { what: 'brotli', modules: load('ngx_http_brotli_filter_module.so'), inside: '\nlog_format m $brotli_ratio;' },
+  ])('are known, and the rest is checked: $what', ({ modules, inside }) => {
+    const answer = conf(modules, `http {\n${inside}\n}`)
+    expect(answer).toMatchObject({ error: null, variables: [], warnings: [], conflicts: [], advice: [], ignored: [] })
+    // Nothing of the added definition: every note is one of the text without the variable's use.
+    expect(answer.notes).toEqual(check({ [main]: `${modules}\nevents {}\nhttp {\n${inside.split('\n')[0]}\n}` }, main, '1.30').notes)
+    expect(conf(modules, `http {\n${inside}\ngzip yes;\n}`).error).toEqual(yes(6))
+    expect(conf('', `http {\n${inside}\n}`).error?.message).toMatch(/^unknown "(c|brotli_ratio)" variable$/)
+  })
+
+  it('are known in stream', () => {
+    const js = load('ngx_stream_js_module.so')
+    for (const d of ['js_set $v a.b;', 'js_var $v;'])
+      expect(conf(js, `stream {\n${d}\nserver { listen 1; return $v; }\n}`)).toMatchObject({ error: null, variables: [] })
+    const own = 'stream {\ngeoip2 /a { $c country; }\nmap $c $d { a b; }\n}'
+    expect(conf(load('ngx_stream_geoip2_module.so'), own).error).toBeNull()
+  })
+
+  it.each([
+    { what: 'defined in http, used in stream', http: geoip2, stream: 'server { listen 1; return $c; }', error: unknown(7, 'c') },
+    { what: 'defined in stream, used in http', http: 'log_format m $c;', stream: geoip2, error: unknown(4, 'c') },
+    { what: 'used in a map of stream', http: geoip2, stream: 'map $c $d { a b; }', error: unknown(7, 'c') },
+  ])('are apart for http and stream: $what', ({ http, stream, error }) => {
+    const modules = load(GEOIP2, 'ngx_stream_geoip2_module.so')
+    expect(conf(modules, `http {\n${http.trim()}\n}\nstream {\n${stream}\n}`)).toMatchObject({ error, variables: [] })
+  })
+
+  it('need the module file of their own block', () => {
+    expect(conf(load('ngx_stream_geoip2_module.so'), `http {\n${geoip2}log_format m $c;\n}`).error).toEqual(unknown(5, 'c'))
+  })
+
+  it('may be any when a module this site does not know is loaded, each listed once', () => {
+    const inside = 'log_format a $Vts_x;\nlog_format b $vts_x$vts_y;\nmap $vts_z $d { a b; }\ngzip on;'
+    // The engine reads what a map uses before the rest, and gives no place for it.
+    const variables = [
+      { name: 'vts_z', file: null, line: null },
+      { name: 'vts_x', file: main, line: 4 },
+      { name: 'vts_y', file: main, line: 5 },
+    ]
+    expect(conf(load(VTS), `http {\n${inside}\n}`)).toMatchObject({ error: null, variables })
+    expect(conf(load(VTS), `http {\n${inside.replace('on', 'yes')}\n}`)).toMatchObject({ error: yes(7), variables })
+    const both = 'http {\nlog_format a $x;\n}\nstream {\nlog_format a $x;\n}'
+    expect(conf(load(VTS), both)).toMatchObject({ error: null, variables: [{ name: 'x', file: main, line: 4 }] })
+    // The variables of a module this site knows are not listed.
+    expect(conf(load(VTS, GEOIP2), `http {\n${geoip2}map $c $d { a b; }\n}\nstream {}`)).toMatchObject({ error: null, variables: [] })
+  })
+
+  it('leave a misspelled one refused', () => {
+    expect(conf(load('ngx_http_js_module.so'), 'http {\njs_var $v;\nlog_format m $v$urii;\n}')).toMatchObject({
+      error: unknown(5, 'urii'),
+      refused: true,
+      variables: [],
+    })
+  })
+
+  // A map would make nginx refuse these two as duplicates.
+  it('leave map_hash_bucket_size and map_hash_max_size as they are', () => {
+    const inside = 'map_hash_bucket_size 128;\nmap_hash_max_size 4096;\nlog_format m $x;'
+    for (const block of ['http', 'stream']) expect(conf(load(VTS), `${block} {\n${inside}\n}`).error).toBeNull()
+  })
+
+  it.each([
+    { what: 'http{', open: 'http{' },
+    { what: 'the "{" on another line', open: 'http\n\n{' },
+    { what: 'comments with "http {"', open: '# http {\nhttp # http {\n{ # {' },
+    { what: 'after another block on its line', open: 'stream { log_format http "http {"; } http {' },
+    { what: 'a quoted name', open: '"http" {' },
+    { what: 'an apostrophe in Lua above', open: 'stream {\nserver { listen 1; content_by_lua_block {\n-- don\'t "\n} }\n}\nhttp {' },
+  ])('find the block, and move no line: $what', ({ open }) => {
+    const text = `${load(VTS)}\nevents {}\n${open}\nlog_format m $x;\n`
+    const line = text.split('\n').length
+    expect(conf(load(VTS), `${open}\nlog_format m $x;\n}`)).toMatchObject({ error: null, variables: [{ name: 'x', line: line - 1 }] })
+    expect(conf(load(VTS), `${open}\nlog_format m $x;\ngzip yes;\n}`).error).toEqual(yes(line))
+  })
+
+  it('are known in a file of bytes, which keeps its other bytes', () => {
+    const text = `${load(VTS)}\nevents {}\n# あ\nhttp {\nlog_format m "あ$x";\ngzip yes;\n}`
+    const bytes = new TextEncoder().encode(text)
+    for (const file of [bytes, [...bytes], text])
+      expect(answerOf({ [main]: file })).toMatchObject({ error: yes(6), variables: [{ name: 'x', file: main, line: 5 }] })
+  })
+
+  it('are known in included files, with http in one too', () => {
+    const files = {
+      [main]: `${load(GEOIP2)}\nevents {}\ninclude h.conf;\n`,
+      'h.conf': '# a\nhttp {\ninclude g.conf;\ninclude s.conf;\n}\n',
+      'g.conf': geoip2,
+    }
+    expect(answerOf({ ...files, 's.conf': 'log_format m $c;\n' }).error).toBeNull()
+    expect(answerOf({ ...files, 's.conf': 'log_format m $c;\ngzip yes;\n' }).error).toEqual(yes(2, 's.conf'))
+  })
+
+  it('leave the missing events block as the error', () => {
+    const noEvents = { file: null, line: null, message: 'no "events" section in configuration' }
+    const answer = answerOf({ [main]: `${load(VTS)}\nhttp {\nlog_format m $x;\n}\n` })
+    expect(answer).toMatchObject({ error: noEvents, refused: true, variables: [{ name: 'x', file: main, line: 3 }] })
+    expect(answerOf({ [main]: `${load(VTS)}\nlog_format m $x;\n` }).error?.message).toBe('"log_format" directive is not allowed here')
+  })
+
+  it('leave the order of the brotli errors as it is', () => {
+    const modules = load(GEOIP2, 'ngx_http_brotli_filter_module.so')
+    const brotli = { file: main, message: 'invalid value "yes" in "brotli" directive, it must be "on" or "off"' }
+    expect(conf(modules, `http {\n${geoip2}log_format m $c;\nbrotli yes;\ngzip yes;\n}`).error).toEqual({ ...brotli, line: 6 })
+    expect(conf(modules, `http {\n${geoip2}log_format m $c;\ngzip yes;\nbrotli yes;\n}`).error).toEqual(yes(6))
+  })
+
+  it('are followed up to a number of checks, then the error stays', () => {
+    const of = (n: number) => `http {\n${Array.from({ length: n }, (_, i) => `log_format m${i} $x${i};\n`).join('')}}`
+    expect(conf(load(VTS), of(49)).error).toBeNull()
+    expect(conf(load(VTS), of(50)).error).toEqual(unknown(53, 'x49'))
+  })
+
+  it("keep the engine's error when parse gives no tree", () => {
+    const broken = () => ({ error: { message: 'something else', file: null, line: null } })
+    const files = { [main]: `${load(VTS)}\nevents {}\nhttp {\nlog_format m $x;\n}` }
+    expect(checked({ check, parse: broken }, files, main, '1.30')).toMatchObject({ error: unknown(4, 'x'), variables: [] })
   })
 })

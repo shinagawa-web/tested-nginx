@@ -248,6 +248,7 @@ describe('config check island', () => {
       wrapped: false,
       loaded: [],
       geoip: [],
+      variables: [],
     })
     await mount(L)
     await type('events {}\nhttp {}\n')
@@ -389,6 +390,7 @@ describe('config check island', () => {
       wrapped: false,
       loaded: [],
       geoip: [],
+      variables: [],
     })
     await mount(L)
     await type('events {}\nhttp {}\n')
@@ -890,6 +892,70 @@ describe('config check island', () => {
       state: 'partial',
       features: [cannot(4, 'geoip2_proxy')],
     },
+    {
+      what: 'a variable of geoip2, geoip2 loaded',
+      text: load('ngx_http_geoip2_module.so', `geoip2 /a {\n$c country iso_code;\n}\nmap $c $d {\na b;\n}\nlog_format m $c;`),
+      state: 'partial',
+      features: [cannot(4, 'geoip2')],
+    },
+    {
+      what: 'an error after a variable of geoip2',
+      text: load('ngx_http_geoip2_module.so', `geoip2 /a {\n$c country iso_code;\n}\nlog_format m $c;\ngzip yes;`),
+      state: 'refused',
+      features: [cannot(4, 'geoip2')],
+      error: { n: 8, message: 'invalid value "yes" in "gzip" directive, it must be "on" or "off"' },
+    },
+    {
+      what: 'a variable of geoip2, geoip2 not loaded',
+      text: http(`geoip2 /a {\n$c country iso_code;\n}\nlog_format m $c;`),
+      state: 'refused',
+      stock: [needs(3, 'geoip2', 'geoip2')],
+      error: { n: 6, message: 'unknown "c" variable' },
+    },
+    {
+      what: 'a variable of geoip2 in an included file of nginx -T output',
+      text: inDump({
+        'nginx.conf': load('ngx_http_geoip2_module.so', 'include conf.d/*.conf;\nlog_format m $c;'),
+        'conf.d/geo.conf': 'geoip2 /a {\n$c country iso_code;\n}\n',
+      }),
+      state: 'partial',
+      features: [{ ...cannot(1, 'geoip2'), f: '/etc/nginx/conf.d/geo.conf' }],
+    },
+    {
+      what: 'js_var with its variable, njs loaded',
+      text: load('ngx_http_js_module.so', `js_var $v;\n${loc('return 200 $v;')}`),
+      state: 'partial',
+      features: [cannot(4, 'js_var')],
+    },
+    {
+      what: 'js_set with its variable in stream, njs loaded',
+      text: 'load_module modules/ngx_stream_js_module.so;\nevents {}\nstream {\njs_set $v a.b;\nserver {\nlisten 1;\nreturn $v;\n}\n}\n',
+      state: 'partial',
+      features: [cannot(4, 'js_set')],
+    },
+    {
+      what: 'a misspelled variable, njs loaded',
+      text: load('ngx_http_js_module.so', 'log_format m $urii;'),
+      state: 'refused',
+      error: { n: 4, message: 'unknown "urii" variable' },
+    },
+    {
+      what: 'the variable of brotli, brotli loaded',
+      text: load('ngx_http_brotli_filter_module.so', 'log_format m $brotli_ratio;'),
+      state: 'accepted',
+    },
+    {
+      what: 'the variable of brotli, brotli not loaded',
+      text: http('log_format m $brotli_ratio;'),
+      state: 'refused',
+      error: { n: 3, message: 'unknown "brotli_ratio" variable' },
+    },
+    {
+      what: 'variables of a module this site does not know',
+      text: load('ngx_http_vts_module.so', 'log_format m $vts_x;\nlog_format n $vts_x;\nmap $vts_y $d {\na b;\n}'),
+      state: 'partial',
+      features: [cannot(0, '$vts_y'), cannot(4, '$vts_x')],
+    },
   ]
   it.each(modules)(
     'knows geoip and the loaded modules: $what',
@@ -1010,6 +1076,7 @@ describe('config check island', () => {
       wrapped: false,
       loaded: [],
       geoip: [],
+      variables: [],
     })
     await mount(L)
     await type('events {}\nhttp {}\n')
@@ -1077,6 +1144,7 @@ describe('config check island', () => {
       wrapped: false,
       loaded: [],
       geoip: [],
+      variables: [],
     })
     ask.mockResolvedValueOnce(answer([{ message: 'a note the page does not know', file: 'nginx.conf', line: 3 }]))
     await mount()

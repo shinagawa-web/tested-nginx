@@ -33,7 +33,7 @@ const send = async (...asks: Ask[]) => {
 }
 const files = { 'nginx.conf': 'events {}' }
 // What src/checked.ts adds to the engine's answer when there is no load_module and no geoip directive.
-const noTree = { loaded: [], geoip: [] }
+const noTree = { loaded: [], geoip: [], variables: [] }
 const request = { scheme: 'http' as const, host: 'a.test', method: 'GET', path: '/' }
 
 beforeEach(() => {
