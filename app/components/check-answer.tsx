@@ -25,6 +25,7 @@ const subject = (n: Note): string | null => {
     case 'njs':
     case 'needs-module':
     case 'not-built':
+    case 'third-party':
       return n.name
     case 'ciphers-value':
       return `ssl_ciphers ${n.list}`.trim()

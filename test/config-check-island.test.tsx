@@ -751,6 +751,12 @@ describe('config check island', () => {
       features: [cannot(6, 'xslt_stylesheet')],
     },
     {
+      what: 'a module this site does not know loaded',
+      text: load('ngx_http_foo_module.so', 'foo on;'),
+      state: 'partial',
+      features: [cannot(4, 'foo')],
+    },
+    {
       what: 'load_module in an included file',
       text: inDump({
         'nginx.conf': `include modules-enabled/*.conf;\n${http('js_import a.js;')}`,

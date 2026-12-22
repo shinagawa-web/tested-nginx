@@ -1039,10 +1039,29 @@ describe('the modules that load_module loads', () => {
     expect(checkView(answer(IMAGE, ['ngx_http_image_filter_module.so'])).state).toBe('stock')
   })
 
-  it.each(['foo_bar', 'kqueue_events'])('changes nothing for %s, which is of none of them', (name) => {
-    const message = `unknown directive "${name}"${name === 'foo_bar' ? ', perhaps from a third-party module' : ''}`
-    const v = checkView(answer(message, ['ngx_http_perl_module.so', 'ngx_http_js_module.so', 'ngx_http_foo_module.so']))
-    expect([v.state, v.why.stock.length]).toEqual(['stock', 1])
+  const FOO = 'unknown directive "foo_bar", perhaps from a third-party module'
+
+  it('leaves an unknown directive to nginx -t when a module this site does not know is loaded', () => {
+    for (const loaded of [['modules/ngx_http_foo_module.so'], ['ngx_http_js_module.so', '/opt/foo.so']]) {
+      const v = checkView(answer(FOO, loaded))
+      expect([v.state, v.why.stock, v.why.features.map((n) => n.kind)]).toEqual(['partial', [], ['third-party']])
+    }
+  })
+
+  it('asks for the module of an unknown directive when every loaded module is known', () => {
+    const known = ['ngx_http_js_module.so', 'ngx_stream_module.so', 'ngx_mail_module.so', 'ndk_http_module.so']
+    const v = checkView(answer(FOO, known))
+    expect([v.state, v.why.stock.map((n) => n.kind), v.why.features]).toEqual(['stock', ['third-party'], []])
+  })
+
+  it.each([
+    ['unknown directive "kqueue_events"', 'stock'],
+    [NJS, 'stock'],
+    [LUA, 'stock'],
+    ['unknown directive "proxy_pas"; did you mean "proxy_pass"?', 'refused'],
+  ])('changes nothing for %s when a module this site does not know is loaded', (message, state) => {
+    const v = checkView(answer(message, ['ngx_http_foo_module.so']))
+    expect([v.state, v.why.stock.length, v.why.features]).toEqual([state, 1, []])
   })
 })
 

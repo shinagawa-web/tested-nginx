@@ -102,7 +102,7 @@ export type CheckView = {
     unjudged: Unjudged | null
     /**
      * Directives an nginx with no modules added does not have (state 2), but for those whose module the
-     * configuration loads: these are in features, or nowhere for geoip, which the engine does check. A misspelled
+     * configuration loads, or may load (an unknown directive, with a module this site does not know): these are in features, or nowhere for geoip, which the engine does check. A misspelled
      * or removed one makes the state refused, as no module adds it.
      */
     stock: Note[]
@@ -376,6 +376,9 @@ const MODULE_FILES = new Map<string, Module>([
   ['ngx_stream_geoip_module.so', 'geoip'],
 ])
 
+// Files that add no directive the engine does not know: the stream and mail modules, and the kit the Lua module needs.
+const NO_NEW_DIRECTIVES = new Set(['ngx_stream_module.so', 'ngx_mail_module.so', 'ndk_http_module.so'])
+
 /** The module that has the directive of the note, or null when this site does not know one. */
 const moduleOf = (n: Note): Module | null => {
   switch (n.kind) {
@@ -397,9 +400,13 @@ const moduleOf = (n: Note): Module | null => {
  */
 export const checkView = (answer: Checked, dump = false): CheckView => {
   const notes = answer.notes.map(noteOf)
-  const loaded = new Set(answer.loaded.map((path) => MODULE_FILES.get(path.slice(path.lastIndexOf('/') + 1))))
-  // A directive whose module is loaded: nginx has it, but the engine cannot check how it is written.
+  const loadedFiles = answer.loaded.map((path) => path.slice(path.lastIndexOf('/') + 1))
+  const loaded = new Set(loadedFiles.map((file) => MODULE_FILES.get(file)))
+  const loadsUnknown = loadedFiles.some((file) => !MODULE_FILES.has(file) && !NO_NEW_DIRECTIVES.has(file))
+  // A directive whose module is loaded: nginx has it, but the engine cannot check how it is written. One this site does
+  // not know may be of any loaded module this site does not know either.
   const isLoaded = (n: Note) => {
+    if (n.kind === 'third-party') return loadsUnknown
     const module = moduleOf(n)
     return module !== null && loaded.has(module)
   }
