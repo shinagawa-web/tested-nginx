@@ -36,8 +36,9 @@ export type NoteData =
   // Features the browser cannot judge.
   | { kind: 'needs-library'; name: string; needs: string }
   | { kind: 'not-implemented'; name: string }
-  | { kind: 'ciphers-value'; list: string }
-  | { kind: 'ciphers-dhe' }
+  | { kind: 'tls-list'; directive: string; list: string }
+  | { kind: 'ciphers-dhe'; directive: string }
+  | { kind: 'command'; command: string; directive: string }
   | { kind: 'charset-map-utf8' }
   // Settings the engine cannot check, and nginx always accepts.
   | { kind: 'ticket-key-early-data' }
@@ -54,17 +55,18 @@ export type NoteData =
   // The follow-up of a directive that defines a variable and is not run: it joins the group of the note before it,
   // or is left out after a directive nginx does not have.
   | { kind: 'variable-unknown'; variable: string; directive: string }
+  // nginx refuses modern_browser with a browser and no version, and prints no message.
+  | { kind: 'browser-version' }
   // nginx errors kept as notes, because a part was not read.
   | { kind: 'no-certificate'; for: CertificateFor }
   | { kind: 'quic-tls13' }
-  | { kind: 'no-key'; certificate: string | null; for: 'ssl' | 'listen ... ssl' | null }
+  | { kind: 'no-key'; certificate: string | null; for: Exclude<CertificateFor, 'listen ... quic'> | null }
   | { kind: 'unknown-log-format'; name: string; combined: boolean }
   | { kind: 'upstream-empty' }
   | { kind: 'upstream-backup-only'; upstream: string }
   | { kind: 'upstream-no-port'; upstream: string }
   | { kind: 'cache-zone'; directive: string; zone: string }
   | { kind: 'upstream-host-not-found'; host: string }
-  | { kind: 'upstream-invalid-port'; upstream: string }
   // Machine and files: the folded list.
   | { kind: 'user'; user: string; group: string }
   | { kind: 'host-not-looked-up'; host: string; directive: string }
@@ -83,11 +85,6 @@ export type Unjudged =
   // Errors that name twinx.
   | { kind: 'regex'; what: string; regex: string; rest: string }
   | { kind: 'command'; command: string; directive: string }
-  | { kind: 'ciphers'; list: string }
-  | { kind: 'tls13-suite'; suite: string }
-  | { kind: 'proxy-pass'; target: string; upstream: boolean }
-  | { kind: 'ssl-on' }
-  | { kind: 'variable'; variable: string }
   | { kind: 'twinx' }
   // Limits of this page, and input errors.
   | { kind: 'too-large'; path: string }
@@ -114,7 +111,10 @@ export type CheckView = {
     stock: Note[]
     /** The notes that matter for the verdict (state 4). */
     unread: Note[]
-    /** Settings that are nowhere in the text and that nginx stops without: they make the state refused. */
+    /**
+     * Settings that are nowhere in the text and that nginx stops without, and the version a modern_browser lacks: they
+     * make the state refused.
+     */
     missing: Note[]
     possible: Note[]
     features: Note[]
@@ -149,7 +149,7 @@ const removal = (what: string): Pick<Extract<NoteData, { kind: 'removed' }>, 'ch
   return null
 }
 
-// The note templates of check() at twinx engine v0.14.0. Order matters only where one regex would also match
+// The note templates of check() at twinx engine v0.15.0. Order matters only where one regex would also match
 // another's notes ("did you mean" before the other "unknown directive …; …", and the directives of the image_filter
 // and xslt modules before the other "it needs …").
 const TEMPLATES: Template[] = [
@@ -161,7 +161,7 @@ const TEMPLATES: Template[] = [
   },
   { re: /^unknown directive "([^"]+)"$/, data: (m) => ({ kind: 'not-built', name: m[1] }) },
   {
-    re: /^unknown directive "([^"]+)"; did you mean "([^"]+)"\?$/,
+    re: /^unknown directive "(.+)"; did you mean "([^"]+)"\?$/s,
     data: (m) => ({ kind: 'misspelled', name: m[1], suggestion: m[2] }),
   },
   {
@@ -171,14 +171,14 @@ const TEMPLATES: Template[] = [
       return r && { kind: 'removed', name: m[1], ...r }
     },
   },
-  { re: /^unknown directive "([^"]+)", perhaps from a third-party module$/, data: (m) => ({ kind: 'third-party', name: m[1] }) },
+  { re: /^unknown directive "(.+)", perhaps from a third-party module$/s, data: (m) => ({ kind: 'third-party', name: m[1] }) },
   { re: /^"([^"]+)" is Lua \(lua-nginx-module\), which twinx does not run$/, data: (m) => ({ kind: 'lua', name: m[1] }) },
   {
     re: /^"(image_filter(?:_[^"]+)?)" directive is not supported by twinx: it needs .+$/,
     data: (m) => ({ kind: 'needs-module', name: m[1], module: 'image_filter' }),
   },
   {
-    re: /^"(xslt_[^"]+|xml_entities)" directive is not supported by twinx: it needs .+$/,
+    re: /^"(xslt_[^"]+|xml_(?:external_)?entities)" directive is not supported by twinx: it needs .+$/,
     data: (m) => ({ kind: 'needs-module', name: m[1], module: 'xslt' }),
   },
   {
@@ -188,13 +188,28 @@ const TEMPLATES: Template[] = [
   { re: /^"([^"]+)" directive is not implemented by twinx$/, data: (m) => ({ kind: 'not-implemented', name: m[1] }) },
   { re: /^"([^"]+)" is accepted by nginx; twinx's server does not run it$/, data: (m) => ({ kind: 'not-run', name: m[1] }) },
   {
+    re: /^resolver "(.+)" is accepted by nginx; twinx's server does not run it$/s,
+    data: (m) => ({ kind: 'not-run', name: `resolver ${m[1]}` }),
+  },
+  {
     re: /^"tunnel_pass" is accepted by nginx; twinx's server does not open tunnels for CONNECT requests$/,
     data: () => ({ kind: 'tunnel-pass' }),
   },
   { re: /^"([^"]+)" is accepted by nginx; twinx's server does not use it$/, data: (m) => ({ kind: 'not-used', name: m[1] }) },
   { re: /^"proxy_ssl_alpn" is accepted by nginx; twinx's server does not send it$/, data: () => ({ kind: 'alpn-not-sent' }) },
-  { re: /^"ssl_ciphers" value "(.*)" is not implemented by twinx$/, data: (m) => ({ kind: 'ciphers-value', list: m[1] }) },
-  { re: /^"ssl_ciphers" allowing only DHE cipher suites is not implemented by twinx$/, data: () => ({ kind: 'ciphers-dhe' }) },
+  // ssl_ciphers, also of a module that connects to a server (proxy_ssl_ciphers), and ssl_ecdh_curve.
+  {
+    re: /^"([^"]+)" value "(.*)" is not implemented by twinx$/s,
+    data: (m) => ({ kind: 'tls-list', directive: m[1], list: m[2] }),
+  },
+  {
+    re: /^"([^"]+)" allowing only DHE cipher suites is not implemented by twinx$/,
+    data: (m) => ({ kind: 'ciphers-dhe', directive: m[1] }),
+  },
+  {
+    re: /^"(.+)" in "([^"]+)" is not implemented by twinx$/s,
+    data: (m) => ({ kind: 'command', command: m[1], directive: m[2] }),
+  },
   {
     re: /^"ssl_session_ticket_key" with "ssl_early_data on" is not implemented by twinx$/,
     data: () => ({ kind: 'ticket-key-early-data' }),
@@ -214,6 +229,10 @@ const TEMPLATES: Template[] = [
     data: (m) => ({ kind: 'variable-unknown', variable: m[1], directive: m[2] }),
   },
   {
+    re: /^nginx refuses "modern_browser" with one parameter other than "unlisted" and prints no message$/,
+    data: () => ({ kind: 'browser-version' }),
+  },
+  {
     re: new RegExp(`^no "ssl_certificate" is defined for the "(${CERT_FOR})" directive$`),
     data: (m) => ({ kind: 'no-certificate', for: m[1] as CertificateFor }),
   },
@@ -222,7 +241,7 @@ const TEMPLATES: Template[] = [
     data: () => ({ kind: 'quic-tls13' }),
   },
   {
-    re: /^no "ssl_certificate_key" is defined for (?:certificate "(.+?)"(?: and the "(ssl|listen \.\.\. ssl)" directive)?|the "(ssl|listen \.\.\. ssl)" directive)$/,
+    re: /^no "ssl_certificate_key" is defined for (?:certificate "(.+?)"(?: and the "(ssl|listen \.\.\. ssl|starttls)" directive)?|the "(ssl|listen \.\.\. ssl|starttls)" directive)$/,
     data: (m) => ({
       kind: 'no-key',
       certificate: m[1] ?? null,
@@ -238,7 +257,6 @@ const TEMPLATES: Template[] = [
   { re: /^no port in upstream "(.+)"$/, data: (m) => ({ kind: 'upstream-no-port', upstream: m[1] }) },
   { re: /^"([^"]+)" zone "(.+)" is unknown$/, data: (m) => ({ kind: 'cache-zone', directive: m[1], zone: m[2] }) },
   { re: /^host not found in upstream "(.+)"$/, data: (m) => ({ kind: 'upstream-host-not-found', host: m[1] }) },
-  { re: /^invalid port in upstream "(.+)"$/, data: (m) => ({ kind: 'upstream-invalid-port', upstream: m[1] }) },
   {
     re: /^not checked: user "(.+)" and group "(.+)" cannot be looked up here$/,
     data: (m) => ({ kind: 'user', user: m[1], group: m[2] }),
@@ -310,14 +328,6 @@ const UNJUDGED: { re: RegExp; data: (m: RegExpExecArray) => Unjudged }[] = [
     data: (m) => ({ kind: 'regex', what: m[1], regex: m[2], rest: m[3] }),
   },
   { re: /^"([^"]+)" in "([^"]+)" is not implemented by twinx$/, data: (m) => ({ kind: 'command', command: m[1], directive: m[2] }) },
-  { re: /^"ssl_ciphers" value "(.*)" is not implemented by twinx$/, data: (m) => ({ kind: 'ciphers', list: m[1] }) },
-  { re: /^the TLS 1\.3 suite "(.+)" is not implemented by twinx$/, data: (m) => ({ kind: 'tls13-suite', suite: m[1] }) },
-  {
-    re: /^"proxy_pass" to (the upstream )?"(.+)" is not implemented by twinx$/,
-    data: (m) => ({ kind: 'proxy-pass', target: m[2], upstream: m[1] !== undefined }),
-  },
-  { re: /^"ssl on" is not implemented by twinx, use "listen \.\.\. ssl"$/, data: () => ({ kind: 'ssl-on' }) },
-  { re: /^the value of \$(\S+) is not known: twinx does not provide it$/, data: (m) => ({ kind: 'variable', variable: m[1] }) },
   { re: /^the configuration with "(.+)" is too large to be read here$/, data: (m) => ({ kind: 'too-large', path: m[1] }) },
   { re: /^blocks are nested too deeply to be read here$/, data: () => ({ kind: 'too-deep' }) },
   { re: /^open\(\) "(.+)" failed \(24: Too many open files\)$/, data: (m) => ({ kind: 'too-many-files', path: m[1] }) },
@@ -352,8 +362,9 @@ const PLACE: Record<Exclude<Kind, 'variable-unknown'>, Place> = {
   'needs-module': 'stock',
   'needs-library': 'features',
   'not-implemented': 'features',
-  'ciphers-value': 'features',
+  'tls-list': 'features',
   'ciphers-dhe': 'features',
+  command: 'features',
   'charset-map-utf8': 'features',
   // nginx accepts these, so there is nothing for the reader to do (decided 2026-12-22). The first four were compared
   // with nginx -t of 1.18.0, 1.24.0, 1.30.9 and 1.31.11. checkView puts the variables of answer.variables in features.
@@ -365,6 +376,7 @@ const PLACE: Record<Exclude<Kind, 'variable-unknown'>, Place> = {
   'tunnel-pass': 'dropped',
   'not-used': 'dropped',
   'alpn-not-sent': 'dropped',
+  'browser-version': 'missing',
   'no-certificate': 'missing',
   'quic-tls13': 'missing',
   'no-key': 'missing',
@@ -374,7 +386,6 @@ const PLACE: Record<Exclude<Kind, 'variable-unknown'>, Place> = {
   'upstream-no-port': 'missing',
   'cache-zone': 'missing',
   'upstream-host-not-found': 'possible',
-  'upstream-invalid-port': 'possible',
   user: 'users',
   'host-not-looked-up': 'hosts',
   'host-not-resolved': 'hosts',

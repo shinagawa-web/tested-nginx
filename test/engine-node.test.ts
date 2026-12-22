@@ -1,5 +1,5 @@
 // The engine calls of the config check (#207), through src/engine-node.ts as the fake worker makes them.
-import { parse } from '@shinagawa-web/twinx-engine'
+import { type Message, parse } from '@shinagawa-web/twinx-engine'
 import { describe, expect, it, vi } from 'vitest'
 import versions from '../data/versions.json'
 import { checked } from '../src/checked'
@@ -7,7 +7,8 @@ import { filesOf } from '../src/config-check'
 import { check, version } from '../src/engine-node'
 
 const whole = (server: string) => ({ 'nginx.conf': `events {}\nhttp {\n${server}\n}\n` })
-const none = { advice: [], conflicts: [], ignored: [], notes: [], warnings: [], wrapped: false }
+// The start log is not pinned: the page does not show it.
+const none = { advice: [], start: expect.any(Array) as Message[], conflicts: [], ignored: [], notes: [], warnings: [], wrapped: false }
 // What src/checked.ts adds to the engine's answer, for a text with no load_module and no geoip directive.
 const noTree = { loaded: [], geoip: [], variables: [] }
 
@@ -33,10 +34,10 @@ it('follows the chosen nginx version: ssl on is deprecated in 1.24 and gone in 1
   expect(check(files, 'nginx.conf', '1.25')).toEqual({ ...none, error: { ...at, message: 'unknown directive "ssl"' }, refused: true })
 })
 
-it('refuses an unknown directive with a note, not an error', () => {
+it('refuses an unknown directive with an error, and a note for it', () => {
   expect(check(whole('server { no_such_directive on; }'), 'nginx.conf', '1.30')).toEqual({
     ...none,
-    error: null,
+    error: { file: 'nginx.conf', line: 3, message: 'unknown directive "no_such_directive"' },
     notes: [{ file: 'nginx.conf', line: 3, message: 'unknown directive "no_such_directive", perhaps from a third-party module' }],
     refused: true,
   })
@@ -133,13 +134,19 @@ describe('what the tree of the configuration adds to the answer', () => {
   it('has every load_module and geoip directive, with an include that was not given read as empty', () => {
     const given = { ...files, [main]: `load_module x/a.so;\ninclude m.conf;\n${files[main]}`, 'm.conf': '\nload_module b.so;' }
     const answer = checked({ check, parse }, given, main, '1.30')
-    expect(answer).toEqual({
-      ...check(given, main, '1.30'),
+    expect(answer).toMatchObject({
+      error: null,
       loaded: ['x/a.so', 'b.so'],
       geoip: [{ name: 'geoip_country', file: main, line: 6 }],
       variables: [],
     })
-    expect(answer.notes.map((n) => n.message)).toContain('include "a.conf" not read: file "a.conf" was not given')
+    // The paths of load_module as written, not from /etc/nginx as the engine gives them.
+    expect(answer.notes.map((n) => n.message)).toEqual([
+      'include "a.conf" not read: file "a.conf" was not given',
+      'not checked: file "g.dat" in "geoip_country" was not given',
+      'not checked: file "x/a.so" in "load_module" was not given',
+      'not checked: file "b.so" in "load_module" was not given',
+    ])
   })
 
   it.each([
@@ -200,9 +207,9 @@ describe('the brotli directives in the answer', () => {
   })
 
   it('comes before an error that has no place', () => {
-    const conf = 'server {\nlisten 443 ssl;\nssl_certificate a.crt;\nssl_certificate_key a.key;\nssl_conf_command ChainCAFile c.pem;\n}'
+    const conf = 'log_format m $nope;'
     expect(answerOf(http(conf)).error).toMatchObject({ file: null, line: null })
-    expect(answerOf(http(`${conf}\nbrotli yes;`)).error).toEqual(at(10, flag('brotli')))
+    expect(answerOf(http(`${conf}\nbrotli yes;`)).error).toEqual(at(5, flag('brotli')))
   })
 
   it('comes before the missing events block', () => {
@@ -219,9 +226,9 @@ describe('the brotli directives in the answer', () => {
     expect(answer.warnings).toEqual([4, 5].map((line) => at(line, 'duplicate MIME type "text/html"')))
   })
 
-  it("leaves the engine's answer as it is when the module is not loaded", () => {
+  it("adds nothing to the engine's notes when the module is not loaded", () => {
     const files = whole('brotli yes;\nbrotli_types text/html;')
-    expect(answerOf(files)).toEqual({ ...check(files, main, '1.30'), ...noTree })
+    expect(answerOf(files)).toMatchObject({ error: null, notes: check(files, main, '1.30').notes, warnings: [], refused: true, ...noTree })
   })
 })
 
@@ -231,7 +238,8 @@ describe('the variables that a loaded module defines', () => {
   const load = (...files: string[]) => files.map((f) => `load_module modules/${f};`).join(' ')
   const GEOIP2 = 'ngx_http_geoip2_module.so'
   const VTS = 'ngx_http_vts_module.so'
-  const unknown = (line: number, name: string, file = main) => ({ file, line, message: `unknown "${name}" variable` })
+  // nginx reads everything before it looks for the variables, and gives no place for one it does not know.
+  const unknown = (name: string) => ({ file: null, line: null, message: `unknown "${name}" variable` })
   const yes = (line: number, file = main) => ({
     file,
     line,
@@ -256,7 +264,7 @@ describe('the variables that a loaded module defines', () => {
     const answer = conf(modules, `http {\n${inside}\n}`)
     expect(answer).toMatchObject({ error: null, variables: [], warnings: [], conflicts: [], advice: [], ignored: [] })
     // Nothing of the added definition: every note is one of the text without the variable's use.
-    expect(answer.notes).toEqual(check({ [main]: `${modules}\nevents {}\nhttp {\n${inside.split('\n')[0]}\n}` }, main, '1.30').notes)
+    expect(answer.notes).toEqual(conf(modules, `http {\n${inside.split('\n')[0]}\n}`).notes)
     expect(conf(modules, `http {\n${inside}\ngzip yes;\n}`).error).toEqual(yes(6))
     expect(conf('', `http {\n${inside}\n}`).error?.message).toMatch(/^unknown "(c|brotli_ratio)" variable$/)
   })
@@ -270,28 +278,29 @@ describe('the variables that a loaded module defines', () => {
   })
 
   it.each([
-    { what: 'defined in http, used in stream', http: geoip2, stream: 'server { listen 1; return $c; }', error: unknown(7, 'c') },
-    { what: 'defined in stream, used in http', http: 'log_format m $c;', stream: geoip2, error: unknown(4, 'c') },
-    { what: 'used in a map of stream', http: geoip2, stream: 'map $c $d { a b; }', error: unknown(7, 'c') },
+    { what: 'defined in http, used in stream', http: geoip2, stream: 'server { listen 1; return $c; }', error: unknown('c') },
+    { what: 'defined in stream, used in http', http: 'log_format m $c;', stream: geoip2, error: unknown('c') },
+    { what: 'used in a map of stream', http: geoip2, stream: 'map $c $d { a b; }', error: unknown('c') },
   ])('are apart for http and stream: $what', ({ http, stream, error }) => {
     const modules = load(GEOIP2, 'ngx_stream_geoip2_module.so')
     expect(conf(modules, `http {\n${http.trim()}\n}\nstream {\n${stream}\n}`)).toMatchObject({ error, variables: [] })
   })
 
   it('need the module file of their own block', () => {
-    expect(conf(load('ngx_stream_geoip2_module.so'), `http {\n${geoip2}log_format m $c;\n}`).error).toEqual(unknown(5, 'c'))
+    expect(conf(load('ngx_stream_geoip2_module.so'), `http {\n${geoip2}log_format m $c;\n}`).error).toEqual(unknown('c'))
   })
 
   it('may be any when a module this site does not know is loaded, each listed once', () => {
     const inside = 'log_format a $Vts_x;\nlog_format b $vts_x$vts_y;\nmap $vts_z $d { a b; }\ngzip on;'
-    // The engine reads what a map uses before the rest, and gives no place for it.
+    // No place for what a map uses.
     const variables = [
       { name: 'vts_z', file: null, line: null },
       { name: 'vts_x', file: main, line: 4 },
       { name: 'vts_y', file: main, line: 5 },
     ]
     expect(conf(load(VTS), `http {\n${inside}\n}`)).toMatchObject({ error: null, variables })
-    expect(conf(load(VTS), `http {\n${inside.replace('on', 'yes')}\n}`)).toMatchObject({ error: yes(7), variables })
+    // Another error leads: the variables are listed once it is fixed.
+    expect(conf(load(VTS), `http {\n${inside.replace('on', 'yes')}\n}`)).toMatchObject({ error: yes(7), variables: [] })
     const both = 'http {\nlog_format a $x;\n}\nstream {\nlog_format a $x;\n}'
     expect(conf(load(VTS), both)).toMatchObject({ error: null, variables: [{ name: 'x', file: main, line: 4 }] })
     // The variables of a module this site knows are not listed.
@@ -300,7 +309,7 @@ describe('the variables that a loaded module defines', () => {
 
   it('leave a misspelled one refused', () => {
     expect(conf(load('ngx_http_js_module.so'), 'http {\njs_var $v;\nlog_format m $v$urii;\n}')).toMatchObject({
-      error: unknown(5, 'urii'),
+      error: unknown('urii'),
       refused: true,
       variables: [],
     })
@@ -327,10 +336,11 @@ describe('the variables that a loaded module defines', () => {
   })
 
   it('are known in a file of bytes, which keeps its other bytes', () => {
-    const text = `${load(VTS)}\nevents {}\n# あ\nhttp {\nlog_format m "あ$x";\ngzip yes;\n}`
-    const bytes = new TextEncoder().encode(text)
-    for (const file of [bytes, [...bytes], text])
-      expect(answerOf({ [main]: file })).toMatchObject({ error: yes(6), variables: [{ name: 'x', file: main, line: 5 }] })
+    const text = (gzip: string) => `${load(VTS)}\nevents {}\n# あ\nhttp {\nlog_format m "あ$x";\ngzip ${gzip};\n}`
+    const forms = (s: string) => [new TextEncoder().encode(s), [...new TextEncoder().encode(s)], s]
+    for (const file of forms(text('on')))
+      expect(answerOf({ [main]: file })).toMatchObject({ error: null, variables: [{ name: 'x', file: main, line: 5 }] })
+    for (const file of forms(text('yes'))) expect(answerOf({ [main]: file }).error).toEqual(yes(6))
   })
 
   it('are known in included files, with http in one too', () => {
@@ -360,12 +370,12 @@ describe('the variables that a loaded module defines', () => {
   it('are followed up to a number of checks, then the error stays', () => {
     const of = (n: number) => `http {\n${Array.from({ length: n }, (_, i) => `log_format m${i} $x${i};\n`).join('')}}`
     expect(conf(load(VTS), of(49)).error).toBeNull()
-    expect(conf(load(VTS), of(50)).error).toEqual(unknown(53, 'x49'))
+    expect(conf(load(VTS), of(50)).error).toEqual(unknown('x49'))
   })
 
   it("keep the engine's error when parse gives no tree", () => {
     const broken = () => ({ error: { message: 'something else', file: null, line: null } })
     const files = { [main]: `${load(VTS)}\nevents {}\nhttp {\nlog_format m $x;\n}` }
-    expect(checked({ check, parse: broken }, files, main, '1.30')).toMatchObject({ error: unknown(4, 'x'), variables: [] })
+    expect(checked({ check, parse: broken }, files, main, '1.30')).toMatchObject({ error: unknown('x'), variables: [] })
   })
 })

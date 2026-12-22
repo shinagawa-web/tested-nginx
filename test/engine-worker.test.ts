@@ -55,7 +55,7 @@ it('loads the wasm once, when it starts', async () => {
 })
 
 it('answers each ask with its id, and passes the nginx version on', async () => {
-  engine.check.mockReturnValue({ refused: false })
+  engine.check.mockReturnValue({ notes: [], refused: false })
   engine.explain.mockReturnValue({ status: 404 })
   engine.version.mockReturnValue({ default: '1.30' })
   await start()
@@ -66,7 +66,7 @@ it('answers each ask with its id, and passes the nginx version on', async () => 
       { id: 9, kind: 'version' },
     ),
   ).toEqual([
-    { id: 7, answer: { refused: false, ...noTree } },
+    { id: 7, answer: { notes: [], refused: false, ...noTree } },
     { id: 3, answer: { status: 404 } },
     { id: 9, answer: { default: '1.30' } },
   ])
@@ -79,7 +79,7 @@ it('answers failed when check throws, and goes on answering', async () => {
   engine.check.mockImplementationOnce(() => {
     throw new Error('RuntimeError: unreachable')
   })
-  engine.check.mockReturnValue({ refused: true })
+  engine.check.mockReturnValue({ notes: [], refused: true })
   await start()
   expect(
     await send(
@@ -88,7 +88,7 @@ it('answers failed when check throws, and goes on answering', async () => {
     ),
   ).toEqual([
     { id: 1, failed: 'Error: RuntimeError: unreachable' },
-    { id: 2, answer: { refused: true, ...noTree } },
+    { id: 2, answer: { notes: [], refused: true, ...noTree } },
   ])
 })
 
@@ -96,6 +96,7 @@ it('answers a check of a text with no http or events block with the check of it 
   const fragment = { 'nginx.conf': 'server {}', 'a.conf': '' }
   const refused = {
     error: { file: 'nginx.conf', line: 1, message: '"server" directive is not allowed here' },
+    notes: [],
     refused: true,
     wrapped: false,
   }
