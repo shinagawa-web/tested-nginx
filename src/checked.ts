@@ -246,7 +246,8 @@ const explained = (engine: Engine, files: Files, main: string, nginx: string): C
       files,
       answer.error,
       (next) => judged(engine, next, main, nginx).error,
-      () => engine.directives(nginx).map((d) => d.name),
+      () => engine.directives(nginx),
+      () => treeOf(engine, files, main, nginx).tree,
     )
     return explanation ? { ...answer, explanation } : answer
   } catch {

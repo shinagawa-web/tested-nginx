@@ -1,8 +1,9 @@
-import type { Files, Message } from '@shinagawa-web/twinx-engine'
+import type { Directive, Files, Message, NginxDirective } from '@shinagawa-web/twinx-engine'
 import { isOfModule } from './check-view'
+import { explainByText } from './explain-by-text'
 import { changed, headOf, latin1, NO_NOTE, scan, type Statement } from './look-past'
 
-export type Explanation = {
+type MissingSemicolon = {
   kind: 'missing-semicolon'
   line: number
   text: string
@@ -10,6 +11,22 @@ export type Explanation = {
   directive: string
   next: { name: string; line: number } | null
 }
+
+export type At = { line: number; file: string | null }
+
+export type Explanation =
+  | MissingSemicolon
+  | {
+      kind: 'wrong-place'
+      directive: string
+      inside: (At & { name: string }) | null
+      outsideToo: boolean
+      places: string[][]
+      web: string[] | null
+    }
+  | { kind: 'duplicate'; directive: string; isBlock: boolean; inBlock: boolean; line: number; file: string; earlier: At }
+  | { kind: 'missing-brace'; open: { text: string; line: number }[]; closedAfter: boolean }
+  | { kind: 'value-count'; directive: string; min: number; max: number | null; count: number; quote: boolean }
 
 type Gap = { at: number; next: number | null }
 
@@ -51,7 +68,7 @@ const missingSemicolon = (
   error: Message & { line: number },
   check: (text: string) => Message | null,
   isDirective: (name: string) => boolean,
-): Explanation | null => {
+): MissingSemicolon | null => {
   let checks = 0
   const gapIn = (given: string, start: number): Gap | null =>
     gapsOf(given, start, isDirective).find((gap) => {
@@ -111,13 +128,16 @@ export const explain = (
   files: Files,
   { file, line, message }: Message,
   check: (files: Files) => Message | null,
-  directives: () => string[],
+  directives: () => NginxDirective[],
+  tree: () => Directive[] | null,
 ): Explanation | null => {
   if (file === null || line === null || !Object.hasOwn(files, file)) return null
   const given = files[file]
+  let table: NginxDirective[] | null = null
+  const known = () => (table ??= directives())
   let names: Set<string> | null = null
   const isDirective = (name: string) => {
-    names ??= new Set(directives())
+    names ??= new Set(known().map((d) => d.name))
     return names.has(name) || NO_NOTE.has(name) || isOfModule(name)
   }
   const found = missingSemicolon(
@@ -126,7 +146,8 @@ export const explain = (
     (text) => check({ ...files, [file]: changed(given, () => text) }),
     isDirective,
   )
-  if (!found || typeof given === 'string') return found
+  if (!found) return explainByText(files, { file, line, message }, known, tree)
+  if (typeof given === 'string') return found
   const read = (text: string) => new TextDecoder().decode(Uint8Array.from(text, (c) => c.charCodeAt(0)))
   return { ...found, text: read(found.text), fixed: read(found.fixed), directive: read(found.directive) }
 }

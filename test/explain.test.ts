@@ -153,7 +153,7 @@ describe.each(['1.18', '1.30'])('a missing ";" at nginx %s', (nginx) => {
   it.each([
     { what: 'a log_format over lines', body: "}\nlog_format m '$remote_addr'\n  '$status';\nserver {\nlisten 80 bogus;" },
     { what: 'server names over lines', body: 'server_name a\n  b;\ngzip maybe;' },
-    { what: 'types over lines', body: 'gzip_types text/css\n  text/xml;\nroot /a /b;' },
+    { what: 'types over lines', body: 'gzip_types text/css\n  text/xml;\ngzip maybe;' },
     { what: 'a cache path over lines, itself wrong', body: '}\nproxy_cache_path /a\n  levels=1:2\n  bogus=1;\nserver {' },
     { what: 'a value that is the name of a directive', body: 'listen 443 ssl\n  http2\n  bogus;' },
     { what: 'gzip of access_log', body: 'access_log /a combined\n  gzip\n  buffer=zz;' },
@@ -241,18 +241,23 @@ describe('the configurations of tests/ and of the samples', () => {
     ...pasteSamples().map((name) => ({ name, config: pasteFile(name) })),
   ]
 
-  it.each(['1.18', '1.24', '1.30'])('explains only the one that lacks a ";" at %s', (nginx) => {
+  it.each(['1.18', '1.24', '1.30'])('explains only the ones with these mistakes at %s', (nginx) => {
     let refused = 0
-    const explained: string[] = []
+    const explained: Record<string, string> = {}
     for (const { name, config } of [...cases, ...samples]) {
       const read = filesOf(config)
       if (!read) continue
       const answer = checkByEngine({ ...read, nginx })
       if (answer.error) refused++
-      if (answer.explanation) explained.push(name)
+      if (answer.explanation) explained[name] = answer.explanation.kind
     }
     expect(refused).toBeGreaterThan(0)
-    expect(explained).toEqual(['d-nginx-T-with-error.txt'])
+    expect(explained).toEqual({
+      '03-unclosed-block': 'missing-brace',
+      '13-directive-in-wrong-place': 'wrong-place',
+      'd-nginx-T-with-error.txt': 'missing-semicolon',
+      ...(nginx === '1.30' ? {} : { 'upstream-keepalive-local.toml test': 'value-count', 'upstream-resolver.toml test': 'wrong-place' }),
+    })
   })
 
   it('explains the right line when one ";" is taken out', () => {

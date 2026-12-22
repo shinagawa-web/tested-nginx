@@ -1,0 +1,182 @@
+import type { Directive, Files, NginxDirective } from '@shinagawa-web/twinx-engine'
+import type { At, Explanation } from './explain'
+import { CONTEXTS, headOf, scan } from './look-past'
+
+type Protocol = 'http' | 'stream' | 'mail'
+type Place = { protocol: Protocol | null; context: string }
+type Failed = { file: string; line: number; message: string }
+type Found = { directive: Directive; within: Directive[]; before: Directive[] }
+
+const PROTOCOLS: Protocol[] = ['http', 'stream', 'mail']
+const TOP_BLOCKS = new Set(['events', ...PROTOCOLS])
+const REPEATABLE = new Set([
+  'limit_conn',
+  'limit_req',
+  'mirror',
+  'proxy_cookie_domain',
+  'proxy_cookie_flags',
+  'proxy_cookie_path',
+  'proxy_redirect',
+])
+
+const textOf = (given: Files[string]): string => (typeof given === 'string' ? given : new TextDecoder().decode(Uint8Array.from(given)))
+
+const wordsAt = (text: string, start: number): string[] => headOf(text, start).words.map((w) => text.slice(w.start, w.end))
+
+const find = (tree: Directive[], name: string, { file, line }: Failed, within: Directive[] = []): Found[] =>
+  tree.flatMap((d, i) => [
+    ...(d.name === name && d.at.file === file && d.at.line === line ? [{ directive: d, within, before: tree.slice(0, i) }] : []),
+    ...(d.block && CONTEXTS.has(d.name) ? find(d.block, name, { file, line, message: '' }, [...within, d]) : []),
+  ])
+
+const placeOf = (within: Directive[]): Place => {
+  const names = within.map((d) => d.name)
+  const last = names.at(-1) ?? 'main'
+  return {
+    protocol: PROTOCOLS.find((p) => names.includes(p)) ?? null,
+    context: last === 'if' ? `if in ${names.at(-2)}` : last,
+  }
+}
+
+const placesOf = ({ module, contexts }: NginxDirective): Place[] => {
+  const protocol = PROTOCOLS.find((p) => module.startsWith(`ngx_${p}_`)) ?? null
+  return contexts.map((context) => ({ protocol: context === 'main' || context === 'events' ? null : protocol, context }))
+}
+
+const takes = (d: NginxDirective, here: Place): boolean =>
+  placesOf(d).some(
+    ({ protocol, context }) => context === 'any' || (context === here.context && (protocol === null || protocol === here.protocol)),
+  )
+
+const atOf = ({ at }: Directive, file: string): At => ({ line: at.line ?? 0, file: at.file === file ? null : at.file })
+
+const pathOf = (context: string): string[] => (context.startsWith('if in ') ? [context.slice(6), 'if'] : [context])
+
+const hasTopBlock = (files: Files): boolean =>
+  Object.values(files).some((given) => scan(textOf(given)).found.some((s) => s.inside !== null && TOP_BLOCKS.has(s.name)))
+
+const wrongPlace = (found: Found[], { file }: Failed, table: NginxDirective[]): Explanation | null => {
+  const wrong = found.find(({ within }) => !table.some((d) => takes(d, placeOf(within))))
+  if (!wrong) return null
+  const { directive, within } = wrong
+  const here = placeOf(within)
+  const all = table.filter((d) => d.block === (directive.block !== null)).flatMap(placesOf)
+  const near = all.filter((p) => here.protocol === null || p.protocol === null || p.protocol === here.protocol)
+  if (near.length === 0) return null
+  const inHttp = near.filter((p) => p.protocol === 'http').map((p) => p.context)
+  const paths = [null, ...PROTOCOLS].flatMap((protocol) =>
+    near
+      .filter((p) => p.protocol === protocol && p.context !== 'main')
+      .map(({ context }) => {
+        const unclear = here.protocol === null && (context === 'server' || context === 'upstream') && !inHttp.includes(context)
+        return unclear && protocol ? [protocol, context] : pathOf(context)
+      }),
+  )
+  const places = paths.filter((p, i) => paths.findIndex((q) => q.join(' ') === p.join(' ')) === i)
+  const ofOthers = near.some((p) => p.protocol === 'stream' || p.protocol === 'mail')
+  const block = within.at(-1)
+  return {
+    kind: 'wrong-place',
+    directive: directive.name,
+    inside: block ? { name: block.name, ...atOf(block, file) } : null,
+    outsideToo: near.some((p) => p.context === 'main'),
+    places,
+    web:
+      here.protocol !== null || inHttp.length === 0 || !ofOthers
+        ? null
+        : inHttp.includes('http')
+          ? ['http']
+          : ['http', ...pathOf(inHttp[0])],
+  }
+}
+
+const duplicate = (found: Found[], { file, line }: Failed): Explanation | null => {
+  for (const { directive, within, before } of found) {
+    const earlier = before.findLast((d) => d.name === directive.name)
+    if (!earlier) continue
+    if (REPEATABLE.has(directive.name) || (earlier.at.file === file && earlier.at.line === line)) return null
+    return {
+      kind: 'duplicate',
+      directive: directive.name,
+      isBlock: directive.block !== null,
+      inBlock: within.length > 0,
+      line,
+      file,
+      earlier: atOf(earlier, file),
+    }
+  }
+  return null
+}
+
+const rangeOf = (args: string): { min: number; max: number | null; every: boolean } => {
+  if (args === 'flag') return { min: 1, max: 1, every: true }
+  if (args.endsWith('+')) return { min: parseInt(args), max: null, every: true }
+  const counts = args.split('|').map(Number)
+  const min = Math.min(...counts)
+  const max = Math.max(...counts)
+  return { min, max, every: counts.length === max - min + 1 }
+}
+
+const overLines = (text: string, name: string, line: number): boolean =>
+  scan(text).found.some((s) => {
+    if (s.name !== name || s.line !== line) return false
+    const { words } = headOf(text, s.start)
+    return text.slice(s.start, words[words.length - 1].end).includes('\n')
+  })
+
+const valueCount = (found: Found[], { file, line }: Failed, table: NginxDirective[], files: Files): Explanation | null => {
+  for (const { directive, within } of found) {
+    const known = table.find((d) => d.name === directive.name && takes(d, placeOf(within)))
+    if (!known) return null
+    const { min, max, every } = rangeOf(known.args)
+    const count = directive.args.length
+    const tooMany = max !== null && count > max
+    if (tooMany && directive.args.slice(max).some((arg) => table.some((d) => d.name === arg))) return null
+    if (tooMany && overLines(textOf(files[file]), directive.name, line)) return null
+    if (count < min || tooMany) return { kind: 'value-count', directive: directive.name, min, max, count, quote: known.args !== 'flag' }
+    if (!every) return null
+  }
+  return null
+}
+
+const missingBrace = (text: string): Explanation | null => {
+  const { found, open } = scan(text)
+  if (!open || open.length === 0) return null
+  const [{ line }] = open
+  return {
+    kind: 'missing-brace',
+    open: open.map((s) => ({ text: `${wordsAt(text, s.start).join(' ')} {`, line: s.line })),
+    closedAfter: found.some((s) => s.inside !== null && s.line > line && !open.includes(s)),
+  }
+}
+
+const NOT_ALLOWED = /^"([^"]+)" directive is not allowed here$/
+const DUPLICATE = /^"([^"]+)" directive is duplicate$/
+const VALUES = /^invalid number of arguments in "([^"]+)" directive$/
+
+export const explainByText = (
+  files: Files,
+  error: Failed,
+  directives: () => NginxDirective[],
+  tree: () => Directive[] | null,
+): Explanation | null => {
+  const { file, message } = error
+  if (!hasTopBlock(files)) return null
+  if (message === 'unexpected end of file, expecting "}"') return missingBrace(textOf(files[file]))
+  const nameBy = (re: RegExp) => re.exec(message)?.[1]
+  const placed = nameBy(NOT_ALLOWED)
+  const repeated = nameBy(DUPLICATE)
+  const name = placed ?? repeated ?? nameBy(VALUES)
+  if (name === undefined) return null
+  const parsed = tree()
+  if (!parsed) return null
+  const found = find(parsed, name, error)
+  if (repeated !== undefined) return duplicate(found, error)
+  return placed !== undefined
+    ? wrongPlace(
+        found,
+        error,
+        directives().filter((d) => d.name === name),
+      )
+    : valueCount(found, error, directives(), files)
+}
