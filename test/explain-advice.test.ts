@@ -231,6 +231,12 @@ describe('a "/" at the end of only one of location and the URL of proxy_pass', (
       fix: fixOf(4, 'location /wsapp/ {', 'location = /wsapp/ {', '/socket.php', inExact),
     },
     {
+      location: '/api/',
+      url: 'http://h/v1.2',
+      sent: '/v1.2x',
+      fix: fixOf(5, 'proxy_pass http://h/v1.2;', 'proxy_pass http://h/v1.2/;', '/v1.2/x', inUrl),
+    },
+    {
       location: '^~ /wsapp/',
       url: 'http://h/s.php',
       sent: '/s.phpx',

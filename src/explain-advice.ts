@@ -149,7 +149,7 @@ export const explainSlashes = (
     tried.push(at)
     const path = pathOf(url)
     const cause = location.endsWith('/') ? 'location' : 'url'
-    const kind = cause === 'url' ? 'location' : /\.[^/]*$/.test(path) ? 'exact' : 'url'
+    const kind = cause === 'url' ? 'location' : /\.[a-z][^/]*$/i.test(path) ? 'exact' : 'url'
     const { file, line } = kind === 'url' ? at : slash
     if (file === null || line === null || !Object.hasOwn(files, file)) return true
     const given = files[file]
