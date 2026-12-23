@@ -1163,7 +1163,7 @@ describe('config check island', () => {
     expect(list('What nginx says')).toEqual([
       'conflicting server name "example.com" on 0.0.0.0:80, ignored' +
         'The server blocks on line 1 of /etc/nginx/conf.d/site.conf and line 6 of /etc/nginx/conf.d/site.conf have the name example.com. ' +
-        'They are on the same port, so only the first one, on line 1 of /etc/nginx/conf.d/site.conf, is used for example.com.' +
+        'On a port they share, only the first one, on line 1 of /etc/nginx/conf.d/site.conf, is used for example.com.' +
         'How to fix it: remove any server you do not need, or change its server_name to another name. ' +
         'If you need the settings of each, put them together in one server.',
     ])
@@ -1776,11 +1776,11 @@ describe('config check island', () => {
       what: 'two servers',
       text: inHttp(sameServers(2, 'server_name a.test;')),
       en: [
-        'The server blocks on line 3 and line 4 have the name a.test. They are on the same port, so only the first one, on line 3, is used for a.test.',
+        'The server blocks on line 3 and line 4 have the name a.test. On a port they share, only the first one, on line 3, is used for a.test.',
         nameFix.en,
       ],
       ja: [
-        'a.test を、3 行目、4 行目の server に書いています。同じポートなので、a.test で使われるのは先にある 3 行目の server だけです。',
+        'a.test を、3 行目、4 行目の server に書いています。同じポートでは、a.test で使われるのは先にある 3 行目の server だけです。',
         nameFix.ja,
       ],
     },
@@ -1788,11 +1788,11 @@ describe('config check island', () => {
       what: 'two names on two ports of IPv4 and IPv6',
       text: inHttp(sameServers(2, 'listen 80; listen [::]:80; listen 443; listen [::]:443; server_name a.test b.test;')),
       en: [
-        'The server blocks on line 3 and line 4 have the names a.test and b.test. They are on the same port, so only the first one, on line 3, is used for these names.',
+        'The server blocks on line 3 and line 4 have the names a.test and b.test. On a port they share, only the first one, on line 3, is used for these names.',
         nameFix.en,
       ],
       ja: [
-        'a.test、b.test を、3 行目、4 行目の server に書いています。同じポートなので、これらの名前で使われるのは先にある 3 行目の server だけです。',
+        'a.test、b.test を、3 行目、4 行目の server に書いています。同じポートでは、これらの名前で使われるのは先にある 3 行目の server だけです。',
         nameFix.ja,
       ],
     },
@@ -1800,11 +1800,11 @@ describe('config check island', () => {
       what: 'four names in seven servers',
       text: inHttp(sameServers(7, 'server_name a b c d;')),
       en: [
-        'The server blocks on line 3, line 4, line 5, line 6, line 7, and 2 more, have the names a, b, c and others. They are on the same port, so only the first one, on line 3, is used for these names.',
+        'The server blocks on line 3, line 4, line 5, line 6, line 7, and 2 more, have the names a, b, c and others. On a port they share, only the first one, on line 3, is used for these names.',
         nameFix.en,
       ],
       ja: [
-        'a、b、c などを、3 行目、4 行目、5 行目、6 行目、7 行目の server と、ほか 2 つの server に書いています。同じポートなので、これらの名前で使われるのは先にある 3 行目の server だけです。',
+        'a、b、c などを、3 行目、4 行目、5 行目、6 行目、7 行目の server と、ほか 2 つの server に書いています。同じポートでは、これらの名前で使われるのは先にある 3 行目の server だけです。',
         nameFix.ja,
       ],
     },
@@ -1812,11 +1812,11 @@ describe('config check island', () => {
       what: 'servers in two files',
       text: withInclude(inHttp('include a.conf;\nserver { server_name a.test; }'), 'server { server_name a.test; }'),
       en: [
-        'The server blocks on line 1 of /n/a.conf and line 4 of /n/nginx.conf have the name a.test. They are on the same port, so only the first one, on line 1 of /n/a.conf, is used for a.test.',
+        'The server blocks on line 1 of /n/a.conf and line 4 of /n/nginx.conf have the name a.test. On a port they share, only the first one, on line 1 of /n/a.conf, is used for a.test.',
         nameFix.en,
       ],
       ja: [
-        'a.test を、/n/a.conf の 1 行目、/n/nginx.conf の 4 行目の server に書いています。同じポートなので、a.test で使われるのは先にある /n/a.conf の 1 行目の server だけです。',
+        'a.test を、/n/a.conf の 1 行目、/n/nginx.conf の 4 行目の server に書いています。同じポートでは、a.test で使われるのは先にある /n/a.conf の 1 行目の server だけです。',
         nameFix.ja,
       ],
     },
@@ -1998,7 +1998,7 @@ describe('config check island', () => {
     expect(list('nginx が出すメッセージ')).toEqual([
       'conflicting server name "example.com" on 0.0.0.0:80, ignored' +
         'example.com を、/etc/nginx/conf.d/site.conf の 1 行目、/etc/nginx/conf.d/site.conf の 6 行目の server に書いています。' +
-        '同じポートなので、example.com で使われるのは先にある /etc/nginx/conf.d/site.conf の 1 行目の server だけです。' +
+        '同じポートでは、example.com で使われるのは先にある /etc/nginx/conf.d/site.conf の 1 行目の server だけです。' +
         '直し方：要らない server を消すか、server_name を別の名前に変えます。それぞれの設定が要るなら、1 つの server にまとめます。',
     ])
     await choose('1.25')
