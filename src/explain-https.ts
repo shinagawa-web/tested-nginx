@@ -21,8 +21,8 @@ type Found = Pick<HttpsExplanation, 'cause' | 'listen' | 'hasCertificate'> & { d
 const FIRST_MINOR_WITHOUT_SSL_ON = 25
 const HAS_NO_SINGLE_PORT = /^unix:|(?:^|:)\d+-\d+$/i
 const REDIRECT_CODE = /^30[12378]$/
-const REDIRECT_FLAG = /^(?:permanent|redirect)$/
-const EVERY_URI = /^\^?\/?(?:(?:\.\*|\(\.\*\))\$?)?$/
+export const REDIRECT_FLAG = /^(?:permanent|redirect)$/
+export const EVERY_URI = /^\^?\/?(?:(?:\.\*|\(\.\*\))\$?)?$/
 const TARGET = /^https:\/\/(\$\w+|\$\{\w+\}|[^/:?#$]+)(?::(\d+))?(?=[/?#$]|$)/i
 const PLAIN_WORDS = /\s+(["']?)(?:ssl|http2)\1(?=[\s;])/g
 const NO_CERTIFICATE = /^no "ssl_certificate" is defined for the "listen \.\.\. ssl" directive$/

@@ -30,7 +30,9 @@ import type { ParameterExplanation } from '../../src/explain-parameter'
 import type { ResolverExplanation } from '../../src/explain-resolver'
 import type { SilentSemicolon } from '../../src/explain-silent'
 import type { AliasExplanation } from '../../src/explain-alias'
+import type { HiddenExplanation } from '../../src/explain-hidden'
 import type { HttpsExplanation } from '../../src/explain-https'
+import type { RootExplanation } from '../../src/explain-root'
 import type { SilentCharacters } from '../../src/explain-silent-characters'
 import type { SslExplanation } from '../../src/explain-ssl'
 import type { SyntaxExplanation } from '../../src/explain-syntax'
@@ -708,6 +710,22 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     return paragraphs(said, <Words text={fixed === null ? t.tryFilesAddName : fill(t.changeLine, { n: line })} code={code} />)
   }
 
+  const rootExplained = ({ line, request, path, fixed }: RootExplanation): Child => {
+    const said = <Words text={t.rootAdded} code={{ r: request, p: path }} />
+    if (fixed === null) return <p class="wrap-anywhere">{said}</p>
+    return paragraphs(said, <Words text={fill(t.changeLine, { n: line })} code={{ x: fixed }} />)
+  }
+
+  const hiddenExplained = ({ name, line, locations, fixed }: HiddenExplanation): Child => {
+    const places = locations.map((at) => <Words text={fill(t.blockOnLine, { n: at.line })} code={{ x: `location ${at.args}` }} />)
+    const { p, more } = upToMax(places)
+    const l = more > 0 ? <Words text={fill(t.droppedMore, { m: more })} code={{}} parts={{ p }} /> : p
+    return paragraphs(
+      <Words text={counted(t.hiddenLocations, { k: locations.length })} code={{ d: name }} parts={{ l }} />,
+      <Words text={fill(fixed === null ? t.hiddenRemove : t.changeLine, { n: line })} code={{ d: name, x: fixed ?? '' }} />,
+    )
+  }
+
   const serversAt = (servers: At[]): Child => {
     const more = Math.max(0, servers.length - MAX_SERVERS)
     const lines = listed(servers.slice(0, MAX_SERVERS).map(lineOf), t.listSep, more > 0 ? t.listSep : t.listAnd)
@@ -930,6 +948,8 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
       view.websockets.length +
       view.https.length +
       view.tryFiles.length +
+      view.roots.length +
+      view.hidden.length +
       view.advice.length ? (
         <section class="mt-6 mb-4 rounded-lg bg-muted px-6 py-4 narrow:px-4">
           <h3 class="mb-2 font-semibold">{t.adviceH}</h3>
@@ -974,6 +994,18 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
               <li>
                 {where(f)}
                 {tryFilesExplained(f)}
+              </li>
+            ))}
+            {view.roots.map((r) => (
+              <li>
+                {where(r)}
+                {rootExplained(r)}
+              </li>
+            ))}
+            {view.hidden.map((h) => (
+              <li>
+                {where(h)}
+                {hiddenExplained(h)}
               </li>
             ))}
             {view.advice.map((m) => (

@@ -41,6 +41,9 @@ export type ConfigCheckText = {
   tryFilesNoSlash: string
   tryFilesNoName: string
   tryFilesAddName: string
+  rootAdded: string
+  hiddenLocations: string
+  hiddenRemove: string
   fixH: string
   addSemicolon: string
   wrongOutside: string
