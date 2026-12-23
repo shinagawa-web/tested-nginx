@@ -2936,8 +2936,14 @@ describe('config check island', () => {
     {
       what: 'a location in one with another path',
       text: inHttp('server {\nlocation /a {\nlocation /b {}\n}\n}'),
-      en: ['Inside location /a, a location must start with /a.', 'How to fix it: move location /b on line 5 out of location /a.'],
-      ja: ['location /a の中には、/a で始まる location しか書けません。', '直し方：5 行目の location /b を、location /a の外に出します。'],
+      en: [
+        'Inside location /a, a location must start with /a or be a regular expression.',
+        'How to fix it: move location /b on line 5 out of location /a.',
+      ],
+      ja: [
+        'location /a の中に書ける location は、/a で始まるものか、正規表現のものだけです。',
+        '直し方：5 行目の location /b を、location /a の外に出します。',
+      ],
       code: ['location /a', '/a', 'location', 'location /b'],
     },
     {

@@ -238,7 +238,7 @@ export const ja: Strings = {
     rootOrAlias: '{o}か {w}の、どちらかを消します。',
     namedAlias: '{l} のような名前付きの `location` では、`alias` を使えません。',
     namedAliasFix: '`root` を使います。',
-    nestedPrefix: '{o} の中には、{p} で始まる `location` しか書けません。',
+    nestedPrefix: '{o} の中に書ける `location` は、{p} で始まるものか、正規表現のものだけです。',
     nestedRegex: '正規表現の `location` の中に、{l} は書けません。',
     nestedClosed: '{o} の中に、ほかの `location` は書けません。',
     nestedMove: '{n} 行目の {l} を、{o} の外に出します。',

@@ -236,7 +236,7 @@ export const en = {
     rootOrAlias: ' remove one of them, on {o} or {w}.',
     namedAlias: 'A named `location` such as {l} cannot have `alias`.',
     namedAliasFix: ' use `root`.',
-    nestedPrefix: 'Inside {o}, a `location` must start with {p}.',
+    nestedPrefix: 'Inside {o}, a `location` must start with {p} or be a regular expression.',
     nestedRegex: 'A `location` given by a regular expression cannot have {l} inside it.',
     nestedClosed: '{o} cannot have another `location` inside it.',
     nestedMove: ' move {l} on line {n} out of {o}.',
