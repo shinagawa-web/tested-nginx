@@ -1,5 +1,5 @@
-import type { CheckAnswer, Directive, Files, Message, NginxDirective } from '@shinagawa-web/twinx-engine'
-import { droppedOf, samePlace, type Slash, slashOf } from './check-view'
+import type { CheckAnswer, Directive, Files, Message, NginxDirective, Place } from '@shinagawa-web/twinx-engine'
+import { droppedOf, explains, samePlace, type Slash, slashOf, takenOf } from './check-view'
 import { type At, fromLatin1 } from './explain'
 import { isSame, MAX_CHECKS } from './explain-silent'
 import { changed, CONTEXTS, headOf, latin1, statementsOf } from './look-past'
@@ -28,7 +28,18 @@ export type SlashExplanation = {
   line: number | null
 }
 
-export type AdviceExplanation = DroppedExplanation | SlashExplanation
+export type RegexExplanation = {
+  kind: 'regex'
+  location: string
+  request: string
+  regex: string
+  at: At
+  fix: { from: string; to: string }
+  file: string
+  line: number
+}
+
+export type AdviceExplanation = DroppedExplanation | SlashExplanation | RegexExplanation
 
 type Use = { block: string; canMerge: boolean }
 type Group = { directive: string; at: Message; dropped: Map<string, At & { name: string }> }
@@ -85,9 +96,13 @@ const prefixOf = ([first = '', second]: string[]): string | null => {
 const isExact = (args: string[], path: string): boolean =>
   args.length === 1 ? args[0] === `=${path}` : args[0] === '=' && args[1] === path
 
-const holdersOf = (tree: Directive[], slash: Slash): Directive[][] => [
-  ...(tree.some((d) => d.name === 'location' && samePlace(d.at, slash) && prefixOf(d.args) === slash.location) ? [tree] : []),
-  ...tree.flatMap((d) => (d.block && CONTEXTS.has(d.name) ? holdersOf(d.block, slash) : [])),
+type Prefix = Pick<Slash, 'file' | 'line' | 'location'>
+
+const isPrefix = (d: Directive, at: Prefix): boolean => d.name === 'location' && samePlace(d.at, at) && prefixOf(d.args) === at.location
+
+const holdersOf = (tree: Directive[], at: Prefix): Directive[][] => [
+  ...(tree.some((d) => isPrefix(d, at)) ? [tree] : []),
+  ...tree.flatMap((d) => (d.block && CONTEXTS.has(d.name) ? holdersOf(d.block, at) : [])),
 ]
 
 const hasLocation = (block: Directive[], is: (args: string[]) => boolean): boolean => block.some((d) => d.name === 'location' && is(d.args))
@@ -104,42 +119,63 @@ const valueOf = (word: string): string => word.replace(/^(["'])([\s\S]*)\1$/, '$
 
 const withSlash = (word: string): string => (/^["']/.test(word) ? `${word.slice(0, -1)}/${word.slice(-1)}` : `${word}/`)
 
-type Edit = { from: string; to: string; apply: (text: string) => string }
+type FixKind = SlashExplanation['fix']['kind'] | 'prefix'
 
-const editsOf = (text: string, line: number, kind: SlashExplanation['fix']['kind'], isIt: (args: string[]) => boolean): Edit[] =>
-  statementsOf(text).flatMap((s) => {
-    if (s.line !== line || s.name !== (kind === 'url' ? 'proxy_pass' : 'location')) return []
+const readOf = (given: Files[string]): [string, (text: string) => string] =>
+  typeof given === 'string' ? [given, (text) => text] : [latin1(given), fromLatin1]
+
+const headsAt = (files: Files, { file, line }: Place, name: string, isIt: (args: string[]) => boolean) => {
+  if (file === null || !Object.hasOwn(files, file)) return []
+  const [text, read] = readOf(files[file])
+  return statementsOf(text).flatMap((s) => {
+    if (s.line !== line || s.name !== name) return []
     const { words } = headOf(text, s.start)
     const written = words.map(({ start, end }) => text.slice(start, end))
-    if (!isIt(written.slice(1).map(valueOf))) return []
-    const i = kind === 'exact' ? 1 : words.length - 1
-    const exact = words.length > 2 ? '=' : `= ${written[1].replace(/^(["']?)\^~/, '$1')}`
-    const word = kind === 'exact' ? exact : withSlash(written[i])
-    const end = kind === 'url' ? ';' : ' {'
-    return [
-      {
-        from: written.join(' ') + end,
-        to: written.map((w, n) => (n === i ? word : w)).join(' ') + end,
-        apply: (whole) => whole.slice(0, words[i].start) + word + whole.slice(words[i].end),
-      },
-    ]
+    return isIt(written.slice(1).map((word) => read(valueOf(word)))) ? [{ file, words, written, read }] : []
   })
+}
+
+const fixOf = (
+  files: Files,
+  place: Place,
+  kind: FixKind,
+  isIt: (args: string[]) => boolean,
+  isFixed: (next: Files) => boolean,
+): { from: string; to: string } | null => {
+  for (const { file, words, written, read } of headsAt(files, place, kind === 'url' ? 'proxy_pass' : 'location', isIt)) {
+    const i = kind === 'exact' || kind === 'prefix' ? 1 : words.length - 1
+    const exact = words.length > 2 ? '=' : `= ${written[1].replace(/^(["']?)\^~/, '$1')}`
+    const word = kind === 'exact' ? exact : kind === 'prefix' ? `^~ ${written[1]}` : withSlash(written[i])
+    const end = kind === 'url' ? ';' : ' {'
+    const next = changed(files[file], (text) => text.slice(0, words[i].start) + word + text.slice(words[i].end))
+    if (!isFixed({ ...files, [file]: next })) continue
+    return { from: read(written.join(' ') + end), to: read(written.map((w, n) => (n === i ? word : w)).join(' ') + end) }
+  }
+  return null
+}
+
+type Advised = Pick<CheckAnswer, 'advice' | 'error'>
+type Explained<T> = { advice: Message[]; explanations: T[] }
+
+const recheck = ({ advice, error }: Advised, check: (files: Files) => Advised, isKind: (m: Message) => boolean) => {
+  let checks = 0
+  return (next: Files, at: Message): boolean => {
+    if (++checks > MAX_CHECKS) return false
+    const after = check(next)
+    return isSame(after.error, error) && after.advice.every((m) => !isKind(m) || (!isSame(m, at) && advice.some((a) => isSame(a, m))))
+  }
+}
 
 export const explainSlashes = (
   files: Files,
-  { advice, error }: Pick<CheckAnswer, 'advice' | 'error'>,
+  answer: Advised,
   tree: Directive[],
-  check: (files: Files) => Pick<CheckAnswer, 'advice' | 'error'>,
-): { advice: Message[]; explanations: SlashExplanation[] } => {
+  check: (files: Files) => Advised,
+): Explained<SlashExplanation> => {
   const tried: Message[] = []
   const explanations: SlashExplanation[] = []
-  let checks = 0
-  const isFixed = (next: Files, at: Message): boolean => {
-    if (++checks > MAX_CHECKS) return false
-    const after = check(next)
-    return isSame(after.error, error) && after.advice.every((m) => !slashOf(m) || (!isSame(m, at) && advice.some((a) => isSame(a, m))))
-  }
-  const kept = advice.filter((at) => {
+  const isFixed = recheck(answer, check, (m) => slashOf(m) !== null)
+  const advice = answer.advice.filter((at) => {
     const slash = slashOf(at)
     if (!slash) return true
     const { location, url, request, sent } = slash
@@ -151,12 +187,9 @@ export const explainSlashes = (
     const cause = location.endsWith('/') ? 'location' : 'url'
     const kind = cause === 'url' ? 'location' : /\.[a-z][^/]*$/i.test(path) ? 'exact' : 'url'
     const { file, line } = kind === 'url' ? at : slash
-    if (file === null || line === null || !Object.hasOwn(files, file)) return true
-    const given = files[file]
-    const [text, read] = typeof given === 'string' ? [given, (s: string) => s] : [latin1(given), fromLatin1]
-    const isIt = (args: string[]) => (kind === 'url' ? read(args[0] ?? '') === url : prefixOf(args.map(read)) === location)
-    const edit = editsOf(text, line, kind, isIt).find(({ apply }) => isFixed({ ...files, [file]: changed(given, apply) }, at))
-    if (!edit) return true
+    const isIt = (args: string[]) => (kind === 'url' ? args[0] === url : prefixOf(args) === location)
+    const edit = fixOf(files, { file, line }, kind, isIt, (next) => isFixed(next, at))
+    if (!edit || line === null) return true
     explanations.push({
       kind: 'slash',
       cause,
@@ -168,8 +201,7 @@ export const explainSlashes = (
         kind,
         line,
         file: file === at.file ? null : file,
-        from: read(edit.from),
-        to: read(edit.to),
+        ...edit,
         sent: { location: `${path}x`, url: `${path}/x`, exact: path }[kind],
         redirects: kind === 'location' && !holders.some((block) => hasLocation(block, (args) => isExact(args, location))),
       },
@@ -178,5 +210,82 @@ export const explainSlashes = (
     })
     return true
   })
-  return { advice: kept, explanations }
+  return { advice, explanations }
+}
+
+const PASSES = new Set(['proxy_pass', 'fastcgi_pass', 'uwsgi_pass', 'scgi_pass', 'grpc_pass'])
+const HANDLERS = new Set([...PASSES, 'alias', 'root'])
+const ON_PURPOSE = new Set([...HANDLERS, 'return', 'rewrite', 'deny', 'try_files', 'internal'])
+const STATIC_FILES = ['app.js', 'app.css', 'app.png', 'app.jpg', 'app.html']
+const HIDDEN_FILES = ['a.php', '.htaccess', '.git/config']
+
+const SAME_IN_JS = /^(?:[^\\]|\\(?:[^a-zA-Z0-9]|[bBdDwWsSnrtf]|x[\da-fA-F]{2}))*$/
+const OTHER_IN_JS = /\[\^?\]|\[[^\]]*\[[:.=]|\{,/
+
+const isRegex = ({ name, args }: Directive): boolean => name === 'location' && (args[0] ?? '').startsWith('~')
+
+const regexOf = ([first = '', second]: string[]): RegExp | null => {
+  const source = second ?? first.replace(/^~\*?/, '')
+  if (!SAME_IN_JS.test(source) || OTHER_IN_JS.test(source)) return null
+  try {
+    return new RegExp(source, first.startsWith('~*') ? 'i' : '')
+  } catch {
+    return null
+  }
+}
+
+const holds = ({ block }: Directive, names: ReadonlySet<string>): boolean => (block ?? []).some((d) => names.has(d.name))
+
+const takes = (d: Directive, request: string): boolean => {
+  if (isRegex(d)) return regexOf(d.args)?.test(request) ?? false
+  const prefix = prefixOf(d.args)
+  return prefix === null ? isExact(d.args, request) : request.startsWith(prefix)
+}
+
+const takenFrom = (block: Directive[], at: Prefix): { request: string; by: Directive } | null => {
+  const own = block.find((d) => isPrefix(d, at))
+  const regexes = block.filter(isRegex)
+  if (!own || !holds(own, HANDLERS) || regexes.some((d) => !regexOf(d.args))) return null
+  const base = at.location.replace(/\/?$/, '/')
+  if (!holds(own, PASSES) && HIDDEN_FILES.some((name) => regexes.some((d) => takes(d, base + name)))) return null
+  const nearer = block.filter((d) => d.name === 'location' && !isRegex(d) && (prefixOf(d.args)?.length ?? Infinity) > at.location.length)
+  for (const name of STATIC_FILES) {
+    const request = base + name
+    const by = regexes.find((d) => takes(d, request))
+    if (by && !holds(by, ON_PURPOSE) && !nearer.some((d) => takes(d, request))) return { request, by }
+  }
+  return null
+}
+
+export const explainRegexes = (
+  files: Files,
+  answer: Advised,
+  tree: Directive[],
+  check: (files: Files) => Advised,
+): Explained<RegexExplanation> => {
+  const isFixed = recheck(answer, check, (m) => takenOf(m) !== null)
+  const explanations = answer.advice.flatMap((at, i): RegexExplanation[] => {
+    const location = takenOf(at)
+    const { file, line } = at
+    if (location === null || file === null || line === null) return []
+    if (answer.advice.findIndex((m) => isSame(m, at)) !== i) return []
+    const [taken, ...others] = holdersOf(tree, { file, line, location }).map((block) => takenFrom(block, { file, line, location }))
+    if (!taken || others.some((other) => JSON.stringify(other) !== JSON.stringify(taken))) return []
+    const { request, by } = taken
+    const [head] = headsAt(files, by.at, 'location', (args) => JSON.stringify(args) === JSON.stringify(by.args))
+    if (!head || by.at.line === null) return []
+    const fix = fixOf(
+      files,
+      at,
+      'prefix',
+      (args) => prefixOf(args) === location,
+      (next) => isFixed(next, at),
+    )
+    if (!fix) return []
+    const regex = head.read(head.written.join(' '))
+    return [
+      { kind: 'regex', location, request, regex, at: { line: by.at.line, file: by.at.file === file ? null : by.at.file }, fix, file, line },
+    ]
+  })
+  return { advice: answer.advice.filter((m) => takenOf(m) === null || explanations.some((e) => explains(e, m))), explanations }
 }

@@ -31,7 +31,7 @@ const send = async (...asks: Ask[]) => {
 }
 const files = { 'nginx.conf': 'events {}' }
 const noTree = { loaded: [], geoip: [], variables: [] }
-const said = { warnings: [], ignored: [], conflicts: [] }
+const said = { advice: [], warnings: [], ignored: [], conflicts: [] }
 const request = { scheme: 'http' as const, host: 'a.test', method: 'GET', path: '/' }
 
 beforeEach(() => {

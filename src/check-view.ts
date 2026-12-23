@@ -372,11 +372,20 @@ export const slashOf = ({ message }: Message): Slash | null => {
   return m && { url: m[1], location: m[2], file: m[3], line: Number(m[4]), request: m[5], sent: m[6] }
 }
 
+const TAKEN =
+  /^location "[\s\S]*" of [\s\S]+:\d+ answers "[\s\S]*" instead of location "([\s\S]*)": nginx tries the regexes before a prefix without "\^~"$/
+
+export const takenOf = ({ message }: Message): string | null => TAKEN.exec(message)?.[1] ?? null
+
+export const isScriptAdvice = ({ message }: Message): boolean =>
+  /^location "[\s\S]*" of [\s\S]+:\d+ passes to FastCGI without checking that the script exists, /.test(message)
+
 export const samePlace = (a: At, b: At): boolean => a.file === b.file && a.line === b.line
 
-const explains = (e: AdviceExplanation, m: Message): boolean => {
+export const explains = (e: AdviceExplanation, m: Message): boolean => {
   if (!samePlace(e, m)) return false
   if (e.kind === 'dropped') return e.directive === droppedOf(m)?.directive
+  if (e.kind === 'regex') return e.location === takenOf(m)
   const slash = slashOf(m)
   if (!slash || e.location !== slash.location || e.url !== slash.url) return false
   return e.fix.kind === 'url' || samePlace({ line: e.fix.line, file: e.fix.file ?? e.file }, slash)

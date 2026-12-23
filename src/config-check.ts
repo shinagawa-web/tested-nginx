@@ -106,6 +106,8 @@ export type ConfigCheckText = {
   slashFixLocation: string
   slashFixUrl: string
   slashFixExact: string
+  regexTakes: string
+  regexFix: string
   listSep: string
   listOr: string
   listAnd: string

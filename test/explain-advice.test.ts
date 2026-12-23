@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { checkView } from '../src/check-view'
 import { check, checkByEngine } from '../src/engine-node'
 import { checked } from '../src/checked'
-import type { AdviceExplanation, DroppedExplanation, SlashExplanation } from '../src/explain-advice'
+import type { AdviceExplanation, DroppedExplanation, RegexExplanation, SlashExplanation } from '../src/explain-advice'
 
 const main = 'nginx.conf'
 const inHttp = (body: string) => `events {}\nhttp {\n${body}\n}\n`
@@ -357,4 +357,163 @@ it('keeps the settings without effect when the slash cannot be explained', () =>
   const answer = checked({ check: failing, parse: counting, directives }, files, main, '1.30')
   expect(answer.adviceExplanations).toEqual([group(5, [at('A', 4)])])
   expect(answer.advice).toHaveLength(2)
+})
+
+const regexesOf = (given: string | Files) =>
+  (answerOf(given).adviceExplanations ?? []).filter((e): e is RegexExplanation => e.kind === 'regex')
+const EXPIRES = '{ expires 30d; }'
+const FILES = `location ~* \\.(js|css|png)$ ${EXPIRES}`
+const PHP = 'location ~ \\.php$ { fastcgi_pass 127.0.0.1:9000; }'
+const API = 'location /api { proxy_pass http://h; }'
+
+describe('files that a regex location takes from a prefix location', () => {
+  it('says which location answers and what to change', () => {
+    expect(answerOf(`server {\n${API}\n${FILES}\n}`).adviceExplanations).toEqual([
+      {
+        kind: 'regex',
+        location: '/api',
+        request: '/api/app.js',
+        regex: 'location ~* \\.(js|css|png)$',
+        at: { line: 5, file: null },
+        fix: { from: 'location /api {', to: 'location ^~ /api {' },
+        file: main,
+        line: 4,
+      },
+    ])
+  })
+
+  it.each([
+    { what: 'a later regex than the one the engine names', body: `${API}\nlocation ~ /\\.ht { deny all; }\n${FILES}`, line: 6 },
+    { what: 'a regex that matches all', body: `${API}\nlocation ~ \\.* ${EXPIRES}`, regex: 'location ~ \\.*' },
+    { what: 'a regex with quotes', body: `${API}\nlocation ~ "\\.js$" ${EXPIRES}`, regex: 'location ~ "\\.js$"' },
+    { what: 'a regex without a space', body: `${API}\nlocation ~*\\.JS$ ${EXPIRES}`, regex: 'location ~*\\.JS$' },
+    {
+      what: 'a regex for only one of the files',
+      body: `${API}\nlocation ~ \\.png$ ${EXPIRES}`,
+      regex: 'location ~ \\.png$',
+      request: '/api/app.png',
+    },
+    { what: 'alias', body: `location /s/ { alias /srv/; }\n${FILES}`, request: '/s/app.js', to: 'location ^~ /s/ {' },
+    { what: 'root', body: `location /s/ { root /srv; }\n${FILES}`, request: '/s/app.js', to: 'location ^~ /s/ {' },
+    {
+      what: 'a path with quotes',
+      body: `location "/ab" { proxy_pass http://h; }\n${FILES}`,
+      request: '/ab/app.js',
+      to: 'location ^~ "/ab" {',
+    },
+    { what: 'a proxied location beside PHP', body: `${API}\n${FILES}\n${PHP}`, line: 5 },
+    {
+      what: 'a longer prefix that takes the first file only',
+      body: `${API}\nlocation /api/app.js { return 404; }\n${FILES}`,
+      line: 6,
+      request: '/api/app.css',
+    },
+    {
+      what: 'an exact location for the first file only',
+      body: `${API}\nlocation = /api/app.js { return 404; }\n${FILES}`,
+      line: 6,
+      request: '/api/app.css',
+    },
+  ])('$what', ({ body, line = 5, regex = 'location ~* \\.(js|css|png)$', request = '/api/app.js', to = 'location ^~ /api {' }) => {
+    expect(regexesOf(`server {\n${body}\n}`)).toMatchObject([{ request, regex, at: { line }, fix: { to } }])
+  })
+
+  it('reads a file given as bytes', () => {
+    const text = inHttp(`server {\n${API}\nlocation ~ \\.(js|日本)$ ${EXPIRES}\n}`)
+    expect(regexesOf({ [main]: Array.from(new TextEncoder().encode(text)) })).toMatchObject([
+      { request: '/api/app.js', regex: 'location ~ \\.(js|日本)$', fix: { to: 'location ^~ /api {' } },
+    ])
+  })
+
+  it.each([
+    { what: 'only PHP is taken', body: `${API}\n${PHP}` },
+    { what: 'the location has no handler', body: `location /s/ { expires 1d; }\n${FILES}` },
+    { what: 'an alias is beside PHP', body: `location /s/ { alias /srv/; }\n${FILES}\n${PHP}` },
+    { what: 'an alias is beside a regex for .htaccess', body: `location /s/ { alias /srv/; }\n${FILES}\nlocation ~ /\\.ht { deny all; }` },
+    { what: 'the regex location has its own proxy_pass', body: `${API}\nlocation ~ \\.js$ { proxy_pass http://k; }` },
+    { what: 'the regex location returns', body: `${API}\nlocation ~ \\.js$ { return 404; }` },
+    { what: 'a longer prefix takes every file', body: `${API}\nlocation /api/app { return 404; }\n${FILES}` },
+    { what: 'JS cannot read a regex', body: `${API}\nlocation ~ (?i)\\.js$ ${EXPIRES}` },
+    { what: 'JS reads a regex in another way', body: `${API}\nlocation ~ \\.js\\z ${EXPIRES}\n${FILES}` },
+    { what: 'JS reads a class in another way', body: `${API}\nlocation ~ \\.[[:alpha:]]+$ ${EXPIRES}\n${FILES}` },
+  ])('says nothing when $what', ({ body }) => {
+    const text = inHttp(`server {\n${body}\n}`)
+    const raw = check({ [main]: text }, main, '1.30').advice
+    expect(raw.some((m) => m.message.includes('nginx tries the regexes'))).toBe(true)
+    const answer = answerOf({ [main]: text })
+    expect(answer.advice.filter((m) => m.message.includes('nginx tries the regexes'))).toEqual([])
+    expect(answer).not.toHaveProperty('adviceExplanations')
+  })
+
+  it('explains at most 20 and does not show the others', () => {
+    const many = Array.from({ length: 22 }, (_, i) => `location /a${i} { proxy_pass http://h; }`).join('\n')
+    const answer = answerOf(`server {\n${many}\n${FILES}\n}`)
+    expect(answer.adviceExplanations).toHaveLength(20)
+    expect(checkView(answer).advice).toEqual(answer.adviceExplanations)
+  })
+
+  it('names the file of a regex location in another file', () => {
+    const text = inHttp(`server {\n${API}\ninclude files.conf;\n}`)
+    expect(regexesOf({ [main]: text, 'files.conf': FILES })).toMatchObject([{ file: main, line: 4, at: { line: 1, file: 'files.conf' } }])
+  })
+
+  it('shows a file used in two servers once', () => {
+    const text = inHttp('server { include a.conf; }\nserver { listen 81; include a.conf; }')
+    const answer = answerOf({ [main]: text, 'a.conf': `${API}\n${FILES}` })
+    expect(answer.advice).toHaveLength(2)
+    expect(answer.adviceExplanations).toMatchObject([{ kind: 'regex', file: 'a.conf', line: 1, at: { line: 2, file: null } }])
+    expect(checkView(answer).advice).toEqual(answer.adviceExplanations)
+  })
+
+  it('says nothing when the servers that share a location have other regexes', () => {
+    const text = inHttp(`server { include a.conf; ${FILES} }\nserver { listen 81; include a.conf; location ~ \\.js$ { return 404; } }`)
+    expect(answerOf({ [main]: text, 'a.conf': API }).advice).toEqual([])
+  })
+})
+
+it('keeps the order of all kinds', () => {
+  const body = `server {\nadd_header A 1;\nlocation /app {\nproxy_pass http://h/;\nadd_header B 1;\n}\n${FILES}\nlocation / {\ntry_files $uri =404;\nif ($uri) { set $a 1; }\n}\n}`
+  const raw = check({ [main]: inHttp(body) }, main, '1.30').advice
+  const kindOf = ({ message }: Message) =>
+    message.includes('is dropped by')
+      ? 'dropped'
+      : message.includes('upstream as')
+        ? 'slash'
+        : message.includes('tries the regexes')
+          ? 'regex'
+          : ''
+  const expected = raw.filter((m) => kindOf(m) !== 'regex' || m.line === 5).map((m) => kindOf(m) || m)
+  expect(expected).toEqual(expect.arrayContaining(['dropped', 'slash', 'regex', expect.any(Object)]))
+  expect(checkView(answerOf(body)).advice.map((e) => ('kind' in e ? e.kind : e))).toEqual(expected)
+})
+
+describe('when the tree or a check fails', () => {
+  const files = {
+    [main]: inHttp(
+      `server {\nadd_header A 1;\n${API}\n${FILES}\nlocation /b { add_header B 1; }\nlocation ~ \\.php$ { fastcgi_pass 127.0.0.1:9000; fastcgi_param SCRIPT_FILENAME $uri; }\n}`,
+    ),
+  }
+  const fail = () => {
+    throw new Error('no')
+  }
+
+  it('removes both advices without the tree', () => {
+    expect(check(files, main, '1.30').advice.length).toBeGreaterThan(2)
+    const { advice } = checked({ check, parse: fail, directives }, files, main, '1.30')
+    expect(advice).toHaveLength(1)
+    expect(advice[0].message).toContain('is dropped by')
+  })
+
+  it('keeps the settings without effect when the check of the fix fails', () => {
+    const failing: typeof check = (given, ...q) => (given === files ? check(given, ...q) : fail())
+    const answer = checked({ check: failing, parse, directives }, files, main, '1.30')
+    expect(answer.advice).toHaveLength(1)
+    expect(answer.adviceExplanations).toEqual([group(7, [at('A', 4)])])
+  })
+})
+
+it('does not advise to check that a PHP script exists', () => {
+  const body = 'server {\nlocation ~ \\.php$ {\nfastcgi_pass 127.0.0.1:9000;\n}\n}'
+  expect(check({ [main]: inHttp(body) }, main, '1.30').advice.some((m) => m.message.includes('cgi.fix_pathinfo'))).toBe(true)
+  expect(answerOf(body).advice.filter((m) => m.message.includes('cgi.fix_pathinfo'))).toEqual([])
 })

@@ -1,8 +1,8 @@
 import type { CheckAnswer, Directive, Files, Message, NginxDirective, ParseAnswer, Place } from '@shinagawa-web/twinx-engine'
 import { judgeBrotli } from './brotli'
-import { conflictOf, droppedOf, isListenHttp2, samePlace, slashOf, unjudgedOf } from './check-view'
+import { conflictOf, droppedOf, isListenHttp2, isScriptAdvice, samePlace, slashOf, takenOf, unjudgedOf } from './check-view'
 import { type Explanation, explain } from './explain'
-import { type AdviceExplanation, explainAdvice, explainSlashes } from './explain-advice'
+import { type AdviceExplanation, explainAdvice, explainRegexes, explainSlashes } from './explain-advice'
 import { explainSilent, type SilentSemicolon } from './explain-silent'
 import { explainVariable, UNKNOWN_VARIABLE, useOf } from './explain-variable'
 import { type ConflictExplanation, explainConflicts, explainWarnings, type WarningExplanation } from './explain-warnings'
@@ -299,20 +299,34 @@ const withAdviceExplained = (answer: Checked, engine: Engine, files: Files, main
   }
 }
 
-const withSlashExplained = (answer: Checked, engine: Engine, files: Files, main: string, nginx: string): Checked => {
+const withFixesExplained = (
+  answer: Checked,
+  engine: Engine,
+  files: Files,
+  main: string,
+  nginx: string,
+  explainAll: typeof explainSlashes | typeof explainRegexes,
+  isKind: (m: Message) => boolean,
+  failed = answer,
+): Checked => {
   try {
-    if (!answer.advice.some(slashOf)) return answer
+    if (!answer.advice.some(isKind)) return answer
     const tree = treeOf(engine, files, main, nginx).tree ?? []
-    const { advice, explanations } = explainSlashes(files, answer, tree, (next) => judged(engine, next, main, nginx))
+    const { advice, explanations } = explainAll(files, answer, tree, (next) => judged(engine, next, main, nginx))
     const adviceExplanations = [...(answer.adviceExplanations ?? []), ...explanations]
     return { ...answer, advice, ...(adviceExplanations.length > 0 && { adviceExplanations }) }
   } catch {
-    return answer
+    return failed
   }
 }
 
 export const checked = (engine: Engine, files: Files, main: string, nginx: string): Checked => {
   const answer = withSilentExplained(explained(engine, files, main, nginx), engine, files, main, nginx)
-  const advised = withSlashExplained(withAdviceExplained(answer, engine, files, main, nginx), engine, files, main, nginx)
+  const kept = { ...answer, advice: answer.advice.filter((m) => !isScriptAdvice(m)) }
+  const dropped = withAdviceExplained(kept, engine, files, main, nginx)
+  const slashed = withFixesExplained(dropped, engine, files, main, nginx, explainSlashes, (m) => slashOf(m) !== null)
+  const isTaken = (m: Message) => takenOf(m) !== null
+  const failed = { ...slashed, advice: slashed.advice.filter((m) => !isTaken(m)) }
+  const advised = withFixesExplained(slashed, engine, files, main, nginx, explainRegexes, isTaken, failed)
   return withNginxLines(withWarningsExplained(advised, engine, files, main, nginx), files)
 }

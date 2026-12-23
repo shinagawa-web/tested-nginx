@@ -3,7 +3,7 @@ import type { Child } from 'hono/jsx'
 import { type CertificateFor, type CheckView, isListenHttp2, isPerl, type Note, type Unjudged } from '../../src/check-view'
 import type { ConfigCheckText } from '../../src/config-check'
 import type { At, Explanation } from '../../src/explain'
-import type { DroppedExplanation, SlashExplanation } from '../../src/explain-advice'
+import type { AdviceExplanation, DroppedExplanation, RegexExplanation, SlashExplanation } from '../../src/explain-advice'
 import type { SilentSemicolon } from '../../src/explain-silent'
 import type { ConflictExplanation, WarningExplanation } from '../../src/explain-warnings'
 import { fill } from '../../src/upgrade'
@@ -387,6 +387,17 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     )
   }
 
+  const regexExplained = ({ request, regex, at, fix, line }: RegexExplanation): Child =>
+    paragraphs(
+      <Words text={t.regexTakes} code={{ q: request, r: regex }} parts={{ w: lineOf(at) }} />,
+      <Words text={fill(t.regexFix, { n: line })} code={{ a: fix.from, x: fix.to }} />,
+    )
+
+  const adviceExplained = (e: AdviceExplanation): Child => {
+    if (e.kind === 'dropped') return droppedExplained(e)
+    return e.kind === 'slash' ? slashExplained(e) : regexExplained(e)
+  }
+
   const items = (xs: Note[], say = words) =>
     xs.map((n) => (
       <li>
@@ -476,7 +487,7 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
             {view.advice.map((m) => (
               <li>
                 {where(m)}
-                {!('kind' in m) ? m.message : m.kind === 'dropped' ? droppedExplained(m) : slashExplained(m)}
+                {'kind' in m ? adviceExplained(m) : m.message}
               </li>
             ))}
           </ul>
