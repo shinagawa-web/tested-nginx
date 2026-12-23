@@ -55,7 +55,9 @@ const afterLua = (text: string, inside: number): number | null => {
   }
 }
 
-export const scan = (text: string): { found: Statement[]; unfinished: Statement | null } => {
+export type Scan = { found: Statement[]; unfinished: Statement | null; open: Statement[] | null }
+
+export const scan = (text: string): Scan => {
   const found: Statement[] = []
   const open: Statement[] = []
   let current: Statement | null = null
@@ -63,7 +65,7 @@ export const scan = (text: string): { found: Statement[]; unfinished: Statement 
   let counted = 0
   for (let i = 0; ;) {
     i = after(SPACE, text, i)
-    if (i >= text.length) return { found, unfinished: current }
+    if (i >= text.length) return { found, unfinished: current, open }
     if (current && (text[i] === ';' || text[i] === '{')) {
       i++
       found.push(current)
@@ -72,18 +74,18 @@ export const scan = (text: string): { found: Statement[]; unfinished: Statement 
         current.inside = i
         if (current.name.endsWith('_by_lua_block')) {
           const end = afterLua(text, i)
-          if (end === null) return { found, unfinished: null }
+          if (end === null) return { found, unfinished: null, open: null }
           current.end = i = end
         } else open.push(current)
       }
       current = null
     } else if (!current && text[i] === '}') {
       const block = open.pop()
-      if (!block) return { found, unfinished: current }
+      if (!block) return { found, unfinished: current, open: null }
       block.end = ++i
     } else {
       const end = after(WORD, text, i)
-      if (end === i || text[i] === ';' || text[i] === '{' || text[i] === '}') return { found, unfinished: current }
+      if (end === i || text[i] === ';' || text[i] === '{' || text[i] === '}') return { found, unfinished: current, open: null }
       if (!current) {
         for (; counted < i; counted++) if (text[counted] === '\n') line++
         const name = text.slice(i, end).replace(/^(["'])([\s\S]*)\1$/, '$2')

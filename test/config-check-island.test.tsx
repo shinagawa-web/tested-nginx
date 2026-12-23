@@ -406,6 +406,8 @@ describe('config check island', () => {
     expect(paragraphs()).toEqual([
       'nginx 1.30 would refuse this configuration.',
       '/etc/nginx/conf.d/site.conf, line 8: unexpected end of file, expecting "}"',
+      '1 } is missing. Not closed by the end of the file: server { on line 1.',
+      'How to fix it: add the missing }. A block further inside that is not closed gives this error too, so also check the blocks after line 1.',
     ])
     expect(headings()).toEqual([])
     expect(details()).toBeNull()
@@ -1306,7 +1308,300 @@ describe('config check island', () => {
     ])
   })
 
-  it('explains nothing for any other sample, in any state', async () => {
+  const inHttp = (body: string) => `events {}\nhttp {\n${body}\n}\n`
+  const withInclude = (main: string, included: string) =>
+    `# configuration file /n/nginx.conf:\n${main}\n# configuration file /n/a.conf:\n${included}\n`
+  it.each<{ what: string; text: string; en: string[]; ja: string[]; code: string[] }>([
+    {
+      what: 'a server outside every block',
+      text: 'events {}\nhttp {\n}\nserver {\n}\n',
+      en: [
+        'server is outside every block. It can only be in http, stream or mail.',
+        'How to fix it: if it is for a web server, move it into http.',
+      ],
+      ja: [
+        'server を、どのブロックの中でもないところに書いています。server を書けるのは、http、stream、mail の中です。',
+        '直し方：Web サーバーの設定なら、http の中に移します。',
+      ],
+      code: ['http', 'mail', 'server', 'stream'],
+    },
+    {
+      what: 'a listen outside every block',
+      text: 'events {}\nhttp {\n}\nlisten 80;\n',
+      en: [
+        'listen is outside every block. It can only be in server.',
+        'How to fix it: if it is for a web server, move it into server in http.',
+      ],
+      ja: [
+        'listen を、どのブロックの中でもないところに書いています。listen を書けるのは、server の中です。',
+        '直し方：Web サーバーの設定なら、http の中の server の中に移します。',
+      ],
+      code: ['http', 'listen', 'server'],
+    },
+    {
+      what: 'a proxy_pass outside every block',
+      text: 'events {}\nhttp {\n}\nproxy_pass http://127.0.0.1;\n',
+      en: [
+        'proxy_pass is outside every block. It can only be in location, if in location, limit_except or server in stream.',
+        'How to fix it: if it is for a web server, move it into location in http.',
+      ],
+      ja: [
+        'proxy_pass を、どのブロックの中でもないところに書いています。proxy_pass を書けるのは、location、location の中の if、limit_except、stream の中の server の中です。',
+        '直し方：Web サーバーの設定なら、http の中の location の中に移します。',
+      ],
+      code: ['http', 'if', 'limit_except', 'location', 'proxy_pass', 'server', 'stream'],
+    },
+    {
+      what: 'a location outside every block',
+      text: 'events {}\nhttp {\n}\nlocation / {\n}\n',
+      en: ['location is outside every block. It can only be in server or location.', 'How to fix it: move it into one of these.'],
+      ja: [
+        'location を、どのブロックの中でもないところに書いています。location を書けるのは、server、location の中です。',
+        '直し方：このどれかの中に移します。',
+      ],
+      code: ['location', 'server'],
+    },
+    {
+      what: 'a proxy_pass in a server',
+      text: inHttp('server {\nproxy_pass http://127.0.0.1;\n}'),
+      en: [
+        'proxy_pass is in the server block that starts on line 3. It can only be in location, if in location or limit_except.',
+        'How to fix it: move it into one of these.',
+      ],
+      ja: [
+        'proxy_pass を、3 行目の server の中に書いています。proxy_pass を書けるのは、location、location の中の if、limit_except の中です。',
+        '直し方：このどれかの中に移します。',
+      ],
+      code: ['if', 'limit_except', 'location', 'proxy_pass', 'server'],
+    },
+    {
+      what: 'a server in a server',
+      text: inHttp('server {\nserver {\n}\n}'),
+      en: ['server is in the server block that starts on line 3. It can only be in http.', 'How to fix it: move it into http.'],
+      ja: ['server を、3 行目の server の中に書いています。server を書けるのは、http の中です。', '直し方：http の中に移します。'],
+      code: ['http', 'server'],
+    },
+    {
+      what: 'a user in http',
+      text: inHttp('user nginx;'),
+      en: [
+        'user is in the http block that starts on line 2. It can only be outside every block.',
+        'How to fix it: move it outside every block.',
+      ],
+      ja: [
+        'user を、2 行目の http の中に書いています。user を書けるのは、どのブロックの中でもないところです。',
+        '直し方：どのブロックの中でもないところに移します。',
+      ],
+      code: ['http', 'user'],
+    },
+    {
+      what: 'an error_log in an upstream',
+      text: inHttp('upstream u {\nerror_log /a;\n}'),
+      en: [
+        'error_log is in the upstream block that starts on line 3. It can only be outside every block, or in http, server or location.',
+        'How to fix it: move it to one of these places.',
+      ],
+      ja: [
+        'error_log を、3 行目の upstream の中に書いています。error_log を書けるのは、どのブロックの中でもないところか、http、server、location の中です。',
+        '直し方：このどれかに移します。',
+      ],
+      code: ['error_log', 'http', 'location', 'server', 'upstream'],
+    },
+    {
+      what: 'an http in an included file',
+      text: withInclude(inHttp('include a.conf;'), 'http {\n}'),
+      en: [
+        'http is in the http block that starts on line 2 of /n/nginx.conf. It can only be outside every block.',
+        'How to fix it: move it outside every block.',
+      ],
+      ja: [
+        'http を、/n/nginx.conf の 2 行目の http の中に書いています。http を書けるのは、どのブロックの中でもないところです。',
+        '直し方：どのブロックの中でもないところに移します。',
+      ],
+      code: ['/n/nginx.conf', 'http'],
+    },
+    {
+      what: 'a second gzip',
+      text: inHttp('gzip on;\ngzip off;'),
+      en: [
+        'gzip can appear only once in the same block. It is also on line 3.',
+        'How to fix it: remove the one you do not need, on line 3 or line 4.',
+      ],
+      ja: [
+        'gzip は、同じブロックに 1 回しか書けません。3 行目にも書いてあります。',
+        '直し方：3 行目と 4 行目のうち、要らないほうを消します。',
+      ],
+      code: ['gzip'],
+    },
+    {
+      what: 'a second pid',
+      text: 'events {}\npid /a;\npid /b;\n',
+      en: ['pid can appear only once. It is also on line 2.', 'How to fix it: remove the one you do not need, on line 2 or line 3.'],
+      ja: ['pid は、1 回しか書けません。2 行目にも書いてあります。', '直し方：2 行目と 3 行目のうち、要らないほうを消します。'],
+      code: ['pid'],
+    },
+    {
+      what: 'a second gzip in an included file',
+      text: withInclude(inHttp('gzip on;\ninclude a.conf;'), 'gzip on;'),
+      en: [
+        'gzip can appear only once in the same block. It is also on line 3 of /n/nginx.conf.',
+        'How to fix it: remove the one you do not need, on line 3 of /n/nginx.conf or line 1 of /n/a.conf.',
+      ],
+      ja: [
+        'gzip は、同じブロックに 1 回しか書けません。/n/nginx.conf の 3 行目にも書いてあります。',
+        '直し方：/n/nginx.conf の 3 行目と /n/a.conf の 1 行目のうち、要らないほうを消します。',
+      ],
+      code: ['/n/a.conf', '/n/nginx.conf', 'gzip'],
+    },
+    {
+      what: 'a second http',
+      text: 'events {}\nhttp {\n}\nhttp {\n}\n',
+      en: ['http can appear only once. It is also on line 2.', 'How to fix it: merge the http blocks on lines 2 and 4 into one.'],
+      ja: ['http は、1 回しか書けません。2 行目にも書いてあります。', '直し方：2 行目と 4 行目の http を 1 つにまとめます。'],
+      code: ['http'],
+    },
+    {
+      what: 'a second http in an included file',
+      text: withInclude('events {}\nhttp {\n}\ninclude a.conf;', 'http {\n}'),
+      en: [
+        'http can appear only once. It is also on line 2 of /n/nginx.conf.',
+        'How to fix it: merge the http blocks on line 2 of /n/nginx.conf and line 1 of /n/a.conf into one.',
+      ],
+      ja: [
+        'http は、1 回しか書けません。/n/nginx.conf の 2 行目にも書いてあります。',
+        '直し方：/n/nginx.conf の 2 行目と /n/a.conf の 1 行目の http を 1 つにまとめます。',
+      ],
+      code: ['/n/a.conf', '/n/nginx.conf', 'http'],
+    },
+    {
+      what: 'one } missing after other blocks',
+      text: 'events {}\nhttp {\nserver {\n}\n',
+      en: [
+        '1 } is missing. Not closed by the end of the file: http { on line 2.',
+        'How to fix it: add the missing }. A block further inside that is not closed gives this error too, so also check the blocks after line 2.',
+      ],
+      ja: [
+        '} が 1 つ足りません。最後まで閉じていないのは、2 行目の http { です。',
+        '直し方：足りない } を足します。途中のブロックの閉じ忘れでも、このエラーになります。2 行目より後のブロックも確かめてください。',
+      ],
+      code: ['http {', '}'],
+    },
+    {
+      what: 'one } missing with no block after it',
+      text: 'events {}\nhttp {\ngzip on;\n',
+      en: ['1 } is missing. Not closed by the end of the file: http { on line 2.', 'How to fix it: add the missing }.'],
+      ja: ['} が 1 つ足りません。最後まで閉じていないのは、2 行目の http { です。', '直し方：足りない } を足します。'],
+      code: ['http {', '}'],
+    },
+    {
+      what: 'two } missing',
+      text: 'events {}\nhttp {\nserver {\nlisten 80;\n',
+      en: [
+        '2 } are missing. Not closed by the end of the file: http { on line 2 and server { on line 3.',
+        'How to fix it: add the missing }.',
+      ],
+      ja: ['} が 2 つ足りません。最後まで閉じていないのは、2 行目の http {、3 行目の server { です。', '直し方：足りない } を足します。'],
+      code: ['http {', 'server {', '}'],
+    },
+    {
+      what: 'three } missing',
+      text: 'events {}\nhttp {\nserver {\nlocation / {\n}\nlocation ~ "a{2}" {\n',
+      en: [
+        '3 } are missing. Not closed by the end of the file: http { on line 2, server { on line 3 and location ~ "a{2}" { on line 6.',
+        'How to fix it: add the missing }. A block further inside that is not closed gives this error too, so also check the blocks after line 2.',
+      ],
+      ja: [
+        '} が 3 つ足りません。最後まで閉じていないのは、2 行目の http {、3 行目の server {、6 行目の location ~ "a{2}" { です。',
+        '直し方：足りない } を足します。途中のブロックの閉じ忘れでも、このエラーになります。2 行目より後のブロックも確かめてください。',
+      ],
+      code: ['http {', 'location ~ "a{2}" {', 'server {', '}'],
+    },
+    {
+      what: 'two values for root',
+      text: inHttp('root /a /b;'),
+      en: ['root takes 1 value, but there are 2.', 'How to fix it: keep only 1 value. If a value contains spaces, put " around it.'],
+      ja: ['root に書ける値は 1 つですが、2 つあります。', '直し方：値を 1 つにします。空白を含む値なら、" で囲みます。'],
+      code: ['"', 'root'],
+    },
+    {
+      what: 'ten values for root',
+      text: inHttp('root 1 2 3 4 5 6 7 8 9 10;'),
+      en: ['root takes 1 value, but there are 10.', 'How to fix it: keep only 1 value. If a value contains spaces, put " around it.'],
+      ja: ['root に書ける値は 1 つですが、10 個あります。', '直し方：値を 1 つにします。空白を含む値なら、" で囲みます。'],
+      code: ['"', 'root'],
+    },
+    {
+      what: 'two values for a flag',
+      text: inHttp('gzip on off;'),
+      en: ['gzip takes 1 value, but there are 2.', 'How to fix it: keep only 1 value.'],
+      ja: ['gzip に書ける値は 1 つですが、2 つあります。', '直し方：値を 1 つにします。'],
+      code: ['gzip'],
+    },
+    {
+      what: 'three values for expires',
+      text: inHttp('expires 1 2 3;'),
+      en: [
+        'expires takes at most 2 values, but there are 3.',
+        'How to fix it: keep at most 2 values. If a value contains spaces, put " around it.',
+      ],
+      ja: ['expires に書ける値は 2 つまでですが、3 つあります。', '直し方：値を 2 つまでに減らします。空白を含む値なら、" で囲みます。'],
+      code: ['"', 'expires'],
+    },
+    {
+      what: 'a value for ip_hash',
+      text: inHttp('upstream u {\nserver 127.0.0.1;\nip_hash 1;\n}'),
+      en: ['ip_hash takes no value, but there is 1.', 'How to fix it: remove the value.'],
+      ja: ['ip_hash に値は書けませんが、1 つあります。', '直し方：値を消します。'],
+      code: ['ip_hash'],
+    },
+    {
+      what: 'no value for root',
+      text: inHttp('root;'),
+      en: ['root needs 1 value, but there is none.', 'How to fix it: add the missing value.'],
+      ja: ['root には値が 1 つ要りますが、1 つもありません。', '直し方：足りない値を足します。'],
+      code: ['root'],
+    },
+    {
+      what: 'one value for proxy_set_header',
+      text: inHttp('proxy_set_header A;'),
+      en: ['proxy_set_header needs 2 values, but there is only 1.', 'How to fix it: add the missing value.'],
+      ja: ['proxy_set_header には値が 2 つ要りますが、1 つしかありません。', '直し方：足りない値を足します。'],
+      code: ['proxy_set_header'],
+    },
+    {
+      what: 'no value for index',
+      text: inHttp('index;'),
+      en: ['index needs at least 1 value, but there is none.', 'How to fix it: add the missing value.'],
+      ja: ['index には値が 1 つ以上要りますが、1 つもありません。', '直し方：足りない値を足します。'],
+      code: ['index'],
+    },
+    {
+      what: 'one value for error_page',
+      text: inHttp('error_page 404;'),
+      en: ['error_page needs at least 2 values, but there is only 1.', 'How to fix it: add the missing value.'],
+      ja: ['error_page には値が 2 つ以上要りますが、1 つしかありません。', '直し方：足りない値を足します。'],
+      code: ['error_page'],
+    },
+  ])('explains what happened and how to fix it: $what', async ({ text, en, ja, code }) => {
+    for (const [L, said] of [
+      ['en', en],
+      ['ja', ja],
+    ] as const) {
+      render(null, root)
+      await mount(L)
+      await type(text)
+      const shown = [...$('cres').children].slice(2)
+      expect(shown.map((x) => x.textContent)).toEqual(said)
+      expect(shown.every((x) => x.outerHTML.startsWith('<p class="wrap-anywhere">'))).toBe(true)
+      const codes = new Set(shown.flatMap((x) => [...x.querySelectorAll('code')].map((c) => c.textContent)))
+      expect([...codes].toSorted()).toEqual(code.toSorted())
+      expect([...$('cres').querySelectorAll('strong')].map((x) => x.textContent?.trim())).toEqual([
+        L === 'en' ? 'How to fix it:' : '直し方：',
+      ])
+    }
+  })
+
+  it('explains only the samples with a mistake it knows, in any state', async () => {
     const explained: string[] = []
     const longer: string[] = []
     for (const [name, text] of [...folderSamples().map((x) => [x, dumpOf(x)]), ...pasteSamples().map((x) => [x, pasteFile(x)])]) {
@@ -1315,7 +1610,7 @@ describe('config check island', () => {
       if ($('cres').querySelector('strong')) explained.push(name)
       if (paragraphs().length > 2) longer.push(name)
     }
-    expect(explained).toEqual(['d-nginx-T-with-error.txt'])
+    expect(explained).toEqual(['03-unclosed-block', '13-directive-in-wrong-place', 'd-nginx-T-with-error.txt'])
     expect(longer).toEqual(explained)
   })
 
@@ -1410,6 +1705,8 @@ describe('config check island', () => {
     expect(paragraphs()).toEqual([
       'nginx 1.30 では、この設定を受け付けません。',
       '/etc/nginx/conf.d/site.conf の 8 行目：unexpected end of file, expecting "}"',
+      '} が 1 つ足りません。最後まで閉じていないのは、1 行目の server { です。',
+      '直し方：足りない } を足します。途中のブロックの閉じ忘れでも、このエラーになります。1 行目より後のブロックも確かめてください。',
     ])
     await type(dumpOf('02-typo'))
     expect(paragraphs()).toEqual(['nginx 1.30 では、この設定を受け付けません。'])

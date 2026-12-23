@@ -15,6 +15,46 @@ export type ConfigCheckText = {
   noSemicolonBefore: string
   fixH: string
   addSemicolon: string
+  wrongOutside: string
+  wrongInside: string
+  wrongInsideOf: string
+  allowedIn: string
+  allowedOutside: string
+  allowedBoth: string
+  placeIn: string
+  moveInto: string
+  moveIntoOne: string
+  moveOutside: string
+  moveToOne: string
+  moveWeb: string
+  onceInBlock: string
+  once: string
+  alsoOnLine: string
+  alsoOnLineOf: string
+  removeOne: string
+  removeOneOf: string
+  mergeBlocks: string
+  mergeBlocksOf: string
+  braceMissing: string
+  notClosed: string
+  blockOnLine: string
+  addBrace: string
+  checkBlocks: string
+  tooManyNone: string
+  tooMany: string
+  tooManyMax: string
+  tooFewNone: string
+  tooFew: string
+  tooFewNoneMin: string
+  tooFewMin: string
+  removeValues: string
+  keepValues: string
+  keepValuesMax: string
+  quoteValue: string
+  addValues: string
+  listSep: string
+  listOr: string
+  listAnd: string
   stockH: string
   misspelled: string
   removed: string

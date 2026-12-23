@@ -8,8 +8,33 @@ import { Fmt } from './fmt'
 
 type Props = { view: CheckView; nginx: string; t: ConfigCheckText }
 
-const Words = ({ text, code }: { text: string; code: Record<string, string> }) => (
-  <>{text.split(/\{(\w+)\}/).map((s, i) => (i % 2 === 0 ? <Fmt text={s} /> : s in code ? <code>{code[s]}</code> : `{${s}}`))}</>
+type WordsProps = { text: string; code: Record<string, string>; parts?: Record<string, Child> }
+const Words = ({ text, code, parts = {} }: WordsProps) => (
+  <>
+    {text
+      .split(/\{(\w+)\}/)
+      .map((s, i) => (i % 2 === 0 ? <Fmt text={s} /> : s in code ? <code>{code[s]}</code> : s in parts ? parts[s] : `{${s}}`))}
+  </>
+)
+
+const counted = (text: string, numbers: Record<string, number>): string =>
+  fill(
+    text.replace(/\{(\w+):([^{}]*)\}/g, (_, key: string, forms: string) => {
+      const [one, other, ten = other] = forms.split('|')
+      return numbers[key] === 1 ? one : numbers[key] < 10 ? other : ten
+    }),
+    numbers,
+  )
+
+const listed = (items: Child[], separator: string, last: string): Child => (
+  <>
+    {items.map((item, i) => (
+      <>
+        {i === 0 ? '' : i === items.length - 1 ? last : separator}
+        {item}
+      </>
+    ))}
+  </>
 )
 
 const subject = (n: Note): string | null => {
@@ -145,23 +170,89 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     return cantJudge(unjudgedSubject(u))
   }
 
+  const paragraphs = (cause: Child, fix: Child): Child => (
+    <>
+      <p class="wrap-anywhere">{cause}</p>
+      <p class="wrap-anywhere">
+        <strong>{t.fixH}</strong>
+        {fix}
+      </p>
+    </>
+  )
+
+  const placed = (path: string[]): Child =>
+    path.length === 1 ? <code>{path[0]}</code> : <Words text={t.placeIn} code={{ a: path[0], b: path[1] }} />
+
   const explained = (e: Explanation): Child => {
     switch (e.kind) {
       case 'missing-semicolon':
-        return (
-          <>
-            <p class="wrap-anywhere">
-              <Words
-                text={fill(e.next ? t.noSemicolonBefore : t.noSemicolon, { n: e.line, m: e.next?.line ?? '' })}
-                code={{ x: e.text, d: e.directive, w: e.next?.name ?? '' }}
-              />
-            </p>
-            <p class="wrap-anywhere">
-              <strong>{t.fixH}</strong>
-              <Words text={fill(t.addSemicolon, { n: e.line })} code={{ x: e.fixed }} />
-            </p>
-          </>
+        return paragraphs(
+          <Words
+            text={fill(e.next ? t.noSemicolonBefore : t.noSemicolon, { n: e.line, m: e.next?.line ?? '' })}
+            code={{ x: e.text, d: e.directive, w: e.next?.name ?? '' }}
+          />,
+          <Words text={fill(t.addSemicolon, { n: e.line })} code={{ x: e.fixed }} />,
         )
+      case 'wrong-place': {
+        const { inside, places, outsideToo, web } = e
+        const wrong = !inside ? t.wrongOutside : inside.file === null ? t.wrongInside : t.wrongInsideOf
+        const allowed = places.length === 0 ? t.allowedOutside : outsideToo ? t.allowedBoth : t.allowedIn
+        const move = web
+          ? t.moveWeb
+          : places.length === 0
+            ? t.moveOutside
+            : outsideToo
+              ? t.moveToOne
+              : places.length === 1
+                ? t.moveInto
+                : t.moveIntoOne
+        return paragraphs(
+          <>
+            <Words text={fill(wrong, { n: inside?.line ?? '' })} code={{ d: e.directive, b: inside?.name ?? '', f: inside?.file ?? '' }} />
+            <Words text={allowed} code={{ d: e.directive }} parts={{ p: listed(places.map(placed), t.listSep, t.listOr) }} />
+          </>,
+          <Words text={move} code={{}} parts={{ p: placed(web ?? places[0] ?? ['']) }} />,
+        )
+      }
+      case 'duplicate': {
+        const { line, file } = e.earlier
+        const code = { d: e.directive, f: file ?? '', g: e.file }
+        const fix = e.isBlock ? (file === null ? t.mergeBlocks : t.mergeBlocksOf) : file === null ? t.removeOne : t.removeOneOf
+        return paragraphs(
+          <>
+            <Words text={e.inBlock ? t.onceInBlock : t.once} code={code} />
+            <Words text={fill(file === null ? t.alsoOnLine : t.alsoOnLineOf, { m: line })} code={code} />
+          </>,
+          <Words text={fill(fix, { m: line, n: e.line })} code={code} />,
+        )
+      }
+      case 'missing-brace': {
+        const open = e.open.map(({ text, line }) => <Words text={fill(t.blockOnLine, { n: line })} code={{ x: text }} />)
+        return paragraphs(
+          <>
+            <Fmt text={counted(t.braceMissing, { n: e.open.length })} />
+            <Words text={t.notClosed} code={{}} parts={{ p: listed(open, t.listSep, t.listAnd) }} />
+          </>,
+          <Fmt text={t.addBrace + (e.closedAfter ? fill(t.checkBlocks, { n: e.open[0].line }) : '')} />,
+        )
+      }
+      case 'value-count': {
+        const { min, max, count } = e
+        const code = { d: e.directive }
+        if (max === null || count < min) {
+          const few = min === max ? (count === 0 ? t.tooFewNone : t.tooFew) : count === 0 ? t.tooFewNoneMin : t.tooFewMin
+          return paragraphs(
+            <Words text={counted(few, { n: min, m: count })} code={code} />,
+            <Fmt text={counted(t.addValues, { n: min - count })} />,
+          )
+        }
+        const many = max === 0 ? t.tooManyNone : min === max ? t.tooMany : t.tooManyMax
+        const keep = max === 0 ? t.removeValues : min === max ? t.keepValues : t.keepValuesMax
+        return paragraphs(
+          <Words text={counted(many, { n: max, m: count })} code={code} />,
+          <Fmt text={counted(keep, { n: max, m: count }) + (max > 0 && e.quote ? t.quoteValue : '')} />,
+        )
+      }
     }
   }
 
