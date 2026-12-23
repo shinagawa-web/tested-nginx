@@ -1,6 +1,15 @@
-import type { Place } from '@shinagawa-web/twinx-engine'
+import type { Message, Place } from '@shinagawa-web/twinx-engine'
 import type { Child } from 'hono/jsx'
-import { type CertificateFor, type CheckView, isListenHttp2, isPerl, isSslWarning, type Note, type Unjudged } from '../../src/check-view'
+import {
+  type CertificateFor,
+  type CheckView,
+  isListenHttp2,
+  isPerl,
+  isSslWarning,
+  type Note,
+  samePlace,
+  type Unjudged,
+} from '../../src/check-view'
 import type { ConfigCheckText } from '../../src/config-check'
 import type { At, Explanation } from '../../src/explain'
 import type {
@@ -12,6 +21,7 @@ import type {
   SlashExplanation,
   UnusedExplanation,
 } from '../../src/explain-advice'
+import type { NameExplanation } from '../../src/explain-names'
 import type { SilentSemicolon } from '../../src/explain-silent'
 import type { SslExplanation } from '../../src/explain-ssl'
 import type { ConflictExplanation, WarningExplanation } from '../../src/explain-warnings'
@@ -416,6 +426,15 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     )
   }
 
+  const nameExplained = (e: NameExplanation | undefined): Child => {
+    if (!e) return null
+    const { name, host, path, port, fix } = e
+    const how = { replace: t.nameReplace, remove: t.nameRemove, location: t.nameLocation }[fix]
+    const more = (port === null ? '' : t.namePort) + (path === null ? '' : t.namePath)
+    const code = { s: name, h: host ?? '', o: port ?? '', p: path ?? '', l: `location ${path} { }` }
+    return paragraphs(<Words text={t.nameSlash} code={code} />, <Words text={how + more} code={code} />)
+  }
+
   const conflictExplained = ({ names, servers }: ConflictExplanation): Child => {
     const s = serversAt(servers)
     if (names[0] === '') return paragraphs(<Words text={t.noServerName} code={{}} parts={{ s }} />, <Fmt text={t.noServerNameFix} />)
@@ -542,6 +561,10 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
   }[view.state]
   const said = [...view.nginx.warnings, ...view.nginx.conflicts, ...view.nginx.ignored]
   const { explanation } = view.nginx
+  const nameExplanationOf = (m: Message, i: number): NameExplanation | undefined => {
+    const isSame = (x: Message) => x.message === m.message && samePlace(x, m)
+    return view.nginx.nameExplanations.filter(isSame)[said.slice(0, i).filter(isSame).length]
+  }
   const lastExplained = view.nginx.warnings.findLast(explanation?.kind === 'ssl-on' ? isSslWarning : isListenHttp2)
   const { users, hosts, files, cpu } = view.folded
   const rest = users.length + hosts.length + files.length + cpu.length
@@ -577,6 +600,7 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
                 {where(m)}
                 {m.message}
                 {explanation && m === lastExplained ? warningExplained(explanation, m.line) : null}
+                {nameExplained(nameExplanationOf(m, i))}
                 {view.nginx.conflictExplanations
                   .filter(({ message }) => message === m.message && said.findLastIndex((x) => x.message === message) === i)
                   .map(conflictExplained)}

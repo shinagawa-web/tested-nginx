@@ -94,6 +94,12 @@ export type ConfigCheckText = {
   sslChange: string
   sslChangeMore: string
   sslChangeTo: string
+  nameSlash: string
+  nameReplace: string
+  nameRemove: string
+  namePort: string
+  namePath: string
+  nameLocation: string
   listenHttp2: string
   http2Remove: string
   http2Move: string

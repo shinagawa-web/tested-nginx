@@ -2315,6 +2315,61 @@ describe('config check island', () => {
     }
   })
 
+  const slashCause = {
+    en: (name: string) => `server_name takes only host names. ${name} has a / in it, so it matches no request.`,
+    ja: (name: string) => `server_name に書けるのは、ホスト名だけです。${name} には / が入っているので、どのリクエストにも合いません。`,
+  }
+  it.each<{ what: string; names: string[]; en: string[]; ja: string[]; code: string[] }>([
+    {
+      what: 'http and https of one host',
+      names: ['http://a.com', 'https://a.com'],
+      en: ['How to fix it: change http://a.com to a.com.', 'How to fix it: a.com is there already, so remove https://a.com.'],
+      ja: ['直し方：http://a.com を a.com にします。', '直し方：a.com はもう書いてあるので、https://a.com を消します。'],
+      code: ['server_name', 'http://a.com', '/', 'http://a.com', 'a.com'],
+    },
+    {
+      what: 'one name twice',
+      names: ['a.com/', 'a.com/'],
+      en: ['How to fix it: change a.com/ to a.com.', 'How to fix it: a.com is there already, so remove a.com/.'],
+      ja: ['直し方：a.com/ を a.com にします。', '直し方：a.com はもう書いてあるので、a.com/ を消します。'],
+      code: ['server_name', 'a.com/', '/', 'a.com/', 'a.com'],
+    },
+    {
+      what: 'a port and a path',
+      names: ['http://a.com:81/x'],
+      en: [
+        'How to fix it: change http://a.com:81/x to a.com. Write the port 81 on listen. ' +
+          'To treat only requests for /x apart, write location /x { } inside the server.',
+      ],
+      ja: [
+        '直し方：http://a.com:81/x を a.com にします。ポートの 81 は listen に書きます。' +
+          '/x へのリクエストだけを分けるなら、server の中に location /x { } を書きます。',
+      ],
+      code: ['server_name', 'http://a.com:81/x', '/', 'http://a.com:81/x', 'a.com', '81', 'listen', '/x', 'location /x { }', 'server'],
+    },
+    {
+      what: 'a regex',
+      names: ['~^.example.gr/en/*'],
+      en: ['How to fix it: take out what comes from the / on, and write it as a location inside the server.'],
+      ja: ['直し方：/ から後ろは消して、server の中の location に書きます。'],
+      code: ['server_name', '~^.example.gr/en/*', '/', '/', 'location', 'server'],
+    },
+  ])('explains a / in server_name under each warning: $what', async ({ names, en, ja, code }) => {
+    for (const [L, fixes] of [
+      ['en', en],
+      ['ja', ja],
+    ] as const) {
+      render(null, root)
+      await mount(L)
+      await type(inHttp(`server { server_name ${names.join(' ')}; }`))
+      const items = [...$('cres').querySelectorAll('li')].filter((x) => x.textContent?.includes('has suspicious symbols'))
+      const shown = items.map((x) => [...x.querySelectorAll('p')].map((p) => p.textContent))
+      expect(shown).toEqual(names.map((name, i) => [slashCause[L](name), fixes[i]]))
+      const codes = [...items[0].querySelectorAll('code')].map((x) => x.textContent)
+      expect(codes.toSorted()).toEqual(code.toSorted())
+    }
+  })
+
   const sslServer = (port: number) => `server {\nlisten ${port};\nssl on;\nssl_certificate a;\nssl_certificate_key b;\n}`
   const sslServers = (n: number) => Array.from({ length: n }, (_, i) => sslServer(8441 + i)).join('\n')
   const sslCause = {

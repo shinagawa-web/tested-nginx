@@ -10,6 +10,7 @@ import {
   notRunOf,
   samePlace,
   slashOf,
+  suspiciousOf,
   takenOf,
   unjudgedOf,
   unusedOf,
@@ -25,6 +26,7 @@ import {
   explainUnused,
 } from './explain-advice'
 import { explainListen } from './explain-listen'
+import { explainNames, type NameExplanation } from './explain-names'
 import { explainNamesHash } from './explain-names-hash'
 import { explainSilent, type SilentSemicolon } from './explain-silent'
 import { explainSslError, explainSslWarnings, type SslExplanation } from './explain-ssl'
@@ -42,6 +44,7 @@ type Judged = CheckAnswer & FromTree & { variables: Variables }
 export type Checked = Judged & {
   explanation?: Explanation
   warningExplanation?: WarningExplanation | SslExplanation
+  nameExplanations?: NameExplanation[]
   conflictExplanations?: ConflictExplanation[]
   silentSemicolons?: SilentSemicolon[]
   adviceExplanations?: AdviceExplanation[]
@@ -243,7 +246,7 @@ const isAboutLast = (message: string, text: string, onLine: Statement[]): boolea
 
 const withNginxLines = (answer: Checked, files: Files): Checked => {
   const read = new Map<string, { text: string; statements: Statement[] }>()
-  const moved = (m: Message): Message => {
+  const moved = <M extends Message>(m: M): M => {
     const { file, line, message } = m
     if (file === null || line === null || !Object.hasOwn(files, file) || message.startsWith('too long parameter')) return m
     let known = read.get(file)
@@ -259,11 +262,12 @@ const withNginxLines = (answer: Checked, files: Files): Checked => {
     const more = text.slice(last.start, last.inside ?? last.end).split('\n').length - 1
     return more > 0 && isAboutLast(message, text, onLine) ? { ...m, line: line + more } : m
   }
-  const { error, warnings, ignored, conflicts } = answer
+  const { error, warnings, nameExplanations, ignored, conflicts } = answer
   return {
     ...answer,
     error: error && !unjudgedOf(error) ? moved(error) : error,
     warnings: warnings.map(moved),
+    ...(nameExplanations && { nameExplanations: nameExplanations.map(moved) }),
     ignored: ignored.map(moved),
     conflicts: conflicts.map(moved),
   }
@@ -306,15 +310,17 @@ const withSilentExplained = (answer: Checked, engine: Engine, files: Files, main
 const withWarningsExplained = (answer: Checked, engine: Engine, files: Files, main: string, nginx: string): Checked => {
   try {
     const said = [...answer.warnings, ...answer.conflicts]
-    if (!said.some((m) => isListenHttp2(m) || isSslWarning(m) || conflictOf(m))) return answer
+    if (!said.some((m) => isListenHttp2(m) || isSslWarning(m) || suspiciousOf(m) !== null || conflictOf(m))) return answer
     const { tree } = treeOf(engine, files, main, nginx)
     if (!tree) return answer
     const warningExplanation =
       explainWarnings(tree, answer.warnings) ?? explainSslWarnings(files, answer, (next) => judged(engine, next, main, nginx), tree)
+    const nameExplanations = explainNames(tree, answer.warnings, answer.silentSemicolons ?? [])
     const conflictExplanations = explainConflicts(tree, said)
     return {
       ...answer,
       ...(warningExplanation && { warningExplanation }),
+      ...(nameExplanations.length > 0 && { nameExplanations }),
       ...(conflictExplanations.length > 0 && { conflictExplanations }),
     }
   } catch {
