@@ -1,7 +1,7 @@
 import type { Directive, Files, Message, NginxDirective } from '@shinagawa-web/twinx-engine'
 import { around, type Explanation, explain, lineAt } from './explain'
 import { hasTopBlock, quoted, textOf } from './explain-by-text'
-import { changed, headOf, scan } from './look-past'
+import { changed, headOf, scan, stopOf } from './look-past'
 
 type Failed = Message & { file: string; line: number }
 
@@ -66,10 +66,7 @@ const slashComment = (text: string, { file, line }: Failed): Explanation | null 
 const extraBrace = (text: string, { file, line, message }: Failed): Explanation | null => {
   if (message !== UNEXPECTED) return null
   const { found } = scan(text)
-  const { words, end } = headOf(
-    text,
-    found.reduce((to, s) => Math.max(to, s.end), 0),
-  )
+  const { words, end } = stopOf(text)
   if (words.length > 0 || text[end] !== '}' || lineAt(text, end) !== line) return null
   const block = found.findLast((s) => s.inside !== null && s.within.length === 0)
   let extra = 0

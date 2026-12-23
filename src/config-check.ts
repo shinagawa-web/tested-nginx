@@ -51,6 +51,17 @@ export type ConfigCheckText = {
   wrongQuote: string
   fullWidth: string
   writeAgain: string
+  openQuote: string
+  cutLine: string
+  cutLineFix: string
+  extraSemicolon: string
+  extraSemicolonFix: string
+  template: string
+  templateFix: string
+  templateCommand: string
+  templateCommandFix: string
+  regexBrace: string
+  afterQuote: string
   extraBrace: string
   extraBraceLast: string
   extraBraceOne: string

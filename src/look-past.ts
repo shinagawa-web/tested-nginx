@@ -109,6 +109,12 @@ export const headOf = (text: string, start: number): { words: { start: number; e
   }
 }
 
+export const stopOf = (text: string): ReturnType<typeof headOf> =>
+  headOf(
+    text,
+    scan(text).found.reduce((to, s) => Math.max(to, s.end), 0),
+  )
+
 export const isStray = (name: string): boolean => !/^[a-z_]/i.test(name) || /[^ -~]/.test(name)
 
 export const straysIn = (text: string): Statement[] =>
