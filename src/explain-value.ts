@@ -36,7 +36,7 @@ const NUMBER = /(?:^|[=:])[+-]?\d+$/
 const WITH_UNIT = /^((?:["']|[^"'$]*[=:])?[+-]?)(\d+)\s*([a-z]+)(["']?)$/i
 const ASSIGNED = /^\$?(\w+)\s*=\s*(\S[\s\S]*)$/
 const WITH_COMMAS = /^[\w./:*$-]*(?:,[\w./:*$-]*)+$/
-const NETMASK = /^255\./
+const NOT_AN_ADDRESS_OR_PATH = /^255\.|^(?:last|break)$/
 const CONTINUES = /[:/|(,]$/
 const CONTINUED = /^[|:/]/
 const SWITCHES = new Map(
@@ -108,7 +108,7 @@ const ofOneEach = ({ written, isDirective, attempt }: Given): Cause | null => {
   const [name, ...args] = written
   if (!['allow', 'deny', 'include'].includes(name)) return null
   const each = splitAtCommas(args)
-  if (each.length < 2 || each.some((word) => isDirective(word) || NETMASK.test(word))) return null
+  if (each.length < 2 || each.some((word) => isDirective(word) || NOT_AN_ADDRESS_OR_PATH.test(word))) return null
   const fixed = attempt(([, ...own]) => splitAtCommas(own).map((word) => lineOf([name, word])))
   return fixed && { cause: name === 'include' ? 'one-path' : 'one-address', fixed }
 }

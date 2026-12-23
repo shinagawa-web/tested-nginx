@@ -135,7 +135,7 @@ describe.each(['1.18', '1.30'])('at nginx %s', (nginx) => {
     expect(explained(inServer(given), nginx)).toMatchObject({ kind: 'value-count' })
   })
 
-  it.each(['add_header A b, c;', 'add_header A "b, c" d;', 'allow 1.1.1.1 deny 2.2.2.2;', 'error_page 404 = /x y;'])(
+  it.each(['include a last;', 'add_header A b, c;', 'add_header A "b, c" d;', 'allow 1.1.1.1 deny 2.2.2.2;', 'error_page 404 = /x y;'])(
     'explains nothing for %s',
     (given) => {
       expect(explained(inServer(given), nginx)).toBeUndefined()
