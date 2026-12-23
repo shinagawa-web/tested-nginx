@@ -209,6 +209,56 @@ describe.each(['1.18', '1.30'])('at nginx %s', (nginx) => {
     expect(answer.explanation).toEqual({ kind: 'missing-brace', ...explanation })
   })
 
+  const location = { text: 'location / {', line: 4 }
+  it.each<Case<'unclosed-block'>>([
+    {
+      what: 'a server before a server',
+      given: `${events}http {\nserver {\nlisten 80;\nserver {\nlisten 81;\n}\n}\n`,
+      line: 5,
+      explanation: { directive: 'server', line: 5, blocks: [server], closedAfter: false },
+    },
+    {
+      what: 'events before http',
+      given: 'events {\nhttp {\nserver {\n}\n}\n',
+      line: 2,
+      explanation: { directive: 'http', line: 2, blocks: [{ text: 'events {', line: 1 }], closedAfter: false },
+    },
+    {
+      what: 'a server before an upstream',
+      given: `${events}http {\nserver {\nlisten 80;\nupstream u {\nserver 127.0.0.1;\n}\n}\n`,
+      line: 5,
+      explanation: { directive: 'upstream', line: 5, blocks: [server], closedAfter: false },
+    },
+    {
+      what: 'a location and its server before a server',
+      given: `${events}http {\nserver {\nlocation / {\nroot /a;\nserver {\nlisten 81;\n}\n}\n`,
+      line: 6,
+      explanation: { directive: 'server', line: 6, blocks: [server, location], closedAfter: false },
+    },
+    {
+      what: 'a location, closed by the "}" of its server',
+      given: `${events}http {\nserver {\nlocation / {\nroot /a;\n}\nserver {\nlisten 81;\n}\n}\n`,
+      line: 7,
+      explanation: { directive: 'server', line: 7, blocks: [server], closedAfter: true },
+    },
+    {
+      what: 'a server, with http not closed at the end either',
+      given: `${events}http {\nserver {\nlisten 80;\nserver {\nlisten 81;\n}\n`,
+      line: 5,
+      explanation: { directive: 'server', line: 5, blocks: [server], closedAfter: false },
+    },
+    {
+      what: 'a server before a server with another error',
+      given: `${events}http {\nserver {\nlisten 80;\nserver {\nroot /a /b;\n}\n}\n`,
+      line: 5,
+      explanation: { directive: 'server', line: 5, blocks: [server], closedAfter: false },
+    },
+  ])('explains a block not closed: $what', ({ given, line, explanation }) => {
+    const answer = answerOf(given, nginx)
+    expect(answer.error).toEqual({ file: main, line, message: notAllowed(explanation.directive) })
+    expect(answer.explanation).toEqual({ kind: 'unclosed-block', ...explanation })
+  })
+
   it.each<Case<'value-count'>>([
     { what: 'two for one', given: inHttp('root /a /b;'), line: 3, explanation: count('root', 1, 1, 2) },
     { what: 'two for on or off', given: inHttp('gzip on off;'), line: 3, explanation: count('gzip', 1, 1, 2, false) },
@@ -236,7 +286,18 @@ describe.each(['1.18', '1.30'])('at nginx %s', (nginx) => {
     { what: 'only a location', given: 'location / {\n}\n', message: notAllowed('location') },
     { what: 'only a server, not closed', given: 'server {\nlisten 80;\n', message: endOfFile },
     { what: 'one "}" too many before it', given: `${events}http {\nserver {\n}\n}\nlocation / {\n}\n}\n`, message: notAllowed('location') },
-    { what: 'a "}" missing before it', given: `${events}http {\nserver {\nserver {\n}\n}\n`, message: notAllowed('server') },
+    {
+      what: 'a wrong place in text that also lacks a "}"',
+      given: `${events}http {\nserver {\nuser a;\n}\n`,
+      message: notAllowed('user'),
+    },
+    {
+      what: 'a wrong place in text that also lacks the "}" of http',
+      given: `${events}http {\nuser a;\nserver {\n}\n`,
+      message: notAllowed('user'),
+    },
+    { what: 'two of the same on the line', given: `${events}http {\nserver { server {\n}\n}\n`, message: notAllowed('server') },
+    { what: 'only servers, one not closed', given: 'server {\nlisten 80;\nserver {\nlisten 81;\n}\n', message: endOfFile },
     {
       what: 'a directive of http in stream',
       given: `${events}stream {\nserver {\nproxy_set_header A b;\n}\n}\n`,
@@ -304,6 +365,13 @@ describe.each(['1.18', '1.30'])('at nginx %s', (nginx) => {
     expect(answerOf(bytes(`${events}http {\nserver {\nlocation /あ {\n`), nginx).explanation).toEqual({
       kind: 'missing-brace',
       open: [http, server, { text: 'location /あ {', line: 4 }],
+      closedAfter: false,
+    })
+    expect(answerOf(bytes(`${events}http {\nserver {\nlocation /あ {\nserver {\n}\n}\n`), nginx).explanation).toEqual({
+      kind: 'unclosed-block',
+      directive: 'server',
+      line: 5,
+      blocks: [server, { text: 'location /あ {', line: 4 }],
       closedAfter: false,
     })
   })
