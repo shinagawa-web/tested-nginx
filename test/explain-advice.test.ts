@@ -3,14 +3,14 @@ import { describe, expect, it } from 'vitest'
 import { checkView } from '../src/check-view'
 import { check, checkByEngine } from '../src/engine-node'
 import { checked } from '../src/checked'
-import type { AdviceExplanation } from '../src/explain-advice'
+import type { AdviceExplanation, DroppedExplanation, SlashExplanation } from '../src/explain-advice'
 
 const main = 'nginx.conf'
 const inHttp = (body: string) => `events {}\nhttp {\n${body}\n}\n`
 const answerOf = (given: string | Files, nginx = '1.30') =>
   checkByEngine({ files: typeof given === 'string' ? { [main]: inHttp(given) } : given, main, nginx })
 const at = (name: string, line: number, file: string | null = null) => ({ name, line, file })
-const group = (line: number, dropped: AdviceExplanation['dropped'], more: Partial<AdviceExplanation> = {}): AdviceExplanation => ({
+const group = (line: number, dropped: DroppedExplanation['dropped'], more: Partial<DroppedExplanation> = {}): DroppedExplanation => ({
   kind: 'dropped',
   directive: 'add_header',
   block: 'location',
@@ -24,7 +24,7 @@ const group = (line: number, dropped: AdviceExplanation['dropped'], more: Partia
 const KINDS = ['add_header', 'add_trailer', 'proxy_set_header', 'grpc_set_header', 'fastcgi_param', 'scgi_param', 'uwsgi_param']
 
 describe('which settings from outside have no effect', () => {
-  it.each<{ what: string; body: string; groups: AdviceExplanation[] }>([
+  it.each<{ what: string; body: string; groups: DroppedExplanation[] }>([
     {
       what: 'a location in a server',
       body: 'server {\nadd_header A 1;\nlocation / {\nadd_header B 1;\n}\n}',
@@ -78,7 +78,7 @@ describe('when merge would do more than the fix says', () => {
       line: 5,
     },
   ])('$what', ({ body, line }) => {
-    expect(answerOf(body).adviceExplanations?.find((e) => e.line === line)?.fix).toBe('repeat')
+    expect(answerOf(body).adviceExplanations?.find((e) => e.line === line)).toMatchObject({ fix: 'repeat' })
   })
 })
 
@@ -112,7 +112,7 @@ describe('with included files', () => {
 
 it('leaves other advice as it is, in the same order', () => {
   const body =
-    'server {\nadd_header A 1;\nadd_header B 1;\nlocation /app {\nproxy_pass http://127.0.0.1:8080/;\n}\nlocation /b {\nadd_header C 1;\n}\nlocation /c {\nadd_header D 1;\n}\n}'
+    'server {\nadd_header A 1;\nadd_header B 1;\nlocation /app {\nfastcgi_pass 127.0.0.1:9000;\n}\nlocation /b {\nadd_header C 1;\n}\nlocation /c {\nadd_header D 1;\n}\n}'
   const answer = answerOf(body)
   const other = answer.advice.filter((m) => !m.message.includes('is dropped by'))
   expect(other.length).toBeGreaterThan(0)
@@ -152,4 +152,203 @@ it.each([
   expect(answer).not.toHaveProperty('adviceExplanations')
   expect(answer.advice).toHaveLength(1)
   expect(checkView(answer).advice).toEqual(answer.advice)
+})
+
+type Fix = SlashExplanation['fix']
+const slashesOf = (given: string | Files) =>
+  (answerOf(given).adviceExplanations ?? []).filter((e): e is SlashExplanation => e.kind === 'slash')
+const fixOf = (line: number, from: string, to: string, sent: string, more: Partial<Fix> = {}): Fix => ({
+  kind: 'location',
+  line,
+  file: null,
+  from,
+  to,
+  sent,
+  redirects: true,
+  ...more,
+})
+const inUrl: Partial<Fix> = { kind: 'url', redirects: false }
+const inExact: Partial<Fix> = { kind: 'exact', redirects: false }
+
+describe('a "/" at the end of only one of location and the URL of proxy_pass', () => {
+  it('says what is sent now and what to change', () => {
+    expect(answerOf('server {\nlocation /app {\nproxy_pass http://127.0.0.1:8080/;\n}\n}').adviceExplanations).toEqual([
+      {
+        kind: 'slash',
+        cause: 'url',
+        location: '/app',
+        url: 'http://127.0.0.1:8080/',
+        request: '/app/x',
+        sent: '//x',
+        fix: fixOf(4, 'location /app {', 'location /app/ {', '/x'),
+        file: main,
+        line: 5,
+      },
+    ])
+  })
+
+  it.each<{ location: string; url: string; sent: string; fix: Fix }>([
+    { location: '^~ /app', url: 'http://h/', sent: '//x', fix: fixOf(4, 'location ^~ /app {', 'location ^~ /app/ {', '/x') },
+    { location: '^~/app', url: 'http://h/', sent: '//x', fix: fixOf(4, 'location ^~/app {', 'location ^~/app/ {', '/x') },
+    { location: '"/a b"', url: '"http://h/"', sent: '//x', fix: fixOf(4, 'location "/a b" {', 'location "/a b/" {', '/x') },
+    { location: "'/a\\'b'", url: 'http://h/', sent: '//x', fix: fixOf(4, "location '/a\\'b' {", "location '/a\\'b/' {", '/x') },
+    { location: '/nexus', url: 'http://h/nexus/', sent: '/nexus//x', fix: fixOf(4, 'location /nexus {', 'location /nexus/ {', '/nexus/x') },
+    { location: '/app', url: 'http://unix:/tmp/a.sock:/', sent: '//x', fix: fixOf(4, 'location /app {', 'location /app/ {', '/x') },
+    {
+      location: '/w/',
+      url: 'http://h/web',
+      sent: '/webx',
+      fix: fixOf(5, 'proxy_pass http://h/web;', 'proxy_pass http://h/web/;', '/web/x', inUrl),
+    },
+    {
+      location: '/',
+      url: 'http://h/web',
+      sent: '/webx',
+      fix: fixOf(5, 'proxy_pass http://h/web;', 'proxy_pass http://h/web/;', '/web/x', inUrl),
+    },
+    {
+      location: '/w/',
+      url: '"http://h/web"',
+      sent: '/webx',
+      fix: fixOf(5, 'proxy_pass "http://h/web";', 'proxy_pass "http://h/web/";', '/web/x', inUrl),
+    },
+    {
+      location: '/w/',
+      url: 'http://h/a.b/web',
+      sent: '/a.b/webx',
+      fix: fixOf(5, 'proxy_pass http://h/a.b/web;', 'proxy_pass http://h/a.b/web/;', '/a.b/web/x', inUrl),
+    },
+    {
+      location: '/w/',
+      url: 'http://unix:/tmp/a.sock:/web',
+      sent: '/webx',
+      fix: fixOf(5, 'proxy_pass http://unix:/tmp/a.sock:/web;', 'proxy_pass http://unix:/tmp/a.sock:/web/;', '/web/x', inUrl),
+    },
+    {
+      location: '/wsapp/',
+      url: 'http://h/socket.php',
+      sent: '/socket.phpx',
+      fix: fixOf(4, 'location /wsapp/ {', 'location = /wsapp/ {', '/socket.php', inExact),
+    },
+    {
+      location: '^~ /wsapp/',
+      url: 'http://h/s.php',
+      sent: '/s.phpx',
+      fix: fixOf(4, 'location ^~ /wsapp/ {', 'location = /wsapp/ {', '/s.php', inExact),
+    },
+    {
+      location: '"^~/wsapp/"',
+      url: 'http://h/s.php',
+      sent: '/s.phpx',
+      fix: fixOf(4, 'location "^~/wsapp/" {', 'location = "/wsapp/" {', '/s.php', inExact),
+    },
+  ])('location $location with $url', ({ location, url, sent, fix }) => {
+    expect(slashesOf(`server {\nlocation ${location} {\nproxy_pass ${url};\n}\n}`)).toMatchObject([{ sent, fix, line: 5 }])
+  })
+
+  it('finds the right one when everything is on one line', () => {
+    const text =
+      'events {} http { server { location /a { proxy_pass http://h/; } location /b { proxy_pass http://h/; } location /c/ { proxy_pass http://h/c; } } }'
+    expect(slashesOf({ [main]: text }).map((e) => e.fix)).toEqual([
+      fixOf(1, 'location /a {', 'location /a/ {', '/x'),
+      fixOf(1, 'location /b {', 'location /b/ {', '/x'),
+      fixOf(1, 'proxy_pass http://h/c;', 'proxy_pass http://h/c/;', '/c/x', inUrl),
+    ])
+  })
+
+  it('reads a file given as bytes', () => {
+    const text = inHttp('server {\nlocation /日本 {\nproxy_pass http://h/;\n}\n}')
+    expect(slashesOf({ [main]: Array.from(new TextEncoder().encode(text)) })).toMatchObject([
+      { location: '/日本', fix: fixOf(4, 'location /日本 {', 'location /日本/ {', '/x') },
+    ])
+  })
+
+  it.each([
+    { what: 'the URL has a "?"', body: 'location /w/ { proxy_pass http://h/a?u=; }' },
+    { what: 'a location with "/" is beside it', body: 'location /app { proxy_pass http://h/; }\nlocation /app/ { return 404; }' },
+    { what: 'a location with ^~ and "/" is beside it', body: 'location /app { proxy_pass http://h/; }\nlocation ^~ /app/ { return 404; }' },
+  ])('says nothing when $what', ({ body }) => {
+    const answer = answerOf(`server {\n${body}\n}`)
+    expect(answer.advice).toEqual([])
+    expect(answer).not.toHaveProperty('adviceExplanations')
+  })
+
+  it('still advises when only "= /app/" is beside it', () => {
+    expect(slashesOf('server {\nlocation /app { proxy_pass http://h/; }\nlocation = /app/ { return 404; }\n}')).toHaveLength(1)
+  })
+
+  it('does not promise a redirect when "= /app" is beside it', () => {
+    const body = 'server {\nlocation /app { proxy_pass http://h/; }\nlocation = /app { return 404; }\n}'
+    expect(slashesOf(body)).toMatchObject([{ fix: { kind: 'location', redirects: false } }])
+  })
+
+  it.each([
+    { what: 'gives another error', body: 'location /app { proxy_pass http://h/; location /apple { return 404; } }' },
+    { what: 'is for a location without a path', body: 'location "" { proxy_pass http://h/; }' },
+  ])('leaves the advice as it is when the fix $what', ({ body }) => {
+    const answer = answerOf(`server {\n${body}\n}`)
+    expect(answer.advice).toHaveLength(1)
+    expect(checkView(answer).advice).toEqual(answer.advice)
+  })
+
+  it('explains at most 20', () => {
+    const many = Array.from({ length: 22 }, (_, i) => `location /a${i} { proxy_pass http://h/; }`).join('\n')
+    const answer = answerOf(`server {\n${many}\n}`)
+    expect(answer.adviceExplanations).toHaveLength(20)
+    expect(checkView(answer).advice.slice(20)).toEqual(answer.advice.slice(20))
+  })
+})
+
+describe('proxy_pass in an included file', () => {
+  const file = 'proxy.conf'
+
+  it('names the file of the location', () => {
+    const text = inHttp(`server {\nlocation /app { include ${file}; }\n}`)
+    expect(slashesOf({ [main]: text, [file]: 'proxy_pass http://h/;' })).toMatchObject([
+      { file, line: 1, fix: fixOf(4, 'location /app {', 'location /app/ {', '/x', { file: main }) },
+    ])
+  })
+
+  it('shows the same advice once', () => {
+    const text = inHttp(`server { include ${file}; }\nserver { listen 81; include ${file}; }`)
+    const answer = answerOf({ [main]: text, [file]: 'location /app { proxy_pass http://h/; }' })
+    expect(answer.advice).toHaveLength(2)
+    expect(answer.adviceExplanations).toHaveLength(1)
+    expect(checkView(answer).advice).toEqual(answer.adviceExplanations)
+  })
+
+  it('leaves the advice as it is when the fix breaks another location', () => {
+    const text = inHttp(`server {\nlocation /a/ { include ${file}; }\nlocation /b { include ${file}; }\n}`)
+    const answer = answerOf({ [main]: text, [file]: 'proxy_pass http://h/web;' })
+    expect(answer.advice).toHaveLength(1)
+    expect(checkView(answer).advice).toEqual(answer.advice)
+  })
+})
+
+it('keeps the order of both kinds', () => {
+  const body =
+    'server {\nadd_header A 1;\nlocation /app {\nproxy_pass http://h/;\n}\nlocation /b {\nadd_header C 1;\n}\nlocation /c/ {\nproxy_pass http://h/c;\nadd_header D 1;\n}\n}'
+  const answer = answerOf(body)
+  const shown = checkView(answer).advice
+  expect(shown).toHaveLength(4)
+  expect(shown.map((e) => 'kind' in e && e.kind)).toEqual(
+    answer.advice.map((m) => (m.message.includes('is dropped by') ? 'dropped' : 'slash')),
+  )
+  expect(shown.map((e) => e.line)).toEqual(answer.advice.map((m) => m.line))
+})
+
+it('keeps the settings without effect when the slash cannot be explained', () => {
+  let parses = 0
+  const failing: typeof check = (...q) => {
+    if (parses > 2) throw new Error('no')
+    return check(...q)
+  }
+  const counting: typeof parse = (...q) => {
+    parses++
+    return parse(...q)
+  }
+  const files = { [main]: inHttp('server {\nadd_header A 1;\nlocation /app { add_header B 1; proxy_pass http://h/; }\n}') }
+  const answer = checked({ check: failing, parse: counting, directives }, files, main, '1.30')
+  expect(answer.adviceExplanations).toEqual([group(5, [at('A', 4)])])
+  expect(answer.advice).toHaveLength(2)
 })

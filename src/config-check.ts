@@ -101,6 +101,11 @@ export type ConfigCheckText = {
   droppedMore: string
   droppedMerge: string
   droppedRepeat: string
+  slashOfUrl: string
+  slashOfLocation: string
+  slashFixLocation: string
+  slashFixUrl: string
+  slashFixExact: string
   listSep: string
   listOr: string
   listAnd: string

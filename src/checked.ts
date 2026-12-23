@@ -1,8 +1,8 @@
 import type { CheckAnswer, Directive, Files, Message, NginxDirective, ParseAnswer, Place } from '@shinagawa-web/twinx-engine'
 import { judgeBrotli } from './brotli'
-import { conflictOf, droppedOf, isListenHttp2, samePlace, unjudgedOf } from './check-view'
+import { conflictOf, droppedOf, isListenHttp2, samePlace, slashOf, unjudgedOf } from './check-view'
 import { type Explanation, explain } from './explain'
-import { type AdviceExplanation, explainAdvice } from './explain-advice'
+import { type AdviceExplanation, explainAdvice, explainSlashes } from './explain-advice'
 import { explainSilent, type SilentSemicolon } from './explain-silent'
 import { explainVariable, UNKNOWN_VARIABLE, useOf } from './explain-variable'
 import { type ConflictExplanation, explainConflicts, explainWarnings, type WarningExplanation } from './explain-warnings'
@@ -299,8 +299,20 @@ const withAdviceExplained = (answer: Checked, engine: Engine, files: Files, main
   }
 }
 
+const withSlashExplained = (answer: Checked, engine: Engine, files: Files, main: string, nginx: string): Checked => {
+  try {
+    if (!answer.advice.some(slashOf)) return answer
+    const tree = treeOf(engine, files, main, nginx).tree ?? []
+    const { advice, explanations } = explainSlashes(files, answer, tree, (next) => judged(engine, next, main, nginx))
+    const adviceExplanations = [...(answer.adviceExplanations ?? []), ...explanations]
+    return { ...answer, advice, ...(adviceExplanations.length > 0 && { adviceExplanations }) }
+  } catch {
+    return answer
+  }
+}
+
 export const checked = (engine: Engine, files: Files, main: string, nginx: string): Checked => {
   const answer = withSilentExplained(explained(engine, files, main, nginx), engine, files, main, nginx)
-  const advised = withAdviceExplained(answer, engine, files, main, nginx)
+  const advised = withSlashExplained(withAdviceExplained(answer, engine, files, main, nginx), engine, files, main, nginx)
   return withNginxLines(withWarningsExplained(advised, engine, files, main, nginx), files)
 }

@@ -139,6 +139,13 @@ export const ja: Strings = {
     droppedMore: '{p}、ほか {m} 件',
     droppedMerge: 'ここでも効かせるなら、この {b} の中に {i} を足します。',
     droppedRepeat: 'ここでも効かせるなら、その {k} の行を、この {b} の中にも書きます。',
+    slashOfUrl:
+      '{l} の `location` は `/` で終わっていませんが、`proxy_pass` の URL は `/` で終わっています。そのため、{q} へのリクエストは {s} として転送されます。',
+    slashOfLocation:
+      '{l} の `location` は `/` で終わっていますが、`proxy_pass` の URL は `/` で終わっていません。そのため、{q} へのリクエストは {s} として転送されます。',
+    slashFixLocation: '{w}の {a} を {x} にします。{q} は {r} として転送されます。{l} へのリクエストは、{d} へリダイレクトされます。',
+    slashFixUrl: '{w}の {a} を {x} にします。{q} は {r} として転送されます。',
+    slashFixExact: '{l} へのリクエストだけを転送するなら、{w}の {a} を {x} にします。',
     listSep: '、',
     listOr: '、',
     listAnd: '、',

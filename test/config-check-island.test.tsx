@@ -1155,7 +1155,7 @@ describe('config check island', () => {
     expect(box?.querySelector(':scope > p')).toBeNull()
     expect(list('Advice from this site')).toEqual([
       '/etc/nginx/conf.d/site.conf, line 11: This location has its own add_header, so what is set outside it has no effect here: X-Frame-Options (line 5).How to fix it: if it should apply here too, add add_header_inherit merge; to this location.',
-      '/etc/nginx/conf.d/site.conf, line 8: "proxy_pass http://127.0.0.1:8080/" in location "/app" of /etc/nginx/conf.d/site.conf:7 sends a request for "/app/x" upstream as "//x", as the location and the URI part disagree about the trailing slash',
+      '/etc/nginx/conf.d/site.conf, line 8: The location /app does not end with /, but the URL of proxy_pass does. So a request for /app/x is sent on as //x.How to fix it: change location /app { on line 7 to location /app/ {. Then /app/x is sent on as /x, and a request for /app is redirected to /app/.',
       '/etc/nginx/conf.d/site.conf, line 22: location "~ \\.php$" is never used: location "~ .*" of /etc/nginx/conf.d/site.conf:19 before it matches every URI',
       '/etc/nginx/conf.d/site.conf, line 7: location "~ .*" of /etc/nginx/conf.d/site.conf:19 answers "/appaa" instead of location "/app": nginx tries the regexes before a prefix without "^~"',
       '/etc/nginx/conf.d/site.conf, line 10: location "~ .*" of /etc/nginx/conf.d/site.conf:19 answers "/static/aa" instead of location "/static/": nginx tries the regexes before a prefix without "^~"',
@@ -1227,6 +1227,33 @@ describe('config check island', () => {
     const seven = [1, 2, 3, 4, 5, 6, 7].map((n) => `proxy_set_header H${n} 1;\n`).join('')
     await type(`events {}\nhttp {\nserver {\n${seven}location / { proxy_set_header Z 1; }\n}\n}\n`)
     expect(list(h)).toEqual([repeat])
+  })
+
+  it.each<{ L: 'en' | 'ja'; heading: string; items: string[] }>([
+    {
+      L: 'en',
+      heading: 'Advice from this site',
+      items: [
+        'p.conf, line 1: The location /app does not end with /, but the URL of proxy_pass does. So a request for /app/x is sent on as //x.How to fix it: change location /app { on line 3 of nginx.conf to location /app/ {. Then /app/x is sent on as /x, and a request for /app is redirected to /app/.',
+        'nginx.conf, line 5: The location /w/ ends with /, but the URL of proxy_pass does not. So a request for /w/x is sent on as /webx.How to fix it: change proxy_pass http://h/web; on line 5 to proxy_pass http://h/web/;. Then /w/x is sent on as /web/x.',
+        'nginx.conf, line 8: The location /ws/ ends with /, but the URL of proxy_pass does not. So a request for /ws/x is sent on as /s.phpx.How to fix it: if only requests for /ws/ should be sent on, change location /ws/ { on line 7 to location = /ws/ {.',
+      ],
+    },
+    {
+      L: 'ja',
+      heading: 'このサイトからの助言',
+      items: [
+        'p.conf の 1 行目：/app の location は / で終わっていませんが、proxy_pass の URL は / で終わっています。そのため、/app/x へのリクエストは //x として転送されます。直し方：nginx.conf の 3 行目の location /app { を location /app/ { にします。/app/x は /x として転送されます。/app へのリクエストは、/app/ へリダイレクトされます。',
+        'nginx.conf の 5 行目：/w/ の location は / で終わっていますが、proxy_pass の URL は / で終わっていません。そのため、/w/x へのリクエストは /webx として転送されます。直し方：5 行目の proxy_pass http://h/web; を proxy_pass http://h/web/; にします。/w/x は /web/x として転送されます。',
+        'nginx.conf の 8 行目：/ws/ の location は / で終わっていますが、proxy_pass の URL は / で終わっていません。そのため、/ws/x へのリクエストは /s.phpx として転送されます。直し方：/ws/ へのリクエストだけを転送するなら、7 行目の location /ws/ { を location = /ws/ { にします。',
+      ],
+    },
+  ])('explains a "/" that only the location or the URL of proxy_pass ends with ($L)', async ({ L, heading: h, items }) => {
+    await mount(L)
+    const text =
+      'events {}\nhttp { server {\nlocation /app { include p.conf; }\nlocation /w/ {\nproxy_pass http://h/web;\n}\nlocation /ws/ {\nproxy_pass http://h/s.php;\n}\n}\n}\n'
+    await type(`# configuration file nginx.conf:\n${text}\n# configuration file p.conf:\nproxy_pass http://h/;\n`)
+    expect(list(h)).toEqual(items)
   })
 
   it('shows a conflict under what nginx says, as the engine gives it (07-duplicate-server-name)', async () => {
