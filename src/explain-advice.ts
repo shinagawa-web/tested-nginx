@@ -236,9 +236,9 @@ const HIDDEN_FILES = ['a.php', '.htaccess', '.git/config']
 const SAME_IN_JS = /^(?:[^\\]|\\(?:[^a-zA-Z0-9]|[bBdDwWsSnrtf]|x[\da-fA-F]{2}))*$/
 const OTHER_IN_JS = /\[\^?\]|\[[^\]]*\[[:.=]|\{,/
 
-const isRegex = ({ name, args }: Directive): boolean => name === 'location' && (args[0] ?? '').startsWith('~')
+export const isRegex = ({ name, args }: Directive): boolean => name === 'location' && (args[0] ?? '').startsWith('~')
 
-const regexOf = ([first = '', second]: string[]): RegExp | null => {
+export const regexOf = ([first = '', second]: string[]): RegExp | null => {
   const source = second ?? first.replace(/^~\*?/, '')
   if (!SAME_IN_JS.test(source) || OTHER_IN_JS.test(source)) return null
   try {

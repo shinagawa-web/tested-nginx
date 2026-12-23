@@ -37,6 +37,10 @@ export type ConfigCheckText = {
   httpsAddCertificate: string
   httpsSplit: string
   httpsRemove: string
+  tryFilesCycle: string
+  tryFilesNoSlash: string
+  tryFilesNoName: string
+  tryFilesAddName: string
   fixH: string
   addSemicolon: string
   wrongOutside: string

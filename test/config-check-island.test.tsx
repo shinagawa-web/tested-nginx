@@ -1309,6 +1309,40 @@ describe('config check island', () => {
       L: 'en',
       heading: 'Advice from this site',
       items: [
+        'nginx.conf, line 4: The last value of try_files, $uri/, is where a request goes when no file is there. It leads back to the same place, so nginx answers 500, not 404. nginx -t gives no error for this.How to fix it: change line 4 to location /a { try_files $uri $uri/ =404; }.',
+        'nginx.conf, line 5: The last value of try_files, index.html, does not start with /, so it does not lead to the file in root. nginx -t gives no error for this.How to fix it: change line 5 to location /b { try_files $uri /index.html; }.',
+        'nginx.conf, line 6: There is no location named @nope. When no file is there, nginx answers 500. nginx -t gives no error for this.How to fix it: add location @nope { … } to the same server, or change @nope to =404.',
+        'nginx.conf, line 7: There is no location named @bakend. When no file is there, nginx answers 500. nginx -t gives no error for this.How to fix it: change line 7 to location /d { try_files $uri @backend; }.',
+        'nginx.conf, line 9: The last value of try_files, $uri/, is where a request goes when no file is there. It leads back to the same place, so nginx answers 500, not 404. nginx -t gives no error for this.',
+      ],
+    },
+    {
+      L: 'ja',
+      heading: 'このサイトからの助言',
+      items: [
+        'nginx.conf の 4 行目：try_files の最後の $uri/ は、ファイルがないときの転送先です。同じ場所に戻るので、404 ではなく 500 を返します。nginx -t では、エラーになりません。直し方：4 行目を location /a { try_files $uri $uri/ =404; } にします。',
+        'nginx.conf の 5 行目：try_files の最後の index.html は / で始まっていないので、root の中のファイルになりません。nginx -t では、エラーになりません。直し方：5 行目を location /b { try_files $uri /index.html; } にします。',
+        'nginx.conf の 6 行目：@nope という名前の location がありません。ほかのファイルがないときに、500 を返します。nginx -t では、エラーになりません。直し方：同じ server に location @nope { … } を足すか、@nope を =404 にします。',
+        'nginx.conf の 7 行目：@bakend という名前の location がありません。ほかのファイルがないときに、500 を返します。nginx -t では、エラーになりません。直し方：7 行目を location /d { try_files $uri @backend; } にします。',
+        'nginx.conf の 9 行目：try_files の最後の $uri/ は、ファイルがないときの転送先です。同じ場所に戻るので、404 ではなく 500 を返します。nginx -t では、エラーになりません。',
+      ],
+    },
+  ])('advises on the last value of try_files ($L)', async ({ L, heading: h, items }) => {
+    await mount(L)
+    const locations = [
+      ...['$uri $uri/', '$uri index.html', '$uri @nope', '$uri @bakend'].map((v, i) => `location /${'abcd'[i]} { try_files ${v}; }`),
+      'location @backend { return 204; }',
+      'location /e { try_files $uri\n$uri/; }',
+    ]
+    await type(inHttp(`server {\n${locations.join('\n')}\n}`))
+    expect(list(h)).toEqual(items)
+  })
+
+  it.each<{ L: 'en' | 'ja'; heading: string; items: string[] }>([
+    {
+      L: 'en',
+      heading: 'Advice from this site',
+      items: [
         'nginx.conf, line 6: WebSocket cannot be passed on. Without proxy_http_version, nginx 1.24 passes requests on as HTTP/1.0. nginx -t gives no error for this.How to fix it: add proxy_http_version 1.1; in the same block.',
         'nginx.conf, line 11: WebSocket cannot be passed on, because HTTP/1.0 does not have it. nginx -t gives no error for this.How to fix it: change line 11 to proxy_http_version 1.1;.',
         'nginx.conf, line 18: WebSocket cannot be passed on. The Connection header is needed too. nginx -t gives no error for this.How to fix it: add proxy_set_header Connection "upgrade"; in the same block.',
