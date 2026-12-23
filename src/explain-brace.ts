@@ -6,11 +6,13 @@ import { changed, headOf, scan } from './look-past'
 type Failed = Message & { file: string; line: number }
 
 const LEFT_OUT =
-  /^(?:(?:\.[ \t]*\.[ \t]*\.|…)[\p{L}\p{N}\s.…,_-]*|\[\s*(?:\.[ \t]*\.[ \t]*\.|…)[\s.…]*\]|\(\s*(?:\.[ \t]*\.[ \t]*\.|…)[\s.…]*\))$/u
+  /^(?:[[(]?\s*(?:\.[ \t]*\.[ \t]*\.|…)[^;{}"']*|\[[^;{}"'\]]*(?:\.{3}|…)[^;{}"'\]]*\]|\([^;{}"')]*(?:\.{3}|…)[^;{}"')]*\))\s*;?$/
 const UNEXPECTED = 'unexpected "}"'
 const NOT_ENDED = /^(?:unexpected "}"|unexpected end of file, expecting ";" or "}"|directive "[\s\S]*" is not terminated by ";")$/
 
-const startsLine = (text: string, at: number): boolean => text.slice(text.lastIndexOf('\n', at - 1) + 1, at).trim() === ''
+const beforeOnLine = (text: string, at: number): string => text.slice(text.lastIndexOf('\n', at - 1) + 1, at).trim()
+
+const startsLine = (text: string, at: number): boolean => beforeOnLine(text, at) === ''
 
 const omitted = (text: string, { file, line, message }: Failed): Extract<Explanation, { kind: 'omitted' }> | null => {
   for (const { name, start } of around(text, line)) {
@@ -19,8 +21,12 @@ const omitted = (text: string, { file, line, message }: Failed): Extract<Explana
     if (!isUnknown && (!NOT_ENDED.test(message) || text[end] === ';')) continue
     for (const { start: at } of isUnknown ? words.slice(0, 1) : words) {
       const [own] = text.slice(at).split('\n', 1)
-      const written = own.replace(/\s#.*$/, '').trim()
-      if (startsLine(text, at) && LEFT_OUT.test(written)) return { kind: 'omitted', text: written, line: lineAt(text, at), file }
+      const written = own
+        .replace(/(?<=[\s;}])#.*$/, '')
+        .replace(/\}.*$/, '')
+        .trim()
+      if (/^$|\{$/.test(beforeOnLine(text, at)) && LEFT_OUT.test(written))
+        return { kind: 'omitted', text: written, line: lineAt(text, at), file }
     }
   }
   return null

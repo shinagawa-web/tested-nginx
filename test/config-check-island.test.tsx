@@ -1678,17 +1678,37 @@ describe('config check island', () => {
       text: 'events {}\nhttp {\n...\n}\n',
       en: [
         'The ... on line 3 stands for settings that were left out. nginx does not take it.',
-        'How to fix it: remove line 3, or write the settings that were left out.',
+        'How to fix it: remove the ... on line 3, or write the settings that were left out.',
       ],
       ja: [
         '3 行目の ... は、設定の一部を省いた印です。nginx の設定としては書けません。',
-        '直し方：3 行目を消すか、省かれている設定を書きます。',
+        '直し方：3 行目の ... を消すか、省かれている設定を書きます。',
       ],
       code: ['...'],
     },
     {
       what: 'a comment with //',
       text: 'events {}\nhttp {\ngzip on; // text\n}\n',
+      en: ['Comments in nginx start with #. // does not start one.', 'How to fix it: change line 3 to gzip on; # text.'],
+      ja: ['nginx のコメントは # で始めます。// はコメントになりません。', '直し方：3 行目を gzip on; # text にします。'],
+      code: ['#', '//', 'gzip on; # text'],
+    },
+    {
+      what: 'a line of dots before a directive',
+      text: 'events {}\nhttp {\n...\ngzip on;\n}\n',
+      en: [
+        'The ... on line 3 stands for settings that were left out. nginx does not take it.',
+        'How to fix it: remove the ... on line 3, or write the settings that were left out.',
+      ],
+      ja: [
+        '3 行目の ... は、設定の一部を省いた印です。nginx の設定としては書けません。',
+        '直し方：3 行目の ... を消すか、省かれている設定を書きます。',
+      ],
+      code: ['...'],
+    },
+    {
+      what: 'a comment with // before a directive',
+      text: 'events {}\nhttp {\ngzip on; // text\ngzip_vary on;\n}\n',
       en: ['Comments in nginx start with #. // does not start one.', 'How to fix it: change line 3 to gzip on; # text.'],
       ja: ['nginx のコメントは # で始めます。// はコメントになりません。', '直し方：3 行目を gzip on; # text にします。'],
       code: ['#', '//', 'gzip on; # text'],
