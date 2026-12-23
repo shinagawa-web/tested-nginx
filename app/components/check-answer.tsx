@@ -1,6 +1,6 @@
 import type { Place } from '@shinagawa-web/twinx-engine'
 import type { Child } from 'hono/jsx'
-import { type CertificateFor, type CheckView, isListenHttp2, isPerl, type Note, type Unjudged } from '../../src/check-view'
+import { type CertificateFor, type CheckView, isListenHttp2, isPerl, isSslWarning, type Note, type Unjudged } from '../../src/check-view'
 import type { ConfigCheckText } from '../../src/config-check'
 import type { At, Explanation } from '../../src/explain'
 import type {
@@ -13,6 +13,7 @@ import type {
   UnusedExplanation,
 } from '../../src/explain-advice'
 import type { SilentSemicolon } from '../../src/explain-silent'
+import type { SslExplanation } from '../../src/explain-ssl'
 import type { ConflictExplanation, WarningExplanation } from '../../src/explain-warnings'
 import { fill } from '../../src/upgrade'
 import { Fmt } from './fmt'
@@ -210,8 +211,36 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     <Words text={fill(file === null ? t.lineIn : t.lineInOf, { n: line })} code={{ f: file ?? '' }} />
   )
 
+  const upToMax = (items: Child[]): { p: Child; more: number } => {
+    const more = Math.max(0, items.length - MAX_SERVERS)
+    return { p: listed(items.slice(0, MAX_SERVERS), t.listSep, more > 0 ? t.listSep : t.listAnd), more }
+  }
+
+  const sslExplained = ({ removed, lines, listens }: SslExplanation): Child => {
+    const places = lines.filter((a, i) => lines.findIndex((b) => b.line === a.line && b.file === a.file) === i)
+    const from = upToMax(places.map(lineOf))
+    const x = listed(
+      [...new Set(lines.map(({ written }) => written))].map((written) => <code>{written}</code>),
+      t.listSep,
+      t.listAnd,
+    )
+    const p = from.more > 0 ? <Words text={fill(t.droppedMore, { m: from.more })} code={{}} parts={{ p: from.p }} /> : from.p
+    const to = upToMax(listens.map((at) => <Words text={t.sslChangeTo} code={{ x: at.fixed }} parts={{ w: lineOf(at) }} />))
+    return paragraphs(
+      <Fmt text={(removed ? t.sslRemoved : t.sslOld) + (listens.length > 0 ? t.sslOnListen : '')} />,
+      <>
+        <Words text={t.sslRemove} code={{}} parts={{ p, x }} />
+        {listens.length > 0 ? (
+          <Words text={to.more > 0 ? fill(t.sslChangeMore, { m: to.more }) : t.sslChange} code={{}} parts={{ p: to.p }} />
+        ) : null}
+      </>,
+    )
+  }
+
   const explained = (e: Explanation): Child => {
     switch (e.kind) {
+      case 'ssl-on':
+        return sslExplained(e)
       case 'missing-semicolon':
         return paragraphs(
           <Words
@@ -370,7 +399,9 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     )
   }
 
-  const warningExplained = ({ count, servers, add, others }: WarningExplanation, line: number | null): Child => {
+  const warningExplained = (e: WarningExplanation | SslExplanation, line: number | null): Child => {
+    if (e.kind === 'ssl-on') return sslExplained(e)
+    const { count, servers, add, others } = e
     const one = add === 'none' ? t.http2Remove : t.http2Move
     const many = { none: t.http2RemoveAll, some: t.http2MoveSome, all: servers === 1 ? t.http2MoveAll : t.http2MoveEach }[add]
     return (
@@ -510,7 +541,8 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     accepted: fill(t.accepted, { v: nginx }),
   }[view.state]
   const said = [...view.nginx.warnings, ...view.nginx.conflicts, ...view.nginx.ignored]
-  const lastHttp2 = view.nginx.warnings.findLast(isListenHttp2)
+  const { explanation } = view.nginx
+  const lastExplained = view.nginx.warnings.findLast(explanation?.kind === 'ssl-on' ? isSslWarning : isListenHttp2)
   const { users, hosts, files, cpu } = view.folded
   const rest = users.length + hosts.length + files.length + cpu.length
 
@@ -544,7 +576,7 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
               <li>
                 {where(m)}
                 {m.message}
-                {view.nginx.explanation && m === lastHttp2 ? warningExplained(view.nginx.explanation, m.line) : null}
+                {explanation && m === lastExplained ? warningExplained(explanation, m.line) : null}
                 {view.nginx.conflictExplanations
                   .filter(({ message }) => message === m.message && said.findLastIndex((x) => x.message === message) === i)
                   .map(conflictExplained)}

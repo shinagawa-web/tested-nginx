@@ -87,6 +87,13 @@ export type ConfigCheckText = {
   longName: string
   longNameAdd: string
   longNameChange: string
+  sslRemoved: string
+  sslOld: string
+  sslOnListen: string
+  sslRemove: string
+  sslChange: string
+  sslChangeMore: string
+  sslChangeTo: string
   listenHttp2: string
   http2Remove: string
   http2Move: string

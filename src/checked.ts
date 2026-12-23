@@ -6,6 +6,7 @@ import {
   isListenHttp2,
   isNoScript,
   isScriptAdvice,
+  isSslWarning,
   notRunOf,
   samePlace,
   slashOf,
@@ -26,6 +27,7 @@ import {
 import { explainListen } from './explain-listen'
 import { explainNamesHash } from './explain-names-hash'
 import { explainSilent, type SilentSemicolon } from './explain-silent'
+import { explainSslError, explainSslWarnings, type SslExplanation } from './explain-ssl'
 import { explainVariable, UNKNOWN_VARIABLE, useOf } from './explain-variable'
 import { type ConflictExplanation, explainConflicts, explainWarnings, type WarningExplanation } from './explain-warnings'
 import { changed, CONTEXTS, directivesIn, GEOIP, lookPast, type Statement, statementsOf, stopsAtDirective } from './look-past'
@@ -39,7 +41,7 @@ type Variables = { name: string; file: string | null; line: number | null }[]
 type Judged = CheckAnswer & FromTree & { variables: Variables }
 export type Checked = Judged & {
   explanation?: Explanation
-  warningExplanation?: WarningExplanation
+  warningExplanation?: WarningExplanation | SslExplanation
   conflictExplanations?: ConflictExplanation[]
   silentSemicolons?: SilentSemicolon[]
   adviceExplanations?: AdviceExplanation[]
@@ -271,14 +273,16 @@ const explained = (engine: Engine, files: Files, main: string, nginx: string): C
   const answer = judged(engine, files, main, nginx)
   if (!answer.error || unjudgedOf(answer.error)) return answer
   try {
-    const check = (next: Files) => judged(engine, next, main, nginx).error
+    const judge = (next: Files) => judged(engine, next, main, nginx)
+    const check = (next: Files) => judge(next).error
     const directives = () => engine.directives(nginx)
     const tree = () => treeOf(engine, files, main, nginx).tree
     const explanation =
       explain(files, answer.error, check, directives, tree) ??
       explainVariable(files, main, answer.error, check, directives, tree) ??
       explainListen(files, answer.error, check, tree) ??
-      explainNamesHash(files, main, answer.error, check, tree)
+      explainNamesHash(files, main, answer.error, check, tree) ??
+      explainSslError(files, answer.error, judge, tree)
     return explanation ? { ...answer, explanation } : answer
   } catch {
     return answer
@@ -300,16 +304,21 @@ const withSilentExplained = (answer: Checked, engine: Engine, files: Files, main
 }
 
 const withWarningsExplained = (answer: Checked, engine: Engine, files: Files, main: string, nginx: string): Checked => {
-  const said = [...answer.warnings, ...answer.conflicts]
-  if (!said.some((m) => isListenHttp2(m) || conflictOf(m))) return answer
-  const { tree } = treeOf(engine, files, main, nginx)
-  if (!tree) return answer
-  const warningExplanation = explainWarnings(tree, answer.warnings)
-  const conflictExplanations = explainConflicts(tree, said)
-  return {
-    ...answer,
-    ...(warningExplanation && { warningExplanation }),
-    ...(conflictExplanations.length > 0 && { conflictExplanations }),
+  try {
+    const said = [...answer.warnings, ...answer.conflicts]
+    if (!said.some((m) => isListenHttp2(m) || isSslWarning(m) || conflictOf(m))) return answer
+    const { tree } = treeOf(engine, files, main, nginx)
+    if (!tree) return answer
+    const warningExplanation =
+      explainWarnings(tree, answer.warnings) ?? explainSslWarnings(files, answer, (next) => judged(engine, next, main, nginx), tree)
+    const conflictExplanations = explainConflicts(tree, said)
+    return {
+      ...answer,
+      ...(warningExplanation && { warningExplanation }),
+      ...(conflictExplanations.length > 0 && { conflictExplanations }),
+    }
+  } catch {
+    return answer
   }
 }
 

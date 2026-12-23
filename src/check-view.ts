@@ -4,6 +4,7 @@ import type { Checked } from './checked'
 import type { Explanation } from './explain'
 import type { AdviceExplanation } from './explain-advice'
 import type { SilentSemicolon } from './explain-silent'
+import type { SslExplanation } from './explain-ssl'
 import type { ConflictExplanation, WarningExplanation } from './explain-warnings'
 import { fileName, loadsUnknownModule, MODULE_FILES, type Module } from './modules'
 
@@ -83,7 +84,7 @@ export type CheckView = {
   }
   nginx: {
     warnings: Message[]
-    explanation: WarningExplanation | null
+    explanation: WarningExplanation | SslExplanation | null
     conflicts: Message[]
     conflictExplanations: ConflictExplanation[]
     ignored: Message[]
@@ -346,6 +347,9 @@ const PLACE: Record<Exclude<Kind, 'variable-unknown'>, Place> = {
 
 export const isListenHttp2 = ({ message }: Message): boolean =>
   message === 'the "listen ... http2" directive is deprecated, use the "http2" directive instead'
+
+export const isSslWarning = ({ message }: Message): boolean =>
+  message === 'the "ssl" directive is deprecated, use the "listen ... ssl" directive instead'
 
 export const conflictOf = ({ message }: Message): { name: string; address: string } | null => {
   const m = /^conflicting server name "(.*)" on (.+), ignored$/.exec(message)

@@ -1335,7 +1335,9 @@ describe('config check island', () => {
     expect(paragraphs()).toEqual(['nginx 1.24 would accept this configuration.'])
     expect(headings()).toEqual(['What nginx says', 'Users and groups', 'Files named by directives'])
     expect(list('What nginx says')).toEqual([
-      '/etc/nginx/conf.d/site.conf, line 4: the "ssl" directive is deprecated, use the "listen ... ssl" directive instead',
+      '/etc/nginx/conf.d/site.conf, line 4: the "ssl" directive is deprecated, use the "listen ... ssl" directive instead' +
+        'ssl is the old way to write this, and an error from nginx 1.25.1. Write ssl on listen instead.' +
+        'How to fix it: remove ssl on; on line 4. Change line 2 to listen 443 ssl;.',
     ])
     expect(summary()).toBe('Other things not checked (3)')
     expect(list('Files named by directives')).toEqual([
@@ -1347,6 +1349,8 @@ describe('config check island', () => {
     expect(paragraphs()).toEqual([
       'nginx 1.25 would refuse this configuration.',
       '/etc/nginx/conf.d/site.conf, line 4: unknown directive "ssl"',
+      'ssl was removed in nginx 1.25.1. Write ssl on listen instead.',
+      'How to fix it: remove ssl on; on line 4. Change line 2 to listen 443 ssl;.',
     ])
     expect(headings()).toEqual(['Users and groups'])
     expect(box().value).toBe(dumpOf('04-ssl-on-old-style'))
@@ -2302,6 +2306,97 @@ describe('config check island', () => {
     }
   })
 
+  const sslServer = (port: number) => `server {\nlisten ${port};\nssl on;\nssl_certificate a;\nssl_certificate_key b;\n}`
+  const sslServers = (n: number) => Array.from({ length: n }, (_, i) => sslServer(8441 + i)).join('\n')
+  const sslCause = {
+    en: {
+      error: 'ssl was removed in nginx 1.25.1.',
+      warning: 'ssl is the old way to write this, and an error from nginx 1.25.1.',
+      more: ' Write ssl on listen instead.',
+    },
+    ja: {
+      error: 'ssl は nginx 1.25.1 でなくなりました。',
+      warning: 'ssl は古い書き方で、nginx 1.25.1 からはエラーになります。',
+      more: '代わりに、listen に ssl を付けます。',
+    },
+  }
+  it.each<{ what: string; text: string; en: string; ja: string; warned?: { en: string; ja: string }; isChanged?: boolean }>([
+    {
+      what: 'one server',
+      text: inHttp(sslServers(1)),
+      en: 'How to fix it: remove ssl on; on line 5. Change line 4 to listen 8441 ssl;.',
+      ja: '直し方：5 行目の ssl on; を消します。4 行目を listen 8441 ssl; にします。',
+    },
+    {
+      what: 'two servers',
+      text: inHttp(sslServers(2)),
+      en: 'How to fix it: remove ssl on; on line 5 and line 11. Change line 4 to listen 8441 ssl; and line 10 to listen 8442 ssl;.',
+      ja: '直し方：5 行目、11 行目の ssl on; を消します。4 行目を listen 8441 ssl; に、10 行目を listen 8442 ssl; にします。',
+    },
+    {
+      what: 'seven servers',
+      text: inHttp(sslServers(7)),
+      en:
+        'How to fix it: remove ssl on; on line 5, line 11, line 17, line 23, line 29, and 2 more. ' +
+        'Change line 4 to listen 8441 ssl;, line 10 to listen 8442 ssl;, line 16 to listen 8443 ssl;, line 22 to listen 8444 ssl;, ' +
+        'line 28 to listen 8445 ssl;, and 2 more in the same way.',
+      ja:
+        '直し方：5 行目、11 行目、17 行目、23 行目、29 行目、ほか 2 件の ssl on; を消します。' +
+        '4 行目を listen 8441 ssl; に、10 行目を listen 8442 ssl; に、16 行目を listen 8443 ssl; に、22 行目を listen 8444 ssl; に、' +
+        '28 行目を listen 8445 ssl; にします。ほか 2 件の listen にも、同じように ssl を付けます。',
+    },
+    {
+      what: 'on and off',
+      text: inHttp(`${sslServers(1)}\nserver { listen 80; ssl off; }`),
+      en: 'How to fix it: remove ssl on; and ssl off; on line 5 and line 9. Change line 4 to listen 8441 ssl;.',
+      ja: '直し方：5 行目、9 行目の ssl on;、ssl off; を消します。4 行目を listen 8441 ssl; にします。',
+    },
+    {
+      what: 'on and off on one line',
+      text: inHttp('server { listen 80; ssl off; } server { listen 443 ssl; ssl on; ssl_certificate a; ssl_certificate_key b; }'),
+      en: 'How to fix it: remove ssl off; and ssl on; on line 3.',
+      ja: '直し方：3 行目の ssl off;、ssl on; を消します。',
+      isChanged: false,
+    },
+    {
+      what: 'off',
+      text: inHttp('server { listen 80; ssl off; }'),
+      en: 'How to fix it: remove ssl off; on line 3.',
+      ja: '直し方：3 行目の ssl off; を消します。',
+      isChanged: false,
+    },
+    {
+      what: 'an included file',
+      text: withInclude(inHttp('ssl on;\nssl_certificate a;\nssl_certificate_key b;\ninclude a.conf;'), 'server { listen 443; }'),
+      en: 'How to fix it: remove ssl on; on line 3. Change line 1 of /n/a.conf to listen 443 ssl;.',
+      ja: '直し方：3 行目の ssl on; を消します。/n/a.conf の 1 行目を listen 443 ssl; にします。',
+      warned: {
+        en: 'How to fix it: remove ssl on; on line 3 of /n/nginx.conf. Change line 1 of /n/a.conf to listen 443 ssl;.',
+        ja: '直し方：/n/nginx.conf の 3 行目の ssl on; を消します。/n/a.conf の 1 行目を listen 443 ssl; にします。',
+      },
+    },
+  ])(
+    'explains ssl on, as an error and once under the last such warning: $what',
+    async ({ text, en, ja, warned = { en, ja }, isChanged = true }) => {
+      for (const [L, fix] of [
+        ['en', en],
+        ['ja', ja],
+      ] as const) {
+        const causeOf = (kind: 'error' | 'warning') => sslCause[L][kind] + (isChanged ? sslCause[L].more : '')
+        render(null, root)
+        await mount(L)
+        await type(text)
+        expect([...$('cres').children].slice(2).map((x) => x.textContent)).toEqual([causeOf('error'), fix])
+        await choose('1.24')
+        const items = [...$('cres').querySelectorAll('li')].filter((x) => x.textContent?.includes('the "ssl" directive is deprecated'))
+        const shown = items.map((x) => [...x.querySelectorAll('p')].map((p) => p.textContent))
+        expect(shown).toEqual([...items.slice(1).map(() => []), [causeOf('warning'), warned[L]]])
+        const codes = [...items[items.length - 1].querySelectorAll('code')].map((x) => x.textContent)
+        expect(codes).toContain(text.includes('ssl on;') ? 'ssl on;' : 'ssl off;')
+      }
+    },
+  )
+
   it('explains only the samples with a mistake it knows, in any state', async () => {
     const explained: string[] = []
     const longer: string[] = []
@@ -2311,13 +2406,14 @@ describe('config check island', () => {
       if ($('cres').querySelector('strong')) explained.push(name)
       if (paragraphs().length > 2) longer.push(name)
     }
-    expect(longer).toEqual(['03-unclosed-block', '13-directive-in-wrong-place', 'd-nginx-T-with-error.txt'])
+    expect(longer).toEqual(['03-unclosed-block', '04-ssl-on-old-style', '13-directive-in-wrong-place', 'd-nginx-T-with-error.txt'])
     expect(explained).toEqual([
       '03-unclosed-block',
+      '04-ssl-on-old-style',
       '06-easy-to-get-wrong',
       '07-duplicate-server-name',
       '11-http2-on-listen',
-      ...longer.slice(1),
+      ...longer.slice(2),
     ])
   })
 

@@ -41,7 +41,7 @@ const pairOf = (listens: Listen[], what: What, address: string, error: Message):
   return null
 }
 
-const blank = (text: string, start: number, end: number): string =>
+export const blank = (text: string, start: number, end: number): string =>
   text.slice(0, start) + text.slice(start, end).replace(/[^\n]/g, ' ') + text.slice(end)
 
 export const explainListen = (
