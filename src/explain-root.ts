@@ -1,6 +1,7 @@
 import type { CheckAnswer, Directive, Files, Message } from '@shinagawa-web/twinx-engine'
 import { samePlace } from './check-view'
 import { prefixOf } from './explain-advice'
+import { NAMES_A_FILE } from './explain-alias'
 import { KNOWN_INCLUDES, UNREAD, withUnread, withWord } from './explain-resolver'
 import { isSame, MAX_CHECKS } from './explain-silent'
 import { named } from './explain-ssl'
@@ -80,7 +81,7 @@ export const explainRoot = (
       if (seen.has(key)) return []
       seen.add(key)
       const own = pathOf(location.args) ?? path
-      const request = isExact(location.args) ? own : `${path}/x.html`
+      const request = isExact(location.args) || NAMES_A_FILE.test(own) ? own : `${path}/x.html`
       const isShared = all.some((other) => keyOf(other.directive) === keyOf(directive) && repeatedIn(other) !== path)
       const fix = () => (isShared ? null : fixOf(directive, path))
       const root = directive.args[0]

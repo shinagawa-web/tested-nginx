@@ -109,4 +109,9 @@ describe.each(['1.18', '1.30'])('a root that repeats the path of its location, o
     expect(answer.error?.message).toContain('gzip')
     expect(answer.roots).toEqual([fault('/static', '/srv/w/static', ...STATIC, 'root /srv/w;', 6)])
   })
+
+  it('names the file itself when the location is a file', () => {
+    const { roots } = answerOf(inServer('location /a.xsl {\nroot /srv/a.xsl;\n}'), nginx)
+    expect(roots).toMatchObject([{ request: '/a.xsl', path: '/srv/a.xsl/a.xsl', fixed: 'root /srv;' }])
+  })
 })
