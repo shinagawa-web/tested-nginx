@@ -208,10 +208,10 @@ describe('the checks it takes', () => {
     return { explained: answer.explanation !== undefined, checks: spy.mock.calls.length, names: names.mock.calls.length }
   }
   it.each([
-    { what: 'no error', body: 'listen 80;\nserver_name a\nb\nindex c;', explained: false, checks: 1, names: 0 },
+    { what: 'no error', body: 'listen 80;\nserver_name a\nb\nindex c;', explained: false, checks: 3, names: 1 },
     { what: 'an error on one line', body: 'listen 80 bogus;', explained: false, checks: 1, names: 0 },
-    { what: 'a missing ";"', body: 'root /a\nindex b;', explained: true, checks: 2, names: 1 },
-    { what: 'more places than it tries', body: `root /a${'\ngzip'.repeat(30)};`, explained: false, checks: 11, names: 1 },
+    { what: 'a missing ";"', body: 'root /a\nindex b;', explained: true, checks: 3, names: 2 },
+    { what: 'more places than it tries', body: `root /a${'\ngzip'.repeat(30)};`, explained: false, checks: 13, names: 2 },
   ])('$what', ({ body, explained, checks, names }) => {
     expect(asked(inServer(body))).toEqual({ explained, checks, names })
   })

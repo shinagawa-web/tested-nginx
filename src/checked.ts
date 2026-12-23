@@ -2,6 +2,7 @@ import type { CheckAnswer, Directive, Files, Message, NginxDirective, ParseAnswe
 import { judgeBrotli } from './brotli'
 import { conflictOf, isListenHttp2, unjudgedOf } from './check-view'
 import { type Explanation, explain } from './explain'
+import { explainSilent, type SilentSemicolon } from './explain-silent'
 import { type ConflictExplanation, explainConflicts, explainWarnings, type WarningExplanation } from './explain-warnings'
 import { changed, CONTEXTS, directivesIn, GEOIP, lookPast, type Statement, statementsOf, stopsAtDirective } from './look-past'
 import { fileName, loadsUnknownModule } from './modules'
@@ -16,6 +17,7 @@ export type Checked = Judged & {
   explanation?: Explanation
   warningExplanation?: WarningExplanation
   conflictExplanations?: ConflictExplanation[]
+  silentSemicolons?: SilentSemicolon[]
 }
 
 type Engine = {
@@ -260,6 +262,20 @@ const explained = (engine: Engine, files: Files, main: string, nginx: string): C
   }
 }
 
+const withSilentExplained = (answer: Checked, engine: Engine, files: Files, main: string, nginx: string): Checked => {
+  try {
+    const silentSemicolons = explainSilent(
+      files,
+      answer.error,
+      (next) => judged(engine, next, main, nginx).error,
+      () => engine.directives(nginx),
+    )
+    return silentSemicolons.length > 0 ? { ...answer, silentSemicolons } : answer
+  } catch {
+    return answer
+  }
+}
+
 const withWarningsExplained = (answer: Checked, engine: Engine, files: Files, main: string, nginx: string): Checked => {
   const said = [...answer.warnings, ...answer.conflicts]
   if (!said.some((m) => isListenHttp2(m) || conflictOf(m))) return answer
@@ -274,5 +290,7 @@ const withWarningsExplained = (answer: Checked, engine: Engine, files: Files, ma
   }
 }
 
-export const checked = (engine: Engine, files: Files, main: string, nginx: string): Checked =>
-  withNginxLines(withWarningsExplained(explained(engine, files, main, nginx), engine, files, main, nginx), files)
+export const checked = (engine: Engine, files: Files, main: string, nginx: string): Checked => {
+  const answer = withSilentExplained(explained(engine, files, main, nginx), engine, files, main, nginx)
+  return withNginxLines(withWarningsExplained(answer, engine, files, main, nginx), files)
+}

@@ -13,6 +13,7 @@ export type ConfigCheckText = {
   partial: string
   noSemicolon: string
   noSemicolonBefore: string
+  silentSemicolon: string
   fixH: string
   addSemicolon: string
   wrongOutside: string

@@ -2,6 +2,7 @@ import type { Message } from '@shinagawa-web/twinx-engine'
 import { BROTLI_FILES } from './brotli'
 import type { Checked } from './checked'
 import type { Explanation } from './explain'
+import type { SilentSemicolon } from './explain-silent'
 import type { ConflictExplanation, WarningExplanation } from './explain-warnings'
 import { fileName, loadsUnknownModule, MODULE_FILES, type Module } from './modules'
 
@@ -86,6 +87,7 @@ export type CheckView = {
     conflictExplanations: ConflictExplanation[]
     ignored: Message[]
   }
+  silentSemicolons: SilentSemicolon[]
   advice: Message[]
   folded: { users: Note[]; hosts: Note[]; files: Note[]; cpu: Note[] }
   dropped: Note[]
@@ -452,6 +454,7 @@ export const checkView = (answer: Checked, dump = false): CheckView => {
       conflictExplanations: answer.conflictExplanations ?? [],
       ignored: answer.ignored,
     },
+    silentSemicolons: answer.silentSemicolons ?? [],
     advice: answer.advice,
     folded: {
       users: at('users'),
