@@ -58,10 +58,13 @@ describe.each(['1.18', '1.30'])('at nginx %s', (nginx) => {
     expect(answerOf(MISSING.broken(text), nginx).explanation?.kind).toBe('unclosed-block')
   })
 
-  it.each(BREAKS)('explains $how after a Lua block, where the text cannot be read', ({ broken }) => {
+  it.each(BREAKS)('explains an error after a Lua block and before $how', ({ broken }) => {
     const text = inServer(`location /lua {\ncontent_by_lua_block { x = "}" }\n}\nrewrite ^/a;\n${REST}`)
-    expect(answerOf(text, nginx).explanation?.kind).toBe('value-count')
-    expect(['missing-brace', 'extra-brace', 'syntax', 'missing-semicolon']).toContain(answerOf(broken(text), nginx).explanation?.kind)
+    const right = answerOf(text, nginx)
+    const answer = answerOf(broken(text), nginx)
+    expect(right.explanation?.kind).toBe('value-count')
+    expect(answer.error).toEqual(right.error)
+    expect(answer.explanation).toEqual(right.explanation)
   })
 
   it.each(brokenBy(AT_THE_END, [MISSING, QUOTE, SEMICOLON]))('explains $how, where nginx stops, and not $what', ({ text, broken }) => {
