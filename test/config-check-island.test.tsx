@@ -1999,6 +1999,90 @@ describe('config check island', () => {
       code: ['#', '//', 'gzip on; # text'],
     },
     {
+      what: 'line numbers',
+      text: 'events {}\nhttp {\n3 gzip on;\n4 gzip_vary on;\n}\n',
+      en: ['There are line numbers in front of the lines.', 'How to fix it: remove the numbers in front of lines 3 to 4.'],
+      ja: ['行の先頭に、行番号が混ざっています。', '直し方：3 行目から 4 行目の、先頭の数字を消します。'],
+      code: [],
+    },
+    {
+      what: 'line numbers with a colon',
+      text: 'events {}\nhttp {\n3: gzip on;\n4: gzip_vary on;\n}\n',
+      en: ['There are line numbers in front of the lines.', 'How to fix it: remove the numbers and the : in front of lines 3 to 4.'],
+      ja: ['行の先頭に、行番号が混ざっています。', '直し方：3 行目から 4 行目の、先頭の数字と : を消します。'],
+      code: [':'],
+    },
+    {
+      what: 'a Markdown fence with no end',
+      text: 'events {}\nhttp {\n```\ngzip on;\n}\n',
+      en: ['``` belongs to Markdown, not to the nginx configuration.', 'How to fix it: remove line 3.'],
+      ja: ['``` は Markdown の記号で、nginx の設定ではありません。', '直し方：3 行目を消します。'],
+      code: ['```'],
+    },
+    {
+      what: 'two Markdown fences',
+      text: 'events {}\nhttp {\n```nginx\ngzip on;\n```\n}\n',
+      en: ['``` belongs to Markdown, not to the nginx configuration.', 'How to fix it: remove lines 3 and 5.'],
+      ja: ['``` は Markdown の記号で、nginx の設定ではありません。', '直し方：3 行目と 5 行目を消します。'],
+      code: ['```'],
+    },
+    {
+      what: 'a backtick before a directive',
+      text: 'events {}\nhttp {\n`gzip on;`\n}\n',
+      en: ['` belongs to Markdown, not to the nginx configuration.', 'How to fix it: remove the ` on line 3.'],
+      ja: ['` は Markdown の記号で、nginx の設定ではありません。', '直し方：3 行目の ` を消します。'],
+      code: ['`'],
+    },
+    {
+      what: 'backticks around a block',
+      text: 'events {}\nhttp {\n`server {\n}`\n}\n',
+      en: ['` belongs to Markdown, not to the nginx configuration.', 'How to fix it: remove the ` on lines 3 and 4.'],
+      ja: ['` は Markdown の記号で、nginx の設定ではありません。', '直し方：3 行目と 4 行目の ` を消します。'],
+      code: ['`'],
+    },
+    {
+      what: 'a prompt of the shell',
+      text: 'root@web:~# cat a.conf\nevents {}\nhttp {\ngzip on;\n}\n',
+      en: ['Line 1 comes from a terminal. It is not nginx configuration.', 'How to fix it: remove line 1.'],
+      ja: ['1 行目は端末の表示で、nginx の設定ではありません。', '直し方：1 行目を消します。'],
+      code: [],
+    },
+    {
+      what: 'the name of a file',
+      text: 'events {}\nhttp {\n/etc/nginx/conf.d/a.conf:\nserver {\n}\n}\n',
+      en: ['Line 3 is a file name. It is not nginx configuration.', 'How to fix it: remove line 3.'],
+      ja: ['3 行目はファイル名で、nginx の設定ではありません。', '直し方：3 行目を消します。'],
+      code: [],
+    },
+    {
+      what: 'a line of a log',
+      text: '2024/10/05 12:00:00 [error] 1#1: x\nevents {}\nhttp {\ngzip on;\n}\n',
+      en: ['Line 1 comes from a log. It is not nginx configuration.', 'How to fix it: remove line 1.'],
+      ja: ['1 行目はログで、nginx の設定ではありません。', '直し方：1 行目を消します。'],
+      code: [],
+    },
+    {
+      what: 'a mark of a list',
+      text: 'events {}\nhttp {\n- gzip on;\n}\n',
+      en: ['There is a - in front of the line that is not part of the configuration.', 'How to fix it: change line 3 to gzip on;.'],
+      ja: ['行の先頭に、設定ではない - があります。', '直し方：3 行目を gzip on; にします。'],
+      code: ['-', 'gzip on;'],
+    },
+    {
+      what: 'the old line of a diff',
+      text: 'events {}\nhttp {\n- gzip on;\n+ gzip off;\n}\n',
+      en: ['There is a - in front of the line that is not part of the configuration.', 'How to fix it: remove line 3.'],
+      ja: ['行の先頭に、設定ではない - があります。', '直し方：3 行目を消します。'],
+      code: ['-'],
+    },
+    {
+      what: 'the tag of PHP before a configuration',
+      text: '<?php\nevents {}\nhttp {\ngzip on;\n}\n',
+      en: ['This is PHP code, not nginx configuration.', 'How to fix it: remove line 1.'],
+      ja: ['これは PHP のコードで、nginx の設定ではありません。', '直し方：1 行目を消します。'],
+      code: [],
+    },
+    {
       what: 'a character that only looks like a space',
       text: 'events {}\nhttp {\n\u00a0gzip on;\n}\n',
       en: [
@@ -3074,6 +3158,16 @@ describe('config check island', () => {
         L === 'en' ? 'How to fix it:' : '直し方：',
       ])
     }
+  })
+
+  it.each([
+    ['en', 'This is PHP code, not nginx configuration.'],
+    ['ja', 'これは PHP のコードで、nginx の設定ではありません。'],
+  ] as const)('gives no fix for PHP code (%s)', async (L, said) => {
+    await mount(L)
+    await type("<?php\n$a = 'b';\n")
+    expect(paragraphs().slice(2)).toEqual([said])
+    expect($('cres').querySelector('strong')).toBeNull()
   })
 
   it.each([

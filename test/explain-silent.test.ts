@@ -106,7 +106,6 @@ describe.each(['1.18', '1.30'])('a missing ";" that nginx %s accepts', (nginx) =
     { what: 'types', text: inServer('types {\ntext/css css\nindex js;\n}') },
     { what: 'a map', text: inHttp('map $host $a {\nindex\nroot;\n}') },
     { what: 'a line that is no directive', text: inServer('foo_bar\nroot /b;') },
-    { what: 'a prompt of the shell', text: `root@host:~# cat nginx.conf\nuser a;\n${inServer('')}` },
     { what: 'all on one line', text: inServer('index a root /b;') },
     { what: 'a quoted value', text: inServer('index a\n"root" /b;') },
     { what: 'Lua', text: inServer('content_by_lua_block {\nindex a\nroot /b;\n}') },

@@ -25,13 +25,15 @@ const EXEC = `(?:(?:docker|docker-compose|podman|kubectl) (?:${WORDS} )?exec ${W
 const SHORT_PROMPT = new RegExp(`^${SHORT}$`)
 const SHORT_COMMAND = new RegExp(String.raw`^${SHORT} ${SUDO}${EXEC}(?:/[\w./-]*/|/)?nginx(?: ${WORDS})? -T(?: ${WORDS})?$`)
 const COMMENT = /^\s*(?:#|$)/
+export const PROMPT_LINE = new RegExp(String.raw`^(?:${SHORT}|>)(?:\s+\S.*)?$`)
+export const LOG = /^\d{4}\/\d\d\/\d\d \d\d:\d\d:\d\d \[(?:debug|info|notice|warn|error|crit|alert|emerg)\] /
 const OUTPUT = [
   /^\s*nginx: /,
-  /^\d{4}\/\d\d\/\d\d \d\d:\d\d:\d\d \[(?:debug|info|notice|warn|error|crit|alert|emerg)\] /,
+  LOG,
   /^\[sudo\b[^\]]*\] .*[:：]$/,
   /^Defaulted container "[\w.-]+" out of: [\w.-]+(?: \([\w -]+\))?(?:, [\w.-]+(?: \([\w -]+\))?)*$/,
 ]
-const isPrompt = (line: string) => PROMPT.test(line.trimEnd()) && !/[;{}]\s*$/.test(line)
+export const isPrompt = (line: string) => PROMPT.test(line.trimEnd()) && !/[;{}]\s*$/.test(line)
 const isLastPrompt = (line: string) => isPrompt(line) || SHORT_PROMPT.test(line.trimEnd())
 const isTerminal = (line: string) => isPrompt(line) || OUTPUT.some((re) => re.test(line.trimEnd()))
 

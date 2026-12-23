@@ -23,6 +23,7 @@ import type {
   UnusedExplanation,
 } from '../../src/explain-advice'
 import type { CharactersExplanation } from '../../src/explain-characters'
+import type { CopiedExplanation } from '../../src/explain-copied'
 import type { IfErrorExplanation } from '../../src/explain-if'
 import type { MimeExplanation } from '../../src/explain-mime'
 import type { NameExplanation } from '../../src/explain-names'
@@ -396,6 +397,27 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     return how === null ? <p class="wrap-anywhere">{say(why)}</p> : paragraphs(say(why), say(how))
   }
 
+  const copiedExplained = ({ cause, line, last, value, fixed }: CopiedExplanation): Child => {
+    const say = (text: string) => <Words text={fill(text, { n: line, m: last ?? '' })} code={{ x: fixed ?? value }} />
+    const mark = <Words text={t.copiedMark} code={{ x: value }} />
+    switch (cause) {
+      case 'numbers':
+        return paragraphs(say(t.copiedNumbers), say(value === '' ? t.copiedNumbersFix : t.copiedNumbersFixWith))
+      case 'fence':
+        return paragraphs(say(t.copiedMarkdown), say(last === null ? t.removeLine : t.removeLines))
+      case 'backtick':
+        return paragraphs(say(t.copiedMarkdown), say(last === null ? t.removeFromLine : t.removeFromLines))
+      case 'mark':
+        return paragraphs(mark, say(fixed === null ? t.removeLine : t.changeLine))
+      case 'php':
+        return <p class="wrap-anywhere">{say(t.copiedPhp)}</p>
+      case 'php-tag':
+        return paragraphs(say(t.copiedPhp), say(t.removeLine))
+      default:
+        return paragraphs(say({ terminal: t.copiedTerminal, 'file-name': t.copiedFileName, log: t.copiedLog }[cause]), say(t.removeLine))
+    }
+  }
+
   const ifErrorExplained = ({ cause, line, file, value, fixed, how }: IfErrorExplanation): Child => {
     const code = { x: fixed ?? value, z: `if (${value} ~ ^0?$)`, f: file }
     const change = why.error?.file === null ? t.changeLine.replace(t.lineIn, t.lineInOf) : t.changeLine
@@ -463,6 +485,8 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
         return regexErrorExplained(e)
       case 'characters':
         return charactersExplained(e)
+      case 'copied':
+        return copiedExplained(e)
       case 'syntax':
         return syntaxExplained(e)
       case 'if':
