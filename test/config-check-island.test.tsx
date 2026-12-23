@@ -2177,6 +2177,34 @@ describe('config check island', () => {
       code: ['0.0.0.0:80', 'backlog=5', 'listen', 'reuseport'],
     },
     {
+      what: 'a key without a certificate in the default server, on port 80',
+      text: inHttp('server { listen 80; }\nserver {\nlisten 80 ssl default_server;\nssl_certificate_key /k.pem;\n}'),
+      en: [
+        'There is an ssl_certificate_key, but no ssl_certificate.',
+        'How to fix it: add ssl_certificate path/to/certificate; inside this server. If you do not want TLS, take ssl out of listen.',
+      ],
+      ja: [
+        'ssl_certificate_key はありますが、ssl_certificate がありません。',
+        '直し方：この server の中に ssl_certificate 証明書のパス; を足します。TLS を使わないなら、listen から ssl を消します。',
+      ],
+      code: ['ssl_certificate_key', 'ssl_certificate', 'server', 'ssl', 'listen', 'ssl_certificate path/to/certificate;'],
+      codeJa: ['ssl_certificate_key', 'ssl_certificate', 'server', 'ssl', 'listen', 'ssl_certificate 証明書のパス;'],
+    },
+    {
+      what: 'a certificate without a key, in an included file',
+      text: withInclude(inHttp('include a.conf;'), 'server {\nlisten 443 ssl;\nssl_certificate /c.pem;\n}'),
+      en: [
+        'There is no ssl_certificate_key for ssl_certificate /c.pem; on line 3 of /n/a.conf.',
+        'How to fix it: add ssl_certificate_key path/to/key; to the same block.',
+      ],
+      ja: [
+        '/n/a.conf の 3 行目の ssl_certificate /c.pem; に対する ssl_certificate_key がありません。',
+        '直し方：同じブロックの中に ssl_certificate_key 秘密鍵のパス; を足します。',
+      ],
+      code: ['ssl_certificate /c.pem;', 'ssl_certificate_key', '/n/a.conf', 'ssl_certificate_key path/to/key;'],
+      codeJa: ['ssl_certificate /c.pem;', 'ssl_certificate_key', '/n/a.conf', 'ssl_certificate_key 秘密鍵のパス;'],
+    },
+    {
       what: 'the same location twice, with other contents',
       text: inHttp('server {\nlocation = /a { return 200; }\nlocation = /a { return 204; }\n}'),
       en: ['The same location = /a is on line 4 too.', 'How to fix it: put what both hold into one location, and remove the other.'],
@@ -2313,6 +2341,46 @@ describe('config check island', () => {
       expect([...$('cres').querySelectorAll('strong')].map((x) => x.textContent?.trim())).toEqual([
         L === 'en' ? 'How to fix it:' : '直し方：',
       ])
+    }
+  })
+
+  it.each<{ what: string; text: string; en: string[]; ja: string[] }>([
+    {
+      what: 'no certificate, where a later server has one',
+      text: inHttp('server {\nlisten 443 ssl;\n}\nserver {\nlisten 443 ssl;\nssl_certificate /c.pem;\nssl_certificate_key /k.pem;\n}'),
+      en: [
+        'listen 443 ssl; on line 4 uses TLS, but no certificate is given. The server on line 6 has one, but the first server on the same address needs one too.',
+        'How to fix it: add ssl_certificate path/to/certificate; and ssl_certificate_key path/to/key; inside this server.',
+      ],
+      ja: [
+        '4 行目の listen 443 ssl; で TLS を使うのに、証明書の指定がありません。6 行目の server には証明書がありますが、同じアドレスで先に書いた server にも要ります。',
+        '直し方：この server の中に ssl_certificate 証明書のパス; と ssl_certificate_key 秘密鍵のパス; を足します。',
+      ],
+    },
+    {
+      what: 'no certificate in the server with default_server',
+      text: inHttp(
+        'server { listen 443 ssl; ssl_certificate /c.pem; ssl_certificate_key /k.pem; }\nserver { listen 443 ssl default_server; }',
+      ),
+      en: [
+        'listen 443 ssl default_server; on line 4 uses TLS, but no certificate is given. The server on line 3 has one, but the server with default_server needs one too.',
+        'How to fix it: add ssl_certificate path/to/certificate; and ssl_certificate_key path/to/key; inside this server.',
+      ],
+      ja: [
+        '4 行目の listen 443 ssl default_server; で TLS を使うのに、証明書の指定がありません。3 行目の server には証明書がありますが、default_server の付いた server にも要ります。',
+        '直し方：この server の中に ssl_certificate 証明書のパス; と ssl_certificate_key 秘密鍵のパス; を足します。',
+      ],
+    },
+  ])('explains a missing certificate beside the files it did not check: $what', async ({ text, en, ja }) => {
+    for (const [L, said] of [
+      ['en', en],
+      ['ja', ja],
+    ] as const) {
+      render(null, root)
+      await mount(L)
+      await type(text)
+      expect(paragraphs().slice(2)).toEqual(said)
+      expect(details()?.textContent).toContain('/c.pem')
     }
   })
 
@@ -2740,14 +2808,21 @@ describe('config check island', () => {
       if ($('cres').querySelector('strong')) explained.push(name)
       if (paragraphs().length > 2) longer.push(name)
     }
-    expect(longer).toEqual(['03-unclosed-block', '04-ssl-on-old-style', '13-directive-in-wrong-place', 'd-nginx-T-with-error.txt'])
+    expect(longer).toEqual([
+      '03-unclosed-block',
+      '04-ssl-on-old-style',
+      '05-listen-ssl-without-certificate',
+      '13-directive-in-wrong-place',
+      'd-nginx-T-with-error.txt',
+    ])
     expect(explained).toEqual([
       '03-unclosed-block',
       '04-ssl-on-old-style',
+      '05-listen-ssl-without-certificate',
       '06-easy-to-get-wrong',
       '07-duplicate-server-name',
       '11-http2-on-listen',
-      ...longer.slice(2),
+      ...longer.slice(3),
     ])
   })
 

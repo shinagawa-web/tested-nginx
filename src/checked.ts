@@ -28,6 +28,7 @@ import {
 } from './explain-advice'
 import { explainBrace } from './explain-brace'
 import { textOf } from './explain-by-text'
+import { explainCertificate } from './explain-certificate'
 import { explainCharacters } from './explain-characters'
 import { explainListen } from './explain-listen'
 import { explainLocation } from './explain-location'
@@ -345,6 +346,7 @@ const explained = (engine: Engine, files: Files, main: string, nginx: string): C
       explainLocation(files, answer.error, check, tree) ??
       explainNamesHash(files, main, answer.error, check, tree) ??
       explainSslError(files, answer.error, judge, tree) ??
+      explainCertificate(files, main, answer, tree) ??
       explainParameter(files, answer.error, check, directives, tree)
     return explanation ? { ...answer, explanation } : answer
   } catch {

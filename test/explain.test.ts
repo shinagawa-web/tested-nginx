@@ -253,6 +253,7 @@ describe('the configurations of tests/ and of the samples', () => {
     expect(refused).toBeGreaterThan(0)
     expect(explained).toEqual({
       '03-unclosed-block': 'missing-brace',
+      '05-listen-ssl-without-certificate': 'no-certificate',
       '13-directive-in-wrong-place': 'wrong-place',
       'd-nginx-T-with-error.txt': 'missing-semicolon',
       ...(nginx === '1.30'

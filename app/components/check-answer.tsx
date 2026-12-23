@@ -481,6 +481,21 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
           />,
           <Fmt text={e.same ? t.sameLocationFix : t.sameLocationMerge} />,
         )
+      case 'no-certificate': {
+        if (e.missing === 'key')
+          return paragraphs(
+            <Words text={t.certNoKey} code={{ c: e.certificate.written }} parts={{ w: lineOf(e.certificate) }} />,
+            <Fmt text={t.certAddKey} />,
+          )
+        const [cause, fix] = e.missing === 'both' ? [t.certNone, t.certAddBoth] : [t.certOnlyKey, t.certAdd]
+        return paragraphs(
+          <>
+            <Words text={cause} code={{ l: e.listen.written }} parts={{ w: lineOf(e.listen) }} />
+            {e.other ? <Words text={e.byDefault ? t.certDefault : t.certFirst} code={{}} parts={{ o: lineOf(e.other) }} /> : null}
+          </>,
+          <Fmt text={fix + (e.canDropSsl ? t.certNoTls : '')} />,
+        )
+      }
       case 'names-hash': {
         const { existing, directive } = e.fix
         return paragraphs(

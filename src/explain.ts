@@ -1,6 +1,7 @@
 import type { Directive, Files, Message, NginxDirective } from '@shinagawa-web/twinx-engine'
 import { isOfModule } from './check-view'
 import { explainByText } from './explain-by-text'
+import type { CertificateExplanation } from './explain-certificate'
 import type { CharactersExplanation } from './explain-characters'
 import type { ParameterExplanation } from './explain-parameter'
 import type { SslExplanation } from './explain-ssl'
@@ -22,6 +23,7 @@ export type Explanation =
   | SslExplanation
   | ParameterExplanation
   | CharactersExplanation
+  | CertificateExplanation
   | {
       kind: 'wrong-place'
       directive: string

@@ -119,7 +119,10 @@ describe.each(['1.18', '1.30'])('a missing ";" that nginx %s accepts', (nginx) =
 
   it.each([
     { what: 'after it', body: 'index a\nroot /b;\ngzip maybe;' },
-    { what: 'that nginx finds after it has read everything', body: 'index a\nroot /b;\nlisten 443 ssl;\nssl_certificate_key /k;' },
+    {
+      what: 'that nginx finds after it has read everything',
+      body: 'index a\nroot /b;\nlisten 443 ssl;\nssl_certificate /c;\nssl_certificate /d;',
+    },
   ])('is reported in a configuration refused for a mistake $what', ({ body }) => {
     const answer = answerOf(inServer(body), nginx)
     const { why, silentSemicolons } = checkView(answer)
