@@ -12,6 +12,7 @@ import {
 } from '../../src/check-view'
 import type { ConfigCheckText } from '../../src/config-check'
 import type { At, Explanation } from '../../src/explain'
+import type { AddressExplanation } from '../../src/explain-address'
 import type {
   AdviceExplanation,
   DroppedExplanation,
@@ -299,6 +300,49 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     }
   }
 
+  const addressExplained = (e: AddressExplanation): Child => {
+    const say = (text: string, code: Record<string, string> = {}) => (
+      <Words text={fill(text, { n: e.line })} code={{ x: e.value, d: e.directive, ...code }} />
+    )
+    const to = (fixed: string, more = '') => say(t.changeLine + more, { x: fixed })
+    switch (e.cause) {
+      case 'no-scheme':
+        return paragraphs(say(t.addressScheme), to(e.fixed))
+      case 'no-upstream':
+        return paragraphs(
+          say(t.noUpstream),
+          e.similar === null ? say(t.noUpstreamFix, { u: e.add, l: e.fixed }) : say(t.parameterFix, { s: e.similar }),
+        )
+      case 'no-port':
+        return paragraphs(say(t.addressPort), to(e.fixed))
+      case 'scheme-not-taken':
+        return paragraphs(
+          say(e.directive === 'server' ? t.serverNoScheme : t.noScheme, { s: e.scheme }),
+          to(e.fixed, e.path ? t.pathOnPass : ''),
+        )
+      case 'path-not-taken':
+        return paragraphs(say(t.serverNoPath), to(e.fixed, e.path ? t.pathOnPass : ''))
+      case 'socket':
+        return paragraphs(say(t.socketPath), to(e.fixed))
+      case 'bad-port':
+        return paragraphs(
+          e.port === '' ? say(t.noPortAfter) : say(t.badPort, { p: e.port }),
+          e.fixed === null ? say(t.badPortFix) : to(e.fixed),
+        )
+      case 'variable':
+        return paragraphs(say(t.serverNoVariable), say(t.serverVariableFix))
+      case 'upstream-port':
+        return paragraphs(say(t.upstreamPort), to(e.fixed))
+      case 'empty-upstream': {
+        const file = e.file === why.error?.file ? null : e.file
+        return paragraphs(
+          <Words text={t.emptyUpstream} code={{ u: `upstream ${e.value}` }} parts={{ w: lineOf({ line: e.line, file }) }} />,
+          say(t.emptyUpstreamFix, { s: e.add }),
+        )
+      }
+    }
+  }
+
   const charactersExplained = ({ what, found, normal, lines, fixed }: CharactersExplanation): Child => {
     const { p: shown, more } = upToMax(lines.map((line) => lineOf({ line, file: null })))
     const p = more > 0 ? <Words text={fill(t.droppedMore, { m: more })} code={{}} parts={{ p: shown }} /> : shown
@@ -324,6 +368,8 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
         return charactersExplained(e)
       case 'invalid-parameter':
         return parameterExplained(e)
+      case 'address':
+        return addressExplained(e)
       case 'ssl-on':
         return sslExplained(e)
       case 'missing-semicolon':

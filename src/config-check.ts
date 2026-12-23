@@ -160,6 +160,23 @@ export type ConfigCheckText = {
   parameterFix: string
   placeholder: string
   placeholderFix: string
+  addressScheme: string
+  noUpstream: string
+  noUpstreamFix: string
+  addressPort: string
+  noScheme: string
+  serverNoScheme: string
+  serverNoPath: string
+  pathOnPass: string
+  socketPath: string
+  badPort: string
+  noPortAfter: string
+  badPortFix: string
+  serverNoVariable: string
+  serverVariableFix: string
+  upstreamPort: string
+  emptyUpstream: string
+  emptyUpstreamFix: string
   nameSlash: string
   nameReplace: string
   nameRemove: string
