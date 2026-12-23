@@ -31,6 +31,7 @@ import { explainBrace } from './explain-brace'
 import { textOf } from './explain-by-text'
 import { explainCertificate } from './explain-certificate'
 import { explainCharacters } from './explain-characters'
+import { cutsOf, dependsOnRest } from './explain-cut'
 import { explainIf, gluedIn } from './explain-if'
 import { explainListen } from './explain-listen'
 import { explainLocation } from './explain-location'
@@ -38,7 +39,7 @@ import { explainMime, type MimeExplanation } from './explain-mime'
 import { explainNames, type NameExplanation } from './explain-names'
 import { explainNamesHash } from './explain-names-hash'
 import { explainParameter } from './explain-parameter'
-import { explainSilent, type SilentSemicolon } from './explain-silent'
+import { explainSilent, isSame, type SilentSemicolon } from './explain-silent'
 import { explainSslError, explainSslWarnings, type SslExplanation } from './explain-ssl'
 import { explainSwallowed } from './explain-swallowed'
 import { explainSyntax } from './explain-syntax'
@@ -346,30 +347,49 @@ const withNginxLines = (answer: Checked, files: Files): Checked => {
   }
 }
 
+const explanationOf = (engine: Engine, files: Files, main: string, nginx: string, answer: Judged, error: Message): Explanation | null => {
+  const judge = (next: Files) => judged(engine, next, main, nginx)
+  const check = (next: Files) => judge(next).error
+  const directives = () => engine.directives(nginx)
+  const treeIn = (next: Files) => treeOf(engine, next, main, nginx).tree
+  const tree = () => treeIn(files)
+  return (
+    explainCharacters(files, error, check) ??
+    explainSyntax(files, error, check) ??
+    explainIf(files, error, check, treeIn) ??
+    explainBrace(files, error, check, directives, tree) ??
+    explainSwallowed(files, main, error, check, directives) ??
+    explainVariable(files, main, error, check, directives, tree) ??
+    explainListen(files, error, check, tree) ??
+    explainLocation(files, error, check, tree) ??
+    explainNamesHash(files, main, error, check, tree) ??
+    explainSslError(files, error, judge, tree) ??
+    explainCertificate(files, main, answer, tree) ??
+    explainUndefined(files, main, answer, check, tree) ??
+    explainParameter(files, error, check, directives, tree) ??
+    explainAddress(files, answer, check, tree)
+  )
+}
+
+const explainedByCut = (engine: Engine, files: Files, main: string, nginx: string, error: Message): Explanation | null => {
+  const isRead = (given: Files) => treeOf(engine, given, main, nginx).tree !== null
+  const whole = treeOf(engine, files, main, nginx)
+  if (whole.tree || isSame(whole.error, error)) return null
+  for (const cut of cutsOf(files, error)) {
+    const answer = isRead(cut.files) ? judged(engine, cut.files, main, nginx) : null
+    if (!answer || !isSame(answer.error, error)) continue
+    const explanation = explanationOf(engine, cut.files, main, nginx, answer, error)
+    return explanation && !dependsOnRest(explanation, cut, error.line) ? explanation : null
+  }
+  return null
+}
+
 const explained = (engine: Engine, files: Files, main: string, nginx: string): Checked => {
   const answer = judged(engine, files, main, nginx)
-  if (!answer.error || unjudgedOf(answer.error)) return answer
+  const { error } = answer
+  if (!error || unjudgedOf(error)) return answer
   try {
-    const judge = (next: Files) => judged(engine, next, main, nginx)
-    const check = (next: Files) => judge(next).error
-    const directives = () => engine.directives(nginx)
-    const treeIn = (next: Files) => treeOf(engine, next, main, nginx).tree
-    const tree = () => treeIn(files)
-    const explanation =
-      explainCharacters(files, answer.error, check) ??
-      explainSyntax(files, answer.error, check) ??
-      explainIf(files, answer.error, check, treeIn) ??
-      explainBrace(files, answer.error, check, directives, tree) ??
-      explainSwallowed(files, main, answer.error, check, directives) ??
-      explainVariable(files, main, answer.error, check, directives, tree) ??
-      explainListen(files, answer.error, check, tree) ??
-      explainLocation(files, answer.error, check, tree) ??
-      explainNamesHash(files, main, answer.error, check, tree) ??
-      explainSslError(files, answer.error, judge, tree) ??
-      explainCertificate(files, main, answer, tree) ??
-      explainUndefined(files, main, answer, check, tree) ??
-      explainParameter(files, answer.error, check, directives, tree) ??
-      explainAddress(files, answer, check, tree)
+    const explanation = explanationOf(engine, files, main, nginx, answer, error) ?? explainedByCut(engine, files, main, nginx, error)
     return explanation ? { ...answer, explanation } : answer
   } catch {
     return answer
