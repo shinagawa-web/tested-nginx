@@ -144,6 +144,8 @@ export const en = {
     slashFixLocation: ' change {a} on {w} to {x}. Then {q} is sent on as {r}, and a request for {l} is redirected to {d}.',
     slashFixUrl: ' change {a} on {w} to {x}. Then {q} is sent on as {r}.',
     slashFixExact: ' if only requests for {l} should be sent on, change {a} on {w} to {x}.',
+    regexTakes: 'A request such as {q} is handled by {r} on {w}, not by this `location`, because nginx chooses a regex `location` first.',
+    regexFix: ' to handle it in this `location`, change {a} on line {n} to {x}.',
     listSep: ', ',
     listOr: ' or ',
     listAnd: ' and ',

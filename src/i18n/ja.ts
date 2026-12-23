@@ -146,6 +146,9 @@ export const ja: Strings = {
     slashFixLocation: '{w}の {a} を {x} にします。{q} は {r} として転送されます。{l} へのリクエストは、{d} へリダイレクトされます。',
     slashFixUrl: '{w}の {a} を {x} にします。{q} は {r} として転送されます。',
     slashFixExact: '{l} へのリクエストだけを転送するなら、{w}の {a} を {x} にします。',
+    regexTakes:
+      '{q} のようなリクエストは、この `location` ではなく、{w}の {r} で処理されます。正規表現の `location` が先に選ばれるからです。',
+    regexFix: 'この `location` で処理するなら、{n} 行目の {a} を {x} にします。',
     listSep: '、',
     listOr: '、',
     listAnd: '、',

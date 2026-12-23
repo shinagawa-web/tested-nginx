@@ -1157,8 +1157,6 @@ describe('config check island', () => {
       '/etc/nginx/conf.d/site.conf, line 11: This location has its own add_header, so what is set outside it has no effect here: X-Frame-Options (line 5).How to fix it: if it should apply here too, add add_header_inherit merge; to this location.',
       '/etc/nginx/conf.d/site.conf, line 8: The location /app does not end with /, but the URL of proxy_pass does. So a request for /app/x is sent on as //x.How to fix it: change location /app { on line 7 to location /app/ {. Then /app/x is sent on as /x, and a request for /app is redirected to /app/.',
       '/etc/nginx/conf.d/site.conf, line 22: location "~ \\.php$" is never used: location "~ .*" of /etc/nginx/conf.d/site.conf:19 before it matches every URI',
-      '/etc/nginx/conf.d/site.conf, line 7: location "~ .*" of /etc/nginx/conf.d/site.conf:19 answers "/appaa" instead of location "/app": nginx tries the regexes before a prefix without "^~"',
-      '/etc/nginx/conf.d/site.conf, line 10: location "~ .*" of /etc/nginx/conf.d/site.conf:19 answers "/static/aa" instead of location "/static/": nginx tries the regexes before a prefix without "^~"',
       '/etc/nginx/conf.d/site.conf, line 15: "try_files" of /etc/nginx/conf.d/site.conf:14 is not run when the "if" matches',
     ])
   })
@@ -1253,6 +1251,28 @@ describe('config check island', () => {
     const text =
       'events {}\nhttp { server {\nlocation /app { include p.conf; }\nlocation /w/ {\nproxy_pass http://h/web;\n}\nlocation /ws/ {\nproxy_pass http://h/s.php;\n}\n}\n}\n'
     await type(`# configuration file nginx.conf:\n${text}\n# configuration file p.conf:\nproxy_pass http://h/;\n`)
+    expect(list(h)).toEqual(items)
+  })
+
+  it.each<{ L: 'en' | 'ja'; heading: string; items: string[] }>([
+    {
+      L: 'en',
+      heading: 'Advice from this site',
+      items: [
+        'nginx.conf, line 3: A request such as /api/app.js is handled by location ~* \\.(js|css)$ on line 1 of p.conf, not by this location, because nginx chooses a regex location first.How to fix it: to handle it in this location, change location /api/ { on line 3 to location ^~ /api/ {.',
+      ],
+    },
+    {
+      L: 'ja',
+      heading: 'このサイトからの助言',
+      items: [
+        'nginx.conf の 3 行目：/api/app.js のようなリクエストは、この location ではなく、p.conf の 1 行目の location ~* \\.(js|css)$ で処理されます。正規表現の location が先に選ばれるからです。直し方：この location で処理するなら、3 行目の location /api/ { を location ^~ /api/ { にします。',
+      ],
+    },
+  ])('explains a regex location that takes files from a proxied one ($L)', async ({ L, heading: h, items }) => {
+    await mount(L)
+    const text = 'events {}\nhttp { server {\nlocation /api/ { proxy_pass http://h; }\ninclude p.conf;\n}\n}\n'
+    await type(`# configuration file nginx.conf:\n${text}\n# configuration file p.conf:\nlocation ~* \\.(js|css)$ { expires 30d; }\n`)
     expect(list(h)).toEqual(items)
   })
 
