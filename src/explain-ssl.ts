@@ -9,13 +9,14 @@ import { listenKey } from './match'
 export type SslExplanation = {
   kind: 'ssl-on'
   removed: boolean
+  inHttp: boolean
   lines: (At & { written: string })[]
   listens: (At & { fixed: string })[]
 }
 
 type Judge = (files: Files) => Pick<CheckAnswer, 'error' | 'warnings'>
 type Targets = Map<string, Place>
-type Plan = { ssls: Targets; listens: Targets }
+type Plan = { ssls: Targets; listens: Targets; inHttp: boolean }
 type Edit = { at: Place; text: string }
 
 const keyOf = (name: string, { file, line }: Place, args: string[]): string => JSON.stringify([file, line, name, args])
@@ -44,7 +45,7 @@ const planOf = (http: Directive[]): Plan | null => {
     for (const d of listens) (isOn(own ?? outer) && isPlain(d) && !(keeps80 && isPort80(d)) ? toChange : toKeep).push(d)
   }
   const listens = targetsOf(toChange)
-  return [...targetsOf(toKeep).keys()].some((key) => listens.has(key)) ? null : { ssls: targetsOf(ssls), listens }
+  return [...targetsOf(toKeep).keys()].some((key) => listens.has(key)) ? null : { ssls: targetsOf(ssls), listens, inHttp: isOn(outer) }
 }
 
 const applied = (files: Files, { ssls, listens }: Plan): { next: Files; texts: Map<string, string> } => {
@@ -71,7 +72,12 @@ const applied = (files: Files, { ssls, listens }: Plan): { next: Files; texts: M
   return { next: Object.fromEntries(next), texts }
 }
 
-const fixOf = (files: Files, tree: Directive[], error: Message | null, judge: Judge): { lines: Edit[]; listens: Edit[] } | null => {
+const fixOf = (
+  files: Files,
+  tree: Directive[],
+  error: Message | null,
+  judge: Judge,
+): { lines: Edit[]; listens: Edit[]; inHttp: boolean } | null => {
   const plan = planOf(tree.find((d) => d.name === 'http')?.block ?? [])
   if (!plan) return null
   const { next, texts } = applied(files, plan)
@@ -79,7 +85,7 @@ const fixOf = (files: Files, tree: Directive[], error: Message | null, judge: Ju
   const after = judge(next)
   if (isSslError(after.error) || after.warnings.some(isSslWarning) || (!error && after.error)) return null
   const editsOf = (targets: Targets) => [...targets].map(([key, at]) => ({ at, text: texts.get(key) ?? '' }))
-  return { lines: editsOf(plan.ssls), listens: editsOf(plan.listens) }
+  return { lines: editsOf(plan.ssls), listens: editsOf(plan.listens), inHttp: plan.inHttp }
 }
 
 const placeOf = ({ file, line }: Place, shown: string | null): At => ({ line: line ?? 0, file: file === shown ? null : file })
@@ -90,6 +96,7 @@ export const explainSslError = (files: Files, error: Message, judge: Judge, tree
     fix && {
       kind: 'ssl-on',
       removed: true,
+      inHttp: fix.inHttp,
       lines: fix.lines.map(({ at, text }) => ({ ...placeOf(at, error.file), written: text })),
       listens: fix.listens.map(({ at, text }) => ({ ...placeOf(at, error.file), fixed: text })),
     }
@@ -111,6 +118,7 @@ export const explainSslWarnings = (
   return {
     kind: 'ssl-on',
     removed: false,
+    inHttp: fix.inHttp,
     lines: fix.lines.map(({ at, text }) => ({ ...placeOf(at, shown), written: text })),
     listens: fix.listens.map(({ at, text }) => ({ ...placeOf(at, shown), fixed: text })),
   }

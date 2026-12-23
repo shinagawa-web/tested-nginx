@@ -216,7 +216,7 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     return { p: listed(items.slice(0, MAX_SERVERS), t.listSep, more > 0 ? t.listSep : t.listAnd), more }
   }
 
-  const sslExplained = ({ removed, lines, listens }: SslExplanation): Child => {
+  const sslExplained = ({ removed, inHttp, lines, listens }: SslExplanation): Child => {
     const places = lines.filter((a, i) => lines.findIndex((b) => b.line === a.line && b.file === a.file) === i)
     const from = upToMax(places.map(lineOf))
     const x = listed(
@@ -227,7 +227,7 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     const p = from.more > 0 ? <Words text={fill(t.droppedMore, { m: from.more })} code={{}} parts={{ p: from.p }} /> : from.p
     const to = upToMax(listens.map((at) => <Words text={t.sslChangeTo} code={{ x: at.fixed }} parts={{ w: lineOf(at) }} />))
     return paragraphs(
-      <Fmt text={(removed ? t.sslRemoved : t.sslOld) + (listens.length > 0 ? t.sslOnListen : '')} />,
+      <Fmt text={(removed ? t.sslRemoved : t.sslOld) + (inHttp || listens.length > 0 ? t.sslOnListen : '')} />,
       <>
         <Words text={t.sslRemove} code={{}} parts={{ p, x }} />
         {listens.length > 0 ? (

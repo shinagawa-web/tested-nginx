@@ -1326,6 +1326,15 @@ describe('config check island', () => {
     ])
   })
 
+  it('says to write ssl on listen when the servers are not in the text', async () => {
+    await mount()
+    await type('events {}\nhttp {\nssl on;\n}\n')
+    expect(paragraphs().slice(-2)).toEqual([
+      'ssl was removed in nginx 1.25.1. Write ssl on listen instead.',
+      'How to fix it: remove ssl on; on line 3.',
+    ])
+  })
+
   it('checks the same text again at the chosen version: ssl on is warned at 1.24 and refused at 1.25 (04)', async () => {
     await mount()
     await choose('1.24')
