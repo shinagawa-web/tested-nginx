@@ -4,6 +4,7 @@ import type { Checked } from './checked'
 import type { Explanation } from './explain'
 import type { AdviceExplanation } from './explain-advice'
 import type { SilentSemicolon } from './explain-silent'
+import type { SilentCharacters } from './explain-silent-characters'
 import type { SslExplanation } from './explain-ssl'
 import type { MimeExplanation } from './explain-mime'
 import type { NameExplanation } from './explain-names'
@@ -93,6 +94,7 @@ export type CheckView = {
     ignored: Message[]
   }
   silentSemicolons: SilentSemicolon[]
+  silentCharacters: SilentCharacters[]
   advice: (Message | AdviceExplanation)[]
   folded: { users: Note[]; hosts: Note[]; files: Note[]; cpu: Note[] }
   dropped: Note[]
@@ -545,6 +547,7 @@ export const checkView = (answer: Checked, dump = false): CheckView => {
       ignored: answer.ignored,
     },
     silentSemicolons: answer.silentSemicolons ?? [],
+    silentCharacters: answer.silentCharacters ?? [],
     advice: adviceOf(answer),
     folded: {
       users: at('users'),

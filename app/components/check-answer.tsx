@@ -28,6 +28,7 @@ import type { MimeExplanation } from '../../src/explain-mime'
 import type { NameExplanation } from '../../src/explain-names'
 import type { ParameterExplanation } from '../../src/explain-parameter'
 import type { SilentSemicolon } from '../../src/explain-silent'
+import type { SilentCharacters } from '../../src/explain-silent-characters'
 import type { SslExplanation } from '../../src/explain-ssl'
 import type { SyntaxExplanation } from '../../src/explain-syntax'
 import type { ConflictExplanation, WarningExplanation } from '../../src/explain-warnings'
@@ -345,17 +346,22 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     }
   }
 
+  const codesOf = (chars: string[], separator: string): Child =>
+    listed(
+      chars.map((char) => <code>{char}</code>),
+      separator,
+      separator,
+    )
+
   const charactersExplained = ({ what, found, normal, lines, fixed }: CharactersExplanation): Child => {
     const { p: shown, more } = upToMax(lines.map((line) => lineOf({ line, file: null })))
     const p = more > 0 ? <Words text={fill(t.droppedMore, { m: more })} code={{}} parts={{ p: shown }} /> : shown
-    const codes = (chars: string[]) =>
-      listed(
-        chars.map((char) => <code>{char}</code>),
-        ' ',
-        ' ',
-      )
     const say = (text: string) => (
-      <Words text={counted(text, { k: lines.length, c: found.length })} code={{}} parts={{ p, x: codes(found), y: codes(normal) }} />
+      <Words
+        text={counted(text, { k: lines.length, c: found.length })}
+        code={{}}
+        parts={{ p, x: codesOf(found, ' '), y: codesOf(normal, ' ') }}
+      />
     )
     if (what === 'space') return paragraphs(say(t.hiddenSpace), say(normal.includes(' ') ? t.hiddenSpaceFix : t.hiddenCharacterFix))
     return paragraphs(
@@ -626,6 +632,19 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
       <Words text={fill(t.addSemicolon, { n: s.line })} code={{ x: s.fixed }} />,
     )
 
+  const silentCharactersExplained = ({ what, line, found, directive, fixed }: SilentCharacters): Child => {
+    const x =
+      what === 'quote'
+        ? codesOf(found, ' ')
+        : codesOf(
+            found.map((char) => `U+${char.charCodeAt(0).toString(16).toUpperCase().padStart(4, '0')}`),
+            t.listSep,
+          )
+    const cause = <Words text={fill(what === 'quote' ? t.silentQuote : t.silentSpace, { n: line })} code={{ d: directive }} parts={{ x }} />
+    if (fixed === null) return <p class="wrap-anywhere">{cause}</p>
+    return paragraphs(cause, <Words text={fill(t.changeLine, { n: line })} code={{ x: fixed }} />)
+  }
+
   const serversAt = (servers: At[]): Child => {
     const more = Math.max(0, servers.length - MAX_SERVERS)
     const lines = listed(servers.slice(0, MAX_SERVERS).map(lineOf), t.listSep, more > 0 ? t.listSep : t.listAnd)
@@ -841,7 +860,7 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
           </ul>
         </>
       ) : null}
-      {view.silentSemicolons.length + view.advice.length ? (
+      {view.silentSemicolons.length + view.silentCharacters.length + view.advice.length ? (
         <section class="mt-6 mb-4 rounded-lg bg-muted px-6 py-4 narrow:px-4">
           <h3 class="mb-2 font-semibold">{t.adviceH}</h3>
           <ul class="list-disc pl-[1.2em] wrap-anywhere">
@@ -849,6 +868,12 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
               <li>
                 {where(s)}
                 {silentExplained(s)}
+              </li>
+            ))}
+            {view.silentCharacters.map((s) => (
+              <li>
+                {where(s)}
+                {silentCharactersExplained(s)}
               </li>
             ))}
             {view.advice.map((m) => (

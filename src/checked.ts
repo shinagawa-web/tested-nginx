@@ -40,6 +40,7 @@ import { explainNames, type NameExplanation } from './explain-names'
 import { explainNamesHash } from './explain-names-hash'
 import { explainParameter } from './explain-parameter'
 import { explainSilent, isSame, type SilentSemicolon } from './explain-silent'
+import { explainSilentCharacters, type SilentCharacters } from './explain-silent-characters'
 import { explainSslError, explainSslWarnings, type SslExplanation } from './explain-ssl'
 import { explainSwallowed } from './explain-swallowed'
 import { explainSyntax } from './explain-syntax'
@@ -74,6 +75,7 @@ export type Checked = Judged & {
   lineExplanations?: (NameExplanation | MimeExplanation)[]
   conflictExplanations?: ConflictExplanation[]
   silentSemicolons?: SilentSemicolon[]
+  silentCharacters?: SilentCharacters[]
   adviceExplanations?: AdviceExplanation[]
 }
 
@@ -410,6 +412,31 @@ const withSilentExplained = (answer: Checked, engine: Engine, files: Files, main
   }
 }
 
+const readTree = (engine: Engine, files: Files, main: string, nginx: string): Directive[] => {
+  const { tree, error } = treeOf(engine, files, main, nginx)
+  if (tree || !error) return tree ?? []
+  for (const cut of cutsOf(files, error)) {
+    const read = treeOf(engine, cut.files, main, nginx).tree
+    if (read) return read
+  }
+  return []
+}
+
+const withSilentCharacters = (answer: Checked, engine: Engine, files: Files, main: string, nginx: string): Checked => {
+  try {
+    const silentCharacters = explainSilentCharacters(
+      files,
+      answer,
+      answer.explanation?.kind === 'characters' ? answer.explanation : null,
+      (next) => judged(engine, next, main, nginx),
+      () => readTree(engine, files, main, nginx),
+    )
+    return silentCharacters.length > 0 ? { ...answer, silentCharacters } : answer
+  } catch {
+    return answer
+  }
+}
+
 const swallowingOf = ({ silentSemicolons = [], explanation, error }: Checked, main: string): SilentSemicolon[] => {
   if (explanation?.kind !== 'missing-semicolon' || !explanation.next) return silentSemicolons
   const { next, file = error?.file ?? main } = explanation
@@ -472,7 +499,8 @@ const withFixesExplained = (
 }
 
 export const checked = (engine: Engine, files: Files, main: string, nginx: string): Checked => {
-  const answer = withSilentExplained(explained(engine, files, main, nginx), engine, files, main, nginx)
+  const silent = withSilentExplained(explained(engine, files, main, nginx), engine, files, main, nginx)
+  const answer = withSilentCharacters(silent, engine, files, main, nginx)
   const kept = { ...answer, advice: answer.advice.filter((m) => !isScriptAdvice(m)) }
   const dropped = withAdviceExplained(kept, engine, files, main, nginx)
   const slashed = withFixesExplained(dropped, engine, files, main, nginx, explainSlashes, (m) => slashOf(m) !== null)

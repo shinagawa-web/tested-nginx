@@ -50,6 +50,8 @@ export const ja: Strings = {
     noSemicolonBeforeOf: '{f} の {n} 行目の {x} の末尾に `;` がありません。そのため、{m} 行目の {w} まで {d} の値として読まれています。',
     silentSemicolon:
       '{x} の末尾に `;` がありません。nginx はエラーを出しませんが、{m} 行目の {w} は {d} の値として読まれるので、効きません。',
+    silentQuote: '{n} 行目の {x} は、引用符として扱われません。{d} の値の一部になります。`nginx -t` では、エラーになりません。',
+    silentSpace: '{n} 行目に、見えない文字（{x}）があります。{d} の値の一部になります。`nginx -t` では、エラーになりません。',
     fixH: '直し方：',
     addSemicolon: '{n} 行目を {x} にします。',
     wrongOutside: '{d} を、どのブロックの中でもないところに書いています。',

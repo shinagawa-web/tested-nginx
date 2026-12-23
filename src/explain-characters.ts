@@ -16,7 +16,7 @@ export type CharactersExplanation = {
   fixed: string | null
 }
 
-type Mark = { at: number; char: string; what: What; normal: string }
+export type Mark = { at: number; char: string; what: What; normal: string }
 
 const WHATS: What[] = ['space', 'semicolon', 'brace', 'quote']
 const NORMAL: Record<string, [what: What, normal: string]> = {
@@ -39,18 +39,21 @@ const TOKEN = new RegExp(
 )
 const BROKEN = /^unexpected (?:"(?!\})|end of file, expecting ";")/
 
-const marksIn = (text: string): Mark[] =>
+export const marksIn = (text: string): Mark[] =>
   [...text.matchAll(TOKEN)].flatMap(({ index, 1: char }) => {
     if (!char) return []
     const [what, normal] = NORMAL[char] ?? ['space', ' ']
     return [{ at: index, char, what, normal }]
   })
 
-const replaced = (text: string, marks: Mark[]): string =>
+export const replaced = (text: string, marks: Mark[]): string =>
   marks.reduceRight((next, { at, normal }) => next.slice(0, at) + normal + next.slice(at + 1), text)
 
-const read = (given: Files[string]): string =>
+export const read = (given: Files[string]): string =>
   typeof given === 'string' ? given : new TextDecoder('utf-8', { ignoreBOM: true }).decode(Uint8Array.from(given))
+
+export const written = (given: Files[string], text: string): Files[string] =>
+  typeof given === 'string' ? text : Array.from(new TextEncoder().encode(text))
 
 export const explainCharacters = (files: Files, error: Message, check: (files: Files) => Message | null): CharactersExplanation | null => {
   const { file, line } = error
@@ -60,10 +63,7 @@ export const explainCharacters = (files: Files, error: Message, check: (files: F
   const marks = marksIn(text)
   if (marks.length === 0) return null
   const failed = around(text, line).map(({ start }) => ({ start, end: headOf(text, start).end }))
-  const recheck = (some: Mark[]) => {
-    const next = replaced(text, some)
-    return check({ ...files, [file]: typeof given === 'string' ? next : Array.from(new TextEncoder().encode(next)) })
-  }
+  const recheck = (some: Mark[]) => check({ ...files, [file]: written(given, replaced(text, some)) })
   const isCause = (some: Mark[]): boolean => {
     if (some.length === 0) return false
     if (!recheck(some)) return true
