@@ -2473,6 +2473,53 @@ describe('config check island', () => {
       ja: ['<ip> は、手本の書き換え忘れではありませんか。', '直し方：自分の環境の値に書き換えます。'],
       code: ['<ip>'],
     },
+    {
+      what: 'an address without http://',
+      text: inHttp('server { location / { proxy_pass localhost:8000; } }'),
+      en: [
+        'The address of proxy_pass starts with http:// or https://.',
+        'How to fix it: change line 3 to proxy_pass http://localhost:8000;.',
+      ],
+      ja: ['proxy_pass の宛先は、http:// か https:// で始めます。', '直し方：3 行目を proxy_pass http://localhost:8000; にします。'],
+      code: ['proxy_pass', 'http://', 'https://', 'proxy_pass http://localhost:8000;'],
+    },
+    {
+      what: 'a name without its upstream',
+      text: inHttp('server { location / { fastcgi_pass php; } }'),
+      en: [
+        'There is no upstream named php. An address that is not one needs a port too.',
+        'How to fix it: add upstream php { server 127.0.0.1:9000; } inside http, or change line 3 to fastcgi_pass 127.0.0.1:9000;.',
+      ],
+      ja: [
+        'php という名前の upstream がありません。upstream でないなら、ポートも要ります。',
+        '直し方：http の中に upstream php { server 127.0.0.1:9000; } を足すか、3 行目を fastcgi_pass 127.0.0.1:9000; にします。',
+      ],
+      code: ['upstream', 'php', 'upstream php { server 127.0.0.1:9000; }', 'http', 'fastcgi_pass 127.0.0.1:9000;'],
+    },
+    {
+      what: 'a URL in an upstream',
+      text: inHttp('upstream u { server http://a:80/x; }'),
+      en: [
+        'A server inside an upstream does not take http://.',
+        'How to fix it: change line 3 to server a:80;. Write the path on proxy_pass.',
+      ],
+      ja: ['upstream の中の server には、http:// を付けません。', '直し方：3 行目を server a:80; にします。パスは proxy_pass に書きます。'],
+      code: ['server', 'upstream', 'http://', 'server a:80;', 'proxy_pass'],
+    },
+    {
+      what: 'a port that is not a number',
+      text: inHttp('upstream u { server a:port; }'),
+      en: ['port is not a port. It is a number from 1 to 65535.', 'How to fix it: correct the port on line 3.'],
+      ja: ['port はポートとして読めません。書けるのは 1 から 65535 までの数字です。', '直し方：3 行目のポートを直します。'],
+      code: ['port'],
+    },
+    {
+      what: 'an upstream without a server',
+      text: inHttp('upstream u {\n}'),
+      en: ['upstream u on line 3 has no server.', 'How to fix it: add server 127.0.0.1:8080; inside it.'],
+      ja: ['3 行目の upstream u に、server がありません。', '直し方：中に server 127.0.0.1:8080; を足します。'],
+      code: ['upstream u', 'server', 'server 127.0.0.1:8080;'],
+    },
   ])('explains what happened and how to fix it: $what', async ({ text, en, ja, code, codeJa = code }) => {
     for (const [L, said, codesOf] of [
       ['en', en, code],

@@ -17,6 +17,7 @@ import {
   unusedOf,
 } from './check-view'
 import type { Explanation } from './explain'
+import { explainAddress } from './explain-address'
 import {
   type AdviceExplanation,
   explainAdvice,
@@ -351,7 +352,8 @@ const explained = (engine: Engine, files: Files, main: string, nginx: string): C
       explainSslError(files, answer.error, judge, tree) ??
       explainCertificate(files, main, answer, tree) ??
       explainUndefined(files, main, answer, check, tree) ??
-      explainParameter(files, answer.error, check, directives, tree)
+      explainParameter(files, answer.error, check, directives, tree) ??
+      explainAddress(files, answer, check, tree)
     return explanation ? { ...answer, explanation } : answer
   } catch {
     return answer

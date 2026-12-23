@@ -68,7 +68,7 @@ const whatOf = (directive: string, name: string): What => {
   return directive === 'limit_req' ? 'limit-req' : directive === 'limit_conn' ? 'limit-conn' : 'cache-zone'
 }
 
-const isWrittenWrong = (all: Directive[], notes: Message[], define: string): boolean =>
+export const isWrittenWrong = (all: Directive[], notes: Message[], define: string): boolean =>
   all.some((d) => d.args.includes(define)) || notes.map(noteOf).some((n) => n.kind === 'misspelled' && n.suggestion === define)
 
 const withLine = (files: Files, { at: { file, line } }: Directive, added: string): Files | null => {

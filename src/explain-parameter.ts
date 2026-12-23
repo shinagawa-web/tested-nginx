@@ -16,7 +16,7 @@ export type ParameterExplanation = { kind: 'invalid-parameter'; value: string; d
 )
 
 type Found = { directive: Directive; within: Directive[] }
-type Fix = (written: string[]) => string[]
+export type Fix = (written: string[]) => string[]
 type Try = (fix: Fix) => string[] | null
 type Cause<T = ParameterExplanation> = T extends unknown
   ? Omit<T, 'kind' | 'value' | 'directive' | 'line' | 'file'> & { value?: string }
@@ -38,17 +38,27 @@ const KNOWN: Record<string, string[]> = {
   rewrite: ['last', 'break', 'redirect', 'permanent'],
 }
 
-const lineOf = (words: string[]): string => `${words.join(' ')};`
+export const lineOf = (words: string[]): string => `${words.join(' ')};`
 const withoutComma = (word: string): string => word.replace(/,$/, '')
 const without = (written: string[], names: string[]): string[] => written.filter((word) => !names.includes(valueOf(word)))
 const replaced = (written: string[], from: string, to: string): string[] => written.map((word) => (valueOf(word) === from ? to : word))
 const isHost = (word: string): boolean => HOST.test(word) && word.includes('.') && !/^\[|^[\d.*]+$/.test(word)
 
-const holdersOf = (tree: Directive[], value: string, error: Message, within: Directive[] = []): Found[] =>
+export const holdersOf = (tree: Directive[], isIt: (directive: Directive) => boolean, within: Directive[] = []): Found[] =>
   tree.flatMap((directive) => [
-    ...(samePlace(directive.at, error) && directive.args.includes(value) ? [{ directive, within }] : []),
-    ...(directive.block && CONTEXTS.has(directive.name) ? holdersOf(directive.block, value, error, [...within, directive]) : []),
+    ...(isIt(directive) ? [{ directive, within }] : []),
+    ...(directive.block && CONTEXTS.has(directive.name) ? holdersOf(directive.block, isIt, [...within, directive]) : []),
   ])
+
+export const withFixed = (files: Files, file: string, heads: ReturnType<typeof headsAt>, fix: Fix): Files => ({
+  ...files,
+  [file]: changed(files[file], (text) =>
+    heads.reduceRight((left, { words: [{ start }], written }) => {
+      const { end } = headOf(text, start)
+      return left.slice(0, start) + fix(written).join(' ') + left.slice(end + 1)
+    }, text),
+  ),
+})
 
 const isExplained = ({ directive: { name }, within }: Found): boolean => {
   const parent = { listen: 'server', server: 'upstream' }[name]
@@ -149,7 +159,7 @@ export const explainParameter = (
   const { file, line, message } = error
   const value = INVALID.exec(message)?.[1]
   if (!value || file === null || line === null) return null
-  const holders = holdersOf(tree() ?? [], value, error)
+  const holders = holdersOf(tree() ?? [], (d) => samePlace(d.at, error) && d.args.includes(value))
   const found = holders.find(isExplained) ?? holders[0]
   if (!found) return null
   const { name, args } = found.directive
@@ -162,13 +172,7 @@ export const explainParameter = (
   const attempt: Try = (fix) => {
     if (heads.length === 0) return null
     const [{ written, read }] = heads
-    const next = changed(files[file], (text) =>
-      heads.reduceRight((left, { words: [{ start }], written: own }) => {
-        const { end } = headOf(text, start)
-        return left.slice(0, start) + fix(own).join(' ') + left.slice(end + 1)
-      }, text),
-    )
-    const left = check({ ...files, [file]: next })
+    const left = check(withFixed(files, file, heads, fix))
     const fixed = fix(written).map(read)
     if (!left) return fixed
     const other = INVALID.exec(left.message)?.[1]
