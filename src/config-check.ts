@@ -49,6 +49,10 @@ export type ConfigCheckText = {
   selfFix: string
   serverNamePort: string
   serverNameComma: string
+  tlsOld: string
+  allowOnly: string
+  allowOutside: string
+  allowAdd: string
   fixH: string
   addSemicolon: string
   wrongOutside: string

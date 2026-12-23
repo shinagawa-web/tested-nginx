@@ -1453,6 +1453,86 @@ describe('config check island', () => {
       L: 'en',
       heading: 'Advice from this site',
       items: [
+        'nginx.conf, line 7: Browsers of today connect with TLS 1.2 or later only. With only TLSv1 TLSv1.1 they cannot connect. nginx -t gives no error for this.How to fix it: change line 7 to ssl_protocols TLSv1.2 TLSv1.3;.',
+        'nginx.conf, line 13: Browsers of today connect with TLS 1.2 or later only. With only SSLv3 TLSv1 they cannot connect. nginx -t gives no error for this.',
+      ],
+    },
+    {
+      L: 'ja',
+      heading: 'このサイトからの助言',
+      items: [
+        'nginx.conf の 7 行目：今のブラウザは、TLS 1.2 以上でしか接続しません。TLSv1 TLSv1.1 だけでは、つながりません。nginx -t では、エラーになりません。直し方：7 行目を ssl_protocols TLSv1.2 TLSv1.3; にします。',
+        'nginx.conf の 13 行目：今のブラウザは、TLS 1.2 以上でしか接続しません。SSLv3 TLSv1 だけでは、つながりません。nginx -t では、エラーになりません。',
+      ],
+    },
+  ])('advises on ssl_protocols without TLS 1.2 or later ($L)', async ({ L, heading: h, items }) => {
+    await mount(L)
+    await type(
+      inHttp(
+        ['443', '444']
+          .map((port, i) => {
+            const own = `listen ${port} ssl;\nssl_certificate a.pem;\nssl_certificate_key a.key;`
+            return `server {\n${own}\nssl_protocols ${['TLSv1 TLSv1.1', 'SSLv3\nTLSv1'][i]};\n}`
+          })
+          .join('\n'),
+      ),
+    )
+    expect(list(h)).toEqual(items)
+  })
+
+  it.each<{ L: 'en' | 'ja'; heading: string; items: string[] }>([
+    {
+      L: 'en',
+      heading: 'Advice from this site',
+      items: [
+        'nginx.conf, line 6: allow alone does not keep other addresses out. nginx -t gives no error for this. The deny outside does not count inside a server that has an allow.How to fix it: add deny all; after line 6.',
+        'nginx.conf, line 7: allow alone does not keep other addresses out. nginx -t gives no error for this. The deny outside does not count inside a location that has an allow.How to fix it: change line 7 to location /a { allow 10.0.0.1; deny all; }.',
+        'nginx.conf, line 8: allow alone does not keep other addresses out. nginx -t gives no error for this. The deny outside does not count inside a location that has an allow.',
+      ],
+    },
+    {
+      L: 'ja',
+      heading: 'このサイトからの助言',
+      items: [
+        'nginx.conf の 6 行目：allow だけでは、ほかのアドレスからのアクセスを止められません。nginx -t では、エラーになりません。外側の deny は、allow を書いた server の中では効きません。直し方：6 行目の次に deny all; を足します。',
+        'nginx.conf の 7 行目：allow だけでは、ほかのアドレスからのアクセスを止められません。nginx -t では、エラーになりません。外側の deny は、allow を書いた location の中では効きません。直し方：7 行目を location /a { allow 10.0.0.1; deny all; } にします。',
+        'nginx.conf の 8 行目：allow だけでは、ほかのアドレスからのアクセスを止められません。nginx -t では、エラーになりません。外側の deny は、allow を書いた location の中では効きません。',
+      ],
+    },
+  ])('advises on an allow without a deny ($L)', async ({ L, heading: h, items }) => {
+    await mount(L)
+    await type(
+      inHttp('deny all;\nserver {\nlisten 81;\nallow 10.0.0.1;\nlocation /a { allow 10.0.0.1; }\nlocation /b { allow\n10.0.0.1; }\n}'),
+    )
+    expect(list(h)).toEqual(items)
+  })
+
+  it.each<{ L: 'en' | 'ja'; heading: string; items: string[] }>([
+    {
+      L: 'en',
+      heading: 'Advice from this site',
+      items: [
+        'nginx.conf, line 5: allow alone does not keep other addresses out. nginx -t gives no error for this.How to fix it: add deny all; after line 5.',
+      ],
+    },
+    {
+      L: 'ja',
+      heading: 'このサイトからの助言',
+      items: [
+        'nginx.conf の 5 行目：allow だけでは、ほかのアドレスからのアクセスを止められません。nginx -t では、エラーになりません。直し方：5 行目の次に deny all; を足します。',
+      ],
+    },
+  ])('advises on an allow without any deny around it ($L)', async ({ L, heading: h, items }) => {
+    await mount(L)
+    await type(inHttp('server {\nlocation /a {\nallow 10.0.0.1;\n}\n}'))
+    expect(list(h)).toEqual(items)
+  })
+
+  it.each<{ L: 'en' | 'ja'; heading: string; items: string[] }>([
+    {
+      L: 'en',
+      heading: 'Advice from this site',
+      items: [
         'nginx.conf, line 6: WebSocket cannot be passed on. Without proxy_http_version, nginx 1.24 passes requests on as HTTP/1.0. nginx -t gives no error for this.How to fix it: add proxy_http_version 1.1; in the same block.',
         'nginx.conf, line 11: WebSocket cannot be passed on, because HTTP/1.0 does not have it. nginx -t gives no error for this.How to fix it: change line 11 to proxy_http_version 1.1;.',
         'nginx.conf, line 18: WebSocket cannot be passed on. The Connection header is needed too. nginx -t gives no error for this.How to fix it: add proxy_set_header Connection "upgrade"; in the same block.',

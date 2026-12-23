@@ -33,6 +33,7 @@ import type { RegexErrorExplanation } from '../../src/explain-regex'
 import type { ResolverExplanation } from '../../src/explain-resolver'
 import type { SilentSemicolon } from '../../src/explain-silent'
 import type { AliasExplanation } from '../../src/explain-alias'
+import type { AllowExplanation } from '../../src/explain-allow'
 import type { HiddenExplanation } from '../../src/explain-hidden'
 import type { HttpsExplanation } from '../../src/explain-https'
 import type { RootExplanation } from '../../src/explain-root'
@@ -42,6 +43,7 @@ import type { SilentCharacters } from '../../src/explain-silent-characters'
 import type { SslExplanation } from '../../src/explain-ssl'
 import type { SyntaxExplanation } from '../../src/explain-syntax'
 import type { ValueExplanation } from '../../src/explain-value'
+import type { TlsExplanation } from '../../src/explain-tls'
 import type { TryFilesExplanation } from '../../src/explain-try-files'
 import type { WebsocketExplanation } from '../../src/explain-websocket'
 import type { ConflictExplanation, WarningExplanation } from '../../src/explain-warnings'
@@ -832,6 +834,19 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     return paragraphs(said, <Words text={fill(t.changeLine, { n: line })} code={{ x: fixed }} />)
   }
 
+  const tlsExplained = ({ line, protocols, fixed }: TlsExplanation): Child => {
+    const said = <Words text={t.tlsOld} code={{ p: protocols }} />
+    if (fixed === null) return <p class="wrap-anywhere">{said}</p>
+    return paragraphs(said, <Words text={fill(t.changeLine, { n: line })} code={{ x: fixed }} />)
+  }
+
+  const allowExplained = ({ line, block, isDenied, add, fixed }: AllowExplanation): Child => {
+    const said = <Words text={t.allowOnly + (isDenied ? t.allowOutside : '')} code={{ b: block }} />
+    const x = add ?? fixed
+    if (x === null) return <p class="wrap-anywhere">{said}</p>
+    return paragraphs(said, <Words text={fill(add === null ? t.changeLine : t.allowAdd, { n: line })} code={{ x }} />)
+  }
+
   const serversAt = (servers: At[]): Child => {
     const more = Math.max(0, servers.length - MAX_SERVERS)
     const lines = listed(servers.slice(0, MAX_SERVERS).map(lineOf), t.listSep, more > 0 ? t.listSep : t.listAnd)
@@ -1058,6 +1073,8 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
       view.hidden.length +
       view.selfPasses.length +
       view.serverNames.length +
+      view.tls.length +
+      view.allows.length +
       view.advice.length ? (
         <section class="mt-6 mb-4 rounded-lg bg-muted px-6 py-4 narrow:px-4">
           <h3 class="mb-2 font-semibold">{t.adviceH}</h3>
@@ -1126,6 +1143,18 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
               <li>
                 {where(s)}
                 {serverNameExplained(s)}
+              </li>
+            ))}
+            {view.tls.map((one) => (
+              <li>
+                {where(one)}
+                {tlsExplained(one)}
+              </li>
+            ))}
+            {view.allows.map((one) => (
+              <li>
+                {where(one)}
+                {allowExplained(one)}
               </li>
             ))}
             {view.advice.map((m) => (

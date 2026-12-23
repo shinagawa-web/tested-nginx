@@ -4,6 +4,7 @@ import type { Checked } from './checked'
 import type { Explanation } from './explain'
 import type { AdviceExplanation } from './explain-advice'
 import type { AliasExplanation } from './explain-alias'
+import type { AllowExplanation } from './explain-allow'
 import type { HttpsExplanation } from './explain-https'
 import type { ResolverExplanation } from './explain-resolver'
 import type { SelfExplanation } from './explain-self'
@@ -13,6 +14,7 @@ import type { SilentCharacters } from './explain-silent-characters'
 import type { SslExplanation } from './explain-ssl'
 import type { HiddenExplanation } from './explain-hidden'
 import type { RootExplanation } from './explain-root'
+import type { TlsExplanation } from './explain-tls'
 import type { TryFilesExplanation } from './explain-try-files'
 import type { WebsocketExplanation } from './explain-websocket'
 import type { MimeExplanation } from './explain-mime'
@@ -113,6 +115,8 @@ export type CheckView = {
   hidden: HiddenExplanation[]
   selfPasses: SelfExplanation[]
   serverNames: ServerNameExplanation[]
+  tls: TlsExplanation[]
+  allows: AllowExplanation[]
   advice: (Message | AdviceExplanation)[]
   folded: { users: Note[]; hosts: Note[]; files: Note[]; cpu: Note[] }
   dropped: Note[]
@@ -575,6 +579,8 @@ export const checkView = (answer: Checked, dump = false): CheckView => {
     hidden: answer.hidden ?? [],
     selfPasses: answer.selfPasses ?? [],
     serverNames: answer.serverNames ?? [],
+    tls: answer.tls ?? [],
+    allows: answer.allows ?? [],
     advice: adviceOf(answer),
     folded: {
       users: at('users'),

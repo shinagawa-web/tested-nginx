@@ -97,6 +97,10 @@ export const ja: Strings = {
       '`server_name` にはポートを書けません。{s} という名前は、どのリクエストとも一致しません。`nginx -t` では、エラーになりません。',
     serverNameComma:
       '`server_name` の名前は、`,` ではなく空白で区切ります。{s} という名前は、どのリクエストとも一致しません。`nginx -t` では、エラーになりません。',
+    tlsOld: '今のブラウザは、TLS 1.2 以上でしか接続しません。{p} だけでは、つながりません。`nginx -t` では、エラーになりません。',
+    allowOnly: '`allow` だけでは、ほかのアドレスからのアクセスを止められません。`nginx -t` では、エラーになりません。',
+    allowOutside: '外側の `deny` は、`allow` を書いた {b} の中では効きません。',
+    allowAdd: '{n} 行目の次に {x} を足します。',
     fixH: '直し方：',
     addSemicolon: '{n} 行目を {x} にします。',
     wrongOutside: '{d} を、どのブロックの中でもないところに書いています。',
