@@ -963,7 +963,7 @@ describe('the five states', () => {
 
   it('keeps what nginx says and the advice as they are', () => {
     const { answer, view } = run({ 'nginx.conf': TLS('ssl on;') }, '1.24')
-    expect(view.nginx).toEqual({ warnings: answer.warnings, conflicts: answer.conflicts, ignored: answer.ignored })
+    expect(view.nginx).toEqual({ warnings: answer.warnings, explanation: null, conflicts: answer.conflicts, ignored: answer.ignored })
     expect(view.nginx.warnings).toEqual([
       at('nginx.conf', 7, 'the "ssl" directive is deprecated, use the "listen ... ssl" directive instead'),
     ])
