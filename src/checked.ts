@@ -40,6 +40,7 @@ import { explainParameter } from './explain-parameter'
 import { explainSilent, type SilentSemicolon } from './explain-silent'
 import { explainSslError, explainSslWarnings, type SslExplanation } from './explain-ssl'
 import { explainSwallowed } from './explain-swallowed'
+import { explainSyntax } from './explain-syntax'
 import { explainUndefined } from './explain-undefined'
 import { explainVariable, UNKNOWN_VARIABLE, useOf } from './explain-variable'
 import { type ConflictExplanation, explainConflicts, explainWarnings, type WarningExplanation } from './explain-warnings'
@@ -343,6 +344,7 @@ const explained = (engine: Engine, files: Files, main: string, nginx: string): C
     const tree = () => treeOf(engine, files, main, nginx).tree
     const explanation =
       explainCharacters(files, answer.error, check) ??
+      explainSyntax(files, answer.error, check) ??
       explainBrace(files, answer.error, check, directives, tree) ??
       explainSwallowed(files, main, answer.error, check, directives) ??
       explainVariable(files, main, answer.error, check, directives, tree) ??

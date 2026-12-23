@@ -28,6 +28,7 @@ import type { NameExplanation } from '../../src/explain-names'
 import type { ParameterExplanation } from '../../src/explain-parameter'
 import type { SilentSemicolon } from '../../src/explain-silent'
 import type { SslExplanation } from '../../src/explain-ssl'
+import type { SyntaxExplanation } from '../../src/explain-syntax'
 import type { ConflictExplanation, WarningExplanation } from '../../src/explain-warnings'
 import { fill } from '../../src/upgrade'
 import { Fmt } from './fmt'
@@ -362,10 +363,28 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     )
   }
 
+  const syntaxExplained = ({ cause, line, value, fixed }: SyntaxExplanation): Child => {
+    const say = (text: string) => <Words text={fill(text, { n: line })} code={{ q: value, x: value }} />
+    const isCommand = value.startsWith('{%')
+    const texts: Record<SyntaxExplanation['cause'], [why: string, how: string | null]> = {
+      'open-quote': [t.openQuote, null],
+      'cut-line': [t.cutLine, t.cutLineFix],
+      'extra-semicolon': [t.extraSemicolon, t.extraSemicolonFix],
+      template: isCommand ? [t.templateCommand, t.templateCommandFix] : [t.template, t.templateFix],
+      'regex-brace': [t.regexBrace, null],
+      'after-quote': [t.afterQuote, null],
+    }
+    const [why, how] = texts[cause]
+    if (fixed !== null) return paragraphs(say(why), <Words text={fill(t.changeLine, { n: line })} code={{ x: fixed }} />)
+    return how === null ? <p class="wrap-anywhere">{say(why)}</p> : paragraphs(say(why), say(how))
+  }
+
   const explained = (e: Explanation): Child => {
     switch (e.kind) {
       case 'characters':
         return charactersExplained(e)
+      case 'syntax':
+        return syntaxExplained(e)
       case 'invalid-parameter':
         return parameterExplained(e)
       case 'address':

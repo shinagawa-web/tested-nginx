@@ -6,6 +6,7 @@ import type { CertificateExplanation } from './explain-certificate'
 import type { CharactersExplanation } from './explain-characters'
 import type { ParameterExplanation } from './explain-parameter'
 import type { SslExplanation } from './explain-ssl'
+import type { SyntaxExplanation } from './explain-syntax'
 import type { UndefinedExplanation } from './explain-undefined'
 import { changed, headOf, latin1, NO_NOTE, scan, type Statement } from './look-past'
 
@@ -27,6 +28,7 @@ export type Explanation =
   | ParameterExplanation
   | AddressExplanation
   | CharactersExplanation
+  | SyntaxExplanation
   | CertificateExplanation
   | UndefinedExplanation
   | {

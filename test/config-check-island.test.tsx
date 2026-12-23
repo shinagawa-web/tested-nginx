@@ -1793,6 +1793,70 @@ describe('config check island', () => {
       code: ['\uff5b', '\uff5d', '{', '}'],
     },
     {
+      what: 'a quote that is not closed',
+      text: 'events {}\nhttp {\nadd_header A "b;\nadd_header B "c d";\n}\n',
+      en: ['The " on line 3 is not closed.', 'How to fix it: change line 3 to add_header A "b";.'],
+      ja: ['3 行目の " が閉じていません。', '直し方：3 行目を add_header A "b"; にします。'],
+      code: ['"', 'add_header A "b";'],
+    },
+    {
+      what: 'a line that nano cut off',
+      text: 'events {}\nhttp {\nssl_ciphers "ECDHE-ECDSA-AES128-GCM-SHA256:CHACHA2$\ngzip on;\n}\n',
+      en: [
+        'Line 3 is cut off. The $ at its end is how the editor nano shows that the line goes on outside the screen.',
+        'How to fix it: copy line 3 again from the file.',
+      ],
+      ja: [
+        '3 行目は途中で切れています。行末の $ は、エディタの nano で、続きが画面の外にある印です。',
+        '直し方：ファイルから 3 行目を写し直します。',
+      ],
+      code: ['$'],
+    },
+    {
+      what: 'a ; after }',
+      text: 'events {};\nhttp {}\n',
+      en: ['Line 1 has one ; too many.', 'How to fix it: remove the ; on line 1.'],
+      ja: ['1 行目の ; が 1 つ多いです。', '直し方：1 行目の ; を消します。'],
+      code: [';'],
+    },
+    {
+      what: 'a place in a template',
+      text: 'events {}\nhttp {\nserver {\nserver_name {{ host }};\n}\n}\n',
+      en: [
+        '{{ host }} is a place in a template that a value goes into. It has not been filled in.',
+        'How to fix it: put the actual value in place of {{ host }}.',
+      ],
+      ja: ['{{ host }} は、ひな形で値が入る場所です。まだ値に置き換わっていません。', '直し方：{{ host }} を実際の値に書き換えます。'],
+      code: ['{{ host }}'],
+    },
+    {
+      what: 'an instruction of a template',
+      text: 'events {}\nhttp {\n{% if a %}\ngzip on;\n{% endif %}\n}\n',
+      en: [
+        '{% if a %} is an instruction of a template. nginx does not take it.',
+        'How to fix it: use the file that is made from the template.',
+      ],
+      ja: ['{% if a %} は、ひな形の命令です。nginx の設定としては書けません。', '直し方：ひな形から作った後のファイルを使います。'],
+      code: ['{% if a %}'],
+    },
+    {
+      what: 'a regular expression with braces',
+      text: 'events {}\nhttp {\nserver {\nlocation ~ ^/[0-9]{4}$ { }\n}\n}\n',
+      en: ['A regular expression with { or } in it goes in quotes.', 'How to fix it: change line 4 to location ~ "^/[0-9]{4}$" { }.'],
+      ja: ['正規表現に { か } があるときは、引用符で囲みます。', '直し方：4 行目を location ~ "^/[0-9]{4}$" { } にします。'],
+      code: ['{', '}', 'location ~ "^/[0-9]{4}$" { }'],
+    },
+    {
+      what: 'text right after a closing quote',
+      text: 'events {}\nhttp {\ngzip_disable ""msie6"";\n}\n',
+      en: [
+        'msie6"" comes right after a closing quote. A space or ; must come there.',
+        'How to fix it: change line 3 to gzip_disable "msie6";.',
+      ],
+      ja: ['閉じる引用符のすぐ後ろに、msie6"" があります。空白か ; が要ります。', '直し方：3 行目を gzip_disable "msie6"; にします。'],
+      code: ['msie6""', ';', 'gzip_disable "msie6";'],
+    },
+    {
       what: 'two } too many',
       text: 'events {}\nhttp {\n}\n}\n}\n',
       en: [
@@ -2537,6 +2601,16 @@ describe('config check island', () => {
         L === 'en' ? 'How to fix it:' : '直し方：',
       ])
     }
+  })
+
+  it.each([
+    ['en', 'c comes right after a closing quote. A space or ; must come there.'],
+    ['ja', '閉じる引用符のすぐ後ろに、c があります。空白か ; が要ります。'],
+  ] as const)('gives no fix for text after a closing quote that can be meant in two ways (%s)', async (L, said) => {
+    await mount(L)
+    await type('events {}\nhttp {\nadd_header A "b"c;\n}\n')
+    expect(paragraphs().slice(2)).toEqual([said])
+    expect($('cres').querySelector('strong')).toBeNull()
   })
 
   it.each<{ what: string; text: string; en: string[]; ja: string[] }>([
