@@ -75,7 +75,7 @@ const oneRegex = (condition: string): string | null => {
   const parts = condition.split(EITHER).map((part) => EQUALS.exec(part))
   const [first] = parts
   if (!first || !parts.every((part) => part?.[1].toLowerCase() === first[1].toLowerCase())) return null
-  const values = parts.map((part) => part?.[3].replace(/[.+]/g, '\\$&'))
+  const values = parts.map((part) => part?.[3].replace(/[\\.+]/g, '\\$&'))
   return `${first[1]} ~ ^(${values.join('|')})$`
 }
 
