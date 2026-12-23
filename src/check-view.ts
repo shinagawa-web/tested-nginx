@@ -2,7 +2,7 @@ import type { Message } from '@shinagawa-web/twinx-engine'
 import { BROTLI_FILES } from './brotli'
 import type { Checked } from './checked'
 import type { Explanation } from './explain'
-import type { WarningExplanation } from './explain-warnings'
+import type { ConflictExplanation, WarningExplanation } from './explain-warnings'
 import { fileName, loadsUnknownModule, MODULE_FILES, type Module } from './modules'
 
 export type State = 'refused' | 'stock' | 'unjudged' | 'partial' | 'accepted'
@@ -79,7 +79,13 @@ export type CheckView = {
     possible: Note[]
     features: Note[]
   }
-  nginx: { warnings: Message[]; explanation: WarningExplanation | null; conflicts: Message[]; ignored: Message[] }
+  nginx: {
+    warnings: Message[]
+    explanation: WarningExplanation | null
+    conflicts: Message[]
+    conflictExplanations: ConflictExplanation[]
+    ignored: Message[]
+  }
   advice: Message[]
   folded: { users: Note[]; hosts: Note[]; files: Note[]; cpu: Note[] }
   dropped: Note[]
@@ -338,6 +344,11 @@ const PLACE: Record<Exclude<Kind, 'variable-unknown'>, Place> = {
 export const isListenHttp2 = ({ message }: Message): boolean =>
   message === 'the "listen ... http2" directive is deprecated, use the "http2" directive instead'
 
+export const conflictOf = ({ message }: Message): { name: string; address: string } | null => {
+  const m = /^conflicting server name "(.*)" on (.+), ignored$/.exec(message)
+  return m && { name: m[1], address: m[2] }
+}
+
 export const isPerl = (directive: string): boolean => /^perl(_modules|_require|_set)?$/.test(directive)
 
 const KNOWN_TO_ENGINE = new Set<Module>(['image_filter', 'xslt', 'geoip'])
@@ -438,6 +449,7 @@ export const checkView = (answer: Checked, dump = false): CheckView => {
       warnings: answer.warnings,
       explanation: answer.warningExplanation ?? null,
       conflicts: answer.conflicts,
+      conflictExplanations: answer.conflictExplanations ?? [],
       ignored: answer.ignored,
     },
     advice: answer.advice,

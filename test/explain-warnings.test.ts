@@ -1,7 +1,7 @@
 import type { Files } from '@shinagawa-web/twinx-engine'
 import { describe, expect, it } from 'vitest'
 import { checkByEngine } from '../src/engine-node'
-import type { WarningExplanation } from '../src/explain-warnings'
+import type { ConflictExplanation, WarningExplanation } from '../src/explain-warnings'
 
 const main = 'nginx.conf'
 const inHttp = (body: string) => `events {}\nhttp {\n${body}\n}\n`
@@ -153,4 +153,166 @@ it.each([
   const answer = answerOf(inHttp(body), nginx)
   expect(answer.warnings).toHaveLength(warnings)
   expect(answer).not.toHaveProperty('warningExplanation')
+})
+
+const conflict = (name: string, on = '0.0.0.0:80') => `conflicting server name "${name}" on ${on}, ignored`
+const same = (names: string[], lines: number[], message = conflict(names[names.length - 1])): ConflictExplanation => ({
+  kind: 'server-name',
+  names,
+  servers: onLine(...lines),
+  message,
+})
+const serversWith = (...bodies: string[]) => bodies.map((body) => `server { ${body} }`).join('\n')
+
+describe('which servers have the same name', () => {
+  it.each<{ what: string; servers: string[]; explanations: ConflictExplanation[] }>([
+    { what: 'two servers', servers: ['server_name a.test;', 'server_name a.test;'], explanations: [same(['a.test'], [3, 4])] },
+    {
+      what: 'three servers',
+      servers: ['server_name a.test;', 'server_name a.test;', 'server_name a.test;'],
+      explanations: [same(['a.test'], [3, 4, 5])],
+    },
+    {
+      what: 'a later server with default_server',
+      servers: ['listen 80; server_name a.test;', 'listen 80 default_server; server_name a.test;'],
+      explanations: [same(['a.test'], [3, 4])],
+    },
+    {
+      what: 'two ports',
+      servers: ['listen 80; listen 443; server_name a.test;', 'listen 80; listen 443; server_name a.test;'],
+      explanations: [same(['a.test'], [3, 4], conflict('a.test', '0.0.0.0:443'))],
+    },
+    {
+      what: 'IPv4 and IPv6',
+      servers: ['listen 80; listen [::]:80; server_name a.test;', 'listen 80; listen [::]:80; server_name a.test;'],
+      explanations: [same(['a.test'], [3, 4], conflict('a.test', '[::]:80'))],
+    },
+    {
+      what: 'a unix socket',
+      servers: ['listen unix:/A.sock; server_name a.test;', 'listen unix:/A.sock; server_name a.test;'],
+      explanations: [same(['a.test'], [3, 4], conflict('a.test', 'unix:/A.sock'))],
+    },
+    {
+      what: 'no listen, and port 80',
+      servers: ['server_name a.test;', 'listen *:80; server_name a.test;'],
+      explanations: [same(['a.test'], [3, 4])],
+    },
+    {
+      what: 'quic and ssl on one port',
+      servers: Array.from(
+        { length: 2 },
+        () => 'ssl_certificate a; ssl_certificate_key a; listen 443 quic; listen 443 ssl; server_name a.test;',
+      ),
+      explanations: [same(['a.test'], [3, 4], conflict('a.test', '0.0.0.0:443'))],
+    },
+    {
+      what: 'several names',
+      servers: ['server_name a.test b.test;', 'server_name a.test; server_name b.test;'],
+      explanations: [same(['a.test', 'b.test'], [3, 4])],
+    },
+    {
+      what: 'one shared name, each with another',
+      servers: ['server_name a.test b.test;', 'server_name c.test a.test;'],
+      explanations: [same(['a.test'], [3, 4])],
+    },
+    {
+      what: 'two names shared by other servers',
+      servers: ['server_name a.test;', 'server_name a.test b.test;', 'server_name b.test;'],
+      explanations: [same(['a.test'], [3, 4]), same(['b.test'], [4, 5])],
+    },
+    { what: 'upper case', servers: ['server_name A.Test;', 'server_name a.test;'], explanations: [same(['a.test'], [3, 4])] },
+    {
+      what: 'a name twice in the later server',
+      servers: ['server_name a.test;', 'server_name a.test A.TEST;'],
+      explanations: [same(['a.test'], [3, 4])],
+    },
+    {
+      what: 'a wildcard at the start',
+      servers: ['server_name *.a.test;', 'server_name *.a.test;'],
+      explanations: [same(['*.a.test'], [3, 4])],
+    },
+    { what: 'a wildcard at the end', servers: ['server_name a.*;', 'server_name a.*;'], explanations: [same(['a.*'], [3, 4])] },
+    { what: '.a.test twice', servers: ['server_name .a.test;', 'server_name .a.test;'], explanations: [same(['.a.test'], [3, 4])] },
+    { what: '.a.test, then a.test', servers: ['server_name .a.test;', 'server_name a.test;'], explanations: [same(['a.test'], [3, 4])] },
+    {
+      what: 'a.test, then .a.test',
+      servers: ['server_name a.test;', 'server_name .a.test;'],
+      explanations: [same(['a.test'], [3, 4], conflict('.a.test'))],
+    },
+    {
+      what: '*.a.test, then .a.test',
+      servers: ['server_name *.a.test;', 'server_name .a.test;'],
+      explanations: [same(['*.a.test'], [3, 4], conflict('.a.test'))],
+    },
+    { what: 'no server_name', servers: ['listen 80;', '', 'listen 80;'], explanations: [same([''], [3, 4, 5])] },
+    { what: 'server_name _', servers: ['server_name _;', 'server_name _;'], explanations: [same(['_'], [3, 4])] },
+    {
+      what: 'no server_name, and a name',
+      servers: ['', '', 'server_name a.test;', 'server_name a.test;'],
+      explanations: [same([''], [3, 4]), same(['a.test'], [5, 6])],
+    },
+    {
+      what: '_ next to a real name',
+      servers: ['server_name _ a.test;', 'server_name _ a.test;'],
+      explanations: [same(['a.test'], [3, 4])],
+    },
+    {
+      what: '"" next to a real name',
+      servers: ['server_name "" a.test;', 'server_name "" a.test;'],
+      explanations: [same(['a.test'], [3, 4])],
+    },
+  ])('$what', ({ servers, explanations }) => {
+    expect(answerOf(inHttp(serversWith(...servers))).conflictExplanations).toEqual(explanations)
+  })
+
+  it.each<{ what: string; servers: string[]; conflicts: number }>([
+    { what: 'different ports', servers: ['listen 80; server_name a.test;', 'listen 81; server_name a.test;'], conflicts: 0 },
+    { what: 'a specific address', servers: ['listen 80; server_name a.test;', 'listen 127.0.0.1:80; server_name a.test;'], conflicts: 0 },
+    { what: 'a name twice in one server', servers: ['server_name a.test a.test;'], conflicts: 0 },
+    { what: 'the same regex', servers: ['server_name ~a;', 'server_name ~a;'], conflicts: 0 },
+    { what: 'a range of ports', servers: ['listen 80-82; server_name a.test;', 'listen 81; server_name a.test;'], conflicts: 1 },
+    { what: '_ with different names', servers: ['server_name _ a.test;', 'server_name _ b.test;'], conflicts: 1 },
+    { what: '"" with a name', servers: ['', 'server_name "" a.test;'], conflicts: 1 },
+  ])('explains nothing: $what', ({ servers, conflicts }) => {
+    const answer = answerOf(inHttp(serversWith(...servers)))
+    expect(answer.conflicts).toHaveLength(conflicts)
+    expect(answer).not.toHaveProperty('conflictExplanations')
+  })
+
+  it('names the files when a server is not in the file of http', () => {
+    const text = inHttp('include a.conf;\nserver { server_name a.test; }')
+    const [first, later] = [
+      { line: 1, file: 'a.conf' },
+      { line: 4, file: main },
+    ]
+    expect(answerOf({ [main]: text, 'a.conf': 'server { server_name a.test; }' }).conflictExplanations).toEqual([
+      { ...same(['a.test'], []), servers: [first, later] },
+    ])
+  })
+
+  it('names the file when both servers are in one included file', () => {
+    const text = serversWith('server_name a.test;', 'server_name a.test;')
+    expect(answerOf({ [main]: inHttp('include a.conf;'), 'a.conf': text }).conflictExplanations?.[0].servers).toEqual([
+      { line: 1, file: 'a.conf' },
+      { line: 2, file: 'a.conf' },
+    ])
+  })
+
+  it('explains nothing when one file is included twice, as both servers are on the same line', () => {
+    const answer = answerOf({ [main]: inHttp('include a.conf;\ninclude a.conf;'), 'a.conf': 'server { server_name a.test; }' })
+    expect(answer.conflicts).toHaveLength(1)
+    expect(answer).not.toHaveProperty('conflictExplanations')
+  })
+
+  it('explains http2 and the names at once', () => {
+    const answer = answerOf(inHttp(serversWith('listen 443 http2; server_name a.test;', 'listen 443; server_name a.test;')))
+    expect(answer.warningExplanation).toEqual(moved({ others: onLine(4) }))
+    expect(answer.conflictExplanations).toEqual([same(['a.test'], [3, 4], conflict('a.test', '0.0.0.0:443'))])
+  })
+
+  it('explains the names of a refused configuration, whose conflicts are among its warnings', () => {
+    const answer = answerOf(`${inHttp(serversWith('server_name a.test;', 'server_name a.test;'))}pid /a;\npid /a;\n`)
+    expect(answer.error?.message).toBe('"pid" directive is duplicate')
+    expect(answer.conflictExplanations).toEqual([same(['a.test'], [3, 4])])
+  })
 })
