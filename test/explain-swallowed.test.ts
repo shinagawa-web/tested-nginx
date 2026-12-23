@@ -121,10 +121,16 @@ describe.each(['1.18', '1.30'])('a missing ";" that causes an error elsewhere, a
     expect(answer).not.toHaveProperty('silentSemicolons')
   })
 
-  it('is not put after a line that stands for left-out settings', () => {
-    const { error, explanation } = answerOf(inHttp('server {\nclient_max_body_size 1m\n...\nserver_name a;\n}'), nginx)
-    expect(error?.message).toBe('invalid number of arguments in "client_max_body_size" directive')
-    expect(explanation).toEqual({ kind: 'omitted', text: '...', line: 5, file: main })
+  it.each([
+    {
+      given: 'client_max_body_size 1m\n...\nlog_format main a;',
+      message: 'invalid number of arguments in "client_max_body_size" directive',
+    },
+    { given: 'access_log off;\nindex a\n...\nlog_format main a;\naccess_log /a main;', message: NO_FORMAT },
+  ])('is not put after a line that stands for left-out settings: $message', ({ given, message }) => {
+    const { error, explanation } = answerOf(inHttp(given), nginx)
+    expect(error?.message).toBe(message)
+    expect(explanation).toEqual({ kind: 'omitted', text: '...', line: inHttp(given).split('\n').indexOf('...') + 1, file: main })
   })
 
   it('is explained in a server, and the one that is not the cause stays an advice', () => {
