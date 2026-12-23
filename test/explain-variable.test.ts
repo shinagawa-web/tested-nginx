@@ -36,6 +36,12 @@ describe.each(['1.18', '1.30'])('at nginx %s', (nginx) => {
       explanation: used('${UPSTREAM}', 'proxy_pass', 5, 'environment'),
     },
     {
+      what: 'an environment variable with the name of a header',
+      given: inServer('return 200 $USER_AGENT;'),
+      name: 'user_agent',
+      explanation: used('$USER_AGENT', 'return', 4, 'environment'),
+    },
+    {
       what: 'an environment variable in root',
       given: inServer('root $RAILS_ROOT/public;'),
       name: 'rails_root',

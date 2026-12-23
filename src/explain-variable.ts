@@ -119,7 +119,7 @@ export const explainVariable = (
     const to = nameOf(joined.name)
     if (to && works(useOf(joined.written, 'gi'), to)) return similar(`$${joined.written}`, to)
   }
-  const header = nameOf(name)
+  const header = isUpper ? null : nameOf(name)
   if (header && works(everyUse, header)) return similar(written, header)
   if (name.length >= 3 && !isUpper) {
     const near = [...names].filter(([v]) => distance(name, v) <= (name.length >= 8 ? 2 : 1)).map(([, v]) => v)

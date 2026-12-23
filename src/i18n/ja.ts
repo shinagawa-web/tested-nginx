@@ -107,7 +107,7 @@ export const ja: Strings = {
     useSimilar: '{s} の間違いなら、そう書き直します。',
     notEnvironment: '環境変数だとすると、nginx は設定に書いた環境変数を読みません。',
     useValue:
-      '値を直接書きます。Docker の公式イメージなら、設定を `/etc/nginx/templates/` に `default.conf.template` のような名前で置くと、起動するときに環境変数の値に置き換わります。',
+      '値を直接書きます。Docker の公式イメージなら、`conf.d` に置く設定を `/etc/nginx/templates/` に `default.conf.template` のような名前で置くと、起動するときに環境変数の値に置き換わります。',
     addMap: '`http` の中に、次の `map` を足します。{m}',
     notDefined: 'この設定の中にも、{v} を決めている行がありません。',
     defineVariable: '名前の打ち間違いなら直します。そうでなければ、`set` や `map` などで {v} を決める行を足します。',

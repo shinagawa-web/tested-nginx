@@ -1752,26 +1752,26 @@ describe('config check island', () => {
       text: inHttp('server {\nlocation / {\nproxy_pass http://${UPSTREAM};\n}\n}'),
       en: [
         'On line 5, proxy_pass uses ${UPSTREAM}, which is not a variable in nginx. If it is an environment variable, nginx does not read environment variables written in its configuration.',
-        'How to fix it: write the value itself. With the official Docker image, you can instead put the configuration in /etc/nginx/templates/ under a name such as default.conf.template: environment variables in it are replaced with their values at start.',
+        'How to fix it: write the value itself. With the official Docker image, you can instead put a file of conf.d in /etc/nginx/templates/ under a name such as default.conf.template: environment variables in it are replaced with their values at start.',
       ],
       ja: [
         '5 行目の proxy_pass で使っている ${UPSTREAM} という変数は、nginx にありません。環境変数だとすると、nginx は設定に書いた環境変数を読みません。',
-        '直し方：値を直接書きます。Docker の公式イメージなら、設定を /etc/nginx/templates/ に default.conf.template のような名前で置くと、起動するときに環境変数の値に置き換わります。',
+        '直し方：値を直接書きます。Docker の公式イメージなら、conf.d に置く設定を /etc/nginx/templates/ に default.conf.template のような名前で置くと、起動するときに環境変数の値に置き換わります。',
       ],
-      code: ['/etc/nginx/templates/', 'default.conf.template', '${UPSTREAM}', 'proxy_pass'],
+      code: ['conf.d', '/etc/nginx/templates/', 'default.conf.template', '${UPSTREAM}', 'proxy_pass'],
     },
     {
       what: 'an environment variable in an included file',
       text: withInclude(inHttp('include a.conf;'), 'server {\nroot $APP_ROOT;\n}'),
       en: [
         'On line 2 of /n/a.conf, root uses $APP_ROOT, which is not a variable in nginx. If it is an environment variable, nginx does not read environment variables written in its configuration.',
-        'How to fix it: write the value itself. With the official Docker image, you can instead put the configuration in /etc/nginx/templates/ under a name such as default.conf.template: environment variables in it are replaced with their values at start.',
+        'How to fix it: write the value itself. With the official Docker image, you can instead put a file of conf.d in /etc/nginx/templates/ under a name such as default.conf.template: environment variables in it are replaced with their values at start.',
       ],
       ja: [
         '/n/a.conf の 2 行目の root で使っている $APP_ROOT という変数は、nginx にありません。環境変数だとすると、nginx は設定に書いた環境変数を読みません。',
-        '直し方：値を直接書きます。Docker の公式イメージなら、設定を /etc/nginx/templates/ に default.conf.template のような名前で置くと、起動するときに環境変数の値に置き換わります。',
+        '直し方：値を直接書きます。Docker の公式イメージなら、conf.d に置く設定を /etc/nginx/templates/ に default.conf.template のような名前で置くと、起動するときに環境変数の値に置き換わります。',
       ],
-      code: ['/etc/nginx/templates/', 'default.conf.template', '$APP_ROOT', '/n/a.conf', 'root'],
+      code: ['conf.d', '/etc/nginx/templates/', 'default.conf.template', '$APP_ROOT', '/n/a.conf', 'root'],
     },
     {
       what: 'a variable with a "-"',

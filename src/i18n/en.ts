@@ -106,7 +106,7 @@ export const en = {
     useSimilar: ' if you meant {s}, write that instead.',
     notEnvironment: ' If it is an environment variable, nginx does not read environment variables written in its configuration.',
     useValue:
-      ' write the value itself. With the official Docker image, you can instead put the configuration in `/etc/nginx/templates/` under a name such as `default.conf.template`: environment variables in it are replaced with their values at start.',
+      ' write the value itself. With the official Docker image, you can instead put a file of `conf.d` in `/etc/nginx/templates/` under a name such as `default.conf.template`: environment variables in it are replaced with their values at start.',
     addMap: ' add this `map` inside `http`: {m}',
     notDefined: ' No line in this configuration defines {v} either.',
     defineVariable: ' if the name is misspelled, correct it. Otherwise, add a line that defines {v}, for example with `set` or `map`.',
