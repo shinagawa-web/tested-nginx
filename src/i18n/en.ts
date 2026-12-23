@@ -49,6 +49,8 @@ export const en = {
     noSemicolonBefore: 'Line {n}, {x}, has no `;` at its end, so {w} on line {m} is read as a value of {d}.',
     noSemicolonBeforeOf: 'Line {n} of {f}, {x}, has no `;` at its end, so {w} on line {m} is read as a value of {d}.',
     silentSemicolon: '{x} has no `;` at its end. nginx gives no error, but {w} on line {m} is read as a value of {d}, so it has no effect.',
+    silentQuote: '{x} are not read as quotes. They become part of the value of {d}. `nginx -t` gives no error for this.',
+    silentSpace: 'This line has invisible characters ({x}). They become part of the value of {d}. `nginx -t` gives no error for this.',
     fixH: 'How to fix it:',
     addSemicolon: ' make line {n} {x}.',
     wrongOutside: '{d} is outside every block.',
