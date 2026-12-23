@@ -90,6 +90,19 @@ export type ConfigCheckText = {
   templateFix: string
   templateCommand: string
   templateCommandFix: string
+  copiedNumbers: string
+  copiedNumbersFix: string
+  copiedNumbersFixWith: string
+  copiedMarkdown: string
+  copiedTerminal: string
+  copiedFileName: string
+  copiedLog: string
+  copiedMark: string
+  copiedPhp: string
+  removeLine: string
+  removeLines: string
+  removeFromLine: string
+  removeFromLines: string
   regexBrace: string
   afterQuote: string
   ifSpace: string

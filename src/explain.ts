@@ -4,6 +4,7 @@ import type { AddressExplanation } from './explain-address'
 import { explainByText } from './explain-by-text'
 import type { CertificateExplanation } from './explain-certificate'
 import type { CharactersExplanation } from './explain-characters'
+import type { CopiedExplanation } from './explain-copied'
 import type { IfErrorExplanation } from './explain-if'
 import type { LoadModuleExplanation } from './explain-load-module'
 import type { NestedExplanation } from './explain-nested'
@@ -33,6 +34,7 @@ export type Explanation =
   | ParameterExplanation
   | AddressExplanation
   | CharactersExplanation
+  | CopiedExplanation
   | SyntaxExplanation
   | IfErrorExplanation
   | CertificateExplanation

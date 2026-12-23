@@ -32,6 +32,7 @@ import { explainBrace } from './explain-brace'
 import { textOf } from './explain-by-text'
 import { explainCertificate } from './explain-certificate'
 import { explainCharacters } from './explain-characters'
+import { explainCopied } from './explain-copied'
 import { cutsOf, dependsOnRest } from './explain-cut'
 import { explainHidden, type HiddenExplanation } from './explain-hidden'
 import { explainHttps, type HttpsExplanation } from './explain-https'
@@ -299,6 +300,12 @@ const stoppedBy = (whole: CheckAnswer, unread: Message | null, files: Files): Ch
   return { ...whole, error: isStrayMessage(whole.error) ? atItsStart(whole.error, files) : unread }
 }
 
+const stoppedEarlier = (whole: CheckAnswer, unread: Message | null, files: Files, main: string, check: (files: Files) => CheckAnswer) => {
+  if (!unread || !isSame(whole.error, unread) || straysIn(textOf(files[main])).length === 0) return whole
+  const { error } = check({ ...files, [main]: changed(files[main], (text) => `events {} ${text}`) })
+  return error && isStrayMessage(error) ? { ...whole, error } : whole
+}
+
 const judged = (engine: Engine, files: Files, main: string, nginx: string): Judged => {
   const asGiven = engine.check(files, main, nginx)
   const { wrapped } = asGiven
@@ -309,7 +316,7 @@ const judged = (engine: Engine, files: Files, main: string, nginx: string): Judg
   const found = walk(tree, { loaded: [], geoip: [] })
   const loaded = new Set(found.loaded.map(fileName))
   const check = (next: Files) => engine.check(next, main, nginx)
-  const first = stoppedBy(whole, parsed.error, given)
+  const first = stoppedBy(stoppedEarlier(whole, parsed.error, given, main, check), parsed.error, given)
   const past = lookPast(first, given, tree, loaded, check, (next) => treeOf(engine, next, main, nginx).tree)
   const { answer: known, variables } = withVariables(past.answer, check, past.files, tree, loaded)
   const noted = withPaths(past.withNotes(known), tree, main)
@@ -375,6 +382,7 @@ const explanationOf = (engine: Engine, files: Files, main: string, nginx: string
   const tree = () => treeIn(files)
   return (
     explainCharacters(files, error, check) ??
+    explainCopied(files, error, check, directives) ??
     explainSyntax(files, error, check) ??
     explainIf(files, error, check, treeIn) ??
     explainBrace(files, error, check, directives, tree) ??
