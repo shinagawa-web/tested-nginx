@@ -3,6 +3,7 @@ import type { Child } from 'hono/jsx'
 import { type CertificateFor, type CheckView, isListenHttp2, isPerl, type Note, type Unjudged } from '../../src/check-view'
 import type { ConfigCheckText } from '../../src/config-check'
 import type { At, Explanation } from '../../src/explain'
+import type { AdviceExplanation } from '../../src/explain-advice'
 import type { SilentSemicolon } from '../../src/explain-silent'
 import type { ConflictExplanation, WarningExplanation } from '../../src/explain-warnings'
 import { fill } from '../../src/upgrade'
@@ -12,6 +13,7 @@ type Props = { view: CheckView; nginx: string; t: ConfigCheckText }
 
 const MAX_SERVERS = 5
 const MAX_NAMES = 3
+const MAX_DROPPED = 5
 const UPGRADE_MAP = "map $http_upgrade $connection_upgrade { default upgrade; '' close; }"
 
 type WordsProps = { text: string; code: Record<string, string>; parts?: Record<string, Child> }
@@ -357,6 +359,25 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     return paragraphs(<Words text={cause} code={{ a: names[0] }} parts={{ s, p, w: lineOf(servers[0]) }} />, <Fmt text={t.sameNameFix} />)
   }
 
+  const droppedExplained = ({ directive, block, dropped, fix }: AdviceExplanation): Child => {
+    const code = { b: block, k: directive, i: `${directive}_inherit merge;` }
+    const more = dropped.length - MAX_DROPPED
+    const shown = listed(
+      dropped
+        .slice(0, MAX_DROPPED)
+        .map(({ name, line, file }) => (
+          <Words text={fill(file === null ? t.droppedAt : t.droppedAtOf, { n: line })} code={{ x: name, f: file ?? '' }} />
+        )),
+      t.listSep,
+      more > 0 ? t.listSep : t.listAnd,
+    )
+    const p = more > 0 ? <Words text={fill(t.droppedMore, { m: more })} code={{}} parts={{ p: shown }} /> : shown
+    return paragraphs(
+      <Words text={t.droppedOutside} code={code} parts={{ p }} />,
+      <Words text={fix === 'merge' ? t.droppedMerge : t.droppedRepeat} code={code} />,
+    )
+  }
+
   const items = (xs: Note[], say = words) =>
     xs.map((n) => (
       <li>
@@ -446,7 +467,7 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
             {view.advice.map((m) => (
               <li>
                 {where(m)}
-                {m.message}
+                {'kind' in m ? droppedExplained(m) : m.message}
               </li>
             ))}
           </ul>
