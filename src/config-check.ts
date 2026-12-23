@@ -229,6 +229,10 @@ export type ConfigCheckText = {
   buffersBusy: string
   buffersAdd: string
   buffersChange: string
+  nameTwice: string
+  nameTwiceFix: string
+  nameBuiltIn: string
+  nameBuiltInFix: string
   sslRemoved: string
   sslOld: string
   sslOnListen: string

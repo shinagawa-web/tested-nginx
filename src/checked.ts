@@ -36,6 +36,7 @@ import { explainCertificate } from './explain-certificate'
 import { explainCharacters } from './explain-characters'
 import { explainCopied } from './explain-copied'
 import { cutsOf, dependsOnRest } from './explain-cut'
+import { explainDuplicateName } from './explain-duplicate-name'
 import { explainHidden, type HiddenExplanation } from './explain-hidden'
 import { explainHttps, type HttpsExplanation } from './explain-https'
 import { explainIf, gluedIn } from './explain-if'
@@ -415,7 +416,8 @@ const explanationOf = (engine: Engine, files: Files, main: string, nginx: string
     explainRootOrAlias(error, tree) ??
     explainNested(files, error, check, tree) ??
     explainRegex(files, error, check) ??
-    explainBuffers(files, error, check, tree)
+    explainBuffers(files, error, check, tree) ??
+    explainDuplicateName(error, tree)
   )
 }
 

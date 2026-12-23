@@ -3261,6 +3261,27 @@ describe('config check island', () => {
       code: ['proxy_busy_buffers_size', 'proxy_buffer_size', 'proxy_buffers', 'proxy_busy_buffers_size 8k;'],
     },
     {
+      what: 'two upstreams of one name',
+      text: inHttp('upstream a {\nserver 1.1.1.1;\n}\nupstream a {\nserver 1.1.1.2;\n}'),
+      en: ['upstream a is also on line 3.', 'How to fix it: remove one of them, or change its name.'],
+      ja: ['upstream a は、3 行目にも書いてあります。', '直し方：どちらかを消すか、名前を変えます。'],
+      code: ['upstream a'],
+    },
+    {
+      what: 'two zones of one name, one in another file',
+      text: withInclude(inHttp('include a.conf;\nlimit_conn_zone $uri zone=a:1m;'), 'limit_conn_zone $uri zone=a:1m;'),
+      en: ['zone=a is also on line 1 of /n/a.conf.', 'How to fix it: remove one of them, or change its name.'],
+      ja: ['zone=a は、/n/a.conf の 1 行目にも書いてあります。', '直し方：どちらかを消すか、名前を変えます。'],
+      code: ['zone=a', '/n/a.conf'],
+    },
+    {
+      what: 'a log_format named combined',
+      text: inHttp('log_format combined $uri;'),
+      en: ['nginx already has combined built in.', 'How to fix it: use another name.'],
+      ja: ['combined は、nginx に初めからある名前です。', '直し方：別の名前にします。'],
+      code: ['combined'],
+    },
+    {
       what: 'a load_module after events',
       text: 'events {}\nload_module a.so;\nhttp {}\n',
       en: ['load_module goes before events and http.', 'How to fix it: move line 2 above events { on line 1.'],

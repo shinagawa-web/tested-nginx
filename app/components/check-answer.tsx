@@ -521,6 +521,12 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
         return regexErrorExplained(e)
       case 'buffers':
         return buffersExplained(e)
+      case 'duplicate-name':
+        if (!e.earlier) return paragraphs(<Words text={t.nameBuiltIn} code={{ x: e.name }} />, <Fmt text={t.nameBuiltInFix} />)
+        return paragraphs(
+          <Words text={t.nameTwice} code={{ x: e.written }} parts={{ w: lineOf(e.earlier) }} />,
+          <Fmt text={t.nameTwiceFix} />,
+        )
       case 'characters':
         return charactersExplained(e)
       case 'copied':
