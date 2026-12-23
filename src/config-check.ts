@@ -102,6 +102,15 @@ export type ConfigCheckText = {
   sameLocationPath: string
   sameLocationFix: string
   sameLocationMerge: string
+  certNone: string
+  certOnlyKey: string
+  certNoKey: string
+  certFirst: string
+  certDefault: string
+  certAddBoth: string
+  certAdd: string
+  certAddKey: string
+  certNoTls: string
   longName: string
   longNameAdd: string
   longNameChange: string

@@ -23,12 +23,13 @@ const keyOf = (name: string, { file, line }: Place, args: string[]): string => J
 const targetsOf = (directives: Directive[]): Targets => new Map(directives.map(({ name, at, args }) => [keyOf(name, at, args), at]))
 
 const isSslError = (error: Message | null): boolean => error?.message === 'unknown directive "ssl"'
-const named = (block: Directive[] | null, name: string): Directive[] => (block ?? []).filter((d) => d.name === name)
+export const named = (block: Directive[] | null, name: string): Directive[] => (block ?? []).filter((d) => d.name === name)
 const isOnOrOff = ({ args, block }: Directive): boolean => !block && args.length === 1 && /^(?:on|off)$/i.test(args[0])
 const isOn = (ssl: Directive | undefined): boolean => ssl?.args[0].toLowerCase() === 'on'
 
 const isUnix = ({ args: [address = ''] }: Directive): boolean => /^unix:/i.test(address)
-const isPort80 = ({ args: [address = ''] }: Directive): boolean => !/(?:^|:)\d+-\d+$/.test(address) && listenKey(address).endsWith(':80')
+export const isPort80 = ({ args: [address = ''] }: Directive): boolean =>
+  !/(?:^|:)\d+-\d+$/.test(address) && listenKey(address).endsWith(':80')
 const isPlain = (listen: Directive): boolean => !isUnix(listen) && !listen.args.slice(1).some((word) => word === 'ssl' || word === 'quic')
 
 const planOf = (http: Directive[]): Plan | null => {

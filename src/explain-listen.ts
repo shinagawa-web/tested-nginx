@@ -16,7 +16,7 @@ const ERRORS: [What, RegExp][] = [
   ['options', /^duplicate listen options for (.+)$/],
 ]
 
-const isDefault = (word: string): boolean => word === 'default_server' || word === 'default'
+export const isDefault = (word: string): boolean => word === 'default_server' || word === 'default'
 const isOf = { default: isDefault, listen: () => true, options: isSocket }
 
 const listensIn = ({ name, block }: Directive): Listen[] =>
@@ -26,8 +26,8 @@ const listensIn = ({ name, block }: Directive): Listen[] =>
         .filter((d) => d.name === 'server')
         .flatMap((server) => (server.block ?? []).filter((d) => d.name === 'listen').map((listen) => ({ server, listen })))
 
-const keyOf = (address = ''): string => listenKey(/^unix:/i.test(address) ? address : address.toLowerCase())
-const isUdp = ({ args }: Directive): boolean => args.includes('quic') || args.includes('udp')
+export const keyOf = (address = ''): string => listenKey(/^unix:/i.test(address) ? address : address.toLowerCase())
+export const isUdp = ({ args }: Directive): boolean => args.includes('quic') || args.includes('udp')
 
 const pairOf = (listens: Listen[], what: What, address: string, error: Message): [Directive, Directive] | null => {
   const same = listens.filter(
