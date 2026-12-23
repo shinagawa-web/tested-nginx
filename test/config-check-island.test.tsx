@@ -1396,16 +1396,16 @@ describe('config check island', () => {
       L: 'en',
       heading: 'Advice from this site',
       items: [
-        'nginx.conf, line 5: This proxy_pass sends the request back to the same server (listen 81 on line 4). nginx passes it on again and again and then answers 500. nginx -t gives no error for this.How to fix it: change proxy_pass to the port of the application.',
-        'nginx.conf, line 8: This proxy_pass sends the request back to the same server. nginx passes it on again and again and then answers 500. nginx -t gives no error for this.How to fix it: change proxy_pass to the port of the application.',
+        'nginx.conf, line 5: This proxy_pass sends the request back to the same server (listen 81 on line 4). nginx passes it on again and again and then answers 500 or 502. nginx -t gives no error for this.How to fix it: change proxy_pass to the port of the application.',
+        'nginx.conf, line 8: This proxy_pass sends the request back to the same server. nginx passes it on again and again and then answers 500 or 502. nginx -t gives no error for this.How to fix it: change proxy_pass to the port of the application.',
       ],
     },
     {
       L: 'ja',
       heading: 'このサイトからの助言',
       items: [
-        'nginx.conf の 5 行目：この proxy_pass の転送先は、この server 自身です（4 行目の listen 81）。転送を繰り返して、500 を返します。nginx -t では、エラーになりません。直し方：proxy_pass を、転送したいアプリのポートに変えます。',
-        'nginx.conf の 8 行目：この proxy_pass の転送先は、この server 自身です。転送を繰り返して、500 を返します。nginx -t では、エラーになりません。直し方：proxy_pass を、転送したいアプリのポートに変えます。',
+        'nginx.conf の 5 行目：この proxy_pass の転送先は、この server 自身です（4 行目の listen 81）。転送を繰り返して、500 か 502 を返します。nginx -t では、エラーになりません。直し方：proxy_pass を、転送したいアプリのポートに変えます。',
+        'nginx.conf の 8 行目：この proxy_pass の転送先は、この server 自身です。転送を繰り返して、500 か 502 を返します。nginx -t では、エラーになりません。直し方：proxy_pass を、転送したいアプリのポートに変えます。',
       ],
     },
   ])('advises on a proxy_pass to its own server ($L)', async ({ L, heading: h, items }) => {

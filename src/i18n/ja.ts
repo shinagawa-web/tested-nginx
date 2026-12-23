@@ -90,7 +90,7 @@ export const ja: Strings = {
       '{d} が `server` の直下にあるので、すべてのリクエストがここで終わります。{l} は使われません。`nginx -t` では、エラーになりません。',
     hiddenRemove: '`location` が要らないなら、消します。使うなら、{n} 行目の {d} を消します。',
     selfPass:
-      'この `proxy_pass` の転送先は、この `server` 自身です{l}。転送を繰り返して、500 を返します。`nginx -t` では、エラーになりません。',
+      'この `proxy_pass` の転送先は、この `server` 自身です{l}。転送を繰り返して、500 か 502 を返します。`nginx -t` では、エラーになりません。',
     selfListen: '（{w}の {l}）',
     selfFix: '`proxy_pass` を、転送したいアプリのポートに変えます。',
     serverNamePort:

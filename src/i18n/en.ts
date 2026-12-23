@@ -87,7 +87,7 @@ export const en = {
       '{d} stands directly in the `server`, so every request ends there. {l} {k:is|are} never used. `nginx -t` gives no error for this.',
     hiddenRemove: ' if the locations are not needed, remove them. If they are, remove the {d} on line {n}.',
     selfPass:
-      'This `proxy_pass` sends the request back to the same `server`{l}. nginx passes it on again and again and then answers 500. `nginx -t` gives no error for this.',
+      'This `proxy_pass` sends the request back to the same `server`{l}. nginx passes it on again and again and then answers 500 or 502. `nginx -t` gives no error for this.',
     selfListen: ' ({l} on {w})',
     selfFix: ' change `proxy_pass` to the port of the application.',
     serverNamePort: '`server_name` takes no port. The name {s} matches no request. `nginx -t` gives no error for this.',
