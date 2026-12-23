@@ -1177,8 +1177,8 @@ describe('config check island', () => {
       verdict: 'nginx 1.30 would accept this configuration.',
       heading: 'Advice from this site',
       items: [
-        'nginx.conf, line 4: \u201c \u201d on line 4 are not read as quotes. They become part of the value of return. nginx -t gives no error for this.How to fix it: change line 4 to return 301 "http://a/";.',
-        'nginx.conf, line 5: Line 5 has invisible characters (U+00A0). They become part of the value of location. nginx -t gives no error for this.How to fix it: change line 5 to location /e { }.',
+        'nginx.conf, line 4: \u201c \u201d are not read as quotes. They become part of the value of return. nginx -t gives no error for this.How to fix it: change line 4 to return 301 "http://a/";.',
+        'nginx.conf, line 5: This line has invisible characters (U+00A0). They become part of the value of location. nginx -t gives no error for this.How to fix it: change line 5 to location /e { }.',
       ],
     },
     {
@@ -1186,8 +1186,8 @@ describe('config check island', () => {
       verdict: 'nginx 1.30 では、この設定を受け付けます。',
       heading: 'このサイトからの助言',
       items: [
-        'nginx.conf の 4 行目：4 行目の \u201c \u201d は、引用符として扱われません。return の値の一部になります。nginx -t では、エラーになりません。直し方：4 行目を return 301 "http://a/"; にします。',
-        'nginx.conf の 5 行目：5 行目に、見えない文字（U+00A0）があります。location の値の一部になります。nginx -t では、エラーになりません。直し方：5 行目を location /e { } にします。',
+        'nginx.conf の 4 行目：\u201c \u201d は、引用符として扱われません。return の値の一部になります。nginx -t では、エラーになりません。直し方：4 行目を return 301 "http://a/"; にします。',
+        'nginx.conf の 5 行目：見えない文字（U+00A0）があります。location の値の一部になります。nginx -t では、エラーになりません。直し方：5 行目を location /e { } にします。',
       ],
     },
   ])('advises on curly quotes and invisible characters that nginx accepts ($L)', async ({ L, verdict, heading: h, items }) => {

@@ -640,7 +640,7 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
             found.map((char) => `U+${char.charCodeAt(0).toString(16).toUpperCase().padStart(4, '0')}`),
             t.listSep,
           )
-    const cause = <Words text={fill(what === 'quote' ? t.silentQuote : t.silentSpace, { n: line })} code={{ d: directive }} parts={{ x }} />
+    const cause = <Words text={what === 'quote' ? t.silentQuote : t.silentSpace} code={{ d: directive }} parts={{ x }} />
     if (fixed === null) return <p class="wrap-anywhere">{cause}</p>
     return paragraphs(cause, <Words text={fill(t.changeLine, { n: line })} code={{ x: fixed }} />)
   }
