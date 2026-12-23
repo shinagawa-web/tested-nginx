@@ -1229,6 +1229,40 @@ describe('config check island', () => {
     expect(list(h)).toEqual(items)
   })
 
+  it.each<{ L: 'en' | 'ja'; verdict: string; heading: string; items: string[] }>([
+    {
+      L: 'en',
+      verdict: 'nginx 1.30 would accept this configuration.',
+      heading: 'Advice from this site',
+      items: [
+        'nginx.conf, line 6: With a variable in proxy_pass, nginx looks up the IP address of localhost on every request. There is no resolver, so it cannot, and it answers 502. nginx -t gives no error for this.How to fix it: change line 6 to proxy_pass http://127.0.0.1:81$request_uri;.',
+        'nginx.conf, line 9: With a variable and a port in proxy_pass, the upstream u is not used. There is no resolver either, so nginx answers 502. nginx -t gives no error for this.How to fix it: change line 9 to proxy_pass http://u$request_uri;.',
+        'nginx.conf, line 12: With a variable in proxy_pass, nginx looks up the IP address of app on every request. There is no resolver, so it cannot, and it answers 502. nginx -t gives no error for this.How to fix it: add upstream app { server app:81; } inside http, and change line 12 to proxy_pass http://app$request_uri;. If the IP address of app can change, name a DNS server with resolver instead.',
+        'nginx.conf, line 15: With a variable in proxy_pass, nginx looks up the IP address of web on every request. There is no resolver, so it cannot, and it answers 502. nginx -t gives no error for this.How to fix it: add upstream web { server web:80; } inside http. If the IP address of web can change, name a DNS server with resolver instead.',
+        'nginx.conf, line 18: With a variable in proxy_pass, nginx looks up the IP address of api on every request. There is no resolver, so it cannot, and it answers 502. nginx -t gives no error for this.How to fix it: name a DNS server with resolver.',
+      ],
+    },
+    {
+      L: 'ja',
+      verdict: 'nginx 1.30 では、この設定を受け付けます。',
+      heading: 'このサイトからの助言',
+      items: [
+        'nginx.conf の 6 行目：proxy_pass に変数があると、nginx はリクエストのたびに localhost の IP アドレスを調べます。resolver がないので調べられず、502 を返します。nginx -t では、エラーになりません。直し方：6 行目を proxy_pass http://127.0.0.1:81$request_uri; にします。',
+        'nginx.conf の 9 行目：proxy_pass に変数とポートがあると、upstream の u は使われません。resolver もないので、502 を返します。nginx -t では、エラーになりません。直し方：9 行目を proxy_pass http://u$request_uri; にします。',
+        'nginx.conf の 12 行目：proxy_pass に変数があると、nginx はリクエストのたびに app の IP アドレスを調べます。resolver がないので調べられず、502 を返します。nginx -t では、エラーになりません。直し方：http の中に upstream app { server app:81; } を足し、12 行目を proxy_pass http://app$request_uri; にします。app の IP アドレスが変わるなら、代わりに resolver で DNS サーバーを指定します。',
+        'nginx.conf の 15 行目：proxy_pass に変数があると、nginx はリクエストのたびに web の IP アドレスを調べます。resolver がないので調べられず、502 を返します。nginx -t では、エラーになりません。直し方：http の中に upstream web { server web:80; } を足します。web の IP アドレスが変わるなら、代わりに resolver で DNS サーバーを指定します。',
+        'nginx.conf の 18 行目：proxy_pass に変数があると、nginx はリクエストのたびに api の IP アドレスを調べます。resolver がないので調べられず、502 を返します。nginx -t では、エラーになりません。直し方：resolver で DNS サーバーを指定します。',
+      ],
+    },
+  ])('advises on a proxy_pass with a variable and no resolver ($L)', async ({ L, verdict, heading: h, items }) => {
+    await mount(L)
+    const urls = ['localhost:81', 'u:81', 'app:81', 'web', 'api:$server_port']
+    const locations = urls.map((host, i) => `location /${i} {\nproxy_pass http://${host}$request_uri;\n}`).join('\n')
+    await type(`# configuration file nginx.conf:\nevents {}\nhttp {\nupstream u { server 127.0.0.1:81; }\nserver {\n${locations}\n}\n}\n`)
+    expect(paragraphs()).toEqual([verdict])
+    expect(list(h)).toEqual(items)
+  })
+
   it.each<{ L: 'en' | 'ja'; heading: string; items: string[] }>([
     {
       L: 'en',

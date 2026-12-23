@@ -55,6 +55,14 @@ export const en = {
       '{l} does not end in `/`, so a request that starts with {r} can read the files in {p}, the folder above the `alias`. `nginx -t` gives no error for this.',
     aliasRedirect: ' To answer {q} without the `/` too, add {x} as well.',
     aliasJoined: '{a} does not end in `/`, so for a request for {r} nginx looks for {p}. `nginx -t` gives no error for this.',
+    resolverMissing:
+      'With a variable in `proxy_pass`, nginx looks up the IP address of {h} on every request. There is no `resolver`, so it cannot, and it answers 502. `nginx -t` gives no error for this.',
+    resolverPort:
+      'With a variable and a port in `proxy_pass`, the `upstream` {h} is not used. There is no `resolver` either, so nginx answers 502. `nginx -t` gives no error for this.',
+    resolverAddChange: ' add {u} inside `http`, and change line {n} to {x}.',
+    resolverAdd: ' add {u} inside `http`.',
+    resolverInstead: ' If the IP address of {h} can change, name a DNS server with `resolver` instead.',
+    resolverOnly: ' name a DNS server with `resolver`.',
     fixH: 'How to fix it:',
     addSemicolon: ' make line {n} {x}.',
     wrongOutside: '{d} is outside every block.',

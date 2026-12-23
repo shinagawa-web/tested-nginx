@@ -27,6 +27,7 @@ import type { IfErrorExplanation } from '../../src/explain-if'
 import type { MimeExplanation } from '../../src/explain-mime'
 import type { NameExplanation } from '../../src/explain-names'
 import type { ParameterExplanation } from '../../src/explain-parameter'
+import type { ResolverExplanation } from '../../src/explain-resolver'
 import type { SilentSemicolon } from '../../src/explain-silent'
 import type { AliasExplanation } from '../../src/explain-alias'
 import type { SilentCharacters } from '../../src/explain-silent-characters'
@@ -659,6 +660,20 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     )
   }
 
+  const resolverExplained = ({ cause, line, host, fixed, add }: ResolverExplanation): Child => {
+    const code = { h: host, u: add ?? '', x: fixed ?? '' }
+    const said = <Words text={cause === 'port' ? t.resolverPort : t.resolverMissing} code={code} />
+    if (add === null)
+      return paragraphs(said, <Words text={fixed === null ? t.resolverOnly : fill(t.changeLine, { n: line })} code={code} />)
+    return paragraphs(
+      said,
+      <>
+        <Words text={fixed === null ? t.resolverAdd : fill(t.resolverAddChange, { n: line })} code={code} />
+        <Words text={t.resolverInstead} code={code} />
+      </>,
+    )
+  }
+
   const serversAt = (servers: At[]): Child => {
     const more = Math.max(0, servers.length - MAX_SERVERS)
     const lines = listed(servers.slice(0, MAX_SERVERS).map(lineOf), t.listSep, more > 0 ? t.listSep : t.listAnd)
@@ -874,7 +889,7 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
           </ul>
         </>
       ) : null}
-      {view.silentSemicolons.length + view.silentCharacters.length + view.aliases.length + view.advice.length ? (
+      {view.silentSemicolons.length + view.silentCharacters.length + view.aliases.length + view.resolvers.length + view.advice.length ? (
         <section class="mt-6 mb-4 rounded-lg bg-muted px-6 py-4 narrow:px-4">
           <h3 class="mb-2 font-semibold">{t.adviceH}</h3>
           <ul class="list-disc pl-[1.2em] wrap-anywhere">
@@ -894,6 +909,12 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
               <li>
                 {where(a)}
                 {aliasExplained(a)}
+              </li>
+            ))}
+            {view.resolvers.map((r) => (
+              <li>
+                {where(r)}
+                {resolverExplained(r)}
               </li>
             ))}
             {view.advice.map((m) => (

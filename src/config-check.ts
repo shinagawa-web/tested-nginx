@@ -20,6 +20,12 @@ export type ConfigCheckText = {
   aliasAbove: string
   aliasRedirect: string
   aliasJoined: string
+  resolverMissing: string
+  resolverPort: string
+  resolverAddChange: string
+  resolverAdd: string
+  resolverInstead: string
+  resolverOnly: string
   fixH: string
   addSemicolon: string
   wrongOutside: string
