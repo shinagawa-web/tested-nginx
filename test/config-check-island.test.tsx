@@ -812,6 +812,10 @@ describe('config check island', () => {
       text: brotli(http('brotli_comp_level 20;')),
       state: 'refused',
       error: { n: 5, message: 'value must be between 0 and 11' },
+      explained: {
+        en: ['brotli_comp_level takes a number from 0 to 11.'],
+        ja: ['brotli_comp_level に書けるのは、0 から 11 までです。'],
+      },
     },
     {
       what: 'brotli loaded, in events',
@@ -3328,6 +3332,88 @@ describe('config check island', () => {
       en: ['limit_except takes GET, POST and the like.', 'How to fix it: change line 5 to limit_except GET {.'],
       ja: ['limit_except に書けるのは、GET、POST などです。', '直し方：5 行目を limit_except GET { にします。'],
       code: ['limit_except', 'GET', 'POST', 'limit_except GET {'],
+    },
+    {
+      what: 'a port over 65535',
+      text: inHttp('server {\nlisten 99999;\n}'),
+      en: ['A port is a number from 1 to 65535.'],
+      ja: ['ポートは 1 から 65535 までです。'],
+      code: [],
+    },
+    {
+      what: 'a number out of range',
+      text: inHttp('gzip_comp_level 20;'),
+      en: ['gzip_comp_level takes a number from 1 to 9.'],
+      ja: ['gzip_comp_level に書けるのは、1 から 9 までです。'],
+      code: ['gzip_comp_level'],
+    },
+    {
+      what: 'an error_page for 200',
+      text: inHttp('server {\nerror_page 200 /x;\n}'),
+      en: ['error_page takes status codes from 300 to 599.'],
+      ja: ['error_page に書けるのは、300 から 599 までの状態コードです。'],
+      code: ['error_page'],
+    },
+    {
+      what: 'a return with only a path',
+      text: inHttp('server {\nreturn /b;\n}'),
+      en: [
+        'The first value of return is a status code, such as 301 or 404, or a URL that starts with http:// or https://.',
+        'How to fix it: change line 4 to return 302 /b;.',
+      ],
+      ja: [
+        'return の最初の値は、状態コード（301 や 404 など）か、http://・https:// で始まる URL です。',
+        '直し方：4 行目を return 302 /b; にします。',
+      ],
+      code: ['return', '301', '404', 'http://', 'https://', 'return 302 /b;'],
+    },
+    {
+      what: 'a rate per hour',
+      text: inHttp('limit_req_zone $uri zone=a:1m rate=5r/h;'),
+      en: ['The unit of rate is r/s (per second) or r/m (per minute).'],
+      ja: ['rate の単位は、r/s（1 秒あたり）か r/m（1 分あたり）です。'],
+      code: ['rate', 'r/s', 'r/m'],
+    },
+    {
+      what: 'a zone that is too small',
+      text: inHttp('limit_conn_zone $uri zone=a:1k;'),
+      en: ['The shared memory is too small. 1m is enough.', 'How to fix it: change line 3 to limit_conn_zone $uri zone=a:1m;.'],
+      ja: ['共有メモリの大きさが足りません。1m あれば足ります。', '直し方：3 行目を limit_conn_zone $uri zone=a:1m; にします。'],
+      code: ['1m', 'limit_conn_zone $uri zone=a:1m;'],
+    },
+    {
+      what: 'a session cache without a size',
+      text: inHttp('ssl_session_cache shared:SSL;'),
+      en: ['shared:SSL needs a size after it.', 'How to fix it: change line 3 to ssl_session_cache shared:SSL:10m;.'],
+      ja: ['shared:SSL の後に、大きさを書きます。', '直し方：3 行目を ssl_session_cache shared:SSL:10m; にします。'],
+      code: ['shared:SSL', 'ssl_session_cache shared:SSL:10m;'],
+    },
+    {
+      what: 'a cache path without a keys_zone',
+      text: inHttp('fastcgi_cache_path /tmp/a levels=1:2;'),
+      en: [
+        'fastcgi_cache_path needs keys_zone=name:size.',
+        'How to fix it: add it, as in keys_zone=my_cache:10m, and use it with fastcgi_cache my_cache;.',
+      ],
+      ja: [
+        'fastcgi_cache_path には keys_zone=名前:大きさ が要ります。',
+        '直し方：keys_zone=my_cache:10m のように足し、fastcgi_cache my_cache; で使います。',
+      ],
+      code: ['fastcgi_cache_path', 'keys_zone=name:size', 'keys_zone=my_cache:10m', 'fastcgi_cache my_cache;'],
+      codeJa: ['fastcgi_cache_path', 'keys_zone=名前:大きさ', 'keys_zone=my_cache:10m', 'fastcgi_cache my_cache;'],
+    },
+    {
+      what: 'a zone before its key',
+      text: inHttp('limit_req_zone zone=a:1m $uri rate=5r/s;'),
+      en: [
+        'In limit_req_zone, the key, such as $uri, comes first.',
+        'How to fix it: change line 3 to limit_req_zone $uri zone=a:1m rate=5r/s;.',
+      ],
+      ja: [
+        'limit_req_zone では、$uri のようなキーを最初に書きます。',
+        '直し方：3 行目を limit_req_zone $uri zone=a:1m rate=5r/s; にします。',
+      ],
+      code: ['limit_req_zone', '$uri', 'limit_req_zone $uri zone=a:1m rate=5r/s;'],
     },
     {
       what: 'a load_module after events',

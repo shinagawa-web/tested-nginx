@@ -13,6 +13,7 @@ import type { LoadModuleExplanation } from './explain-load-module'
 import type { NestedExplanation } from './explain-nested'
 import type { OpenBraceExplanation } from './explain-open-brace'
 import type { ParameterExplanation } from './explain-parameter'
+import type { RangeExplanation } from './explain-range'
 import type { RegexErrorExplanation } from './explain-regex'
 import type { RootOrAliasExplanation } from './explain-root-or-alias'
 import type { SslExplanation } from './explain-ssl'
@@ -53,6 +54,7 @@ export type Explanation =
   | OpenBraceExplanation
   | ValueExplanation
   | ChoiceExplanation
+  | RangeExplanation
   | {
       kind: 'wrong-place'
       directive: string

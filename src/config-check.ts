@@ -259,6 +259,16 @@ export type ConfigCheckText = {
   choiceOf: string
   choiceLevel: string
   choiceSome: string
+  portRange: string
+  numberRange: string
+  statusRange: string
+  returnValue: string
+  rateUnit: string
+  memorySmall: string
+  sizeMissing: string
+  keysZone: string
+  keysZoneAdd: string
+  keyFirst: string
   noOff: string
   noOffAnother: string
   spdyGone: string

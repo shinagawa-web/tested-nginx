@@ -145,7 +145,7 @@ const ofLineBreak = ({ text, words, written, isDirective, attempt }: Given): Cau
 const ofSwitch = ({ written, isBlock, attempt }: Given): Cause | null => {
   const value = valueOf(written[1] ?? '')
   const by = SWITCHES.get(value.toLowerCase())
-  if (by === undefined || isBlock || written.length !== 2) return null
+  if (by === undefined || isBlock || written.length !== 2 || written[0] === 'listen') return null
   const fixed = attempt((own) => [lineOf(own[1] === written[1] ? [own[0], by] : own)])
   return fixed && { cause: 'not-value', value, fixed }
 }

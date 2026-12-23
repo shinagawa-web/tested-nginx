@@ -50,6 +50,7 @@ import { explainNamesHash } from './explain-names-hash'
 import { explainNested } from './explain-nested'
 import { explainOpenBrace } from './explain-open-brace'
 import { explainParameter } from './explain-parameter'
+import { explainRange } from './explain-range'
 import { explainRegex } from './explain-regex'
 import { explainResolver, type ResolverExplanation } from './explain-resolver'
 import { explainRoot, type RootExplanation } from './explain-root'
@@ -413,6 +414,7 @@ const explanationOf = (engine: Engine, files: Files, main: string, nginx: string
     explainUndefined(files, main, answer, check, tree) ??
     explainValue(files, error, check, directives) ??
     explainChoice(files, error, check) ??
+    explainRange(files, error, check) ??
     explainParameter(files, error, check, directives, tree) ??
     explainAddress(files, answer, check, tree) ??
     explainLoadModule(error, tree) ??
