@@ -557,7 +557,7 @@ describe('an if that stops try_files', () => {
     expect(allOf(body).filter(isIf)).toMatchObject([{ line: 7, at: { line: 6 }, fix: 'map' }])
   })
 
-  it.each(['if ($uri) { break; }', 'if ($uri) { }'])('says nothing for %s', (body) => {
+  it.each(['if ($uri) { break; }', 'if ($uri) { }', 'if ($uri) { proxy_pass http://127.0.0.1:81; }'])('says nothing for %s', (body) => {
     expect(check({ [main]: inHttp(inLocation(body)) }, main, '1.30').advice).toHaveLength(1)
     expect(answerOf(inLocation(body)).advice).toEqual([])
   })

@@ -343,7 +343,7 @@ export const explainIfs = (_: Files, answer: Advised, tree: Directive[]): Explai
         location?.block?.some((d) => d.name === 'try_files' && samePlace(d.at, tried)),
       )
       if (ifs.length === 0) return 'raw'
-      const wrong = ifs.filter(({ found }) => !hasOnly(found, ['break']))
+      const wrong = ifs.filter(({ found }) => !hasOnly(found, ['break']) && !holds(found, PASSES))
       if (wrong.length === 0) return 'remove'
       const canMove = wrong.every(({ found, around }) => hasOnly(found, ['set', 'break']) && around[1]?.name === 'server')
       return { kind: 'if', at: atFrom(own, tried), fix: canMove ? 'move' : 'map', file: own.file, line: own.line }
