@@ -973,9 +973,9 @@ describe('the five states', () => {
     expect(view.nginx.warnings).toEqual([
       at('nginx.conf', 7, 'the "ssl" directive is deprecated, use the "listen ... ssl" directive instead'),
     ])
-    const fastcgi = run({ 'nginx.conf': S('location / {\nfastcgi_pass 127.0.0.1:9000;\n}') })
-    expect(fastcgi.view.advice).toEqual(fastcgi.answer.advice)
-    expect(fastcgi.view.advice).toHaveLength(1)
+    const slash = run({ 'nginx.conf': S('location "" {\nproxy_pass http://127.0.0.1:9000/;\n}') })
+    expect(slash.view.advice).toEqual(slash.answer.advice)
+    expect(slash.view.advice).toHaveLength(1)
   })
 })
 

@@ -3,7 +3,15 @@ import { describe, expect, it } from 'vitest'
 import { checkView } from '../src/check-view'
 import { check, checkByEngine } from '../src/engine-node'
 import { checked } from '../src/checked'
-import type { AdviceExplanation, DroppedExplanation, RegexExplanation, SlashExplanation } from '../src/explain-advice'
+import type {
+  AdviceExplanation,
+  DroppedExplanation,
+  IfExplanation,
+  RegexExplanation,
+  ScriptExplanation,
+  SlashExplanation,
+  UnusedExplanation,
+} from '../src/explain-advice'
 
 const main = 'nginx.conf'
 const inHttp = (body: string) => `events {}\nhttp {\n${body}\n}\n`
@@ -112,7 +120,7 @@ describe('with included files', () => {
 
 it('leaves other advice as it is, in the same order', () => {
   const body =
-    'server {\nadd_header A 1;\nadd_header B 1;\nlocation /app {\nfastcgi_pass 127.0.0.1:9000;\n}\nlocation /b {\nadd_header C 1;\n}\nlocation /c {\nadd_header D 1;\n}\n}'
+    'server {\nadd_header A 1;\nadd_header B 1;\nlocation "" {\nproxy_pass http://h/;\n}\nlocation /b {\nadd_header C 1;\n}\nlocation /c {\nadd_header D 1;\n}\n}'
   const answer = answerOf(body)
   const other = answer.advice.filter((m) => !m.message.includes('is dropped by'))
   expect(other.length).toBeGreaterThan(0)
@@ -363,7 +371,7 @@ const regexesOf = (given: string | Files) =>
   (answerOf(given).adviceExplanations ?? []).filter((e): e is RegexExplanation => e.kind === 'regex')
 const EXPIRES = '{ expires 30d; }'
 const FILES = `location ~* \\.(js|css|png)$ ${EXPIRES}`
-const PHP = 'location ~ \\.php$ { fastcgi_pass 127.0.0.1:9000; }'
+const PHP = 'location ~ \\.php$ { fastcgi_pass 127.0.0.1:9000; fastcgi_param SCRIPT_FILENAME $uri; }'
 const API = 'location /api { proxy_pass http://h; }'
 
 describe('files that a regex location takes from a prefix location', () => {
@@ -472,7 +480,7 @@ describe('files that a regex location takes from a prefix location', () => {
 })
 
 it('keeps the order of all kinds', () => {
-  const body = `server {\nadd_header A 1;\nlocation /app {\nproxy_pass http://h/;\nadd_header B 1;\n}\n${FILES}\nlocation / {\ntry_files $uri =404;\nif ($uri) { set $a 1; }\n}\n}`
+  const body = `server {\nadd_header A 1;\nlocation /app {\nproxy_pass http://h/;\nadd_header B 1;\n}\n${FILES}\nlocation / {\ntry_files $uri =404;\nif ($uri) { set $a 1; }\n}\nlocation ~ \\.php$ {\nfastcgi_pass 127.0.0.1:9000;\n}\nlocation ~ \\.php$ { return 404; }\n}`
   const raw = check({ [main]: inHttp(body) }, main, '1.30').advice
   const kindOf = ({ message }: Message) =>
     message.includes('is dropped by')
@@ -481,9 +489,15 @@ it('keeps the order of all kinds', () => {
         ? 'slash'
         : message.includes('tries the regexes')
           ? 'regex'
-          : ''
-  const expected = raw.filter((m) => kindOf(m) !== 'regex' || m.line === 5).map((m) => kindOf(m) || m)
-  expect(expected).toEqual(expect.arrayContaining(['dropped', 'slash', 'regex', expect.any(Object)]))
+          : message.includes('is not run when')
+            ? 'if'
+            : message.includes('gets no script')
+              ? 'script'
+              : message.includes('is never used')
+                ? 'unused'
+                : ''
+  const expected = raw.filter((m) => kindOf(m) !== '' && (kindOf(m) !== 'regex' || m.line === 5)).map(kindOf)
+  expect(new Set(expected)).toEqual(new Set(['dropped', 'slash', 'regex', 'if', 'script', 'unused']))
   expect(checkView(answerOf(body)).advice.map((e) => ('kind' in e ? e.kind : e))).toEqual(expected)
 })
 
@@ -516,4 +530,158 @@ it('does not advise to check that a PHP script exists', () => {
   const body = 'server {\nlocation ~ \\.php$ {\nfastcgi_pass 127.0.0.1:9000;\n}\n}'
   expect(check({ [main]: inHttp(body) }, main, '1.30').advice.some((m) => m.message.includes('cgi.fix_pathinfo'))).toBe(true)
   expect(answerOf(body).advice.filter((m) => m.message.includes('cgi.fix_pathinfo'))).toEqual([])
+})
+
+const placed = { file: main, line: 6 }
+const isIf = (e: AdviceExplanation): e is IfExplanation => e.kind === 'if'
+const isScript = (e: AdviceExplanation): e is ScriptExplanation => e.kind === 'script'
+const isUnused = (e: AdviceExplanation): e is UnusedExplanation => e.kind === 'unused'
+const allOf = (given: string | Files) => answerOf(given).adviceExplanations ?? []
+const inLocation = (body: string) => `server {\nlocation / {\ntry_files $uri =404;\n${body}\n}\n}`
+
+describe('an if that stops try_files', () => {
+  it.each<{ what: string; body: string; fix: IfExplanation['fix'] }>([
+    { what: 'only set', body: 'if ($uri) { set $a 1; }', fix: 'move' },
+    { what: 'set and break', body: 'if ($uri) { set $a 1; break; }', fix: 'move' },
+    { what: 'another setting', body: 'if ($uri) { set $a 1; add_header A 1; }', fix: 'map' },
+    { what: 'a break block on the same line', body: 'if ($uri) { break; } if ($args) { add_header A 1; }', fix: 'map' },
+  ])('$what', ({ body, fix }) => {
+    const answer = answerOf(inLocation(body))
+    const expected = [{ kind: 'if', at: { line: 5, file: null }, fix, ...placed }]
+    expect(answer.adviceExplanations).toEqual(expected)
+    expect(checkView(answer).advice).toEqual(expected)
+  })
+
+  it('does not move it out of a location in a location', () => {
+    const body = 'server {\nlocation / {\nlocation /a {\ntry_files $uri =404;\nif ($uri) { set $a 1; }\n}\n}\n}'
+    expect(allOf(body).filter(isIf)).toMatchObject([{ line: 7, at: { line: 6 }, fix: 'map' }])
+  })
+
+  it.each(['if ($uri) { break; }', 'if ($uri) { }', 'if ($uri) { proxy_pass http://127.0.0.1:81; }'])('says nothing for %s', (body) => {
+    expect(check({ [main]: inHttp(inLocation(body)) }, main, '1.30').advice).toHaveLength(1)
+    expect(answerOf(inLocation(body)).advice).toEqual([])
+  })
+
+  it('names the file of try_files, and gives each try_files', () => {
+    const file = 'a "b" of c:1'
+    const text = inHttp(
+      `server {\nlocation /a { try_files $uri =404; include 'if.conf'; }\nlocation /b { include '${file}'; include 'if.conf'; }\n}`,
+    )
+    const answer = answerOf({ [main]: text, [file]: 'try_files $uri =404;', 'if.conf': 'if ($uri) { set $a 1; }' })
+    const own = { kind: 'if', fix: 'move', file: 'if.conf', line: 1 }
+    expect(checkView(answer).advice).toEqual([
+      { ...own, at: { line: 4, file: main } },
+      { ...own, at: { line: 1, file } },
+    ])
+  })
+})
+
+const L1 = 'include fastcgi_params;'
+const L2 = 'fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;'
+const PASS = 'fastcgi_pass 127.0.0.1:9000;'
+
+describe('fastcgi_pass without SCRIPT_FILENAME', () => {
+  it.each<{ what: string; body: string; add: string[]; beside?: ScriptExplanation['beside'] }>([
+    { what: 'no fastcgi_param', body: `server {\nlocation ~ \\.php$ {\n\n${PASS}\n}\n}`, add: [L1, L2] },
+    { what: 'its own fastcgi_param', body: `server {\nlocation ~ \\.php$ {\nfastcgi_param A 1;\n${PASS}\n}\n}`, add: [L2] },
+    {
+      what: 'fastcgi_param in the server',
+      body: `server {\nfastcgi_param A 1; fastcgi_param B 1;\nlocation ~ \\.php$ {\n${PASS}\n}\n}`,
+      add: [L2],
+      beside: { line: 4, file: null },
+    },
+    {
+      what: 'fastcgi_param in http and in the server',
+      body: `fastcgi_param A 1; server { fastcgi_param B 1;\n\nlocation ~ \\.php$ {\n${PASS}\n}\n}`,
+      add: [L2],
+      beside: { line: 3, file: null },
+    },
+    { what: 'PHP in the location around it', body: `server {\nlocation /PHP {\nlocation /PHP/a {\n${PASS}\n}\n}\n}`, add: [L1, L2] },
+    { what: 'PHP in the address', body: 'server {\n\nlocation / {\nfastcgi_pass unix:/run/php/fpm.sock;\n}\n}', add: [L1, L2] },
+  ])('$what', ({ body, add, beside = null }) => {
+    const answer = answerOf(body)
+    const expected = [{ kind: 'script', add, beside, ...placed }]
+    expect(answer.adviceExplanations).toEqual(expected)
+    expect(checkView(answer).advice.filter((e) => 'kind' in e)).toEqual(expected)
+  })
+
+  it('says nothing when it is not for PHP', () => {
+    const body = `server {\nlocation / {\n${PASS}\n}\n}`
+    expect(check({ [main]: inHttp(body) }, main, '1.30').advice.some((m) => m.message.includes('gets no script'))).toBe(true)
+    expect(answerOf(body).advice).toEqual([])
+  })
+
+  it('names the file of fastcgi_param', () => {
+    const text = inHttp(`server {\ninclude p.conf;\nlocation ~ \\.php$ {\n${PASS}\n}\n}`)
+    expect(allOf({ [main]: text, 'p.conf': '\nfastcgi_param A 1;' }).filter(isScript)).toEqual([
+      { kind: 'script', add: [L2], beside: { line: 2, file: 'p.conf' }, ...placed },
+    ])
+  })
+
+  it('takes the first PHP location for a file used in several', () => {
+    const text = inHttp(
+      'server {\nlocation / { include p.conf; }\nlocation ~ \\.php$ { include p.conf; }\nlocation /php { fastcgi_param A 1; include p.conf; }\n}',
+    )
+    const answer = answerOf({ [main]: text, 'p.conf': PASS })
+    const expected = [{ kind: 'script', add: [L1, L2], beside: null, file: 'p.conf', line: 1 }]
+    expect(answer.adviceExplanations).toEqual(expected)
+    expect(checkView(answer).advice).toEqual(expected)
+  })
+
+  it('takes the one that has no SCRIPT_FILENAME when all are on one line', () => {
+    const text = `events {} http { server { location ~ \\.php$ { ${PASS} ${L2} } location /php { ${PASS} } } }`
+    expect(allOf({ [main]: text }).filter(isScript)).toMatchObject([{ add: [L1, L2], beside: null }])
+  })
+})
+
+describe('a location that is never used', () => {
+  it.each<{ first: string; second: string; fix: UnusedExplanation['fix'] }>([
+    { first: '~ .*', second: '~ \\.php$', fix: 'before' },
+    { first: '~ ^/', second: '~ "a \\" of b:1"', fix: 'before' },
+    { first: '~ \\.php$', second: '~ \\.php$', fix: 'merge' },
+    { first: '~ \\.php$', second: '~\\.php$', fix: 'merge' },
+    { first: '~ .*', second: '~ .*', fix: 'merge' },
+    { first: '~ .*', second: '~* ^/', fix: 'merge' },
+    { first: '~ ^/', second: '~ ^/(.*)$', fix: 'merge' },
+  ])('$second after $first', ({ first, second, fix }) => {
+    const answer = answerOf(`server {\nlocation ${first} { return 403; }\n\nlocation ${second} { return 404; }\n}`)
+    const expected = [{ kind: 'unused', by: first, at: { line: 4, file: null }, fix, ...placed }]
+    expect(answer.adviceExplanations).toEqual(expected)
+    expect(checkView(answer).advice).toEqual(expected)
+  })
+
+  it('names the file of the first one', () => {
+    const text = inHttp('server {\ninclude "a b:1";\n\nlocation ~ \\.php$ { return 404; }\n}')
+    expect(allOf({ [main]: text, 'a b:1': 'location ~ .* { return 403; }' }).filter(isUnused)).toEqual([
+      { kind: 'unused', by: '~ .*', at: { line: 1, file: 'a b:1' }, fix: 'before', ...placed },
+    ])
+  })
+
+  it('says nothing about a file used twice in one server', () => {
+    const files = { [main]: inHttp('server { include a.conf; include a.conf; }'), 'a.conf': 'location ~ \\.php$ { return 404; }' }
+    expect(check(files, main, '1.30').advice).toHaveLength(1)
+    expect(answerOf(files).advice).toEqual([])
+  })
+
+  it('shows a file used in two servers once', () => {
+    const text = inHttp('server { include a.conf; }\nserver { listen 81; include a.conf; }')
+    const answer = answerOf({ [main]: text, 'a.conf': 'location ~ .* { return 403; }\nlocation ~ a { return 404; }' })
+    expect(answer.advice).toHaveLength(2)
+    expect(answer.adviceExplanations).toHaveLength(1)
+    expect(checkView(answer).advice).toEqual(answer.adviceExplanations)
+  })
+})
+
+it('explains only a location that is never used without the tree', () => {
+  const body = `${inLocation('if ($uri) { break; }').slice(0, -2)}\nlocation /x {\n${PASS}\n}\nlocation ~ a { return 404; }\nlocation ~ a { return 404; }\n}`
+  const fail = () => {
+    throw new Error('no')
+  }
+  const answer = checked({ check, parse: fail, directives }, { [main]: inHttp(body) }, main, '1.30')
+  expect(answer.adviceExplanations).toMatchObject([{ kind: 'unused', fix: 'merge' }])
+  const shown = checkView(answer).advice.map((m) => ('message' in m ? m.message : m.kind))
+  expect(shown).toHaveLength(3)
+  expect(shown).toEqual(
+    expect.arrayContaining(['unused', expect.stringContaining('is not run when'), expect.stringContaining('gets no script')]),
+  )
 })

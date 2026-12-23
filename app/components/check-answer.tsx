@@ -3,7 +3,15 @@ import type { Child } from 'hono/jsx'
 import { type CertificateFor, type CheckView, isListenHttp2, isPerl, type Note, type Unjudged } from '../../src/check-view'
 import type { ConfigCheckText } from '../../src/config-check'
 import type { At, Explanation } from '../../src/explain'
-import type { AdviceExplanation, DroppedExplanation, RegexExplanation, SlashExplanation } from '../../src/explain-advice'
+import type {
+  AdviceExplanation,
+  DroppedExplanation,
+  IfExplanation,
+  RegexExplanation,
+  ScriptExplanation,
+  SlashExplanation,
+  UnusedExplanation,
+} from '../../src/explain-advice'
 import type { SilentSemicolon } from '../../src/explain-silent'
 import type { ConflictExplanation, WarningExplanation } from '../../src/explain-warnings'
 import { fill } from '../../src/upgrade'
@@ -393,9 +401,48 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
       <Words text={fill(t.regexFix, { n: line })} code={{ a: fix.from, x: fix.to }} />,
     )
 
+  const ifExplained = ({ at, fix }: IfExplanation): Child =>
+    paragraphs(<Words text={t.ifSkips} code={{}} parts={{ w: lineOf(at) }} />, <Fmt text={fix === 'move' ? t.ifMove : t.ifMap} />)
+
+  const scriptExplained = ({ add, beside }: ScriptExplanation): Child => {
+    const x = listed(
+      add.map((line) => <code>{line}</code>),
+      t.listSep,
+      t.listAnd,
+    )
+    return paragraphs(
+      <Fmt text={add.length > 1 ? t.scriptNone : t.scriptNoName} />,
+      beside ? (
+        <Words text={t.scriptFixBeside} code={{}} parts={{ x, w: lineOf(beside) }} />
+      ) : (
+        <Words text={t.scriptFix} code={{}} parts={{ x }} />
+      ),
+    )
+  }
+
+  const unusedExplained = ({ by, at, fix }: UnusedExplanation): Child => {
+    const code = { r: `location ${by}` }
+    return paragraphs(
+      <Words text={t.unusedLocation} code={code} parts={{ w: lineOf(at) }} />,
+      <Words text={fix === 'before' ? t.unusedMove : t.unusedMerge} code={code} parts={{ w: lineOf(at) }} />,
+    )
+  }
+
   const adviceExplained = (e: AdviceExplanation): Child => {
-    if (e.kind === 'dropped') return droppedExplained(e)
-    return e.kind === 'slash' ? slashExplained(e) : regexExplained(e)
+    switch (e.kind) {
+      case 'dropped':
+        return droppedExplained(e)
+      case 'slash':
+        return slashExplained(e)
+      case 'regex':
+        return regexExplained(e)
+      case 'if':
+        return ifExplained(e)
+      case 'script':
+        return scriptExplained(e)
+      case 'unused':
+        return unusedExplained(e)
+    }
   }
 
   const items = (xs: Note[], say = words) =>

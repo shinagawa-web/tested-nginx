@@ -380,12 +380,44 @@ export const takenOf = ({ message }: Message): string | null => TAKEN.exec(messa
 export const isScriptAdvice = ({ message }: Message): boolean =>
   /^location "[\s\S]*" of [\s\S]+:\d+ passes to FastCGI without checking that the script exists, /.test(message)
 
+const NOT_RUN = /^"try_files" of ([\s\S]+):(\d+) is not run when the "if" matches$/
+
+export const notRunOf = ({ message }: Message): { file: string; line: number } | null => {
+  const m = NOT_RUN.exec(message)
+  return m && { file: m[1], line: Number(m[2]) }
+}
+
+export const isNoScript = ({ message }: Message): boolean =>
+  message.startsWith('no "fastcgi_param SCRIPT_FILENAME" applies to "fastcgi_pass": ')
+
+const UNUSED = /^location "([\s\S]*)" is never used: location "([\s\S]*)" of ([\s\S]+):(\d+) before it matches every URI( it matches)?$/
+const EVERY_URI = /^\^?(?:\/?(?:\.\*\$?)?|\.(?:\+\$?)?)$/
+
+const sourceOf = (location: string): string => location.replace(/^~\*? ?/, '')
+
+type Unused = { location: string; by: string; file: string; line: number; fix: 'before' | 'merge' }
+
+export const unusedOf = ({ message }: Message): Unused | null => {
+  const m = UNUSED.exec(message)
+  if (!m) return null
+  const source = sourceOf(m[1])
+  const isAlike = m[5] !== undefined || source === sourceOf(m[2]) || EVERY_URI.test(source.replace(/[()]/g, ''))
+  return { location: m[1], by: m[2], file: m[3], line: Number(m[4]), fix: isAlike ? 'merge' : 'before' }
+}
+
 export const samePlace = (a: At, b: At): boolean => a.file === b.file && a.line === b.line
 
 export const explains = (e: AdviceExplanation, m: Message): boolean => {
   if (!samePlace(e, m)) return false
   if (e.kind === 'dropped') return e.directive === droppedOf(m)?.directive
   if (e.kind === 'regex') return e.location === takenOf(m)
+  if (e.kind === 'script') return isNoScript(m)
+  if (e.kind === 'if' || e.kind === 'unused') {
+    const at = { line: e.at.line, file: e.at.file ?? e.file }
+    const [tried, unused] = [notRunOf(m), unusedOf(m)]
+    if (e.kind === 'if') return tried !== null && samePlace(at, tried)
+    return unused !== null && samePlace(at, unused) && e.by === unused.by && e.fix === unused.fix
+  }
   const slash = slashOf(m)
   if (!slash || e.location !== slash.location || e.url !== slash.url) return false
   return e.fix.kind === 'url' || samePlace({ line: e.fix.line, file: e.fix.file ?? e.file }, slash)
