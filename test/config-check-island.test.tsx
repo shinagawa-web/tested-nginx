@@ -1496,6 +1496,7 @@ describe('config check island', () => {
 
   const inHttp = (body: string) => `events {}\nhttp {\n${body}\n}\n`
   const LONG_NAME = 'a'.repeat(47)
+  const LOG_MAIN = `log_format main '$remote_addr - $remote_user [$time_local] "$request" $status $body_bytes_sent "$http_referer" "$http_user_agent" "$http_x_forwarded_for"';`
   const withInclude = (main: string, included: string) =>
     `# configuration file /n/nginx.conf:\n${main}\n# configuration file /n/a.conf:\n${included}\n`
   it.each<{ what: string; text: string; en: string[]; ja: string[]; code: string[]; codeJa?: string[] }>([
@@ -2175,6 +2176,115 @@ describe('config check island', () => {
         '直し方：4 行目の reuseport、backlog=5 を消し、要るなら 3 行目の listen に足します。',
       ],
       code: ['0.0.0.0:80', 'backlog=5', 'listen', 'reuseport'],
+    },
+    {
+      what: 'a log format defined nowhere',
+      text: inHttp('access_log /a main;'),
+      en: ['main, used on line 3, is not defined anywhere.', `How to fix it: add ${LOG_MAIN} inside http, above line 3, or remove main.`],
+      ja: [
+        '3 行目で使っている main が、どこにも定義されていません。',
+        `直し方：http の中の、3 行目より前に ${LOG_MAIN} を足すか、main を消します。`,
+      ],
+      code: ['main', 'http', LOG_MAIN],
+    },
+    {
+      what: 'a log format defined nowhere, in an included file, with more after it',
+      text: withInclude(inHttp('include a.conf;'), 'access_log /a main buffer=1k;'),
+      en: [
+        'main, used on line 1 of /n/a.conf, is not defined anywhere.',
+        `How to fix it: add ${LOG_MAIN} inside http, before that include, or change main to combined.`,
+      ],
+      ja: [
+        '/n/a.conf の 1 行目で使っている main が、どこにも定義されていません。',
+        `直し方：http の中の、その include より前に ${LOG_MAIN} を足すか、main を combined にします。`,
+      ],
+      code: ['main', '/n/a.conf', 'http', 'include', 'combined', LOG_MAIN],
+    },
+    {
+      what: 'a log format defined later',
+      text: inHttp('access_log /a main;\nlog_format main a;'),
+      en: [
+        'main, used on line 3, is defined only later, on line 4. A log_format must come before it is used.',
+        'How to fix it: move the log_format on line 4 above line 3.',
+      ],
+      ja: [
+        '3 行目で使っている main は、それより後ろの 4 行目で定義されています。log_format は、使う行より前に要ります。',
+        '直し方：4 行目の log_format を、3 行目より前に移します。',
+      ],
+      code: ['main', 'log_format'],
+    },
+    {
+      what: 'a log format defined after the include that uses it',
+      text: withInclude(inHttp('include a.conf;\nlog_format main a;'), 'access_log /a main;'),
+      en: [
+        'main, used on line 1 of /n/a.conf, is defined only later, on line 4. A log_format must come before it is used.',
+        'How to fix it: move the log_format on line 4 before that include.',
+      ],
+      ja: [
+        '/n/a.conf の 1 行目で使っている main は、それより後ろの 4 行目で定義されています。log_format は、使う行より前に要ります。',
+        '直し方：4 行目の log_format を、その include より前に移します。',
+      ],
+      code: ['main', '/n/a.conf', 'log_format', 'include'],
+    },
+    {
+      what: 'a log format with a similar name',
+      text: inHttp('log_format main a;\naccess_log /a mian;'),
+      en: ['mian, used on line 4, is not defined anywhere.', 'How to fix it: if you meant main, write that instead.'],
+      ja: ['4 行目で使っている mian が、どこにも定義されていません。', '直し方：main の間違いなら、そう書き直します。'],
+      code: ['mian', 'main'],
+    },
+    {
+      what: 'a log level on access_log',
+      text: inHttp('access_log /a warn;'),
+      en: ['warn on line 3 is a log level. error_log takes one, access_log does not.', 'How to fix it: remove warn.'],
+      ja: ['3 行目の warn はログの段階で、access_log には書けません。書けるのは error_log です。', '直し方：warn を消します。'],
+      code: ['warn', 'error_log', 'access_log'],
+    },
+    {
+      what: 'a log level on access_log with more after it',
+      text: inHttp('access_log /a warn buffer=1k;'),
+      en: ['warn on line 3 is a log level. error_log takes one, access_log does not.', 'How to fix it: change warn to combined.'],
+      ja: ['3 行目の warn はログの段階で、access_log には書けません。書けるのは error_log です。', '直し方：warn を combined にします。'],
+      code: ['warn', 'error_log', 'access_log', 'combined'],
+    },
+    {
+      what: 'a cache zone defined nowhere',
+      text: inHttp('server {\nfastcgi_cache a;\n}'),
+      en: [
+        'a, used on line 4, is not defined anywhere.',
+        'How to fix it: add fastcgi_cache_path /var/cache/nginx keys_zone=a:10m; inside http.',
+      ],
+      ja: [
+        '4 行目で使っている a が、どこにも定義されていません。',
+        '直し方：http の中に fastcgi_cache_path /var/cache/nginx keys_zone=a:10m; を足します。',
+      ],
+      code: ['a', 'fastcgi_cache_path /var/cache/nginx keys_zone=a:10m;', 'http'],
+    },
+    {
+      what: 'a zone of limit_req defined nowhere',
+      text: inHttp('limit_req zone=one;'),
+      en: [
+        'one, used on line 3, is not defined anywhere.',
+        'How to fix it: add limit_req_zone $binary_remote_addr zone=one:10m rate=10r/s; inside http.',
+      ],
+      ja: [
+        '3 行目で使っている one が、どこにも定義されていません。',
+        '直し方：http の中に limit_req_zone $binary_remote_addr zone=one:10m rate=10r/s; を足します。',
+      ],
+      code: ['one', 'limit_req_zone $binary_remote_addr zone=one:10m rate=10r/s;', 'http'],
+    },
+    {
+      what: 'a zone of limit_conn defined nowhere',
+      text: inHttp('limit_conn addr 1;'),
+      en: [
+        'addr, used on line 3, is not defined anywhere.',
+        'How to fix it: add limit_conn_zone $binary_remote_addr zone=addr:10m; inside http.',
+      ],
+      ja: [
+        '3 行目で使っている addr が、どこにも定義されていません。',
+        '直し方：http の中に limit_conn_zone $binary_remote_addr zone=addr:10m; を足します。',
+      ],
+      code: ['addr', 'limit_conn_zone $binary_remote_addr zone=addr:10m;', 'http'],
     },
     {
       what: 'a key without a certificate in the default server, on port 80',

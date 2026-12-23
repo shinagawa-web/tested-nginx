@@ -38,6 +38,7 @@ import { explainNamesHash } from './explain-names-hash'
 import { explainParameter } from './explain-parameter'
 import { explainSilent, type SilentSemicolon } from './explain-silent'
 import { explainSslError, explainSslWarnings, type SslExplanation } from './explain-ssl'
+import { explainUndefined } from './explain-undefined'
 import { explainVariable, UNKNOWN_VARIABLE, useOf } from './explain-variable'
 import { type ConflictExplanation, explainConflicts, explainWarnings, type WarningExplanation } from './explain-warnings'
 import {
@@ -347,6 +348,7 @@ const explained = (engine: Engine, files: Files, main: string, nginx: string): C
       explainNamesHash(files, main, answer.error, check, tree) ??
       explainSslError(files, answer.error, judge, tree) ??
       explainCertificate(files, main, answer, tree) ??
+      explainUndefined(files, main, answer, check, tree) ??
       explainParameter(files, answer.error, check, directives, tree)
     return explanation ? { ...answer, explanation } : answer
   } catch {

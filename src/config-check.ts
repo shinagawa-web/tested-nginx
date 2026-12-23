@@ -111,6 +111,18 @@ export type ConfigCheckText = {
   certAdd: string
   certAddKey: string
   certNoTls: string
+  undefinedName: string
+  definedLater: string
+  logLevel: string
+  moveFormat: string
+  moveFormatInclude: string
+  removeName: string
+  useCombined: string
+  addFormat: string
+  addFormatInclude: string
+  orRemove: string
+  orCombined: string
+  addDefinition: string
   longName: string
   longNameAdd: string
   longNameChange: string
