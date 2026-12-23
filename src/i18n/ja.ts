@@ -89,6 +89,14 @@ export const ja: Strings = {
     hiddenLocations:
       '{d} が `server` の直下にあるので、すべてのリクエストがここで終わります。{l} は使われません。`nginx -t` では、エラーになりません。',
     hiddenRemove: '`location` が要らないなら、消します。使うなら、{n} 行目の {d} を消します。',
+    selfPass:
+      'この `proxy_pass` の転送先は、この `server` 自身です{l}。転送を繰り返して、500 か 502 を返します。`nginx -t` では、エラーになりません。',
+    selfListen: '（{w}の {l}）',
+    selfFix: '`proxy_pass` を、転送したいアプリのポートに変えます。',
+    serverNamePort:
+      '`server_name` にはポートを書けません。{s} という名前は、どのリクエストとも一致しません。`nginx -t` では、エラーになりません。',
+    serverNameComma:
+      '`server_name` の名前は、`,` ではなく空白で区切ります。{s} という名前は、どのリクエストとも一致しません。`nginx -t` では、エラーになりません。',
     fixH: '直し方：',
     addSemicolon: '{n} 行目を {x} にします。',
     wrongOutside: '{d} を、どのブロックの中でもないところに書いています。',

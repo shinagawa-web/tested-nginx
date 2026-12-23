@@ -16,7 +16,7 @@ type Fault = { at: Directive; add: string[] }
 const HTTP11 = 'proxy_http_version 1.1;'
 const CONNECTION = 'proxy_set_header Connection "upgrade";'
 const FIRST_MINOR_WITH_HTTP11 = 29
-const HOLDS_NO_HEADER =
+export const HOLDS_NO_HEADER =
   /(?:^|\/)(?:mime\.types|(?:fastcgi|uwsgi|scgi)_params|fastcgi\.conf|koi-utf|koi-win|win-utf|options-ssl-nginx\.conf)$/
 const NO_UPGRADE = /^(?:close|keep-alive)?$/i
 

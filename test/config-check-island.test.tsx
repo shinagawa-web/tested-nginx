@@ -1396,6 +1396,55 @@ describe('config check island', () => {
       L: 'en',
       heading: 'Advice from this site',
       items: [
+        'nginx.conf, line 5: This proxy_pass sends the request back to the same server (listen 81 on line 4). nginx passes it on again and again and then answers 500 or 502. nginx -t gives no error for this.How to fix it: change proxy_pass to the port of the application.',
+        'nginx.conf, line 8: This proxy_pass sends the request back to the same server. nginx passes it on again and again and then answers 500 or 502. nginx -t gives no error for this.How to fix it: change proxy_pass to the port of the application.',
+      ],
+    },
+    {
+      L: 'ja',
+      heading: 'このサイトからの助言',
+      items: [
+        'nginx.conf の 5 行目：この proxy_pass の転送先は、この server 自身です（4 行目の listen 81）。転送を繰り返して、500 か 502 を返します。nginx -t では、エラーになりません。直し方：proxy_pass を、転送したいアプリのポートに変えます。',
+        'nginx.conf の 8 行目：この proxy_pass の転送先は、この server 自身です。転送を繰り返して、500 か 502 を返します。nginx -t では、エラーになりません。直し方：proxy_pass を、転送したいアプリのポートに変えます。',
+      ],
+    },
+  ])('advises on a proxy_pass to its own server ($L)', async ({ L, heading: h, items }) => {
+    await mount(L)
+    const own = 'server {\nlisten 81;\nlocation / { proxy_pass http://127.0.0.1:81; }\n}'
+    await type(inHttp(`${own}\nserver {\nlocation / { proxy_pass http://localhost; }\n}`))
+    expect(list(h)).toEqual(items)
+  })
+
+  it.each<{ L: 'en' | 'ja'; heading: string; items: string[] }>([
+    {
+      L: 'en',
+      heading: 'Advice from this site',
+      items: [
+        'nginx.conf, line 4: server_name takes no port. The name a.test:88 matches no request. nginx -t gives no error for this.How to fix it: change line 4 to server_name a.test;.',
+        'nginx.conf, line 5: Names in server_name are separated by spaces, not by ,. The name b.test, matches no request. nginx -t gives no error for this.How to fix it: change line 5 to server_name b.test c.test;.',
+        'nginx.conf, line 6: Names in server_name are separated by spaces, not by ,. The name d.test, matches no request. nginx -t gives no error for this.',
+      ],
+    },
+    {
+      L: 'ja',
+      heading: 'このサイトからの助言',
+      items: [
+        'nginx.conf の 4 行目：server_name にはポートを書けません。a.test:88 という名前は、どのリクエストとも一致しません。nginx -t では、エラーになりません。直し方：4 行目を server_name a.test; にします。',
+        'nginx.conf の 5 行目：server_name の名前は、, ではなく空白で区切ります。b.test, という名前は、どのリクエストとも一致しません。nginx -t では、エラーになりません。直し方：5 行目を server_name b.test c.test; にします。',
+        'nginx.conf の 6 行目：server_name の名前は、, ではなく空白で区切ります。d.test, という名前は、どのリクエストとも一致しません。nginx -t では、エラーになりません。',
+      ],
+    },
+  ])('advises on a server_name with a port or a comma ($L)', async ({ L, heading: h, items }) => {
+    await mount(L)
+    await type(inHttp('server {\nserver_name a.test:88;\nserver_name b.test, c.test;\nserver_name d.test,\ne.test;\n}'))
+    expect(list(h)).toEqual(items)
+  })
+
+  it.each<{ L: 'en' | 'ja'; heading: string; items: string[] }>([
+    {
+      L: 'en',
+      heading: 'Advice from this site',
+      items: [
         'nginx.conf, line 6: WebSocket cannot be passed on. Without proxy_http_version, nginx 1.24 passes requests on as HTTP/1.0. nginx -t gives no error for this.How to fix it: add proxy_http_version 1.1; in the same block.',
         'nginx.conf, line 11: WebSocket cannot be passed on, because HTTP/1.0 does not have it. nginx -t gives no error for this.How to fix it: change line 11 to proxy_http_version 1.1;.',
         'nginx.conf, line 18: WebSocket cannot be passed on. The Connection header is needed too. nginx -t gives no error for this.How to fix it: add proxy_set_header Connection "upgrade"; in the same block.',
@@ -3113,7 +3162,7 @@ describe('config check island', () => {
     },
     {
       what: 'two proxy_redirect off',
-      text: inHttp('server {\nlocation / {\nproxy_pass http://127.0.0.1;\nproxy_redirect off;\nproxy_redirect off;\n}\n}'),
+      text: inHttp('server {\nlocation / {\nproxy_pass http://127.0.0.1:81;\nproxy_redirect off;\nproxy_redirect off;\n}\n}'),
       en: [
         'proxy_redirect off cannot be in the same block as another proxy_redirect. It is also on line 6.',
         'How to fix it: remove the one you do not need, on line 6 or line 7.',

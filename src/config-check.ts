@@ -44,6 +44,11 @@ export type ConfigCheckText = {
   rootAdded: string
   hiddenLocations: string
   hiddenRemove: string
+  selfPass: string
+  selfListen: string
+  selfFix: string
+  serverNamePort: string
+  serverNameComma: string
   fixH: string
   addSemicolon: string
   wrongOutside: string

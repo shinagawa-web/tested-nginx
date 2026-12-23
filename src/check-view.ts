@@ -6,6 +6,8 @@ import type { AdviceExplanation } from './explain-advice'
 import type { AliasExplanation } from './explain-alias'
 import type { HttpsExplanation } from './explain-https'
 import type { ResolverExplanation } from './explain-resolver'
+import type { SelfExplanation } from './explain-self'
+import type { ServerNameExplanation } from './explain-server-name'
 import type { SilentSemicolon } from './explain-silent'
 import type { SilentCharacters } from './explain-silent-characters'
 import type { SslExplanation } from './explain-ssl'
@@ -109,6 +111,8 @@ export type CheckView = {
   tryFiles: TryFilesExplanation[]
   roots: RootExplanation[]
   hidden: HiddenExplanation[]
+  selfPasses: SelfExplanation[]
+  serverNames: ServerNameExplanation[]
   advice: (Message | AdviceExplanation)[]
   folded: { users: Note[]; hosts: Note[]; files: Note[]; cpu: Note[] }
   dropped: Note[]
@@ -569,6 +573,8 @@ export const checkView = (answer: Checked, dump = false): CheckView => {
     tryFiles: answer.tryFiles ?? [],
     roots: answer.roots ?? [],
     hidden: answer.hidden ?? [],
+    selfPasses: answer.selfPasses ?? [],
+    serverNames: answer.serverNames ?? [],
     advice: adviceOf(answer),
     folded: {
       users: at('users'),
