@@ -4,9 +4,9 @@ export const ja: Strings = {
   ...en,
   vers: 'バージョン',
   sections: [
+    ['config-check', '設定チェック', 'nginx.conf をブラウザでチェック・解説します'],
     ['versions', 'バージョン', 'nginx のバージョンごとの動作の違い'],
     ['traps', '間違えやすい設定', '間違えやすい設定と、その動き'],
-    ['config-check', '設定チェック', 'nginx.conf をブラウザでチェック・解説します'],
   ],
   soon: '準備中',
   intro: [
