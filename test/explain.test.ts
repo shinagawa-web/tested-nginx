@@ -256,7 +256,9 @@ describe('the configurations of tests/ and of the samples', () => {
       '03-unclosed-block': 'missing-brace',
       '13-directive-in-wrong-place': 'wrong-place',
       'd-nginx-T-with-error.txt': 'missing-semicolon',
-      ...(nginx === '1.30' ? {} : { 'upstream-keepalive-local.toml test': 'value-count', 'upstream-resolver.toml test': 'wrong-place' }),
+      ...(nginx === '1.30'
+        ? { '04-ssl-on-old-style': 'ssl-on', 'ssl-directive-removed.toml test': 'ssl-on' }
+        : { 'upstream-keepalive-local.toml test': 'value-count', 'upstream-resolver.toml test': 'wrong-place' }),
     })
   })
 

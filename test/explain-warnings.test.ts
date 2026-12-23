@@ -81,7 +81,7 @@ describe('which other servers lose HTTP/2', () => {
     { what: 'http2 on another listen of the other server', listen: '443', other: 'listen 443; listen 444 http2;', lost: false },
   ])('$what: $lost', ({ listen, other, lost }) => {
     const found = explanationOf(`server { listen ${listen} http2; server_name a; }\nserver { ${other} server_name b; }`)
-    expect(found?.others).toEqual(lost ? onLine(4) : [])
+    expect(found).toMatchObject({ others: lost ? onLine(4) : [] })
   })
 
   it('does not count a listen with quic', () => {

@@ -965,7 +965,7 @@ describe('the five states', () => {
     const { answer, view } = run({ 'nginx.conf': TLS('ssl on;') }, '1.24')
     expect(view.nginx).toEqual({
       warnings: answer.warnings,
-      explanation: null,
+      explanation: { kind: 'ssl-on', removed: false, inHttp: false, lines: [{ line: 7, file: null, written: 'ssl on;' }], listens: [] },
       conflicts: answer.conflicts,
       conflictExplanations: [],
       ignored: answer.ignored,
