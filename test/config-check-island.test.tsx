@@ -3282,6 +3282,20 @@ describe('config check island', () => {
       code: ['combined'],
     },
     {
+      what: 'a location without {',
+      text: inHttp('server {\nlocation /\nroot /x;\n}\n}'),
+      en: ['There is no { after location /.', 'How to fix it: change line 4 to location / {.'],
+      ja: ['location / の後に { がありません。', '直し方：4 行目を location / { にします。'],
+      code: ['{', 'location /', 'location / {'],
+    },
+    {
+      what: 'a location with ; and no block',
+      text: inHttp('server {\nlocation /;\n}'),
+      en: ['There is no { after location /.', 'How to fix it: change the last ; on line 4 to { }, and write the settings inside.'],
+      ja: ['location / の後に { がありません。', '直し方：4 行目の最後の ; を { } に変え、中に設定を書きます。'],
+      code: ['{', 'location /', ';', '{ }'],
+    },
+    {
       what: 'a load_module after events',
       text: 'events {}\nload_module a.so;\nhttp {}\n',
       en: ['load_module goes before events and http.', 'How to fix it: move line 2 above events { on line 1.'],

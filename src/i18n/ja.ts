@@ -283,6 +283,8 @@ export const ja: Strings = {
     nameTwiceFix: 'どちらかを消すか、名前を変えます。',
     nameBuiltIn: '{x} は、nginx に初めからある名前です。',
     nameBuiltInFix: '別の名前にします。',
+    noOpenBrace: '{l} の後に `{` がありません。',
+    emptyBraces: '{n} 行目の最後の `;` を `{ }` に変え、中に設定を書きます。',
     sslRemoved: '`ssl` は nginx 1.25.1 でなくなりました。',
     sslOld: '`ssl` は古い書き方で、nginx 1.25.1 からはエラーになります。',
     sslOnListen: '代わりに、`listen` に `ssl` を付けます。',

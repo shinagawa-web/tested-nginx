@@ -280,6 +280,8 @@ export const en = {
     nameTwiceFix: ' remove one of them, or change its name.',
     nameBuiltIn: 'nginx already has {x} built in.',
     nameBuiltInFix: ' use another name.',
+    noOpenBrace: 'There is no `{` after {l}.',
+    emptyBraces: ' change the last `;` on line {n} to `{ }`, and write the settings inside.',
     sslRemoved: '`ssl` was removed in nginx 1.25.1.',
     sslOld: '`ssl` is the old way to write this, and an error from nginx 1.25.1.',
     sslOnListen: ' Write `ssl` on `listen` instead.',

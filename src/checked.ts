@@ -47,6 +47,7 @@ import { explainMime, type MimeExplanation } from './explain-mime'
 import { explainNames, type NameExplanation } from './explain-names'
 import { explainNamesHash } from './explain-names-hash'
 import { explainNested } from './explain-nested'
+import { explainOpenBrace } from './explain-open-brace'
 import { explainParameter } from './explain-parameter'
 import { explainRegex } from './explain-regex'
 import { explainResolver, type ResolverExplanation } from './explain-resolver'
@@ -417,7 +418,8 @@ const explanationOf = (engine: Engine, files: Files, main: string, nginx: string
     explainNested(files, error, check, tree) ??
     explainRegex(files, error, check) ??
     explainBuffers(files, error, check, tree) ??
-    explainDuplicateName(error, tree)
+    explainDuplicateName(error, tree) ??
+    explainOpenBrace(files, error, check, directives)
   )
 }
 

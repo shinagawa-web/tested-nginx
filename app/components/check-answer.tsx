@@ -29,6 +29,7 @@ import type { IfErrorExplanation } from '../../src/explain-if'
 import type { MimeExplanation } from '../../src/explain-mime'
 import type { NameExplanation } from '../../src/explain-names'
 import type { NestedExplanation } from '../../src/explain-nested'
+import type { OpenBraceExplanation } from '../../src/explain-open-brace'
 import type { ParameterExplanation } from '../../src/explain-parameter'
 import type { RegexErrorExplanation } from '../../src/explain-regex'
 import type { ResolverExplanation } from '../../src/explain-resolver'
@@ -494,6 +495,13 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     return paragraphs(<Words text={why} code={code} />, <Words text={how} code={code} parts={{ w: lineOf(at) }} />)
   }
 
+  const openBraceExplained = ({ written, line, fix }: OpenBraceExplanation): Child => {
+    const cause = <Words text={t.noOpenBrace} code={{ l: written }} />
+    if (!fix) return <p class="wrap-anywhere">{cause}</p>
+    const how = fill(fix.how === 'empty' ? t.emptyBraces : t.changeLine, { n: line })
+    return paragraphs(cause, <Words text={how} code={{ x: fix.how === 'change' ? fix.fixed : '' }} />)
+  }
+
   const explained = (e: Explanation): Child => {
     switch (e.kind) {
       case 'load-module':
@@ -527,6 +535,8 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
           <Words text={t.nameTwice} code={{ x: e.written }} parts={{ w: lineOf(e.earlier) }} />,
           <Fmt text={t.nameTwiceFix} />,
         )
+      case 'open-brace':
+        return openBraceExplained(e)
       case 'characters':
         return charactersExplained(e)
       case 'copied':

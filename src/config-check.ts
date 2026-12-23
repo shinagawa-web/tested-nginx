@@ -233,6 +233,8 @@ export type ConfigCheckText = {
   nameTwiceFix: string
   nameBuiltIn: string
   nameBuiltInFix: string
+  noOpenBrace: string
+  emptyBraces: string
   sslRemoved: string
   sslOld: string
   sslOnListen: string
