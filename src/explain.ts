@@ -29,6 +29,15 @@ export type Explanation =
       web: string[] | null
     }
   | { kind: 'duplicate'; directive: string; isBlock: boolean; inBlock: boolean; line: number; file: string; earlier: At }
+  | { kind: 'omitted'; text: string; line: number; file: string }
+  | { kind: 'slash-comment'; line: number; file: string; fixed: string }
+  | {
+      kind: 'extra-brace'
+      line: number
+      file: string
+      last: { text: string; line: number; closed: number } | null
+      extra: number | null
+    }
   | { kind: 'missing-brace'; open: { text: string; line: number }[]; closedAfter: boolean }
   | { kind: 'unclosed-block'; directive: string; line: number; blocks: { text: string; line: number }[]; closedAfter: boolean }
   | { kind: 'value-count'; directive: string; min: number; max: number | null; count: number; quote: boolean }
@@ -90,7 +99,7 @@ export const linesIn = (text: string, from: number, to: number): number => {
   for (let i = text.indexOf('\n', from); i >= 0 && i < to; i = text.indexOf('\n', i + 1)) lines++
   return lines
 }
-const lineAt = (text: string, index: number): number => 1 + linesIn(text, 0, index)
+export const lineAt = (text: string, index: number): number => 1 + linesIn(text, 0, index)
 
 export const gapsOf = (text: string, start: number, isDirective: (name: string) => boolean): Gap[] => {
   const { words, end } = headOf(text, start)
@@ -111,7 +120,7 @@ export const splitAt = (text: string, at: number, next: number) => {
   return { line: lineAt(text, at), text: own, fixed: `${own};`, next: { name, line: lineAt(text, next) } }
 }
 
-const around = (text: string, line: number): Statement[] => {
+export const around = (text: string, line: number): Statement[] => {
   const { found, unfinished } = scan(text)
   const all = unfinished ? [...found, unfinished] : found
   return all.filter((s, i) => {

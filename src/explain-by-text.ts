@@ -21,7 +21,8 @@ const REPEATABLE = new Set([
   'proxy_redirect',
 ])
 
-const textOf = (given: Files[string]): string => (typeof given === 'string' ? given : new TextDecoder().decode(Uint8Array.from(given)))
+export const textOf = (given: Files[string]): string =>
+  typeof given === 'string' ? given : new TextDecoder().decode(Uint8Array.from(given))
 
 const wordsAt = (text: string, start: number): string[] => headOf(text, start).words.map((w) => text.slice(w.start, w.end))
 
@@ -141,7 +142,7 @@ const valueCount = (found: Found[], { file, line }: Failed, table: NginxDirectiv
   return null
 }
 
-const quoted = (text: string, { start, line }: Statement) => ({ text: `${wordsAt(text, start).join(' ')} {`, line })
+export const quoted = (text: string, { start, line }: Statement) => ({ text: `${wordsAt(text, start).join(' ')} {`, line })
 
 const missingBrace = (text: string): Explanation | null => {
   const { found, open } = scan(text)
