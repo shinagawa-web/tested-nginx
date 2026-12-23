@@ -633,6 +633,10 @@ describe('config check island', () => {
     error?: At & { message: string }
     explained?: Record<'en' | 'ja', string[]>
   }
+  const explainedYes = (n: number, directive: string) => ({
+    en: [`yes is not a value of ${directive}.`, `How to fix it: change line ${n} to ${directive} on;.`],
+    ja: [`yes は ${directive} の値ではありません。`, `直し方：${n} 行目を ${directive} on; にします。`],
+  })
   const modules: Case[] = [
     { what: 'geoip_country in http', text: http('geoip_country /g.dat;'), state: 'stock', stock: [needs(3, 'geoip_country', 'geoip')] },
     { what: 'geoip_proxy alone', text: http('geoip_proxy 10.0.0.0/8;'), state: 'stock', stock: [needs(3, 'geoip_proxy', 'geoip')] },
@@ -801,6 +805,7 @@ describe('config check island', () => {
       text: brotli(http('brotli yes;')),
       state: 'refused',
       error: { n: 5, message: 'invalid value "yes" in "brotli" directive, it must be "on" or "off"' },
+      explained: explainedYes(5, 'brotli'),
     },
     {
       what: 'brotli loaded, with a level of 20',
@@ -831,12 +836,14 @@ describe('config check island', () => {
       text: brotli(http('brotli yes;\ngzip yes;')),
       state: 'refused',
       error: { n: 5, message: 'invalid value "yes" in "brotli" directive, it must be "on" or "off"' },
+      explained: explainedYes(5, 'brotli'),
     },
     {
       what: 'an error of brotli after one of gzip',
       text: brotli(http('gzip yes;\nbrotli yes;')),
       state: 'refused',
       error: { n: 5, message: 'invalid value "yes" in "gzip" directive, it must be "on" or "off"' },
+      explained: explainedYes(5, 'gzip'),
     },
     {
       what: 'an error of brotli, with no events block',
@@ -896,6 +903,7 @@ describe('config check island', () => {
       state: 'refused',
       features: [cannot(4, 'geoip2')],
       error: { n: 8, message: 'invalid value "yes" in "gzip" directive, it must be "on" or "off"' },
+      explained: explainedYes(8, 'gzip'),
     },
     {
       what: 'a variable of geoip2, geoip2 not loaded',
@@ -2980,6 +2988,43 @@ describe('config check island', () => {
       en: ['In set, no = goes before the value. A space is enough.', 'How to fix it: change line 3 to set $a b;.'],
       ja: ['set では、値の前に = を書かず、空白で区切ります。', '直し方：3 行目を set $a b; にします。'],
       code: ['set', '=', 'set $a b;'],
+    },
+    {
+      what: 'a line break inside a value',
+      text: inHttp('ssl_ciphers A:\nB;'),
+      en: [
+        'There is a line break inside the value, so it is read as two values.',
+        'How to fix it: join lines 3 to 4 into one line, with no space between them.',
+      ],
+      ja: ['値の途中に改行があるので、2 つの値として読まれます。', '直し方：3 行目から 4 行目を、空白を入れずに 1 行につなげます。'],
+      code: [],
+    },
+    {
+      what: 'false for off',
+      text: inHttp('proxy_redirect false;'),
+      en: ['false is not a value of proxy_redirect.', 'How to fix it: change line 3 to proxy_redirect off;.'],
+      ja: ['false は proxy_redirect の値ではありません。', '直し方：3 行目を proxy_redirect off; にします。'],
+      code: ['false', 'proxy_redirect', 'proxy_redirect off;'],
+    },
+    {
+      what: 'limit_req off',
+      text: inHttp('server { limit_req off; }'),
+      en: ['There is no off for limit_req.', 'How to fix it: remove line 3.'],
+      ja: ['limit_req に off はありません。', '直し方：3 行目を消します。'],
+      code: ['limit_req', 'off'],
+    },
+    {
+      what: 'limit_req off in a location',
+      text: inHttp('server { location / {\nlimit_req off;\n} }'),
+      en: [
+        'There is no off for limit_req.',
+        'How to fix it: remove line 4. To stop the outer limit_req, write another limit_req in this location.',
+      ],
+      ja: [
+        'limit_req に off はありません。',
+        '直し方：4 行目を消します。外側の limit_req を止めるには、この location に別の limit_req を書きます。',
+      ],
+      code: ['limit_req', 'off', 'location'],
     },
     {
       what: 'three ports on one listen',

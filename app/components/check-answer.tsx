@@ -278,7 +278,7 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     return <Words text={fill(t.splitLine, { n: line })} code={{ y: fixed[fixed.length - 1] }} parts={{ x }} />
   }
 
-  const valueExplained = ({ cause, directive, line, fixed }: ValueExplanation): Child => {
+  const valueExplained = ({ cause, directive, line, last, value, inLocation, fixed }: ValueExplanation): Child => {
     const why = {
       size: t.unitSize,
       'size-no-g': t.unitSizeNoG,
@@ -287,8 +287,15 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
       'one-address': t.oneAddress,
       'one-path': t.onePath,
       comma: t.noCommas,
+      'line-break': t.lineBreak,
+      'not-value': t.notValue,
+      'no-off': t.noOff,
     }[cause]
-    const said = <Words text={why} code={{ d: directive }} />
+    const code = { d: directive, v: value ?? '' }
+    const said = <Words text={why} code={code} />
+    if (cause === 'line-break') return paragraphs(said, <Fmt text={fill(t.joinLines, { n: line, m: last ?? '' })} />)
+    if (cause === 'no-off')
+      return paragraphs(said, <Words text={fill(t.removeLine, { n: line }) + (inLocation ? t.noOffAnother : '')} code={code} />)
     return fixed.length === 0 ? <p class="wrap-anywhere">{said}</p> : paragraphs(said, changedTo(line, fixed))
   }
 

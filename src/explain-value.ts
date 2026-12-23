@@ -1,6 +1,6 @@
 import type { Files, Message, NginxDirective } from '@shinagawa-web/twinx-engine'
 import { samePlace } from './check-view'
-import { namesOf } from './explain'
+import { lineAt, namesOf } from './explain'
 import { headsAt, readOf, valueOf } from './explain-advice'
 import { type Fix, lineOf, withFixed } from './explain-parameter'
 import { isSame } from './explain-silent'
@@ -8,16 +8,22 @@ import { headOf, statementsOf } from './look-past'
 
 export type ValueExplanation = {
   kind: 'value'
-  cause: 'size' | 'size-no-g' | 'time' | 'equals' | 'one-address' | 'one-path' | 'comma'
+  cause: 'size' | 'size-no-g' | 'time' | 'equals' | 'one-address' | 'one-path' | 'comma' | 'line-break' | 'not-value' | 'no-off'
   directive: string
   line: number
   file: string
   fixed: string[]
+  last?: number
+  value?: string
+  inLocation?: boolean
 }
 
 type Cause = Pick<ValueExplanation, 'cause' | 'fixed'> & Partial<ValueExplanation>
 type Given = {
+  text: string
+  words: { start: number; end: number }[]
   written: string[]
+  within: string[]
   isBlock: boolean
   isNamed: (word: string) => boolean
   isDirective: (name: string) => boolean
@@ -31,6 +37,13 @@ const WITH_UNIT = /^((?:["']|[^"'$]*[=:])?[+-]?)(\d+)\s*([a-z]+)(["']?)$/i
 const ASSIGNED = /^\$?(\w+)\s*=\s*(\S[\s\S]*)$/
 const WITH_COMMAS = /^[\w./:*$-]*(?:,[\w./:*$-]*)+$/
 const NETMASK = /^255\./
+const CONTINUES = /[:/|(,]$/
+const CONTINUED = /^[|:/]/
+const SWITCHES = new Map(
+  Object.entries({ on: 'true yes 1 enable enabled', off: 'false no 0 none disable disabled' }).flatMap(([by, values]) =>
+    values.split(' ').map((value) => [value, by] as const),
+  ),
+)
 const UNITS = new Map(
   Object.entries({
     k: 'k kb kib',
@@ -108,6 +121,40 @@ const ofCommas = ({ written, isBlock, attempt }: Given): Cause | null => {
   return fixed && { cause: 'comma', fixed }
 }
 
+const ofLineBreak = ({ text, words, written, isDirective, attempt }: Given): Cause | null => {
+  const isBroken = (i: number) => {
+    const [before, next] = [written[i - 1], written[i]]
+    return (
+      i > 1 &&
+      /^[ \t\r]*\n\s*$/.test(text.slice(words[i - 1].end, words[i].start)) &&
+      (CONTINUES.test(before) || CONTINUED.test(next)) &&
+      !/^["']/.test(before) &&
+      !/^["']/.test(next) &&
+      !isDirective(next)
+    )
+  }
+  const broken = words.flatMap((_, i) => (isBroken(i) ? [i] : []))
+  if (broken.length === 0) return null
+  const end = text[headOf(text, words[0].start).end]
+  const joined = written.map((word, i) => (i === 0 || broken.includes(i) ? word : ` ${word}`)).join('')
+  if (!attempt((own) => [own === written ? `${joined} ${end}` : lineOf(own)])) return null
+  const [from, to] = [words[broken[0] - 1].start, words[broken[broken.length - 1]].start]
+  return { cause: 'line-break', line: lineAt(text, from), last: lineAt(text, to), fixed: [] }
+}
+
+const ofSwitch = ({ written, isBlock, attempt }: Given): Cause | null => {
+  const value = valueOf(written[1] ?? '')
+  const by = SWITCHES.get(value.toLowerCase())
+  if (by === undefined || isBlock || written.length !== 2) return null
+  const fixed = attempt((own) => [lineOf(own[1] === written[1] ? [own[0], by] : own)])
+  return fixed && { cause: 'not-value', value, fixed }
+}
+
+const ofNoOff = ({ written, within }: Given): Cause | null =>
+  written.length === 2 && written[0] === 'limit_req' && valueOf(written[1]) === 'off'
+    ? { cause: 'no-off', inLocation: within.at(-1) === 'location', fixed: [] }
+    : null
+
 export const explainValue = (
   files: Files,
   error: Message,
@@ -139,8 +186,10 @@ export const explainValue = (
       const isStill = left && samePlace(left, error) && (onLine.length === 1 || isSame(left, error) || isAbout(name, args, left.message))
       return isStill ? null : fixed.map(read)
     }
-    const given = { written, isBlock, isNamed: (word: string) => isIn(message, word), isDirective, attempt }
-    const cause = ofUnit(given) ?? ofEquals(given) ?? ofOneEach(given) ?? ofCommas(given)
+    const within = onLine.find((s) => s.start === words[0].start)?.within ?? []
+    const given = { text, words, written, within, isBlock, isNamed: (word: string) => isIn(message, word), isDirective, attempt }
+    const cause =
+      ofLineBreak(given) ?? ofUnit(given) ?? ofEquals(given) ?? ofOneEach(given) ?? ofCommas(given) ?? ofSwitch(given) ?? ofNoOff(given)
     if (cause) return { kind: 'value', directive: read(name), line, file, ...cause }
   }
   return null

@@ -116,12 +116,16 @@ describe.each(['1.18', '1.30'])('at nginx %s', (nginx) => {
 
   it.each<{ what: string; given: string }>([
     { what: 'dots as a value', given: inServer('location / {\nproxy_pass ...;\n}') },
-    { what: 'an address over two lines', given: inServer('location / {\nproxy_pass http:\n//x;\n}') },
     { what: 'a "}" too many in a part of a configuration', given: 'server {\n}\n}\n' },
   ])('says nothing about $what', ({ given }) => {
     const answer = answerOf(given, nginx)
     expect(answer.error).not.toBeNull()
     expect(answer).not.toHaveProperty('explanation')
+  })
+
+  it('takes no address over two lines for a comment', () => {
+    const { explanation } = answerOf(inServer('location / {\nproxy_pass http:\n//x;\n}'), nginx)
+    expect(explanation).toMatchObject({ kind: 'value', cause: 'line-break', line: 5, last: 6 })
   })
 
   it.each<{ what: string; given: string | Files; name: string; at: [line: number, file?: string]; explanation?: Explanation }>([
