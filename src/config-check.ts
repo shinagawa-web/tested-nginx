@@ -17,6 +17,9 @@ export type ConfigCheckText = {
   silentSemicolon: string
   silentQuote: string
   silentSpace: string
+  aliasAbove: string
+  aliasRedirect: string
+  aliasJoined: string
   fixH: string
   addSemicolon: string
   wrongOutside: string

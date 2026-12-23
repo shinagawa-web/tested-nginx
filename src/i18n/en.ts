@@ -51,6 +51,10 @@ export const en = {
     silentSemicolon: '{x} has no `;` at its end. nginx gives no error, but {w} on line {m} is read as a value of {d}, so it has no effect.',
     silentQuote: '{x} are not read as quotes. They become part of the value of {d}. `nginx -t` gives no error for this.',
     silentSpace: 'This line has invisible characters ({x}). They become part of the value of {d}. `nginx -t` gives no error for this.',
+    aliasAbove:
+      '{l} does not end in `/`, so a request that starts with {r} can read the files in {p}, the folder above the `alias`. `nginx -t` gives no error for this.',
+    aliasRedirect: ' To answer {q} without the `/` too, add {x} as well.',
+    aliasJoined: '{a} does not end in `/`, so for a request for {r} nginx looks for {p}. `nginx -t` gives no error for this.',
     fixH: 'How to fix it:',
     addSemicolon: ' make line {n} {x}.',
     wrongOutside: '{d} is outside every block.',

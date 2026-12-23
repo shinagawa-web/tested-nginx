@@ -1197,6 +1197,38 @@ describe('config check island', () => {
     expect(list(h)).toEqual(items)
   })
 
+  it.each<{ L: 'en' | 'ja'; verdict: string; heading: string; items: string[] }>([
+    {
+      L: 'en',
+      verdict: 'nginx 1.30 would accept this configuration.',
+      heading: 'Advice from this site',
+      items: [
+        '/etc/nginx/conf.d/a.conf, line 2: location /a does not end in /, so a request that starts with /a../ can read the files in /srv/, the folder above the alias. nginx -t gives no error for this.How to fix it: change line 2 to location /a/ {. To answer /a without the / too, add location = /a { return 301 /a/; } as well.',
+        '/etc/nginx/conf.d/b.conf, line 3: alias /srv/pub does not end in /, so for a request for /b/x.html nginx looks for /srv/pubx.html. nginx -t gives no error for this.How to fix it: change line 3 to alias /srv/pub/;.',
+      ],
+    },
+    {
+      L: 'ja',
+      verdict: 'nginx 1.30 では、この設定を受け付けます。',
+      heading: 'このサイトからの助言',
+      items: [
+        '/etc/nginx/conf.d/a.conf の 2 行目：location /a が / で終わっていないので、/a../ で始まるリクエストで、alias の 1 つ上の /srv/ にあるファイルが読めてしまいます。nginx -t では、エラーになりません。直し方：2 行目を location /a/ { にします。/ のない /a にも答えるなら、location = /a { return 301 /a/; } も足します。',
+        '/etc/nginx/conf.d/b.conf の 3 行目：alias /srv/pub が / で終わっていないので、/b/x.html へのリクエストで /srv/pubx.html を探してしまいます。nginx -t では、エラーになりません。直し方：3 行目を alias /srv/pub/; にします。',
+      ],
+    },
+  ])('advises on a location and its alias of which one ends in a slash ($L)', async ({ L, verdict, heading: h, items }) => {
+    await mount(L)
+    await type(
+      [
+        '# configuration file /etc/nginx/nginx.conf:\nevents {}\nhttp {\ninclude /etc/nginx/conf.d/*.conf;\n}\n',
+        '# configuration file /etc/nginx/conf.d/a.conf:\nserver {\nlocation /a {\nalias /srv/pub/;\n}\n}\n',
+        '# configuration file /etc/nginx/conf.d/b.conf:\nserver {\nlocation /b/ {\nalias /srv/pub;\n}\n}\n',
+      ].join('\n'),
+    )
+    expect(paragraphs()).toEqual([verdict])
+    expect(list(h)).toEqual(items)
+  })
+
   it.each<{ L: 'en' | 'ja'; heading: string; items: string[] }>([
     {
       L: 'en',

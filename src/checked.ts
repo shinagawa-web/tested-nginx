@@ -27,6 +27,7 @@ import {
   explainSlashes,
   explainUnused,
 } from './explain-advice'
+import { type AliasExplanation, explainAlias } from './explain-alias'
 import { explainBrace } from './explain-brace'
 import { textOf } from './explain-by-text'
 import { explainCertificate } from './explain-certificate'
@@ -76,6 +77,7 @@ export type Checked = Judged & {
   conflictExplanations?: ConflictExplanation[]
   silentSemicolons?: SilentSemicolon[]
   silentCharacters?: SilentCharacters[]
+  aliases?: AliasExplanation[]
   adviceExplanations?: AdviceExplanation[]
 }
 
@@ -437,6 +439,20 @@ const withSilentCharacters = (answer: Checked, engine: Engine, files: Files, mai
   }
 }
 
+const withAliases = (answer: Checked, engine: Engine, files: Files, main: string, nginx: string): Checked => {
+  try {
+    const aliases = explainAlias(
+      files,
+      answer.error,
+      (next) => judged(engine, next, main, nginx).error,
+      treeOf(engine, files, main, nginx).tree ?? [],
+    )
+    return aliases.length > 0 ? { ...answer, aliases } : answer
+  } catch {
+    return answer
+  }
+}
+
 const swallowingOf = ({ silentSemicolons = [], explanation, error }: Checked, main: string): SilentSemicolon[] => {
   if (explanation?.kind !== 'missing-semicolon' || !explanation.next) return silentSemicolons
   const { next, file = error?.file ?? main } = explanation
@@ -500,7 +516,7 @@ const withFixesExplained = (
 
 export const checked = (engine: Engine, files: Files, main: string, nginx: string): Checked => {
   const silent = withSilentExplained(explained(engine, files, main, nginx), engine, files, main, nginx)
-  const answer = withSilentCharacters(silent, engine, files, main, nginx)
+  const answer = withAliases(withSilentCharacters(silent, engine, files, main, nginx), engine, files, main, nginx)
   const kept = { ...answer, advice: answer.advice.filter((m) => !isScriptAdvice(m)) }
   const dropped = withAdviceExplained(kept, engine, files, main, nginx)
   const slashed = withFixesExplained(dropped, engine, files, main, nginx, explainSlashes, (m) => slashOf(m) !== null)

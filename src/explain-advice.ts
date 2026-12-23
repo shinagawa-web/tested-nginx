@@ -102,12 +102,12 @@ export const explainAdvice = (advice: Message[], tree: Directive[] | null, direc
   })
 }
 
-const prefixOf = ([first = '', second]: string[]): string | null => {
+export const prefixOf = ([first = '', second]: string[]): string | null => {
   if (second !== undefined) return first === '^~' ? second : null
   return /^[=~@]/.test(first) ? null : first.replace(/^\^~/, '')
 }
 
-const isExact = (args: string[], path: string): boolean =>
+export const isExact = (args: string[], path: string): boolean =>
   args.length === 1 ? args[0] === `=${path}` : args[0] === '=' && args[1] === path
 
 type Prefix = Pick<Slash, 'file' | 'line' | 'location'>
@@ -131,7 +131,7 @@ const isFalse = (slash: Slash, holders: Directive[][]): boolean =>
 
 export const valueOf = (word: string): string => word.replace(/^(["'])([\s\S]*)\1$/, '$2').replace(/\\(["'\\])/g, '$1')
 
-const withSlash = (word: string): string => (/^["']/.test(word) ? `${word.slice(0, -1)}/${word.slice(-1)}` : `${word}/`)
+export const withSlash = (word: string): string => (/^["']/.test(word) ? `${word.slice(0, -1)}/${word.slice(-1)}` : `${word}/`)
 
 type FixKind = SlashExplanation['fix']['kind'] | 'prefix'
 
