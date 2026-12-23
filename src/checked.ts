@@ -40,6 +40,7 @@ import { explainMime, type MimeExplanation } from './explain-mime'
 import { explainNames, type NameExplanation } from './explain-names'
 import { explainNamesHash } from './explain-names-hash'
 import { explainParameter } from './explain-parameter'
+import { explainResolver, type ResolverExplanation } from './explain-resolver'
 import { explainSilent, isSame, type SilentSemicolon } from './explain-silent'
 import { explainSilentCharacters, type SilentCharacters } from './explain-silent-characters'
 import { explainSslError, explainSslWarnings, type SslExplanation } from './explain-ssl'
@@ -78,6 +79,7 @@ export type Checked = Judged & {
   silentSemicolons?: SilentSemicolon[]
   silentCharacters?: SilentCharacters[]
   aliases?: AliasExplanation[]
+  resolvers?: ResolverExplanation[]
   adviceExplanations?: AdviceExplanation[]
 }
 
@@ -453,6 +455,20 @@ const withAliases = (answer: Checked, engine: Engine, files: Files, main: string
   }
 }
 
+const withResolvers = (answer: Checked, engine: Engine, files: Files, main: string, nginx: string): Checked => {
+  try {
+    const resolvers = explainResolver(
+      files,
+      answer,
+      (next) => judged(engine, next, main, nginx).error,
+      (next) => treeOf(engine, next, main, nginx).tree,
+    )
+    return resolvers.length > 0 ? { ...answer, resolvers } : answer
+  } catch {
+    return answer
+  }
+}
+
 const swallowingOf = ({ silentSemicolons = [], explanation, error }: Checked, main: string): SilentSemicolon[] => {
   if (explanation?.kind !== 'missing-semicolon' || !explanation.next) return silentSemicolons
   const { next, file = error?.file ?? main } = explanation
@@ -516,7 +532,8 @@ const withFixesExplained = (
 
 export const checked = (engine: Engine, files: Files, main: string, nginx: string): Checked => {
   const silent = withSilentExplained(explained(engine, files, main, nginx), engine, files, main, nginx)
-  const answer = withAliases(withSilentCharacters(silent, engine, files, main, nginx), engine, files, main, nginx)
+  const aliased = withAliases(withSilentCharacters(silent, engine, files, main, nginx), engine, files, main, nginx)
+  const answer = withResolvers(aliased, engine, files, main, nginx)
   const kept = { ...answer, advice: answer.advice.filter((m) => !isScriptAdvice(m)) }
   const dropped = withAdviceExplained(kept, engine, files, main, nginx)
   const slashed = withFixesExplained(dropped, engine, files, main, nginx, explainSlashes, (m) => slashOf(m) !== null)

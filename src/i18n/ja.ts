@@ -56,6 +56,14 @@ export const ja: Strings = {
       '{l} が `/` で終わっていないので、{r} で始まるリクエストで、`alias` の 1 つ上の {p} にあるファイルが読めてしまいます。`nginx -t` では、エラーになりません。',
     aliasRedirect: '`/` のない {q} にも答えるなら、{x} も足します。',
     aliasJoined: '{a} が `/` で終わっていないので、{r} へのリクエストで {p} を探してしまいます。`nginx -t` では、エラーになりません。',
+    resolverMissing:
+      '`proxy_pass` に変数があると、nginx はリクエストのたびに {h} の IP アドレスを調べます。`resolver` がないので調べられず、502 を返します。`nginx -t` では、エラーになりません。',
+    resolverPort:
+      '`proxy_pass` に変数とポートがあると、`upstream` の {h} は使われません。`resolver` もないので、502 を返します。`nginx -t` では、エラーになりません。',
+    resolverAddChange: '`http` の中に {u} を足し、{n} 行目を {x} にします。',
+    resolverAdd: '`http` の中に {u} を足します。',
+    resolverInstead: '{h} の IP アドレスが変わるなら、代わりに `resolver` で DNS サーバーを指定します。',
+    resolverOnly: '`resolver` で DNS サーバーを指定します。',
     fixH: '直し方：',
     addSemicolon: '{n} 行目を {x} にします。',
     wrongOutside: '{d} を、どのブロックの中でもないところに書いています。',
