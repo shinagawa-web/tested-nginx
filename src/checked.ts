@@ -195,14 +195,15 @@ const addVariables = (block: Directive[], protocol: Protocol, loaded: ReadonlySe
 const hasPlace = (list: Directive[], place: Place): boolean =>
   list.some(({ at, block }) => samePlace(at, place) || hasPlace(block ?? [], place))
 
-const insert = (files: Files, added: string, protocol: Protocol, { file, line }: Place): Files | null => {
+const insert = (files: Files, added: string, protocol: Protocol, { file, line }: Place, atEnd = false): Files | null => {
   if (file === null || line === null || !Object.hasOwn(files, file)) return null
   let found = false
   const next = changed(files[file], (text) => {
-    const inside = statementsOf(text).find((s) => s.name === protocol && s.line === line && s.within.length === 0)?.inside
-    if (!inside) return text
+    const block = statementsOf(text).find((s) => s.name === protocol && s.line === line && s.within.length === 0)
+    if (!block?.inside) return text
     found = true
-    return `${text.slice(0, inside)} ${added}${text.slice(inside)}`
+    const to = atEnd ? block.end - 1 : block.inside
+    return `${text.slice(0, to)} ${added}${text.slice(to)}`
   })
   return found ? { ...files, [file]: next } : null
 }
@@ -214,13 +215,16 @@ const withCertificatesRead = (files: Files, tree: Directive[]): Files | null => 
   let next: Files | null = null
   for (const http of named(tree, 'http')) {
     const names = certificateVariables(http.block ?? [])
-    if (names.length > 0) next = insert(next ?? files, `log_format ${MARK} "${names.map((n) => `\${${n}}`).join('')}"; `, 'http', http.at)
+    if (names.length > 0)
+      next = insert(next ?? files, `log_format ${MARK} "${names.map((n) => `\${${n}}`).join('')}"; `, 'http', http.at, true)
   }
   return next
 }
 
+const UNKNOWN_READ = /^unknown "(?:\w+|\{\w+\})" variable$/
+
 const withNumbers = (answer: CheckAnswer, files: Files, check: (files: Files) => CheckAnswer): CheckAnswer => {
-  if (answer.error && !UNKNOWN_VARIABLE.test(answer.error.message)) return answer
+  if (answer.error && !UNKNOWN_READ.test(answer.error.message)) return answer
   const next = withNumbersNamed(files)
   const number = next && numberOf(check(next).error)
   return number ? { ...answer, error: { message: `unknown "${number}" variable`, file: null, line: null }, refused: true } : answer

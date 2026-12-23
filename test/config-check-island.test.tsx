@@ -2779,6 +2779,43 @@ describe('config check island', () => {
       code: ['$2', 'if', 'set $x $2;', 'if ($x)'],
     },
     {
+      what: '$1 in braces directly in an if',
+      text: inHttp('server {\nif (${1}) {\nreturn 403;\n}\n}'),
+      en: [
+        'On line 4, ${1} cannot be written directly in if.',
+        'How to fix it: put it in a variable first, as in set $x $1;, and then write if ($x).',
+      ],
+      ja: ['4 行目の if の中に ${1} を直接は書けません。', '直し方：set $x $1; のように変数に入れてから、if ($x) と書きます。'],
+      code: ['${1}', 'if', 'set $x $1;', 'if ($x)'],
+    },
+    {
+      what: '$1 in braces',
+      text: inHttp('server {\nrewrite ^/(a) /b/${1} last;\n}'),
+      en: ['On line 4, ${1} in rewrite does not work with braces.', 'How to fix it: write $1 instead.'],
+      ja: ['4 行目の rewrite の ${1} は、波かっこを付けると使えません。', '直し方：$1 と書きます。'],
+      code: ['${1}', 'rewrite', '$1'],
+    },
+    {
+      what: '$1 in braces in an included file',
+      text: withInclude(inHttp('include a.conf;'), 'server {\nreturn 200 ${1};\n}'),
+      en: ['On line 2 of /n/a.conf, ${1} in return does not work with braces.', 'How to fix it: write $1 instead.'],
+      ja: ['/n/a.conf の 2 行目の return の ${1} は、波かっこを付けると使えません。', '直し方：$1 と書きます。'],
+      code: ['/n/a.conf', '${1}', 'return', '$1'],
+    },
+    {
+      what: '$1 and text in log_format',
+      text: inHttp('log_format m "$1x";'),
+      en: [
+        'On line 3, $1x cannot be written in log_format.',
+        'How to fix it: where the regular expression is, put it in a variable, as in set $x $1;, and write $x in log_format.',
+      ],
+      ja: [
+        '3 行目の log_format の中に $1x は書けません。',
+        '直し方：正規表現を書いた場所で set $x $1; のように変数に入れ、log_format には $x と書きます。',
+      ],
+      code: ['$1x', 'log_format', 'set $x $1;', '$x'],
+    },
+    {
       what: 'two default servers',
       text: inHttp('server { listen 80 default_server; }\nserver { listen *:80 default_server; }'),
       en: [
