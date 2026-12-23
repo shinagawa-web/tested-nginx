@@ -258,7 +258,12 @@ describe('the configurations of tests/ and of the samples', () => {
       'd-nginx-T-with-error.txt': 'missing-semicolon',
       ...(nginx === '1.30'
         ? { '04-ssl-on-old-style': 'ssl-on', 'ssl-directive-removed.toml test': 'ssl-on' }
-        : { 'upstream-keepalive-local.toml test': 'value-count', 'upstream-resolver.toml test': 'wrong-place' }),
+        : {
+            'listen-quic.toml test': 'invalid-parameter',
+            'upstream-keepalive-local.toml test': 'value-count',
+            'upstream-resolver.toml test': 'wrong-place',
+            'upstream-server-resolve.toml test': 'invalid-parameter',
+          }),
     })
   })
 
