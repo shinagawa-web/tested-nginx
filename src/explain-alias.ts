@@ -21,7 +21,7 @@ type Pair = { location: Directive; alias: Directive; server: Directive[] }
 type Fix = { fixed: string; word: string }
 
 const ENDS_IN_VARIABLE = /\$(?:\w+|\{\w+\})$/
-const NAMES_A_FILE = /\.[a-z0-9]{1,5}$/i
+export const NAMES_A_FILE = /\.[a-z0-9]{1,5}$/i
 
 const pairsIn = (tree: Directive[], server = tree): Pair[] =>
   tree.flatMap((location) => {

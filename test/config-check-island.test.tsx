@@ -1343,6 +1343,59 @@ describe('config check island', () => {
       L: 'en',
       heading: 'Advice from this site',
       items: [
+        'nginx.conf, line 4: The whole path of the request is added to root. For a request for /static/x.html, nginx looks for /srv/w/static/static/x.html. nginx -t gives no error for this.How to fix it: change line 4 to location /static { root /srv/w; }.',
+        'nginx.conf, line 5: The whole path of the request is added to root. For a request for /b/x.html, nginx looks for /srv/b/b/x.html. nginx -t gives no error for this.',
+      ],
+    },
+    {
+      L: 'ja',
+      heading: 'このサイトからの助言',
+      items: [
+        'nginx.conf の 4 行目：root には、リクエストのパス全体が足されます。/static/x.html へのリクエストで /srv/w/static/static/x.html を探してしまいます。nginx -t では、エラーになりません。直し方：4 行目を location /static { root /srv/w; } にします。',
+        'nginx.conf の 5 行目：root には、リクエストのパス全体が足されます。/b/x.html へのリクエストで /srv/b/b/x.html を探してしまいます。nginx -t では、エラーになりません。',
+      ],
+    },
+  ])('advises on a root that repeats the path of its location ($L)', async ({ L, heading: h, items }) => {
+    await mount(L)
+    await type(inHttp('server {\nlocation /static { root /srv/w/static; }\nlocation /b { root\n/srv/b; }\n}'))
+    expect(list(h)).toEqual(items)
+  })
+
+  it.each<{ L: 'en' | 'ja'; heading: string; items: string[] }>([
+    {
+      L: 'en',
+      heading: 'Advice from this site',
+      items: [
+        'nginx.conf, line 5: return stands directly in the server, so every request ends there. location /ok on line 6 is never used. nginx -t gives no error for this.How to fix it: change line 5 to location / { return 301 /x; }.',
+        'nginx.conf, line 10: rewrite stands directly in the server, so every request ends there. location / on line 11 and location = /b on line 12 are never used. nginx -t gives no error for this.How to fix it: if the locations are not needed, remove them. If they are, remove the rewrite on line 10.',
+        'nginx.conf, line 16: return stands directly in the server, so every request ends there. location /0 on line 17, location /1 on line 18, location /2 on line 19, location /3 on line 20, location /4 on line 21, and 1 more are never used. nginx -t gives no error for this.How to fix it: change line 16 to location / { return 404; }.',
+      ],
+    },
+    {
+      L: 'ja',
+      heading: 'このサイトからの助言',
+      items: [
+        'nginx.conf の 5 行目：return が server の直下にあるので、すべてのリクエストがここで終わります。6 行目の location /ok は使われません。nginx -t では、エラーになりません。直し方：5 行目を location / { return 301 /x; } にします。',
+        'nginx.conf の 10 行目：rewrite が server の直下にあるので、すべてのリクエストがここで終わります。11 行目の location /、12 行目の location = /b は使われません。nginx -t では、エラーになりません。直し方：location が要らないなら、消します。使うなら、10 行目の rewrite を消します。',
+        'nginx.conf の 16 行目：return が server の直下にあるので、すべてのリクエストがここで終わります。17 行目の location /0、18 行目の location /1、19 行目の location /2、20 行目の location /3、21 行目の location /4、ほか 1 件 は使われません。nginx -t では、エラーになりません。直し方：16 行目を location / { return 404; } にします。',
+      ],
+    },
+  ])('advises on locations that a return or rewrite in the server hides ($L)', async ({ L, heading: h, items }) => {
+    await mount(L)
+    const servers = [
+      'server {\nlisten 81;\nreturn 301 /x;\nlocation /ok { root /a; }\n}',
+      'server {\nlisten 82;\nrewrite ^ /y permanent;\nlocation / { root /a; }\nlocation = /b { root /a; }\n}',
+      `server {\nlisten 83;\nreturn 404;\n${[0, 1, 2, 3, 4, 5].map((n) => `location /${n} { root /a; }`).join('\n')}\n}`,
+    ]
+    await type(inHttp(servers.join('\n')))
+    expect(list(h)).toEqual(items)
+  })
+
+  it.each<{ L: 'en' | 'ja'; heading: string; items: string[] }>([
+    {
+      L: 'en',
+      heading: 'Advice from this site',
+      items: [
         'nginx.conf, line 6: WebSocket cannot be passed on. Without proxy_http_version, nginx 1.24 passes requests on as HTTP/1.0. nginx -t gives no error for this.How to fix it: add proxy_http_version 1.1; in the same block.',
         'nginx.conf, line 11: WebSocket cannot be passed on, because HTTP/1.0 does not have it. nginx -t gives no error for this.How to fix it: change line 11 to proxy_http_version 1.1;.',
         'nginx.conf, line 18: WebSocket cannot be passed on. The Connection header is needed too. nginx -t gives no error for this.How to fix it: add proxy_set_header Connection "upgrade"; in the same block.',

@@ -81,6 +81,11 @@ export const en = {
       'The last value of `try_files`, {v}, does not start with `/`, so it does not lead to the file in `root`. `nginx -t` gives no error for this.',
     tryFilesNoName: 'There is no `location` named {v}. When no file is there, nginx answers 500. `nginx -t` gives no error for this.',
     tryFilesAddName: ' add {l} to the same `server`, or change {v} to `=404`.',
+    rootAdded:
+      'The whole path of the request is added to `root`. For a request for {r}, nginx looks for {p}. `nginx -t` gives no error for this.',
+    hiddenLocations:
+      '{d} stands directly in the `server`, so every request ends there. {l} {k:is|are} never used. `nginx -t` gives no error for this.',
+    hiddenRemove: ' if the locations are not needed, remove them. If they are, remove the {d} on line {n}.',
     fixH: 'How to fix it:',
     addSemicolon: ' make line {n} {x}.',
     wrongOutside: '{d} is outside every block.',
