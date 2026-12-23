@@ -22,6 +22,7 @@ import type {
   SlashExplanation,
   UnusedExplanation,
 } from '../../src/explain-advice'
+import type { BuffersExplanation } from '../../src/explain-buffers'
 import type { CharactersExplanation } from '../../src/explain-characters'
 import type { CopiedExplanation } from '../../src/explain-copied'
 import type { IfErrorExplanation } from '../../src/explain-if'
@@ -486,6 +487,13 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     return paragraphs(<Words text={why} code={code} />, <Words text={fixed === null ? how : fill(t.changeLine, { n: line })} code={code} />)
   }
 
+  const buffersExplained = ({ cause, module, size, at, fix, fixed }: BuffersExplanation): Child => {
+    const code = { a: `${module}_buffer_size`, b: `${module}_buffers`, c: `${module}_busy_buffers_size`, v: size, x: fixed }
+    const why = { size: t.buffersSize, total: t.buffersTotal, busy: t.buffersBusy }[cause]
+    const how = fix === 'add' ? t.buffersAdd : t.buffersChange
+    return paragraphs(<Words text={why} code={code} />, <Words text={how} code={code} parts={{ w: lineOf(at) }} />)
+  }
+
   const explained = (e: Explanation): Child => {
     switch (e.kind) {
       case 'load-module':
@@ -511,6 +519,8 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
         return nestedExplained(e)
       case 'regex-error':
         return regexErrorExplained(e)
+      case 'buffers':
+        return buffersExplained(e)
       case 'characters':
         return charactersExplained(e)
       case 'copied':

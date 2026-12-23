@@ -1,6 +1,7 @@
 import type { Directive, Files, Message, NginxDirective } from '@shinagawa-web/twinx-engine'
 import { isOfModule } from './check-view'
 import type { AddressExplanation } from './explain-address'
+import type { BuffersExplanation } from './explain-buffers'
 import { explainByText } from './explain-by-text'
 import type { CertificateExplanation } from './explain-certificate'
 import type { CharactersExplanation } from './explain-characters'
@@ -44,6 +45,7 @@ export type Explanation =
   | RootOrAliasExplanation
   | NestedExplanation
   | RegexErrorExplanation
+  | BuffersExplanation
   | ValueExplanation
   | {
       kind: 'wrong-place'

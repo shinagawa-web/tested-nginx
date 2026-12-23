@@ -3218,6 +3218,49 @@ describe('config check island', () => {
       code: ['upstream u', 'server', 'server 127.0.0.1:8080;'],
     },
     {
+      what: 'a proxy_buffer_size without proxy_buffers',
+      text: inHttp('server {\nproxy_buffer_size 128k;\n}'),
+      en: ['With proxy_buffer_size at 128k, proxy_buffers must be larger too.', 'How to fix it: add proxy_buffers 4 128k; after line 4.'],
+      ja: [
+        'proxy_buffer_size を 128k にするなら、proxy_buffers も大きくする必要があります。',
+        '直し方：4 行目の次に proxy_buffers 4 128k; を足します。',
+      ],
+      code: ['proxy_buffer_size', '128k', 'proxy_buffers', 'proxy_buffers 4 128k;'],
+    },
+    {
+      what: 'a proxy_buffer_size in another file',
+      text: withInclude(inHttp('server {\ninclude a.conf;\n}'), 'proxy_buffer_size 128k;'),
+      en: [
+        'With proxy_buffer_size at 128k, proxy_buffers must be larger too.',
+        'How to fix it: add proxy_buffers 4 128k; after line 1 of /n/a.conf.',
+      ],
+      ja: [
+        'proxy_buffer_size を 128k にするなら、proxy_buffers も大きくする必要があります。',
+        '直し方：/n/a.conf の 1 行目の次に proxy_buffers 4 128k; を足します。',
+      ],
+      code: ['proxy_buffer_size', '128k', 'proxy_buffers', 'proxy_buffers 4 128k;', '/n/a.conf'],
+    },
+    {
+      what: 'too few fastcgi_buffers',
+      text: inHttp('server {\nfastcgi_buffers 2 8k;\n}'),
+      en: ['The total size of fastcgi_buffers is too small.', 'How to fix it: change line 4 to fastcgi_buffers 4 8k;.'],
+      ja: ['fastcgi_buffers の合計が足りません。', '直し方：4 行目を fastcgi_buffers 4 8k; にします。'],
+      code: ['fastcgi_buffers', 'fastcgi_buffers 4 8k;'],
+    },
+    {
+      what: 'a proxy_busy_buffers_size that is too large',
+      text: inHttp('server {\nproxy_busy_buffers_size 64k;\n}'),
+      en: [
+        'proxy_busy_buffers_size must be at least as large as proxy_buffer_size and one of the proxy_buffers, and smaller than the total of proxy_buffers minus one buffer.',
+        'How to fix it: change line 4 to proxy_busy_buffers_size 8k;.',
+      ],
+      ja: [
+        'proxy_busy_buffers_size は、proxy_buffer_size と proxy_buffers の 1 つ分以上で、proxy_buffers の合計から 1 つ分を引いた値より小さくします。',
+        '直し方：4 行目を proxy_busy_buffers_size 8k; にします。',
+      ],
+      code: ['proxy_busy_buffers_size', 'proxy_buffer_size', 'proxy_buffers', 'proxy_busy_buffers_size 8k;'],
+    },
+    {
       what: 'a load_module after events',
       text: 'events {}\nload_module a.so;\nhttp {}\n',
       en: ['load_module goes before events and http.', 'How to fix it: move line 2 above events { on line 1.'],

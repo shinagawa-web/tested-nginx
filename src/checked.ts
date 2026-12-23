@@ -30,6 +30,7 @@ import {
 import { type AliasExplanation, explainAlias } from './explain-alias'
 import { type AllowExplanation, explainAllow } from './explain-allow'
 import { explainBrace } from './explain-brace'
+import { explainBuffers } from './explain-buffers'
 import { textOf } from './explain-by-text'
 import { explainCertificate } from './explain-certificate'
 import { explainCharacters } from './explain-characters'
@@ -413,7 +414,8 @@ const explanationOf = (engine: Engine, files: Files, main: string, nginx: string
     explainLoadModule(error, tree) ??
     explainRootOrAlias(error, tree) ??
     explainNested(files, error, check, tree) ??
-    explainRegex(files, error, check)
+    explainRegex(files, error, check) ??
+    explainBuffers(files, error, check, tree)
   )
 }
 
