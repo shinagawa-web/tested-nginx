@@ -108,6 +108,16 @@ export type ConfigCheckText = {
   slashFixExact: string
   regexTakes: string
   regexFix: string
+  ifSkips: string
+  ifMove: string
+  ifMap: string
+  scriptNone: string
+  scriptNoName: string
+  scriptFix: string
+  scriptFixBeside: string
+  unusedLocation: string
+  unusedMove: string
+  unusedMerge: string
   listSep: string
   listOr: string
   listAnd: string

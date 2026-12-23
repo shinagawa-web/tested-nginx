@@ -149,6 +149,17 @@ export const ja: Strings = {
     regexTakes:
       '{q} のようなリクエストは、この `location` ではなく、{w}の {r} で処理されます。正規表現の `location` が先に選ばれるからです。',
     regexFix: 'この `location` で処理するなら、{n} 行目の {a} を {x} にします。',
+    ifSkips: 'この `if` に当たるリクエストでは、{w}の `try_files` は動きません。',
+    ifMove: 'この `if` を、`location` の外の `server` に移します。',
+    ifMap: 'この `if` をやめて、`http` に書く `map` で値を決めます。',
+    scriptNone: 'この `fastcgi_pass` には `fastcgi_param` が 1 つも渡らないので、PHP は何も動かさず、空のページを返します。',
+    scriptNoName:
+      'この `fastcgi_pass` には `SCRIPT_FILENAME` が渡らないので、PHP はどのファイルを動かすかがわからず、`File not found.` を返します。',
+    scriptFix: 'この `fastcgi_pass` と同じ場所に、{x} を足します。',
+    scriptFixBeside: '{w}の `fastcgi_param` と同じ場所に、{x} を足します。',
+    unusedLocation: 'この `location` は使われません。先に書いてある {w}の {r} が、同じリクエストを全部処理するからです。',
+    unusedMove: 'この `location` を、{w}の {r} より前に移します。',
+    unusedMerge: 'どちらかを消します。両方の設定が要るなら、1 つの `location` にまとめます。',
     listSep: '、',
     listOr: '、',
     listAnd: '、',

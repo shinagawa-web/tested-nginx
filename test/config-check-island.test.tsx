@@ -1156,8 +1156,8 @@ describe('config check island', () => {
     expect(list('Advice from this site')).toEqual([
       '/etc/nginx/conf.d/site.conf, line 11: This location has its own add_header, so what is set outside it has no effect here: X-Frame-Options (line 5).How to fix it: if it should apply here too, add add_header_inherit merge; to this location.',
       '/etc/nginx/conf.d/site.conf, line 8: The location /app does not end with /, but the URL of proxy_pass does. So a request for /app/x is sent on as //x.How to fix it: change location /app { on line 7 to location /app/ {. Then /app/x is sent on as /x, and a request for /app is redirected to /app/.',
-      '/etc/nginx/conf.d/site.conf, line 22: location "~ \\.php$" is never used: location "~ .*" of /etc/nginx/conf.d/site.conf:19 before it matches every URI',
-      '/etc/nginx/conf.d/site.conf, line 15: "try_files" of /etc/nginx/conf.d/site.conf:14 is not run when the "if" matches',
+      '/etc/nginx/conf.d/site.conf, line 22: This location is never used: location ~ .* on line 19, written before it, handles all of the same requests.How to fix it: move this location before location ~ .* on line 19.',
+      '/etc/nginx/conf.d/site.conf, line 15: For a request that matches this if, try_files on line 14 is not run.How to fix it: move this if out of the location, into the server.',
     ])
   })
 
@@ -1273,6 +1273,42 @@ describe('config check island', () => {
     await mount(L)
     const text = 'events {}\nhttp { server {\nlocation /api/ { proxy_pass http://h; }\ninclude p.conf;\n}\n}\n'
     await type(`# configuration file nginx.conf:\n${text}\n# configuration file p.conf:\nlocation ~* \\.(js|css)$ { expires 30d; }\n`)
+    expect(list(h)).toEqual(items)
+  })
+
+  it.each<{ L: 'en' | 'ja'; heading: string; items: string[] }>([
+    {
+      L: 'en',
+      heading: 'Advice from this site',
+      items: [
+        'nginx.conf, line 11: This location is never used: location ~ \\.php$ on line 8, written before it, handles all of the same requests.How to fix it: remove one of them. If you need the settings of both, put them together in one location.',
+        'nginx.conf, line 17: This location is never used: location ~ .* on line 1 of q.conf, written before it, handles all of the same requests.How to fix it: move this location before location ~ .* on line 1 of q.conf.',
+        'nginx.conf, line 5: For a request that matches this if, try_files on line 1 of p.conf is not run.How to fix it: move this if out of the location, into the server.',
+        'nginx.conf, line 6: For a request that matches this if, try_files on line 1 of p.conf is not run.How to fix it: take this if out, and set the value with a map in http.',
+        'nginx.conf, line 9: This fastcgi_pass gets no fastcgi_param at all, so PHP runs nothing and answers with an empty page.How to fix it: add include fastcgi_params; and fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name; next to this fastcgi_pass.',
+        'nginx.conf, line 14: This fastcgi_pass gets no SCRIPT_FILENAME, so PHP does not know which file to run and answers File not found.How to fix it: add fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name; next to this fastcgi_pass.',
+        'nginx.conf, line 22: This fastcgi_pass gets no SCRIPT_FILENAME, so PHP does not know which file to run and answers File not found.How to fix it: add fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name; next to the fastcgi_param on line 20.',
+      ],
+    },
+    {
+      L: 'ja',
+      heading: 'このサイトからの助言',
+      items: [
+        'nginx.conf の 11 行目：この location は使われません。先に書いてある 8 行目の location ~ \\.php$ が、同じリクエストを全部処理するからです。直し方：どちらかを消します。両方の設定が要るなら、1 つの location にまとめます。',
+        'nginx.conf の 17 行目：この location は使われません。先に書いてある q.conf の 1 行目の location ~ .* が、同じリクエストを全部処理するからです。直し方：この location を、q.conf の 1 行目の location ~ .* より前に移します。',
+        'nginx.conf の 5 行目：この if に当たるリクエストでは、p.conf の 1 行目の try_files は動きません。直し方：この if を、location の外の server に移します。',
+        'nginx.conf の 6 行目：この if に当たるリクエストでは、p.conf の 1 行目の try_files は動きません。直し方：この if をやめて、http に書く map で値を決めます。',
+        'nginx.conf の 9 行目：この fastcgi_pass には fastcgi_param が 1 つも渡らないので、PHP は何も動かさず、空のページを返します。直し方：この fastcgi_pass と同じ場所に、include fastcgi_params;、fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name; を足します。',
+        'nginx.conf の 14 行目：この fastcgi_pass には SCRIPT_FILENAME が渡らないので、PHP はどのファイルを動かすかがわからず、File not found. を返します。直し方：この fastcgi_pass と同じ場所に、fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name; を足します。',
+        'nginx.conf の 22 行目：この fastcgi_pass には SCRIPT_FILENAME が渡らないので、PHP はどのファイルを動かすかがわからず、File not found. を返します。直し方：20 行目の fastcgi_param と同じ場所に、fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name; を足します。',
+      ],
+    },
+  ])('explains if with try_files, SCRIPT_FILENAME and a location never used ($L)', async ({ L, heading: h, items }) => {
+    await mount(L)
+    const text =
+      'events {}\nhttp { server {\nlocation / {\ninclude p.conf;\nif ($uri) { set $a 1; }\nif ($args) { add_header A 1; }\n}\nlocation ~ \\.php$ {\nfastcgi_pass h:1;\n}\nlocation ~ \\.php$ { return 404; }\nlocation /php1 {\nfastcgi_param A 1;\nfastcgi_pass h:1;\n}\ninclude q.conf;\nlocation ~ a { return 404; }\n}\nserver { listen 81;\nfastcgi_param A 1;\nlocation /php {\nfastcgi_pass h:1;\n}\n}\n}\n'
+    const parts = '# configuration file p.conf:\ntry_files $uri =404;\n\n# configuration file q.conf:\nlocation ~ .* { return 403; }\n'
+    await type(`# configuration file nginx.conf:\n${text}\n${parts}`)
     expect(list(h)).toEqual(items)
   })
 

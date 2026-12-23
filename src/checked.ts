@@ -1,8 +1,28 @@
 import type { CheckAnswer, Directive, Files, Message, NginxDirective, ParseAnswer, Place } from '@shinagawa-web/twinx-engine'
 import { judgeBrotli } from './brotli'
-import { conflictOf, droppedOf, isListenHttp2, isScriptAdvice, samePlace, slashOf, takenOf, unjudgedOf } from './check-view'
+import {
+  conflictOf,
+  droppedOf,
+  isListenHttp2,
+  isNoScript,
+  isScriptAdvice,
+  notRunOf,
+  samePlace,
+  slashOf,
+  takenOf,
+  unjudgedOf,
+  unusedOf,
+} from './check-view'
 import { type Explanation, explain } from './explain'
-import { type AdviceExplanation, explainAdvice, explainRegexes, explainSlashes } from './explain-advice'
+import {
+  type AdviceExplanation,
+  explainAdvice,
+  explainIfs,
+  explainRegexes,
+  explainScripts,
+  explainSlashes,
+  explainUnused,
+} from './explain-advice'
 import { explainSilent, type SilentSemicolon } from './explain-silent'
 import { explainVariable, UNKNOWN_VARIABLE, useOf } from './explain-variable'
 import { type ConflictExplanation, explainConflicts, explainWarnings, type WarningExplanation } from './explain-warnings'
@@ -305,7 +325,7 @@ const withFixesExplained = (
   files: Files,
   main: string,
   nginx: string,
-  explainAll: typeof explainSlashes | typeof explainRegexes,
+  explainAll: typeof explainSlashes | typeof explainRegexes | typeof explainIfs | typeof explainScripts | typeof explainUnused,
   isKind: (m: Message) => boolean,
   failed = answer,
 ): Checked => {
@@ -327,6 +347,9 @@ export const checked = (engine: Engine, files: Files, main: string, nginx: strin
   const slashed = withFixesExplained(dropped, engine, files, main, nginx, explainSlashes, (m) => slashOf(m) !== null)
   const isTaken = (m: Message) => takenOf(m) !== null
   const failed = { ...slashed, advice: slashed.advice.filter((m) => !isTaken(m)) }
-  const advised = withFixesExplained(slashed, engine, files, main, nginx, explainRegexes, isTaken, failed)
+  const taken = withFixesExplained(slashed, engine, files, main, nginx, explainRegexes, isTaken, failed)
+  const unused = withFixesExplained(taken, engine, files, main, nginx, explainUnused, (m) => unusedOf(m) !== null)
+  const ifs = withFixesExplained(unused, engine, files, main, nginx, explainIfs, (m) => notRunOf(m) !== null)
+  const advised = withFixesExplained(ifs, engine, files, main, nginx, explainScripts, isNoScript)
   return withNginxLines(withWarningsExplained(advised, engine, files, main, nginx), files)
 }

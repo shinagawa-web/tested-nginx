@@ -1,5 +1,5 @@
 import type { CheckAnswer, Directive, Files, Message, NginxDirective, Place } from '@shinagawa-web/twinx-engine'
-import { droppedOf, explains, samePlace, type Slash, slashOf, takenOf } from './check-view'
+import { droppedOf, explains, isNoScript, notRunOf, samePlace, type Slash, slashOf, takenOf, unusedOf } from './check-view'
 import { type At, fromLatin1 } from './explain'
 import { isSame, MAX_CHECKS } from './explain-silent'
 import { changed, CONTEXTS, headOf, latin1, statementsOf } from './look-past'
@@ -39,7 +39,21 @@ export type RegexExplanation = {
   line: number
 }
 
-export type AdviceExplanation = DroppedExplanation | SlashExplanation | RegexExplanation
+type Placed = Pick<Message, 'file' | 'line'>
+
+export type IfExplanation = Placed & { kind: 'if'; at: At; fix: 'move' | 'map' }
+
+export type ScriptExplanation = Placed & { kind: 'script'; add: string[]; beside: At | null }
+
+export type UnusedExplanation = Placed & { kind: 'unused'; by: string; at: At; fix: 'before' | 'merge' }
+
+export type AdviceExplanation =
+  | DroppedExplanation
+  | SlashExplanation
+  | RegexExplanation
+  | IfExplanation
+  | ScriptExplanation
+  | UnusedExplanation
 
 type Use = { block: string; canMerge: boolean }
 type Group = { directive: string; at: Message; dropped: Map<string, At & { name: string }> }
@@ -289,3 +303,90 @@ export const explainRegexes = (
   })
   return { advice: answer.advice.filter((m) => takenOf(m) === null || explanations.some((e) => explains(e, m))), explanations }
 }
+
+type Found = { found: Directive; around: Directive[] }
+
+const findAll = (tree: Directive[], name: string, at: Placed, around: Directive[] = []): Found[] =>
+  tree.flatMap((d) => [
+    ...(d.name === name && samePlace(d.at, at) ? [{ found: d, around }] : []),
+    ...(d.block && CONTEXTS.has(d.name) ? findAll(d.block, name, at, [d, ...around]) : []),
+  ])
+
+const atFrom = (own: Placed, { file, line }: { file: string | null; line: number }): At => ({ line, file: file === own.file ? null : file })
+
+const explainEach = <T>(
+  { advice }: Advised,
+  isKind: (m: Message) => boolean,
+  explainOne: (at: Message) => T | 'raw' | 'remove',
+): Explained<T> => {
+  const explanations: T[] = []
+  const kept = advice.filter((at, i) => {
+    if (!isKind(at)) return true
+    const explained = explainOne(at)
+    if (explained === 'remove') return false
+    if (explained !== 'raw' && advice.findIndex((m) => isSame(m, at)) === i) explanations.push(explained)
+    return true
+  })
+  return { advice: kept, explanations }
+}
+
+const hasOnly = ({ block }: Directive, names: string[]): boolean => (block ?? []).every((d) => names.includes(d.name))
+
+export const explainIfs = (_: Files, answer: Advised, tree: Directive[]): Explained<IfExplanation> =>
+  explainEach(
+    answer,
+    (m) => notRunOf(m) !== null,
+    (own) => {
+      const tried = notRunOf(own)
+      if (!tried) return 'raw'
+      const ifs = findAll(tree, 'if', own).filter(({ around: [location] }) =>
+        location?.block?.some((d) => d.name === 'try_files' && samePlace(d.at, tried)),
+      )
+      if (ifs.length === 0) return 'raw'
+      const wrong = ifs.filter(({ found }) => !hasOnly(found, ['break']))
+      if (wrong.length === 0) return 'remove'
+      const canMove = wrong.every(({ found, around }) => hasOnly(found, ['set', 'break']) && around[1]?.name === 'server')
+      return { kind: 'if', at: atFrom(own, tried), fix: canMove ? 'move' : 'map', file: own.file, line: own.line }
+    },
+  )
+
+const SCRIPT_PARAMS = 'include fastcgi_params;'
+const SCRIPT_FILENAME = 'fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;'
+
+const paramsOf = (d: Directive | undefined): Directive[] => (d?.block ?? []).filter(({ name }) => name === 'fastcgi_param')
+
+const isPhp = ({ found, around }: Found): boolean =>
+  [found, ...around.filter((d) => d.name === 'location')].some((d) => d.args.some((arg) => /php/i.test(arg)))
+
+export const explainScripts = (_: Files, answer: Advised, tree: Directive[]): Explained<ScriptExplanation> =>
+  explainEach(answer, isNoScript, (own) => {
+    const passes = findAll(tree, 'fastcgi_pass', own)
+      .map((pass) => ({ ...pass, holder: pass.around.find((d) => paramsOf(d).length > 0) }))
+      .filter(({ holder }) => !paramsOf(holder).some((d) => d.args[0] === 'SCRIPT_FILENAME'))
+    if (passes.length === 0) return 'raw'
+    const pass = passes.find(isPhp)
+    if (!pass) return 'remove'
+    const { holder, around } = pass
+    const [first] = paramsOf(holder)
+    if (first && first.at.line === null) return 'raw'
+    return {
+      kind: 'script',
+      add: first ? [SCRIPT_FILENAME] : [SCRIPT_PARAMS, SCRIPT_FILENAME],
+      beside: first && first.at.line !== null && holder !== around[0] ? atFrom(own, { file: first.at.file, line: first.at.line }) : null,
+      file: own.file,
+      line: own.line,
+    }
+  })
+
+export const explainUnused = (_: Files, answer: Advised): Explained<UnusedExplanation> =>
+  explainEach(
+    answer,
+    (m) => unusedOf(m) !== null,
+    (own) => {
+      const unused = unusedOf(own)
+      if (!unused) return 'raw'
+      const { location, by, fix } = unused
+      if (samePlace(unused, own) && location === by) return 'remove'
+      return { kind: 'unused', by, at: atFrom(own, unused), fix, file: own.file, line: own.line }
+    },
+  )
