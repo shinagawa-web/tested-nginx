@@ -28,6 +28,7 @@ import {
   explainUnused,
 } from './explain-advice'
 import { type AliasExplanation, explainAlias } from './explain-alias'
+import { type AllowExplanation, explainAllow } from './explain-allow'
 import { explainBrace } from './explain-brace'
 import { textOf } from './explain-by-text'
 import { explainCertificate } from './explain-certificate'
@@ -56,6 +57,7 @@ import { explainSilentCharacters, type SilentCharacters } from './explain-silent
 import { explainSslError, explainSslWarnings, type SslExplanation } from './explain-ssl'
 import { explainSwallowed } from './explain-swallowed'
 import { explainSyntax } from './explain-syntax'
+import { explainTls, type TlsExplanation } from './explain-tls'
 import { explainTryFiles, type TryFilesExplanation } from './explain-try-files'
 import { explainUndefined } from './explain-undefined'
 import { explainValue } from './explain-value'
@@ -100,6 +102,8 @@ export type Checked = Judged & {
   hidden?: HiddenExplanation[]
   selfPasses?: SelfExplanation[]
   serverNames?: ServerNameExplanation[]
+  tls?: TlsExplanation[]
+  allows?: AllowExplanation[]
   adviceExplanations?: AdviceExplanation[]
 }
 
@@ -580,6 +584,35 @@ const withSelfPasses = (answer: Checked, engine: Engine, files: Files, main: str
   }
 }
 
+const withTls = (answer: Checked, engine: Engine, files: Files, main: string, nginx: string): Checked => {
+  try {
+    const tls = explainTls(
+      files,
+      answer,
+      nginx,
+      (next) => judged(engine, next, main, nginx).error,
+      (next) => treeOf(engine, next, main, nginx).tree,
+    )
+    return tls.length > 0 ? { ...answer, tls } : answer
+  } catch {
+    return answer
+  }
+}
+
+const withAllows = (answer: Checked, engine: Engine, files: Files, main: string, nginx: string): Checked => {
+  try {
+    const allows = explainAllow(
+      files,
+      answer,
+      (next) => judged(engine, next, main, nginx).error,
+      (next) => treeOf(engine, next, main, nginx).tree,
+    )
+    return allows.length > 0 ? { ...answer, allows } : answer
+  } catch {
+    return answer
+  }
+}
+
 const swallowingOf = ({ silentSemicolons = [], explanation, error }: Checked, main: string): SilentSemicolon[] => {
   if (explanation?.kind !== 'missing-semicolon' || !explanation.next) return silentSemicolons
   const { next, file = error?.file ?? main } = explanation
@@ -663,7 +696,8 @@ export const checked = (engine: Engine, files: Files, main: string, nginx: strin
   const resolved = withResolvers(aliased, engine, files, main, nginx)
   const secured = withHttps(withWebsockets(resolved, engine, files, main, nginx), engine, files, main, nginx)
   const rooted = withRoots(withTryFiles(secured, engine, files, main, nginx), engine, files, main, nginx)
-  const answer = withSelfPasses(withHidden(rooted, engine, files, main, nginx), engine, files, main, nginx)
+  const passed = withSelfPasses(withHidden(rooted, engine, files, main, nginx), engine, files, main, nginx)
+  const answer = withAllows(withTls(passed, engine, files, main, nginx), engine, files, main, nginx)
   const kept = { ...answer, advice: answer.advice.filter((m) => !isScriptAdvice(m)) }
   const dropped = withAdviceExplained(kept, engine, files, main, nginx)
   const slashed = withFixesExplained(dropped, engine, files, main, nginx, explainSlashes, (m) => slashOf(m) !== null)

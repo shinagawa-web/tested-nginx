@@ -93,6 +93,10 @@ export const en = {
     serverNamePort: '`server_name` takes no port. The name {s} matches no request. `nginx -t` gives no error for this.',
     serverNameComma:
       'Names in `server_name` are separated by spaces, not by `,`. The name {s} matches no request. `nginx -t` gives no error for this.',
+    tlsOld: 'Browsers of today connect with TLS 1.2 or later only. With only {p} they cannot connect. `nginx -t` gives no error for this.',
+    allowOnly: '`allow` alone does not keep other addresses out. `nginx -t` gives no error for this.',
+    allowOutside: ' The `deny` outside does not count inside a {b} that has an `allow`.',
+    allowAdd: ' add {x} after line {n}.',
     fixH: 'How to fix it:',
     addSemicolon: ' make line {n} {x}.',
     wrongOutside: '{d} is outside every block.',

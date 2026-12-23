@@ -189,7 +189,7 @@ export const mayBeElsewhere = (tree: Directive[], blocks: string[] = ['http', 's
 type Listen = { place: Place; options: string[] }
 type Address = { module: string; transport: string; listens: Listen[] }
 
-function addresses(tree: Directive[]): Address[] {
+export function addresses(tree: Directive[]): Address[] {
   const by = new Map<string, Address>()
   for (const place of places(tree))
     for (const { args } of lines(place.own, 'listen')) {
@@ -270,9 +270,9 @@ function share(percent: string) {
 const isOn = (p: Place, name: string) => inEffect(p, name).at(-1)?.args[0] === 'on'
 const hasStarttls = (p: Place) => ['on', 'only'].includes(inEffect(p, 'starttls').at(-1)?.args[0] ?? '')
 const hasOption = ({ listens }: Address, option: string) => listens.some((l) => l.options.includes(option))
-const defaultServer = ({ listens }: Address) =>
+export const defaultServer = ({ listens }: Address) =>
   (listens.find((l) => l.options.includes('default_server') || l.options.includes('default')) ?? listens[0]).place
-const isTls = (a: Address) => hasOption(a, 'ssl') || isOn(defaultServer(a), 'ssl')
+export const isTls = (a: Address) => hasOption(a, 'ssl') || isOn(defaultServer(a), 'ssl')
 const isHttp2 = (a: Address) => hasOption(a, 'http2') || a.listens.some((l) => isOn(l.place, 'http2'))
 const isPlainHttp = (a: Address) => a.module === 'http' && a.transport === 'tcp' && !isTls(a)
 
