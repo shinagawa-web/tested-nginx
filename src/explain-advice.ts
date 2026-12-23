@@ -129,13 +129,13 @@ const isFalse = (slash: Slash, holders: Directive[][]): boolean =>
     holders.length > 0 &&
     holders.every((block) => hasLocation(block, (args) => prefixOf(args) === `${slash.location}/`)))
 
-const valueOf = (word: string): string => word.replace(/^(["'])([\s\S]*)\1$/, '$2').replace(/\\(["'\\])/g, '$1')
+export const valueOf = (word: string): string => word.replace(/^(["'])([\s\S]*)\1$/, '$2').replace(/\\(["'\\])/g, '$1')
 
 const withSlash = (word: string): string => (/^["']/.test(word) ? `${word.slice(0, -1)}/${word.slice(-1)}` : `${word}/`)
 
 type FixKind = SlashExplanation['fix']['kind'] | 'prefix'
 
-const readOf = (given: Files[string]): [string, (text: string) => string] =>
+export const readOf = (given: Files[string]): [string, (text: string) => string] =>
   typeof given === 'string' ? [given, (text) => text] : [latin1(given), fromLatin1]
 
 export const headsAt = (files: Files, { file, line }: Place, name: string, isIt: (args: string[]) => boolean) => {

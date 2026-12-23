@@ -84,6 +84,9 @@ export type ConfigCheckText = {
   socketOptionsFix: string
   socketSettings: string
   socketSettingsFix: string
+  longName: string
+  longNameAdd: string
+  longNameChange: string
   listenHttp2: string
   http2Remove: string
   http2Move: string

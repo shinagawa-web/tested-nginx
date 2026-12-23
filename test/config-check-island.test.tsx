@@ -1472,6 +1472,7 @@ describe('config check island', () => {
   })
 
   const inHttp = (body: string) => `events {}\nhttp {\n${body}\n}\n`
+  const LONG_NAME = 'a'.repeat(47)
   const withInclude = (main: string, included: string) =>
     `# configuration file /n/nginx.conf:\n${main}\n# configuration file /n/a.conf:\n${included}\n`
   it.each<{ what: string; text: string; en: string[]; ja: string[]; code: string[]; codeJa?: string[] }>([
@@ -2032,6 +2033,43 @@ describe('config check island', () => {
         '直し方：4 行目の reuseport、backlog=5 を消し、要るなら 3 行目の listen に足します。',
       ],
       code: ['0.0.0.0:80', 'backlog=5', 'listen', 'reuseport'],
+    },
+    {
+      what: 'a server name too long for the hash',
+      text: inHttp(`server { server_name ${LONG_NAME}; }\nserver { server_name b; }`),
+      en: [
+        `How long a name in server_name can be depends on server_names_hash_bucket_size. The longest one, ${LONG_NAME} (line 3), does not fit in the present 64.`,
+        'How to fix it: add server_names_hash_bucket_size 128; inside http.',
+      ],
+      ja: [
+        `server_name に書ける名前の長さは、server_names_hash_bucket_size の大きさで決まります。いちばん長い ${LONG_NAME}（3 行目）が、今の 64 に収まりません。`,
+        '直し方：http の中に、server_names_hash_bucket_size 128; を足します。',
+      ],
+      code: ['64', LONG_NAME, 'server_name', 'server_names_hash_bucket_size', 'http', 'server_names_hash_bucket_size 128;'],
+    },
+    {
+      what: 'a server name too long for the size written, in an included file',
+      text: withInclude(
+        inHttp('server_names_hash_bucket_size 32;\ninclude a.conf;\nserver { server_name b; }'),
+        `server { server_name ${LONG_NAME}; }`,
+      ),
+      en: [
+        `How long a name in server_name can be depends on server_names_hash_bucket_size. The longest one, ${LONG_NAME} (line 1 of /n/a.conf), does not fit in the present 64.`,
+        'How to fix it: change server_names_hash_bucket_size 32; on line 3 to server_names_hash_bucket_size 128;.',
+      ],
+      ja: [
+        `server_name に書ける名前の長さは、server_names_hash_bucket_size の大きさで決まります。いちばん長い ${LONG_NAME}（/n/a.conf の 1 行目）が、今の 64 に収まりません。`,
+        '直し方：3 行目の server_names_hash_bucket_size 32; を server_names_hash_bucket_size 128; にします。',
+      ],
+      code: [
+        '64',
+        LONG_NAME,
+        'server_name',
+        'server_names_hash_bucket_size',
+        '/n/a.conf',
+        'server_names_hash_bucket_size 32;',
+        'server_names_hash_bucket_size 128;',
+      ],
     },
   ])('explains what happened and how to fix it: $what', async ({ text, en, ja, code, codeJa = code }) => {
     for (const [L, said, codesOf] of [
