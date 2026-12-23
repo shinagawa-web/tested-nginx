@@ -78,6 +78,7 @@ const cases: { what: string; text: string; name: string; expected: Said }[] = [
     name: sign,
     expected: said('mark', 4, sign, { fixed: 'location /a {' }),
   })),
+  { what: 'the old line of a diff', text: inServer('- root /x;\n+ root /y;'), name: '-', expected: line('mark', 4, '-') },
   { what: 'a glued "+"', text: inServer('+root /x;'), name: '+root', expected: said('mark', 4, '+', { fixed: 'root /x;' }) },
   {
     what: 'a line of a log',

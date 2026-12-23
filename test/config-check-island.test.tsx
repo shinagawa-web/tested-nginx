@@ -2069,6 +2069,13 @@ describe('config check island', () => {
       code: ['-', 'gzip on;'],
     },
     {
+      what: 'the old line of a diff',
+      text: 'events {}\nhttp {\n- gzip on;\n+ gzip off;\n}\n',
+      en: ['There is a - in front of the line that is not part of the configuration.', 'How to fix it: remove line 3.'],
+      ja: ['行の先頭に、設定ではない - があります。', '直し方：3 行目を消します。'],
+      code: ['-'],
+    },
+    {
       what: 'the tag of PHP before a configuration',
       text: '<?php\nevents {}\nhttp {\ngzip on;\n}\n',
       en: ['This is PHP code, not nginx configuration.', 'How to fix it: remove line 1.'],

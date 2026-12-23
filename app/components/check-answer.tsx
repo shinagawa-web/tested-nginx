@@ -408,7 +408,7 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
       case 'backtick':
         return paragraphs(say(t.copiedMarkdown), say(last === null ? t.removeFromLine : t.removeFromLines))
       case 'mark':
-        return paragraphs(mark, say(t.changeLine))
+        return paragraphs(mark, say(fixed === null ? t.removeLine : t.changeLine))
       case 'php':
         return <p class="wrap-anywhere">{say(t.copiedPhp)}</p>
       case 'php-tag':

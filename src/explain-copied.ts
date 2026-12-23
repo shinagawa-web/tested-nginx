@@ -78,9 +78,11 @@ const backtick = ({ text, start, line, isKept }: Given): Found | null => {
   return { cause: 'backtick', line, last, value: '`', fixed: null, next: text.slice(0, start) + rest }
 }
 
-const mark = ({ text, start, line, own, isDirective }: Given): Found | null => {
+const mark = ({ text, lines, start, line, own, isDirective }: Given): Found | null => {
   const [all, value, name] = MARK.exec(own) ?? []
   if (all === undefined || (name !== undefined && !isDirective(name))) return null
+  if (value === '-' && lines.some((one) => MARK.exec(one.trim())?.[1] === '+'))
+    return { cause: 'mark', line, last: null, value, fixed: null, next: without(lines, [line]) }
   return {
     cause: 'mark',
     line,
