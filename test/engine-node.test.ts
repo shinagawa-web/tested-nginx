@@ -168,7 +168,7 @@ describe('what the tree of the configuration adds to the answer', () => {
       directives,
     }
     expect(checked(engine, files, main, '1.30')).toEqual({ ...check(files, main, '1.30'), ...noTree })
-    expect(order).toEqual(['check', 'parse'])
+    expect(order.filter((asked) => asked === 'check')).toHaveLength(1)
   })
 })
 

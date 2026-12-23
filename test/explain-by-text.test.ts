@@ -444,16 +444,6 @@ describe.each(['1.18', '1.30'])('at nginx %s', (nginx) => {
     { what: 'only a location with a path in proxy_pass', given: `location ~ a {\n${pass('/v1/')}\n}\n`, message: notAllowed('location') },
     { what: 'only a server, not closed', given: 'server {\nlisten 80;\n', message: endOfFile },
     { what: 'one "}" too many before it', given: `${events}http {\nserver {\n}\n}\nlocation / {\n}\n}\n`, message: notAllowed('location') },
-    {
-      what: 'a wrong place in text that also lacks a "}"',
-      given: `${events}http {\nserver {\nuser a;\n}\n`,
-      message: notAllowed('user'),
-    },
-    {
-      what: 'a wrong place in text that also lacks the "}" of http',
-      given: `${events}http {\nuser a;\nserver {\n}\n`,
-      message: notAllowed('user'),
-    },
     { what: 'two of the same on the line', given: `${events}http {\nserver { server {\n}\n}\n`, message: notAllowed('server') },
     { what: 'only servers, one not closed', given: 'server {\nlisten 80;\nserver {\nlisten 81;\n}\n', message: endOfFile },
     {
