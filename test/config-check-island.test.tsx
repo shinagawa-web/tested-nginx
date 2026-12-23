@@ -1268,6 +1268,47 @@ describe('config check island', () => {
       L: 'en',
       heading: 'Advice from this site',
       items: [
+        'nginx.conf, line 5: listen 443 has no ssl, so https connections to it fail. nginx -t gives no error for this.How to fix it: change line 5 to listen 443 ssl;.',
+        'nginx.conf, line 10: listen 127.0.0.1:443 has no ssl, so https connections to it fail. nginx -t gives no error for this.How to fix it: change line 10 to listen 127.0.0.1:443 ssl;, and name the certificate and its key with ssl_certificate and ssl_certificate_key.',
+        'nginx.conf, line 13: listen 80 has ssl, so http requests to it get a 400. nginx -t gives no error for this.How to fix it: change line 13 to listen 80;.',
+        'nginx.conf, line 20: This server takes https too, so it redirects again after the redirect to https. nginx -t gives no error for this.How to fix it: put the redirect in a server of its own that has only listen 81.',
+        'nginx.conf, line 26: This server takes https too, so it redirects again after the redirect to https. nginx -t gives no error for this.How to fix it: remove line 26.',
+        'nginx.conf, line 31: listen [::]:443 has no ssl, so https connections to it fail. nginx -t gives no error for this.',
+      ],
+    },
+    {
+      L: 'ja',
+      heading: 'このサイトからの助言',
+      items: [
+        'nginx.conf の 5 行目：listen 443 に ssl がないので、https ではつながりません。nginx -t では、エラーになりません。直し方：5 行目を listen 443 ssl; にします。',
+        'nginx.conf の 10 行目：listen 127.0.0.1:443 に ssl がないので、https ではつながりません。nginx -t では、エラーになりません。直し方：10 行目を listen 127.0.0.1:443 ssl; にして、ssl_certificate と ssl_certificate_key で証明書と秘密鍵を指定します。',
+        'nginx.conf の 13 行目：listen 80 に ssl があるので、http でつなぐと 400 を返します。nginx -t では、エラーになりません。直し方：13 行目を listen 80; にします。',
+        'nginx.conf の 20 行目：この server は https も受けるので、https に転送した後も、また転送します。nginx -t では、エラーになりません。直し方：転送は、listen 81 だけの server に分けて書きます。',
+        'nginx.conf の 26 行目：この server は https も受けるので、https に転送した後も、また転送します。nginx -t では、エラーになりません。直し方：26 行目を消します。',
+        'nginx.conf の 31 行目：listen [::]:443 に ssl がないので、https ではつながりません。nginx -t では、エラーになりません。',
+      ],
+    },
+  ])('advises on https mistakes ($L)', async ({ L, heading: h, items }) => {
+    await mount(L)
+    await choose('1.24')
+    const pair = ['ssl_certificate /c.pem;', 'ssl_certificate_key /k.pem;']
+    const servers = [
+      ['listen 443;', ...pair],
+      ['listen 127.0.0.1:443;'],
+      ['listen 80 ssl;', ...pair],
+      ['listen 81;', 'listen 445 ssl;', 'return 301 https://$host:445$request_uri;', ...pair],
+      ['listen 446 ssl;', 'return 301 https://$host:446$request_uri;', ...pair],
+      ['listen [::]:443', 'default_server;', ...pair],
+    ].map((lines) => `server {\n${lines.join('\n')}\n}`)
+    await type(`# configuration file nginx.conf:\nevents {}\nhttp {\n\n${servers.join('\n')}\n}\n`)
+    expect(list(h)).toEqual(items)
+  })
+
+  it.each<{ L: 'en' | 'ja'; heading: string; items: string[] }>([
+    {
+      L: 'en',
+      heading: 'Advice from this site',
+      items: [
         'nginx.conf, line 6: WebSocket cannot be passed on. Without proxy_http_version, nginx 1.24 passes requests on as HTTP/1.0. nginx -t gives no error for this.How to fix it: add proxy_http_version 1.1; in the same block.',
         'nginx.conf, line 11: WebSocket cannot be passed on, because HTTP/1.0 does not have it. nginx -t gives no error for this.How to fix it: change line 11 to proxy_http_version 1.1;.',
         'nginx.conf, line 18: WebSocket cannot be passed on. The Connection header is needed too. nginx -t gives no error for this.How to fix it: add proxy_set_header Connection "upgrade"; in the same block.',
@@ -2956,13 +2997,13 @@ describe('config check island', () => {
 
   it('explains http2 in listen before other messages, and in a refused configuration', async () => {
     await mount()
-    await type(inHttp('server { listen 443 http2; server_name a; }\nserver { listen 443; server_name a; }\ntypes { a/b c; d/e c; }'))
+    await type(inHttp('server { listen 8443 http2; server_name a; }\nserver { listen 8443; server_name a; }\ntypes { a/b c; d/e c; }'))
     const withText = [...$('cres').querySelectorAll('li')].filter((x) => x.querySelector('p'))
     expect(withText).toHaveLength(2)
     expect(withText[0].textContent).toContain(http2Warning)
-    expect(withText[1].textContent).toContain('conflicting server name "a" on 0.0.0.0:443, ignored')
+    expect(withText[1].textContent).toContain('conflicting server name "a" on 0.0.0.0:8443, ignored')
     expect(list('What nginx says').length).toBeGreaterThan(2)
-    await type(`${inHttp('server { listen 443 http2; }')}pid /a;\npid /a;\n`)
+    await type(`${inHttp('server { listen 8443 http2; }')}pid /a;\npid /a;\n`)
     expect(paragraphs()).toHaveLength(4)
     expect(list('What nginx says')).toEqual([
       `nginx.conf, line 3: ${http2Warning}${http2Cause.en}How to fix it: remove http2 from the listen on line 3, and add http2 on; to the same server.`,

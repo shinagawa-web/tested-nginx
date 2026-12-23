@@ -71,6 +71,12 @@ export const ja: Strings = {
     websocketBoth:
       'WebSocket を転送できません。HTTP/1.1 での転送と、`Connection` ヘッダーも要ります。`nginx -t` では、エラーになりません。',
     websocketAdd: '同じブロックに {x} を足します。',
+    httpsNoSsl: '{l} に `ssl` がないので、https ではつながりません。`nginx -t` では、エラーになりません。',
+    httpsOn80: '{l} に `ssl` があるので、http でつなぐと 400 を返します。`nginx -t` では、エラーになりません。',
+    httpsLoop: 'この `server` は https も受けるので、https に転送した後も、また転送します。`nginx -t` では、エラーになりません。',
+    httpsAddCertificate: '{n} 行目を {x} にして、`ssl_certificate` と `ssl_certificate_key` で証明書と秘密鍵を指定します。',
+    httpsSplit: '転送は、{l} だけの `server` に分けて書きます。',
+    httpsRemove: '{n} 行目を消します。',
     fixH: '直し方：',
     addSemicolon: '{n} 行目を {x} にします。',
     wrongOutside: '{d} を、どのブロックの中でもないところに書いています。',
