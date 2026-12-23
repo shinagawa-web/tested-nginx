@@ -41,6 +41,7 @@ import type { ServerNameExplanation } from '../../src/explain-server-name'
 import type { SilentCharacters } from '../../src/explain-silent-characters'
 import type { SslExplanation } from '../../src/explain-ssl'
 import type { SyntaxExplanation } from '../../src/explain-syntax'
+import type { ValueExplanation } from '../../src/explain-value'
 import type { TryFilesExplanation } from '../../src/explain-try-files'
 import type { WebsocketExplanation } from '../../src/explain-websocket'
 import type { ConflictExplanation, WarningExplanation } from '../../src/explain-warnings'
@@ -267,19 +268,27 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     )
   }
 
+  const changedTo = (line: number, fixed: string[]): Child => {
+    if (fixed.length === 1) return <Words text={fill(t.changeLine, { n: line })} code={{ x: fixed[0] }} />
+    const x = listed(
+      fixed.slice(0, -1).map((one) => <code>{one}</code>),
+      t.listSep,
+      t.listSep,
+    )
+    return <Words text={fill(t.splitLine, { n: line })} code={{ y: fixed[fixed.length - 1] }} parts={{ x }} />
+  }
+
+  const valueExplained = ({ cause, directive, line, fixed }: ValueExplanation): Child => {
+    const why = { size: t.unitSize, 'size-no-g': t.unitSizeNoG, time: t.unitTime }[cause]
+    const said = <Words text={why} code={{ d: directive }} />
+    return fixed.length === 0 ? <p class="wrap-anywhere">{said}</p> : paragraphs(said, changedTo(line, fixed))
+  }
+
   const parameterExplained = (e: ParameterExplanation): Child => {
     const say = (text: string, more: Record<string, string> = {}) => (
       <Words text={fill(text, { n: e.line })} code={{ x: e.value, d: e.directive, ...more }} />
     )
-    const to = (fixed: string[]) => {
-      if (fixed.length === 1) return say(t.changeLine, { x: fixed[0] })
-      const x = listed(
-        fixed.slice(0, -1).map((line) => <code>{line}</code>),
-        t.listSep,
-        t.listSep,
-      )
-      return <Words text={fill(t.splitLine, { n: e.line })} code={{ y: fixed[fixed.length - 1] }} parts={{ x }} />
-    }
+    const to = (fixed: string[]) => changedTo(e.line, fixed)
     switch (e.cause) {
       case 'ports':
         return paragraphs(say(t.onePort), to(e.fixed))
@@ -493,6 +502,8 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
         return syntaxExplained(e)
       case 'if':
         return ifErrorExplained(e)
+      case 'value':
+        return valueExplained(e)
       case 'invalid-parameter':
         return parameterExplained(e)
       case 'address':

@@ -14,6 +14,7 @@ import type { RootOrAliasExplanation } from './explain-root-or-alias'
 import type { SslExplanation } from './explain-ssl'
 import type { SyntaxExplanation } from './explain-syntax'
 import type { UndefinedExplanation } from './explain-undefined'
+import type { ValueExplanation } from './explain-value'
 import { changed, headOf, latin1, NO_NOTE, scan, type Statement } from './look-past'
 
 export type MissingSemicolon = {
@@ -43,6 +44,7 @@ export type Explanation =
   | RootOrAliasExplanation
   | NestedExplanation
   | RegexErrorExplanation
+  | ValueExplanation
   | {
       kind: 'wrong-place'
       directive: string

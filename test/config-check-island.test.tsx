@@ -2921,6 +2921,39 @@ describe('config check island', () => {
       ],
     },
     {
+      what: 'the unit of a size',
+      text: inHttp('client_max_body_size 10MB;'),
+      en: [
+        'The unit of a size is k, m or g, written right after the number.',
+        'How to fix it: change line 3 to client_max_body_size 10m;.',
+      ],
+      ja: ['サイズの単位は k、m、g で、数字に続けて書きます。', '直し方：3 行目を client_max_body_size 10m; にします。'],
+      code: ['k', 'm', 'g', 'client_max_body_size 10m;'],
+    },
+    {
+      what: 'the unit of a size that cannot be g',
+      text: inHttp('client_body_buffer_size 1GB;'),
+      en: [
+        'The unit of a size in client_body_buffer_size is k or m, written right after the number.',
+        'How to fix it: change line 3 to client_body_buffer_size 1024m;.',
+      ],
+      ja: [
+        'client_body_buffer_size のサイズの単位は k か m で、数字に続けて書きます。',
+        '直し方：3 行目を client_body_buffer_size 1024m; にします。',
+      ],
+      code: ['client_body_buffer_size', 'k', 'm', 'client_body_buffer_size 1024m;'],
+    },
+    {
+      what: 'the unit of a time',
+      text: inHttp('expires 30 days;'),
+      en: [
+        'The unit of a time is s (seconds), m (minutes), h (hours), d (days) and so on, written right after the number.',
+        'How to fix it: change line 3 to expires 30d;.',
+      ],
+      ja: ['時間の単位は s（秒）、m（分）、h（時間）、d（日）などで、数字に続けて書きます。', '直し方：3 行目を expires 30d; にします。'],
+      code: ['s', 'm', 'h', 'd', 'expires 30d;'],
+    },
+    {
       what: 'three ports on one listen',
       text: inHttp('server { listen 80 443 8443 ssl; }'),
       en: ['One listen takes only one address.', 'How to fix it: split line 3 into listen 80;, listen 443 ssl; and listen 8443 ssl;.'],
@@ -3225,6 +3258,16 @@ describe('config check island', () => {
   ] as const)('gives no fix for text after a closing quote that can be meant in two ways (%s)', async (L, said) => {
     await mount(L)
     await type('events {}\nhttp {\nadd_header A "b"c;\n}\n')
+    expect(paragraphs().slice(2)).toEqual([said])
+    expect($('cres').querySelector('strong')).toBeNull()
+  })
+
+  it.each([
+    ['en', 'The unit of a time is s (seconds), m (minutes), h (hours), d (days) and so on, written right after the number.'],
+    ['ja', '時間の単位は s（秒）、m（分）、h（時間）、d（日）などで、数字に続けて書きます。'],
+  ] as const)('gives no fix for a time with M (%s)', async (L, said) => {
+    await mount(L)
+    await type('events {}\nhttp {\nproxy_read_timeout 5 M;\n}\n')
     expect(paragraphs().slice(2)).toEqual([said])
     expect($('cres').querySelector('strong')).toBeNull()
   })
