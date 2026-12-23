@@ -5,7 +5,7 @@ import { changed, headOf, scan } from './look-past'
 
 type Failed = Message & { file: string; line: number }
 
-const LEFT_OUT =
+export const LEFT_OUT =
   /^(?:[[(]?\s*(?:\.[ \t]*\.[ \t]*\.|…)[^;{}"']*|\[[^;{}"'\]]*(?:\.{3}|…)[^;{}"'\]]*\]|\([^;{}"')]*(?:\.{3}|…)[^;{}"')]*\))\s*;?$/
 const UNEXPECTED = 'unexpected "}"'
 const NOT_ENDED = /^(?:unexpected "}"|unexpected end of file, expecting ";" or "}"|directive "[\s\S]*" is not terminated by ";")$/
@@ -18,7 +18,8 @@ const omitted = (text: string, { file, line, message }: Failed): Extract<Explana
   for (const { name, start } of around(text, line)) {
     const { words, end } = headOf(text, start)
     const isUnknown = message === `unknown directive "${name}"`
-    if (!isUnknown && (!NOT_ENDED.test(message) || text[end] === ';')) continue
+    const isCount = message === `invalid number of arguments in "${name}" directive`
+    if (!isUnknown && !isCount && (!NOT_ENDED.test(message) || text[end] === ';')) continue
     for (const { start: at } of isUnknown ? words.slice(0, 1) : words) {
       const [own] = text.slice(at).split('\n', 1)
       const written = own

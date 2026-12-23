@@ -172,7 +172,6 @@ describe.each(['1.18', '1.30'])('at nginx %s', (nginx) => {
     ['a zone of limit_req_zone for limit_conn', `${REQ}\nlimit_conn one 1;`, zeroSize('one')],
     ['a misspelled limit_req_zone', `${REQ.replace('zone ', 'zon ')}\nlimit_req zone=one;`, zeroSize('one')],
     ['a misspelled log_format', 'log_formt main a;\naccess_log /a main;', unknownFormat('main')],
-    ['a log_format after a missing ";"', 'index a\nlog_format main a;\naccess_log /a main;', unknownFormat('main')],
     ['a variable for a name', 'access_log /a $status;', unknownFormat('$status')],
     ['buffer= without a name', 'access_log /a buffer=1k;', unknownFormat('buffer=1k')],
     ['a zone of an upstream', 'upstream u { zone one; server 127.0.0.1; }', zeroSize('one')],
@@ -180,6 +179,11 @@ describe.each(['1.18', '1.30'])('at nginx %s', (nginx) => {
     const answer = answerOf(inHttp(body), nginx)
     expect(answer.error?.message).toBe(message)
     expect(answer).not.toHaveProperty('explanation')
+  })
+
+  it('leaves a log_format after a missing ";" to the explanation of that', () => {
+    const answer = answerOf(inHttp('index a\nlog_format main a;\naccess_log /a main;'), nginx)
+    expect(answer.explanation).toMatchObject({ kind: 'missing-semicolon', line: 3, next: { name: 'log_format' } })
   })
 
   it('explains nothing in stream', () => {

@@ -1485,6 +1485,31 @@ describe('config check island', () => {
     ])
   })
 
+  it.each<{ L: 'en' | 'ja'; said: string[] }>([
+    {
+      L: 'en',
+      said: [
+        'Line 5, server_name a.com www.a.com, has no ; at its end, so ssl_certificate on line 6 is read as a value of server_name.',
+        'How to fix it: make line 5 server_name a.com www.a.com;.',
+      ],
+    },
+    {
+      L: 'ja',
+      said: [
+        '5 行目の server_name a.com www.a.com の末尾に ; がありません。そのため、6 行目の ssl_certificate まで server_name の値として読まれています。',
+        '直し方：5 行目を server_name a.com www.a.com; にします。',
+      ],
+    },
+  ])('explains a missing ";" that swallows a certificate, and nothing else ($L)', async ({ L, said }) => {
+    await mount(L)
+    await type(
+      'events {}\nhttp {\nserver {\n  listen 443 ssl;\n  server_name a.com www.a.com\n  ssl_certificate a.com/a.pem;\n  ssl_certificate_key /a.key;\n}\n}\n',
+    )
+    expect(paragraphs()[1]).toContain('no "ssl_certificate" is defined for the "listen ... ssl" directive')
+    expect(paragraphs().slice(2)).toEqual(said)
+    expect([...$('cres').querySelectorAll('strong')]).toHaveLength(1)
+  })
+
   it('shows the text of the line as it is, also with braces in it', async () => {
     await mount()
     await type('events {}\nhttp {\nserver {\nreturn 200 "{n} {d} `x`"\nroot /a;\n}\n}\n')
@@ -2225,6 +2250,19 @@ describe('config check island', () => {
         '直し方：4 行目の log_format を、その include より前に移します。',
       ],
       code: ['main', '/n/a.conf', 'log_format', 'include'],
+    },
+    {
+      what: 'a log format after a missing ";" in an included file',
+      text: withInclude(inHttp('include a.conf;\naccess_log /a main;'), 'index a\nlog_format main a;'),
+      en: [
+        'Line 1 of /n/a.conf, index a, has no ; at its end, so log_format on line 2 is read as a value of index.',
+        'How to fix it: make line 1 index a;.',
+      ],
+      ja: [
+        '/n/a.conf の 1 行目の index a の末尾に ; がありません。そのため、2 行目の log_format まで index の値として読まれています。',
+        '直し方：1 行目を index a; にします。',
+      ],
+      code: ['/n/a.conf', 'index a', ';', 'log_format', 'index', 'index a;'],
     },
     {
       what: 'a log format with a similar name',
