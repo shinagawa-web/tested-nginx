@@ -66,6 +66,15 @@ export type ConfigCheckText = {
   rewriteAll: string
   rewritePrefix: string
   rewriteAway: string
+  unknownVariable: string
+  unknownVariableOf: string
+  noHyphen: string
+  useSimilar: string
+  notEnvironment: string
+  useValue: string
+  addMap: string
+  notDefined: string
+  defineVariable: string
   listenHttp2: string
   http2Remove: string
   http2Move: string

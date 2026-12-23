@@ -54,7 +54,7 @@ const atOf = ({ at }: Directive, file: string): At => ({ line: at.line ?? 0, fil
 
 const pathOf = (context: string): string[] => (context.startsWith('if in ') ? [context.slice(6), 'if'] : [context])
 
-const hasTopBlock = (files: Files): boolean =>
+export const hasTopBlock = (files: Files): boolean =>
   Object.values(files).some((given) => scan(textOf(given)).found.some((s) => s.inside !== null && TOP_BLOCKS.has(s.name)))
 
 const wrongPlace = (found: Found[], { file }: Failed, table: NginxDirective[]): Explanation | null => {

@@ -12,6 +12,7 @@ type Props = { view: CheckView; nginx: string; t: ConfigCheckText }
 
 const MAX_SERVERS = 5
 const MAX_NAMES = 3
+const UPGRADE_MAP = "map $http_upgrade $connection_upgrade { default upgrade; '' close; }"
 
 type WordsProps = { text: string; code: Record<string, string>; parts?: Record<string, Child> }
 const Words = ({ text, code, parts = {} }: WordsProps) => (
@@ -285,6 +286,25 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
             {e.rewritten ? null : t.pathSent}
             {rewrite === null ? null : <Words text={more} code={{ u: uri, r: rewrite }} />}
           </>,
+        )
+      }
+      case 'unknown-variable': {
+        const { written, cause, suggestion } = e
+        const code = { d: e.directive, f: e.file ?? '', v: written }
+        const plain = { v: written.replace(/[{}]/g, '') }
+        const more = {
+          similar: written.includes('-') ? t.noHyphen : '',
+          upgrade: '',
+          environment: t.notEnvironment,
+          undefined: t.notDefined,
+        }
+        const fix = { similar: t.useSimilar, upgrade: t.addMap, environment: t.useValue, undefined: t.defineVariable }
+        return paragraphs(
+          <>
+            <Words text={fill(e.file === null ? t.unknownVariable : t.unknownVariableOf, { n: e.line })} code={code} />
+            <Words text={more[cause]} code={plain} />
+          </>,
+          <Words text={fix[cause]} code={{ ...plain, s: suggestion ?? '', m: UPGRADE_MAP }} />,
         )
       }
     }

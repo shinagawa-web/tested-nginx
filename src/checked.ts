@@ -3,6 +3,7 @@ import { judgeBrotli } from './brotli'
 import { conflictOf, isListenHttp2, unjudgedOf } from './check-view'
 import { type Explanation, explain } from './explain'
 import { explainSilent, type SilentSemicolon } from './explain-silent'
+import { explainVariable, UNKNOWN_VARIABLE, useOf } from './explain-variable'
 import { type ConflictExplanation, explainConflicts, explainWarnings, type WarningExplanation } from './explain-warnings'
 import { changed, CONTEXTS, directivesIn, GEOIP, lookPast, type Statement, statementsOf, stopsAtDirective } from './look-past'
 import { fileName, loadsUnknownModule } from './modules'
@@ -109,12 +110,11 @@ const define = (files: Files, variables: string[], protocol: Protocol, { file, l
 }
 
 const placeOf = (variable: string, directives: Directive[]): Place => {
-  const use = new RegExp(`\\$(?:${variable}(?!\\w)|\\{${variable}\\})`, 'i')
+  const use = useOf(variable)
   const found = directives.find(({ name, args, block }) => (!block || CONTEXTS.has(name)) && args.some((arg) => use.test(arg)))
   return found?.at ?? { file: null, line: null }
 }
 
-const UNKNOWN_VARIABLE = /^unknown "(\w+)" variable$/
 const DUPLICATE = /^the duplicate "(\w+)" variable$/
 const MAX_CHECKS = 50
 
@@ -249,13 +249,11 @@ const explained = (engine: Engine, files: Files, main: string, nginx: string): C
   const answer = judged(engine, files, main, nginx)
   if (!answer.error || unjudgedOf(answer.error)) return answer
   try {
-    const explanation = explain(
-      files,
-      answer.error,
-      (next) => judged(engine, next, main, nginx).error,
-      () => engine.directives(nginx),
-      () => treeOf(engine, files, main, nginx).tree,
-    )
+    const check = (next: Files) => judged(engine, next, main, nginx).error
+    const directives = () => engine.directives(nginx)
+    const tree = () => treeOf(engine, files, main, nginx).tree
+    const explanation =
+      explain(files, answer.error, check, directives, tree) ?? explainVariable(files, main, answer.error, check, directives, tree)
     return explanation ? { ...answer, explanation } : answer
   } catch {
     return answer
