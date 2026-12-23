@@ -3,6 +3,7 @@ import { BROTLI_FILES } from './brotli'
 import type { Checked } from './checked'
 import type { Explanation } from './explain'
 import type { AdviceExplanation } from './explain-advice'
+import type { AliasExplanation } from './explain-alias'
 import type { SilentSemicolon } from './explain-silent'
 import type { SilentCharacters } from './explain-silent-characters'
 import type { SslExplanation } from './explain-ssl'
@@ -95,6 +96,7 @@ export type CheckView = {
   }
   silentSemicolons: SilentSemicolon[]
   silentCharacters: SilentCharacters[]
+  aliases: AliasExplanation[]
   advice: (Message | AdviceExplanation)[]
   folded: { users: Note[]; hosts: Note[]; files: Note[]; cpu: Note[] }
   dropped: Note[]
@@ -548,6 +550,7 @@ export const checkView = (answer: Checked, dump = false): CheckView => {
     },
     silentSemicolons: answer.silentSemicolons ?? [],
     silentCharacters: answer.silentCharacters ?? [],
+    aliases: answer.aliases ?? [],
     advice: adviceOf(answer),
     folded: {
       users: at('users'),

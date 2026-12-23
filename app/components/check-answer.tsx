@@ -28,6 +28,7 @@ import type { MimeExplanation } from '../../src/explain-mime'
 import type { NameExplanation } from '../../src/explain-names'
 import type { ParameterExplanation } from '../../src/explain-parameter'
 import type { SilentSemicolon } from '../../src/explain-silent'
+import type { AliasExplanation } from '../../src/explain-alias'
 import type { SilentCharacters } from '../../src/explain-silent-characters'
 import type { SslExplanation } from '../../src/explain-ssl'
 import type { SyntaxExplanation } from '../../src/explain-syntax'
@@ -645,6 +646,19 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     return paragraphs(cause, <Words text={fill(t.changeLine, { n: line })} code={{ x: fixed }} />)
   }
 
+  const aliasExplained = ({ cause, line, location, alias, request, path, fixed, redirect }: AliasExplanation): Child => {
+    const code = { l: `location ${location}`, a: `alias ${alias}`, r: request, p: path }
+    const said = <Words text={cause === 'above' ? t.aliasAbove : t.aliasJoined} code={code} />
+    if (fixed === null) return <p class="wrap-anywhere">{said}</p>
+    return paragraphs(
+      said,
+      <>
+        <Words text={fill(t.changeLine, { n: line })} code={{ x: fixed }} />
+        {redirect === null ? null : <Words text={t.aliasRedirect} code={{ q: location, x: redirect }} />}
+      </>,
+    )
+  }
+
   const serversAt = (servers: At[]): Child => {
     const more = Math.max(0, servers.length - MAX_SERVERS)
     const lines = listed(servers.slice(0, MAX_SERVERS).map(lineOf), t.listSep, more > 0 ? t.listSep : t.listAnd)
@@ -860,7 +874,7 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
           </ul>
         </>
       ) : null}
-      {view.silentSemicolons.length + view.silentCharacters.length + view.advice.length ? (
+      {view.silentSemicolons.length + view.silentCharacters.length + view.aliases.length + view.advice.length ? (
         <section class="mt-6 mb-4 rounded-lg bg-muted px-6 py-4 narrow:px-4">
           <h3 class="mb-2 font-semibold">{t.adviceH}</h3>
           <ul class="list-disc pl-[1.2em] wrap-anywhere">
@@ -874,6 +888,12 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
               <li>
                 {where(s)}
                 {silentCharactersExplained(s)}
+              </li>
+            ))}
+            {view.aliases.map((a) => (
+              <li>
+                {where(a)}
+                {aliasExplained(a)}
               </li>
             ))}
             {view.advice.map((m) => (
