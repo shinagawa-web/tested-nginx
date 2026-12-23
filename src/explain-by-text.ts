@@ -50,7 +50,7 @@ const takes = (d: NginxDirective, here: Place): boolean =>
     ({ protocol, context }) => context === 'any' || (context === here.context && (protocol === null || protocol === here.protocol)),
   )
 
-const atOf = ({ at }: Directive, file: string): At => ({ line: at.line ?? 0, file: at.file === file ? null : at.file })
+export const atOf = ({ at }: Directive, file: string): At => ({ line: at.line ?? 0, file: at.file === file ? null : at.file })
 
 const pathOf = (context: string): string[] => (context.startsWith('if in ') ? [context.slice(6), 'if'] : [context])
 

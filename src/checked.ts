@@ -23,6 +23,7 @@ import {
   explainSlashes,
   explainUnused,
 } from './explain-advice'
+import { explainListen } from './explain-listen'
 import { explainSilent, type SilentSemicolon } from './explain-silent'
 import { explainVariable, UNKNOWN_VARIABLE, useOf } from './explain-variable'
 import { type ConflictExplanation, explainConflicts, explainWarnings, type WarningExplanation } from './explain-warnings'
@@ -273,7 +274,9 @@ const explained = (engine: Engine, files: Files, main: string, nginx: string): C
     const directives = () => engine.directives(nginx)
     const tree = () => treeOf(engine, files, main, nginx).tree
     const explanation =
-      explain(files, answer.error, check, directives, tree) ?? explainVariable(files, main, answer.error, check, directives, tree)
+      explain(files, answer.error, check, directives, tree) ??
+      explainVariable(files, main, answer.error, check, directives, tree) ??
+      explainListen(files, answer.error, check, tree)
     return explanation ? { ...answer, explanation } : answer
   } catch {
     return answer

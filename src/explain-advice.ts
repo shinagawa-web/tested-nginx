@@ -138,7 +138,7 @@ type FixKind = SlashExplanation['fix']['kind'] | 'prefix'
 const readOf = (given: Files[string]): [string, (text: string) => string] =>
   typeof given === 'string' ? [given, (text) => text] : [latin1(given), fromLatin1]
 
-const headsAt = (files: Files, { file, line }: Place, name: string, isIt: (args: string[]) => boolean) => {
+export const headsAt = (files: Files, { file, line }: Place, name: string, isIt: (args: string[]) => boolean) => {
   if (file === null || !Object.hasOwn(files, file)) return []
   const [text, read] = readOf(files[file])
   return statementsOf(text).flatMap((s) => {

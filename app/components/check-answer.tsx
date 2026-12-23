@@ -206,6 +206,10 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
       t.listAnd,
     )
 
+  const lineOf = ({ line, file }: At): Child => (
+    <Words text={fill(file === null ? t.lineIn : t.lineInOf, { n: line })} code={{ f: file ?? '' }} />
+  )
+
   const explained = (e: Explanation): Child => {
     switch (e.kind) {
       case 'missing-semicolon':
@@ -317,6 +321,27 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
           <Words text={fix[cause]} code={{ ...plain, s: suggestion ?? '', m: UPGRADE_MAP }} />,
         )
       }
+      case 'duplicate-listen': {
+        const { what, address, options, merge } = e
+        const [cause, fix] = {
+          default: [t.oneDefault, t.oneDefaultFix],
+          listen: [t.sameListen, t.sameListenFix + (merge ? t.sameListenMerge : '')],
+          options: merge ? [t.socketSettings, t.socketSettingsFix] : [t.socketOptions, t.socketOptionsFix],
+        }[what]
+        const o = listed(
+          options.map((option) => <code>{option}</code>),
+          t.listSep,
+          t.listAnd,
+        )
+        const say = (text: string) => (
+          <Words
+            text={counted(text, { n: e.line, k: options.length })}
+            code={{ a: address, d: options[0] }}
+            parts={{ o, w: lineOf(e.earlier) }}
+          />
+        )
+        return paragraphs(say(cause), say(fix))
+      }
     }
   }
 
@@ -325,10 +350,6 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
       <Words text={fill(t.silentSemicolon, { m: s.next.line })} code={{ x: s.text, w: s.next.name, d: s.directive }} />,
       <Words text={fill(t.addSemicolon, { n: s.line })} code={{ x: s.fixed }} />,
     )
-
-  const lineOf = ({ line, file }: At): Child => (
-    <Words text={fill(file === null ? t.lineIn : t.lineInOf, { n: line })} code={{ f: file ?? '' }} />
-  )
 
   const serversAt = (servers: At[]): Child => {
     const more = Math.max(0, servers.length - MAX_SERVERS)
