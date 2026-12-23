@@ -9,7 +9,7 @@ import { changed, directivesIn } from './look-past'
 
 type Path = { modifier: string; path: string }
 
-const pathOf = ([first = '', second]: string[]): Path => {
+export const pathOf = ([first = '', second]: string[]): Path => {
   if (second !== undefined) return { modifier: first, path: second }
   const [, modifier = '', path = ''] = /^(=|\^~|~\*?|@)?([\s\S]*)$/.exec(first) ?? []
   return { modifier, path }

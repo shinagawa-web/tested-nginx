@@ -26,6 +26,7 @@ import type { CharactersExplanation } from '../../src/explain-characters'
 import type { IfErrorExplanation } from '../../src/explain-if'
 import type { MimeExplanation } from '../../src/explain-mime'
 import type { NameExplanation } from '../../src/explain-names'
+import type { NestedExplanation } from '../../src/explain-nested'
 import type { ParameterExplanation } from '../../src/explain-parameter'
 import type { ResolverExplanation } from '../../src/explain-resolver'
 import type { SilentSemicolon } from '../../src/explain-silent'
@@ -417,8 +418,34 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     return fix ? paragraphs(said, <Words text={fill(fix, { n: line })} code={code} />) : <p class="wrap-anywhere">{said}</p>
   }
 
+  const nestedExplained = ({ cause, line, written, outer, path }: NestedExplanation): Child => {
+    const say = (text: string) => <Words text={fill(text, { n: line })} code={{ l: written, o: outer, p: path }} />
+    return paragraphs(say({ prefix: t.nestedPrefix, regex: t.nestedRegex, closed: t.nestedClosed }[cause]), say(t.nestedMove))
+  }
+
   const explained = (e: Explanation): Child => {
     switch (e.kind) {
+      case 'load-module':
+        return paragraphs(
+          <Fmt text={t.loadModuleFirst} />,
+          <Words
+            text={t.loadModuleMove}
+            code={{ b: e.block.text }}
+            parts={{ w: lineOf({ line: e.line, file: null }), o: lineOf(e.block) }}
+          />,
+        )
+      case 'root-and-alias': {
+        const isOneLine = e.earlier.file === null && e.earlier.line === e.line
+        const parts = { o: lineOf(e.earlier), w: lineOf({ line: e.line, file: null }) }
+        return paragraphs(
+          <Fmt text={t.rootAndAlias} />,
+          <Words text={isOneLine ? t.sameListenFix : t.rootOrAlias} code={{}} parts={parts} />,
+        )
+      }
+      case 'named-alias':
+        return paragraphs(<Words text={t.namedAlias} code={{ l: e.location }} />, <Fmt text={t.namedAliasFix} />)
+      case 'nested-location':
+        return nestedExplained(e)
       case 'characters':
         return charactersExplained(e)
       case 'syntax':

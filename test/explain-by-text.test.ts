@@ -459,11 +459,6 @@ describe.each(['1.18', '1.30'])('at nginx %s', (nginx) => {
       message: duplicate('limit_req'),
     },
     { what: 'mirror off after a mirror', given: inHttp('mirror /a;\nmirror off;'), message: duplicate('mirror') },
-    {
-      what: 'root after alias',
-      given: inServer('location / {\nalias /a;\nroot /b;\n}'),
-      message: '"root" directive is duplicate, "alias" directive was specified earlier',
-    },
     { what: 'values over two lines', given: inHttp('root /a\n/b;'), message: values('root') },
     { what: 'a directive among the values', given: inHttp('root /a index b;'), message: values('root') },
   ])('explains nothing: $what', ({ given, message }) => {

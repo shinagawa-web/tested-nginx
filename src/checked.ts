@@ -37,13 +37,16 @@ import { explainHidden, type HiddenExplanation } from './explain-hidden'
 import { explainHttps, type HttpsExplanation } from './explain-https'
 import { explainIf, gluedIn } from './explain-if'
 import { explainListen } from './explain-listen'
+import { explainLoadModule } from './explain-load-module'
 import { explainLocation } from './explain-location'
 import { explainMime, type MimeExplanation } from './explain-mime'
 import { explainNames, type NameExplanation } from './explain-names'
 import { explainNamesHash } from './explain-names-hash'
+import { explainNested } from './explain-nested'
 import { explainParameter } from './explain-parameter'
 import { explainResolver, type ResolverExplanation } from './explain-resolver'
 import { explainRoot, type RootExplanation } from './explain-root'
+import { explainRootOrAlias } from './explain-root-or-alias'
 import { explainSilent, isSame, type SilentSemicolon } from './explain-silent'
 import { explainSilentCharacters, type SilentCharacters } from './explain-silent-characters'
 import { explainSslError, explainSslWarnings, type SslExplanation } from './explain-ssl'
@@ -383,7 +386,10 @@ const explanationOf = (engine: Engine, files: Files, main: string, nginx: string
     explainCertificate(files, main, answer, tree) ??
     explainUndefined(files, main, answer, check, tree) ??
     explainParameter(files, error, check, directives, tree) ??
-    explainAddress(files, answer, check, tree)
+    explainAddress(files, answer, check, tree) ??
+    explainLoadModule(error, tree) ??
+    explainRootOrAlias(error, tree) ??
+    explainNested(files, error, check, tree)
   )
 }
 

@@ -5,7 +5,10 @@ import { explainByText } from './explain-by-text'
 import type { CertificateExplanation } from './explain-certificate'
 import type { CharactersExplanation } from './explain-characters'
 import type { IfErrorExplanation } from './explain-if'
+import type { LoadModuleExplanation } from './explain-load-module'
+import type { NestedExplanation } from './explain-nested'
 import type { ParameterExplanation } from './explain-parameter'
+import type { RootOrAliasExplanation } from './explain-root-or-alias'
 import type { SslExplanation } from './explain-ssl'
 import type { SyntaxExplanation } from './explain-syntax'
 import type { UndefinedExplanation } from './explain-undefined'
@@ -33,6 +36,9 @@ export type Explanation =
   | IfErrorExplanation
   | CertificateExplanation
   | UndefinedExplanation
+  | LoadModuleExplanation
+  | RootOrAliasExplanation
+  | NestedExplanation
   | {
       kind: 'wrong-place'
       directive: string

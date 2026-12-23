@@ -184,6 +184,16 @@ export type ConfigCheckText = {
   longName: string
   longNameAdd: string
   longNameChange: string
+  loadModuleFirst: string
+  loadModuleMove: string
+  rootAndAlias: string
+  rootOrAlias: string
+  namedAlias: string
+  namedAliasFix: string
+  nestedPrefix: string
+  nestedRegex: string
+  nestedClosed: string
+  nestedMove: string
   sslRemoved: string
   sslOld: string
   sslOnListen: string

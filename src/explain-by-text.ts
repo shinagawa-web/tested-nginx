@@ -26,7 +26,7 @@ export const textOf = (given: Files[string]): string =>
 
 const wordsAt = (text: string, start: number): string[] => headOf(text, start).words.map((w) => text.slice(w.start, w.end))
 
-const find = (tree: Directive[], name: string, { file, line }: Failed, within: Directive[] = []): Found[] =>
+export const find = (tree: Directive[], name: string, { file, line }: Failed, within: Directive[] = []): Found[] =>
   tree.flatMap((d, i) => [
     ...(d.name === name && d.at.file === file && d.at.line === line ? [{ directive: d, within, before: tree.slice(0, i) }] : []),
     ...(d.block && CONTEXTS.has(d.name) ? find(d.block, name, { file, line, message: '' }, [...within, d]) : []),
@@ -155,7 +155,7 @@ const missingBrace = (text: string): Explanation | null => {
   }
 }
 
-const unclosedBlock = (
+export const unclosedBlock = (
   text: string,
   directive: string,
   { file, line }: Failed,

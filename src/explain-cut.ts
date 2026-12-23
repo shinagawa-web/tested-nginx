@@ -58,6 +58,10 @@ export const dependsOnRest = (explanation: Explanation, { text, rest }: Cut, lin
   switch (explanation.kind) {
     case 'wrong-place':
       return isMisplacedByBrace(explanation, text, line)
+    case 'nested-location': {
+      const { open } = scan(text)
+      return open ? open.length > 0 : surplusOf(text) > 0
+    }
     case 'undefined-name':
       return isNamedIn(rest, explanation.name, explanation.directive)
     case 'address':
