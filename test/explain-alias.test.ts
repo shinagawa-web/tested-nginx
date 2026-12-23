@@ -148,6 +148,7 @@ describe.each(['1.18', '1.30'])('a location and its alias of which one ends in a
     { what: 'the location returns', body: 'location /a { alias /srv/pub/; return 404; }\nlocation /b/ { alias /srv/pub; return 404; }' },
     { what: 'the location passes on', body: 'location /a { alias /srv/pub/; proxy_pass http://127.0.0.1; }' },
     { what: 'the location is internal', body: 'location /a { internal; alias /srv/pub/; }' },
+    { what: 'the location is closed to all', body: 'location /a { deny all; alias /srv/pub/; }' },
     { what: 'a longer location covers the request', body: 'location /a { alias /srv/pub/; }\nlocation /a.. { return 404; }' },
     { what: 'the location is a regex', body: 'location ~ /a { alias /srv/pub/; }' },
     { what: 'the location is exact', body: 'location = /a { alias /srv/pub/; }\nlocation = /b/ { alias /srv/pub; }' },

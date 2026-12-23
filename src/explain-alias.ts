@@ -38,6 +38,10 @@ const causeOf = (location: string, alias: string): AliasExplanation['cause'] | n
   return ENDS_IN_VARIABLE.test(alias) || NAMES_A_FILE.test(alias) ? null : 'joined'
 }
 
+const isClosed = (block: Directive[]): boolean =>
+  block.some(({ name }) => name === 'internal') ||
+  (block.some(({ name, args }) => name === 'deny' && args[0] === 'all') && !block.some(({ name }) => name === 'allow'))
+
 const folderAbove = (alias: string): string => {
   const [, above, last] = /^([\s\S]*\/)?([^/]*)\/$/.exec(alias) ?? []
   return above === undefined || /^\.{0,2}$|\$/.test(last) ? `${alias}../` : above
@@ -97,7 +101,7 @@ export const explainAlias = (
         const prefix = prefixOf(args)
         return prefix !== null && prefix.length > location.length && request.startsWith(prefix)
       })
-    if (locations.every(isCovered) || d.block?.some(({ name }) => name === 'internal')) return []
+    if (locations.every(isCovered) || isClosed(d.block ?? [])) return []
     const all = locations.flat()
     const hasSlashed = all.some(({ args }) => prefixOf(args) === `${location}/`)
     const hasExact = all.some(({ args }) => isExact(args, location))
