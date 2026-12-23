@@ -1154,7 +1154,7 @@ describe('config check island', () => {
     expect(box?.tagName).toBe('SECTION')
     expect(box?.querySelector(':scope > p')).toBeNull()
     expect(list('Advice from this site')).toEqual([
-      '/etc/nginx/conf.d/site.conf, line 11: This location has its own add_header, so these from outside it have no effect here: X-Frame-Options (line 5).How to fix it: to keep them here too, add add_header_inherit merge; to this location.',
+      '/etc/nginx/conf.d/site.conf, line 11: This location has its own add_header, so what is set outside it has no effect here: X-Frame-Options (line 5).How to fix it: if it should apply here too, add add_header_inherit merge; to this location.',
       '/etc/nginx/conf.d/site.conf, line 8: "proxy_pass http://127.0.0.1:8080/" in location "/app" of /etc/nginx/conf.d/site.conf:7 sends a request for "/app/x" upstream as "//x", as the location and the URI part disagree about the trailing slash',
       '/etc/nginx/conf.d/site.conf, line 22: location "~ \\.php$" is never used: location "~ .*" of /etc/nginx/conf.d/site.conf:19 before it matches every URI',
       '/etc/nginx/conf.d/site.conf, line 7: location "~ .*" of /etc/nginx/conf.d/site.conf:19 answers "/appaa" instead of location "/app": nginx tries the regexes before a prefix without "^~"',
@@ -1202,9 +1202,9 @@ describe('config check island', () => {
       L: 'en',
       heading: 'Advice from this site',
       merge:
-        'nginx.conf, line 6: This location has its own add_header, so these from outside it have no effect here: A (line 1 of a.conf) and B (line 4).How to fix it: to keep them here too, add add_header_inherit merge; to this location.',
+        'nginx.conf, line 6: This location has its own add_header, so what is set outside it has no effect here: A (line 1 of a.conf) and B (line 4).How to fix it: if it should apply here too, add add_header_inherit merge; to this location.',
       repeat:
-        'nginx.conf, line 11: This location has its own proxy_set_header, so these from outside it have no effect here: H1 (line 4), H2 (line 5), H3 (line 6), H4 (line 7), H5 (line 8), and 2 more.How to fix it: to keep them here too, write those proxy_set_header lines in this location as well.',
+        'nginx.conf, line 11: This location has its own proxy_set_header, so what is set outside it has no effect here: H1 (line 4), H2 (line 5), H3 (line 6), H4 (line 7), H5 (line 8), and 2 more.How to fix it: if it should apply here too, write the same proxy_set_header in this location as well.',
     },
     {
       L: 'ja',

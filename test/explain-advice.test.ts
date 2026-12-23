@@ -43,7 +43,7 @@ describe('which settings from outside have no effect', () => {
     {
       what: 'a group at each of two levels',
       body: 'add_header A 1;\nserver {\nadd_header B 1;\nlocation / {\nadd_header C 1;\n}\n}',
-      groups: [group(5, [at('A', 3)], { block: 'server' }), group(7, [at('B', 5)])],
+      groups: [group(5, [at('A', 3)], { block: 'server', fix: 'repeat' }), group(7, [at('B', 5)])],
     },
     {
       what: 'a name with quotes, spaces and a colon',
@@ -69,12 +69,12 @@ describe('which settings from outside have no effect', () => {
   })
 })
 
-describe('when merge would send a header twice', () => {
+describe('when merge would do more than the fix says', () => {
   it.each([
     { what: 'the same name outside', body: 'server {\nadd_header A 1;\nadd_header X 1;\nlocation / {\nadd_header x 2;\n}\n}', line: 7 },
     {
-      what: 'the same name in a block inside, which takes over merge',
-      body: 'add_header A 1;\nserver {\nadd_header B 1;\nlocation / {\nadd_header a 1;\n}\n}',
+      what: 'a block inside with a setting of its own, which takes over merge',
+      body: 'add_header A 1;\nserver {\nadd_header B 1;\nlocation / {\nadd_header C 1;\n}\n}',
       line: 5,
     },
   ])('$what', ({ body, line }) => {

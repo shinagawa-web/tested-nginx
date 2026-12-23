@@ -23,11 +23,8 @@ const isHolder = (name: string): name is Holder => name === 'location' || name =
 const namesIn = (block: Directive[], directive: string): string[] =>
   block.filter((d) => d.name === directive).map((d) => (d.args[0] ?? '').toLowerCase())
 
-const setsAgain = (block: Directive[], directive: string, above: string[]): boolean => {
-  const own = namesIn(block, directive)
-  if (own.some((name) => above.includes(name))) return true
-  return block.some((d) => d.block && CONTEXTS.has(d.name) && setsAgain(d.block, directive, [...above, ...own]))
-}
+const isSetInside = (block: Directive[], directive: string): boolean =>
+  block.some((d) => d.block && CONTEXTS.has(d.name) && (namesIn(d.block, directive).length > 0 || isSetInside(d.block, directive)))
 
 const usesOf = (tree: Directive[], directive: string, at: Message, above: string[] = []): Use[] => {
   const known = [...above, ...namesIn(tree, directive)]
@@ -35,7 +32,10 @@ const usesOf = (tree: Directive[], directive: string, at: Message, above: string
     if (!block || !CONTEXTS.has(name)) return []
     const inner = usesOf(block, directive, at, known)
     if (!block.some((d) => d.name === directive && samePlace(d.at, at))) return inner
-    const canMerge = !block.some((d) => d.name === `${directive}_inherit`) && !setsAgain(block, directive, known)
+    const canMerge =
+      !block.some((d) => d.name === `${directive}_inherit`) &&
+      !namesIn(block, directive).some((name) => known.includes(name)) &&
+      !isSetInside(block, directive)
     return [{ block: name, canMerge }, ...inner]
   })
 }
