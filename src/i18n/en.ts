@@ -75,6 +75,12 @@ export const en = {
     httpsAddCertificate: ' change line {n} to {x}, and name the certificate and its key with `ssl_certificate` and `ssl_certificate_key`.',
     httpsSplit: ' put the redirect in a `server` of its own that has only {l}.',
     httpsRemove: ' remove line {n}.',
+    tryFilesCycle:
+      'The last value of `try_files`, {v}, is where a request goes when no file is there. It leads back to the same place, so nginx answers 500, not 404. `nginx -t` gives no error for this.',
+    tryFilesNoSlash:
+      'The last value of `try_files`, {v}, does not start with `/`, so it does not lead to the file in `root`. `nginx -t` gives no error for this.',
+    tryFilesNoName: 'There is no `location` named {v}. When no file is there, nginx answers 500. `nginx -t` gives no error for this.',
+    tryFilesAddName: ' add {l} to the same `server`, or change {v} to `=404`.',
     fixH: 'How to fix it:',
     addSemicolon: ' make line {n} {x}.',
     wrongOutside: '{d} is outside every block.',

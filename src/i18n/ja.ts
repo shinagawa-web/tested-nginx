@@ -77,6 +77,13 @@ export const ja: Strings = {
     httpsAddCertificate: '{n} 行目を {x} にして、`ssl_certificate` と `ssl_certificate_key` で証明書と秘密鍵を指定します。',
     httpsSplit: '転送は、{l} だけの `server` に分けて書きます。',
     httpsRemove: '{n} 行目を消します。',
+    tryFilesCycle:
+      '`try_files` の最後の {v} は、ファイルがないときの転送先です。同じ場所に戻るので、404 ではなく 500 を返します。`nginx -t` では、エラーになりません。',
+    tryFilesNoSlash:
+      '`try_files` の最後の {v} は `/` で始まっていないので、`root` の中のファイルになりません。`nginx -t` では、エラーになりません。',
+    tryFilesNoName:
+      '{v} という名前の `location` がありません。ほかのファイルがないときに、500 を返します。`nginx -t` では、エラーになりません。',
+    tryFilesAddName: '同じ `server` に {l} を足すか、{v} を `=404` にします。',
     fixH: '直し方：',
     addSemicolon: '{n} 行目を {x} にします。',
     wrongOutside: '{d} を、どのブロックの中でもないところに書いています。',

@@ -9,6 +9,7 @@ import type { ResolverExplanation } from './explain-resolver'
 import type { SilentSemicolon } from './explain-silent'
 import type { SilentCharacters } from './explain-silent-characters'
 import type { SslExplanation } from './explain-ssl'
+import type { TryFilesExplanation } from './explain-try-files'
 import type { WebsocketExplanation } from './explain-websocket'
 import type { MimeExplanation } from './explain-mime'
 import type { NameExplanation } from './explain-names'
@@ -103,6 +104,7 @@ export type CheckView = {
   resolvers: ResolverExplanation[]
   websockets: WebsocketExplanation[]
   https: HttpsExplanation[]
+  tryFiles: TryFilesExplanation[]
   advice: (Message | AdviceExplanation)[]
   folded: { users: Note[]; hosts: Note[]; files: Note[]; cpu: Note[] }
   dropped: Note[]
@@ -560,6 +562,7 @@ export const checkView = (answer: Checked, dump = false): CheckView => {
     resolvers: answer.resolvers ?? [],
     websockets: answer.websockets ?? [],
     https: answer.https ?? [],
+    tryFiles: answer.tryFiles ?? [],
     advice: adviceOf(answer),
     folded: {
       users: at('users'),
