@@ -96,6 +96,7 @@ export const ja: Strings = {
     inNamed: '名前付きの `location` の中では',
     inIf: '`if` の中では',
     inLimitExcept: '`limit_except` の中では',
+    changeUrl: '{n} 行目の `proxy_pass` を {x} にします。',
     pathSent: '元のパスがそのまま送られます。',
     rewriteAll: 'いつも {u} に送るなら、その前に {r} も足します。',
     rewritePrefix: 'パスを変えて送るなら、その前に `rewrite` も足します。たとえば `/api/` を {u} に変えるなら、{r} です。',

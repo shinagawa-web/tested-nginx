@@ -61,6 +61,7 @@ export type ConfigCheckText = {
   inNamed: string
   inIf: string
   inLimitExcept: string
+  changeUrl: string
   pathSent: string
   rewriteAll: string
   rewritePrefix: string

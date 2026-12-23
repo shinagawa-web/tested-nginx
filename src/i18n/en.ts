@@ -95,6 +95,7 @@ export const en = {
     inNamed: 'a named `location`',
     inIf: 'an `if` block',
     inLimitExcept: 'a `limit_except` block',
+    changeUrl: ' change `proxy_pass` on line {n} to {x}.',
     pathSent: ' The original path is then sent as it is.',
     rewriteAll: ' To always send requests to {u}, also add {r} before it.',
     rewritePrefix: ' To send a different path, also add a `rewrite` before it. For example, to change `/api/` to {u}, add {r}.',

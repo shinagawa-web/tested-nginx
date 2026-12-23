@@ -281,7 +281,7 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
         return paragraphs(
           <Words text={t.uriPart} code={{ u: uri }} parts={{ p: <Fmt text={place} /> }} />,
           <>
-            <Words text={fill(t.addSemicolon, { n: e.line })} code={{ x: e.fixed }} />
+            <Words text={fill(t.changeUrl, { n: e.line })} code={{ x: e.fixed }} />
             {e.rewritten ? null : t.pathSent}
             {rewrite === null ? null : <Words text={more} code={{ u: uri, r: rewrite }} />}
           </>,
