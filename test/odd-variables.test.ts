@@ -19,6 +19,19 @@ const READ = [
   'root /x/@;',
   'location / {\nproxy_pass http://b/@;\n}',
 ]
+const REFUSED = [
+  ...READ,
+  'location /a/ {\nalias /x/@;\n}',
+  'add_header X @;',
+  'try_files /@ =404;',
+  'if ($uri = @) {\nreturn 403;\n}',
+  tls('/a/@.pem'),
+]
+const inStream = (body: string) => `events {}\nstream {\n${body}\n}\n`
+const PROTOCOLS = [
+  { protocol: 'http', inside: inHttp },
+  { protocol: 'stream', inside: inStream },
+]
 const at = (body: string, variable: string) => inServer(body.replace('@', () => variable))
 
 describe.each(['1.18', '1.30'])('at nginx %s', (nginx) => {
@@ -62,6 +75,128 @@ describe.each(['1.18', '1.30'])('at nginx %s', (nginx) => {
     { what: '$1 put in a variable', body: 'set $x $1;\nif ($x) {\nreturn 403;\n}' },
   ])('accepts $what', ({ body }) => {
     expect(answerOf(inServer(body), nginx).error).toBeNull()
+  })
+
+  it.each(REFUSED)('takes no number in braces and no name that starts with 0: %s', (body) => {
+    const used = body.split('\n').findIndex((line) => line.includes('@'))
+    const directive = /\w+/.exec(body.split('\n')[used])?.[0]
+    for (const { written, name } of [
+      { written: '${1}', name: '1' },
+      { written: '${9}', name: '9' },
+      { written: '${12}', name: '12' },
+      { written: '${1a}', name: '1a' },
+      { written: '${0a}', name: '0a' },
+      { written: '$0a', name: '0a' },
+      { written: '$00', name: '00' },
+    ]) {
+      const isCapture = /^[1-9]$/.test(name)
+      const answer = answerOf(at(`rewrite ^/(a) /b;\n${body}`, written), nginx)
+      expect(answer).toMatchObject({ error: unknown(name), refused: true })
+      expect(answer.explanation).toEqual({
+        kind: 'unknown-variable',
+        written,
+        directive,
+        line: 8 + used,
+        file: null,
+        cause: isCapture ? 'braces' : 'zero',
+        suggestion: isCapture ? `$${name}` : null,
+      })
+    }
+  })
+
+  it.each(REFUSED)('gives no error once ${1} is written as suggested: %s', (body) => {
+    const { explanation } = answerOf(at(body, '${1}'), nginx)
+    const suggestion = explanation?.kind === 'unknown-variable' ? explanation.suggestion : null
+    expect(suggestion).toBe('$1')
+    expect(answerOf(at(body, suggestion ?? ''), nginx).error).toBeNull()
+  })
+
+  it.each(REFUSED)('reads $1a and $10 as $1 and text: %s', (body) => {
+    for (const written of ['$1a', '$10']) expect(answerOf(at(body, written), nginx).error).toBeNull()
+  })
+
+  it('takes no ${1} and no $0a as a value of map', () => {
+    const map = (value: string) => inHttp(`map $uri $x {\n~(a) ${value};\n}`)
+    expect(answerOf(map('${1}'), nginx).error).toEqual(unknown('1'))
+    expect(answerOf(map('$0a'), nginx).error).toEqual(unknown('0a'))
+    expect(answerOf(map('$1'), nginx).error).toBeNull()
+  })
+
+  describe.each(PROTOCOLS)('in $protocol', ({ inside }) => {
+    it.each([
+      { format: '"$1"', written: '$1', cause: 'in-log-format' },
+      { format: '"${1}"', written: '${1}', cause: 'in-log-format' },
+      { format: '"$12"', written: '$12', cause: 'in-log-format' },
+      { format: '"${12}"', written: '${12}', cause: 'in-log-format' },
+      { format: '"$1x"', written: '$1x', cause: 'in-log-format' },
+      { format: 'escape=json "$2"', written: '$2', cause: 'in-log-format' },
+      { format: '"$1 $nope"', written: '$1', cause: 'in-log-format' },
+      { format: '"$nope $1"', written: '$nope', cause: 'undefined' },
+      { format: '"$0"', written: '$0', cause: 'zero' },
+      { format: '"$0a"', written: '$0a', cause: 'zero' },
+      { format: '"${0a}"', written: '${0a}', cause: 'zero' },
+    ])('takes no number in log_format: $format', ({ format, written, cause }) => {
+      const answer = answerOf(inside(`log_format m ${format};`), nginx)
+      expect(answer).toMatchObject({ error: unknown(written.replace(/[${}]/g, '')), refused: true })
+      expect(answer.explanation).toEqual({
+        kind: 'unknown-variable',
+        written,
+        directive: 'log_format',
+        line: 3,
+        file: null,
+        cause,
+        suggestion: null,
+      })
+    })
+  })
+
+  it('takes $1 but no ${1} in a return of stream', () => {
+    const answer = (value: string) => answerOf(inStream(`server {\nlisten 1;\nreturn ${value};\n}`), nginx)
+    expect(answer('${1}')).toMatchObject({ error: unknown('1'), explanation: { cause: 'braces', directive: 'return', line: 5 } })
+    expect(answer('$1').error).toBeNull()
+  })
+
+  it.each([
+    { what: '$0a that is set', text: inServer('set $0a b;\nreturn 200 $0a;') },
+    { what: '${1} that is set', text: inServer('set $1 b;\nreturn 200 ${1};') },
+    { what: '$1 in log_format that is set', text: inHttp('log_format m "$1";\nserver {\nset $1 b;\n}') },
+    { what: '$1 in log_format that a map defines', text: inHttp('map $uri $1 {\na b;\n}\nlog_format m "$1";') },
+    { what: '$0a in a regular expression', text: inServer('if ($uri ~ "a$0a") {\nreturn 403;\n}') },
+    { what: '${1} in a regular expression', text: inServer('location ~ ^(a)${1} {\n}') },
+  ])('accepts $what', ({ text }) => {
+    expect(answerOf(text, nginx).error).toBeNull()
+  })
+
+  it.each([
+    { what: 'two in a server', text: inServer('return 200 ${2};\nroot /$0a;'), name: '2' },
+    { what: 'log_format before a server', text: inHttp('log_format m "$1";\nserver {\nreturn 200 ${2};\n}'), name: '1' },
+    { what: 'an undefined one before', text: inServer('return 200 $nope;\nroot /${1};'), name: 'nope' },
+    { what: 'an undefined one after', text: inServer('return 200 ${1};\nroot /$nope;'), name: '1' },
+    { what: 'a certificate after', text: inServer(`return 200 \${2};\n${tls('/a/${1}.pem')}`), name: '2' },
+    { what: 'an if with braces before', text: inServer('if (${1}) {\nreturn 403;\n}\nreturn 200 ${2};'), name: '{1}' },
+  ])('names the first that is read: $what', ({ text, name }) => {
+    expect(answerOf(text, nginx)).toMatchObject({ error: unknown(name), refused: true })
+  })
+
+  it.each([
+    { body: 'return 200 $1${1};', written: '${1}', cause: 'braces' },
+    { body: 'if ($uri = $1${1}) {\nreturn 403;\n}', written: '${1}', cause: 'braces' },
+    { body: 'if ($1 = ${1}) {\nreturn 403;\n}', written: '$1', cause: 'in-if' },
+  ])('tells which one is refused: $body', ({ body, written, cause }) => {
+    expect(answerOf(inServer(body), nginx)).toMatchObject({ error: unknown('1'), explanation: { written, cause, line: 7 } })
+  })
+
+  it('finds ${1} in an included file and in bytes', () => {
+    const files = { [main]: inHttp('include a.conf;'), 'a.conf': bytes('server {\n# あ\nrewrite ^/(あ) /b/${1} last;\n}\n') }
+    expect(answerOf(files, nginx)).toMatchObject({
+      error: unknown('1'),
+      explanation: { file: 'a.conf', line: 3, written: '${1}', cause: 'braces', suggestion: '$1' },
+    })
+  })
+
+  it('gives an error that is raised while reading before ${1} and before $1 in log_format', () => {
+    expect(answerOf(inServer('return 200 ${1};\ngzip maybe;'), nginx).error).toMatchObject({ line: 8 })
+    expect(answerOf(inHttp('log_format m "$1";\ngzip maybe;'), nginx).error).toMatchObject({ line: 4 })
   })
 
   it('gives an error that is raised while reading before $0', () => {

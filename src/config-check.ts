@@ -175,6 +175,10 @@ export type ConfigCheckText = {
   captureWholeLine: string
   captureInIf: string
   captureInIfFix: string
+  captureBraces: string
+  captureBracesFix: string
+  captureInLogFormat: string
+  captureInLogFormatFix: string
   oneDefault: string
   oneDefaultFix: string
   sameListen: string

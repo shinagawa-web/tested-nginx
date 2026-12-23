@@ -726,6 +726,16 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
             <Words text={t.captureInIf} code={code} parts={{ w: lineOf(e) }} />,
             <Words text={t.captureInIfFix} code={{ s: `set $x ${written};` }} />,
           )
+        if (cause === 'braces')
+          return paragraphs(
+            <Words text={t.captureBraces} code={code} parts={{ w: lineOf(e) }} />,
+            <Words text={t.captureBracesFix} code={{ s: suggestion ?? '' }} />,
+          )
+        if (cause === 'in-log-format')
+          return paragraphs(
+            <Words text={t.captureInLogFormat} code={code} parts={{ w: lineOf(e) }} />,
+            <Words text={t.captureInLogFormatFix} code={{ s: `set $x $${plain.v[1]};` }} />,
+          )
         const said = <Words text={fill(e.file === null ? t.unknownVariable : t.unknownVariableOf, { n: e.line })} code={code} />
         if (cause === 'zero' || cause === 'whole-match') {
           const numbers = (
