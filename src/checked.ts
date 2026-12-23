@@ -44,6 +44,7 @@ import { explainIf, gluedIn } from './explain-if'
 import { explainListen } from './explain-listen'
 import { explainLoadModule } from './explain-load-module'
 import { explainLocation } from './explain-location'
+import { explainMap } from './explain-map'
 import { explainMime, type MimeExplanation } from './explain-mime'
 import { explainNames, type NameExplanation } from './explain-names'
 import { explainNamesHash } from './explain-names-hash'
@@ -415,6 +416,7 @@ const explanationOf = (engine: Engine, files: Files, main: string, nginx: string
     explainValue(files, error, check, directives) ??
     explainChoice(files, error, check) ??
     explainRange(files, error, check) ??
+    explainMap(files, error, check, tree) ??
     explainParameter(files, error, check, directives, tree) ??
     explainAddress(files, answer, check, tree) ??
     explainLoadModule(error, tree) ??

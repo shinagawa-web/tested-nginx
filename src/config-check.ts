@@ -269,6 +269,11 @@ export type ConfigCheckText = {
   keysZone: string
   keysZoneAdd: string
   keyFirst: string
+  mapTwice: string
+  mapTwiceFix: string
+  mapCount: string
+  mapQuote: string
+  mapNetwork: string
   noOff: string
   noOffAnother: string
   spdyGone: string

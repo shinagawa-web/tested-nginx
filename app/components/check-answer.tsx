@@ -27,6 +27,7 @@ import type { CharactersExplanation } from '../../src/explain-characters'
 import type { ChoiceExplanation } from '../../src/explain-choice'
 import type { CopiedExplanation } from '../../src/explain-copied'
 import type { IfErrorExplanation } from '../../src/explain-if'
+import type { MapExplanation } from '../../src/explain-map'
 import type { MimeExplanation } from '../../src/explain-mime'
 import type { NameExplanation } from '../../src/explain-names'
 import type { NestedExplanation } from '../../src/explain-nested'
@@ -336,6 +337,21 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     return paragraphs(said, <Words text={t.keysZoneAdd} code={{ u: `${e.directive.replace(/_path$/, '')} my_cache;` }} />)
   }
 
+  const mapExplained = (e: MapExplanation): Child => {
+    if (e.cause === 'count') {
+      const said = <Words text={t.mapCount} code={{ d: e.directive }} />
+      return e.quote ? paragraphs(said, <Fmt text={t.mapQuote} />) : <p class="wrap-anywhere">{said}</p>
+    }
+    const code = { x: e.value }
+    if (e.cause === 'network') return paragraphs(<Words text={t.mapNetwork} code={code} />, <Words text={t.addressFix} code={code} />)
+    const said = e.earlier ? (
+      <Words text={t.nameTwice} code={code} parts={{ w: lineOf(e.earlier) }} />
+    ) : (
+      <Words text={t.mapTwice} code={code} />
+    )
+    return paragraphs(said, <Fmt text={t.mapTwiceFix} />)
+  }
+
   const parameterExplained = (e: ParameterExplanation): Child => {
     const say = (text: string, more: Record<string, string> = {}) => (
       <Words text={fill(text, { n: e.line })} code={{ x: e.value, d: e.directive, ...more }} />
@@ -584,6 +600,8 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
         return choiceExplained(e)
       case 'range':
         return rangeExplained(e)
+      case 'map':
+        return mapExplained(e)
       case 'invalid-parameter':
         return parameterExplained(e)
       case 'address':

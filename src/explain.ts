@@ -10,6 +10,7 @@ import type { CopiedExplanation } from './explain-copied'
 import type { DuplicateNameExplanation } from './explain-duplicate-name'
 import type { IfErrorExplanation } from './explain-if'
 import type { LoadModuleExplanation } from './explain-load-module'
+import type { MapExplanation } from './explain-map'
 import type { NestedExplanation } from './explain-nested'
 import type { OpenBraceExplanation } from './explain-open-brace'
 import type { ParameterExplanation } from './explain-parameter'
@@ -55,6 +56,7 @@ export type Explanation =
   | ValueExplanation
   | ChoiceExplanation
   | RangeExplanation
+  | MapExplanation
   | {
       kind: 'wrong-place'
       directive: string
