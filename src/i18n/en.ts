@@ -120,6 +120,10 @@ export const en = {
     socketOptionsFix: ' remove {o} from the `listen` on line {n}.',
     socketSettings: 'Settings for all of {a}, such as {o}, go together on one `listen`. The `listen` on {w} already has some.',
     socketSettingsFix: ' remove {o} from line {n}, and add {k:it|them} to the `listen` on {w} if you need {k:it|them}.',
+    longName:
+      'How long a name in `server_name` can be depends on `server_names_hash_bucket_size`. The longest one, {s} ({w}), does not fit in the present {b}.',
+    longNameAdd: ' add {x} inside `http`.',
+    longNameChange: ' change {a} on {w} to {x}.',
     listenHttp2: 'Writing `http2` in `listen` has been deprecated since nginx 1.25.1. It still works for now.',
     http2Remove: ' remove `http2` from the `listen` on line {n}.',
     http2Move: ' remove `http2` from the `listen` on line {n}, and add `http2 on;` to the same `server`.',

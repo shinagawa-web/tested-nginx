@@ -57,6 +57,13 @@ export type Explanation =
       options: string[]
       merge: boolean
     }
+  | {
+      kind: 'names-hash'
+      name: string
+      at: At
+      size: number
+      fix: { directive: string; existing: (At & { from: string }) | null }
+    }
 
 export type Gap = { at: number; next: number | null }
 

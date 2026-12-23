@@ -120,6 +120,10 @@ export const ja: Strings = {
     socketOptionsFix: '{n} 行目の `listen` から {o} を消します。',
     socketSettings: '{a} 全体の設定（{o} など）は、1 つの `listen` にまとめて書きます。{w}の `listen` に、もう書いてあります。',
     socketSettingsFix: '{n} 行目の {o} を消し、要るなら {w}の `listen` に足します。',
+    longName:
+      '`server_name` に書ける名前の長さは、`server_names_hash_bucket_size` の大きさで決まります。いちばん長い {s}（{w}）が、今の {b} に収まりません。',
+    longNameAdd: '`http` の中に、{x} を足します。',
+    longNameChange: '{w}の {a} を {x} にします。',
     listenHttp2: '`listen` に `http2` を付ける書き方は、nginx 1.25.1 から古い書き方になりました。今はこのままでも動きます。',
     http2Remove: '{n} 行目の `listen` から `http2` を消します。',
     http2Move: '{n} 行目の `listen` から `http2` を消し、同じ `server` の中に `http2 on;` を足します。',

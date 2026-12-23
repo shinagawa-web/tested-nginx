@@ -342,6 +342,17 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
         )
         return paragraphs(say(cause), say(fix))
       }
+      case 'names-hash': {
+        const { existing, directive } = e.fix
+        return paragraphs(
+          <Words text={t.longName} code={{ s: e.name, b: `${e.size}` }} parts={{ w: lineOf(e.at) }} />,
+          existing ? (
+            <Words text={t.longNameChange} code={{ a: existing.from, x: directive }} parts={{ w: lineOf(existing) }} />
+          ) : (
+            <Words text={t.longNameAdd} code={{ x: directive }} />
+          ),
+        )
+      }
     }
   }
 
