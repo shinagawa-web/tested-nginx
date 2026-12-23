@@ -51,7 +51,7 @@ const foundIn = (server: Directive): Found[] => {
   )
 }
 
-const isSwallowed = ({ file, line }: Place, silent: SilentSemicolon[], directives: Directive[]): boolean =>
+export const isSwallowed = ({ file, line }: Place, silent: SilentSemicolon[], directives: Directive[]): boolean =>
   silent.some((s) => {
     const starts = directives.flatMap(({ at }) => (at.file === s.file && at.line !== null && at.line <= s.line ? [at.line] : []))
     return s.directive === 'server_name' && s.file === file && line === Math.max(...starts)

@@ -36,6 +36,8 @@ import type { AliasExplanation } from '../../src/explain-alias'
 import type { HiddenExplanation } from '../../src/explain-hidden'
 import type { HttpsExplanation } from '../../src/explain-https'
 import type { RootExplanation } from '../../src/explain-root'
+import type { SelfExplanation } from '../../src/explain-self'
+import type { ServerNameExplanation } from '../../src/explain-server-name'
 import type { SilentCharacters } from '../../src/explain-silent-characters'
 import type { SslExplanation } from '../../src/explain-ssl'
 import type { SyntaxExplanation } from '../../src/explain-syntax'
@@ -792,6 +794,18 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     )
   }
 
+  const selfExplained = ({ listen }: SelfExplanation): Child => {
+    const code = { l: `listen ${listen?.address}` }
+    const l = listen && <Words text={t.selfListen} code={code} parts={{ w: lineOf(listen) }} />
+    return paragraphs(<Words text={t.selfPass} code={{}} parts={{ l }} />, <Fmt text={t.selfFix} />)
+  }
+
+  const serverNameExplained = ({ cause, line, name, fixed }: ServerNameExplanation): Child => {
+    const said = <Words text={cause === 'port' ? t.serverNamePort : t.serverNameComma} code={{ s: name }} />
+    if (fixed === null) return <p class="wrap-anywhere">{said}</p>
+    return paragraphs(said, <Words text={fill(t.changeLine, { n: line })} code={{ x: fixed }} />)
+  }
+
   const serversAt = (servers: At[]): Child => {
     const more = Math.max(0, servers.length - MAX_SERVERS)
     const lines = listed(servers.slice(0, MAX_SERVERS).map(lineOf), t.listSep, more > 0 ? t.listSep : t.listAnd)
@@ -1016,6 +1030,8 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
       view.tryFiles.length +
       view.roots.length +
       view.hidden.length +
+      view.selfPasses.length +
+      view.serverNames.length +
       view.advice.length ? (
         <section class="mt-6 mb-4 rounded-lg bg-muted px-6 py-4 narrow:px-4">
           <h3 class="mb-2 font-semibold">{t.adviceH}</h3>
@@ -1072,6 +1088,18 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
               <li>
                 {where(h)}
                 {hiddenExplained(h)}
+              </li>
+            ))}
+            {view.selfPasses.map((s) => (
+              <li>
+                {where(s)}
+                {selfExplained(s)}
+              </li>
+            ))}
+            {view.serverNames.map((s) => (
+              <li>
+                {where(s)}
+                {serverNameExplained(s)}
               </li>
             ))}
             {view.advice.map((m) => (
