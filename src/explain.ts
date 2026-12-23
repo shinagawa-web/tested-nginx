@@ -1,13 +1,16 @@
 import type { Directive, Files, Message, NginxDirective } from '@shinagawa-web/twinx-engine'
 import { isOfModule } from './check-view'
 import type { AddressExplanation } from './explain-address'
+import type { BuffersExplanation } from './explain-buffers'
 import { explainByText } from './explain-by-text'
 import type { CertificateExplanation } from './explain-certificate'
 import type { CharactersExplanation } from './explain-characters'
 import type { CopiedExplanation } from './explain-copied'
+import type { DuplicateNameExplanation } from './explain-duplicate-name'
 import type { IfErrorExplanation } from './explain-if'
 import type { LoadModuleExplanation } from './explain-load-module'
 import type { NestedExplanation } from './explain-nested'
+import type { OpenBraceExplanation } from './explain-open-brace'
 import type { ParameterExplanation } from './explain-parameter'
 import type { RegexErrorExplanation } from './explain-regex'
 import type { RootOrAliasExplanation } from './explain-root-or-alias'
@@ -44,6 +47,9 @@ export type Explanation =
   | RootOrAliasExplanation
   | NestedExplanation
   | RegexErrorExplanation
+  | BuffersExplanation
+  | DuplicateNameExplanation
+  | OpenBraceExplanation
   | ValueExplanation
   | {
       kind: 'wrong-place'

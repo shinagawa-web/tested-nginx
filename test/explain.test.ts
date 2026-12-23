@@ -162,7 +162,6 @@ describe.each(['1.18', '1.30'])('a missing ";" at nginx %s', (nginx) => {
     { what: 'a word that is no directive', body: 'root /a\n  bogus b;' },
     { what: 'too many values on one line', body: 'root /a index b;' },
     { what: 'a directive with no value', body: 'root\n}' },
-    { what: 'a location with no "{"', body: 'location /\nroot /a;\n}' },
     { what: 'a server name that ends at the next ";"', body: 'server_name a\nroot /b;\ngzip maybe;' },
     { what: 'a second mistake in the directive read as a value', body: 'root /a\ngzip maybe;' },
   ])('is not taken for the cause of another error: $what', ({ body }) => {

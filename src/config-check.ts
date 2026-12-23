@@ -224,6 +224,17 @@ export type ConfigCheckText = {
   regexRepeat: string
   regexAny: string
   regexItself: string
+  buffersSize: string
+  buffersTotal: string
+  buffersBusy: string
+  buffersAdd: string
+  buffersChange: string
+  nameTwice: string
+  nameTwiceFix: string
+  nameBuiltIn: string
+  nameBuiltInFix: string
+  noOpenBrace: string
+  emptyBraces: string
   sslRemoved: string
   sslOld: string
   sslOnListen: string

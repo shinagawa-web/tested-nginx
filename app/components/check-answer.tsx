@@ -22,12 +22,14 @@ import type {
   SlashExplanation,
   UnusedExplanation,
 } from '../../src/explain-advice'
+import type { BuffersExplanation } from '../../src/explain-buffers'
 import type { CharactersExplanation } from '../../src/explain-characters'
 import type { CopiedExplanation } from '../../src/explain-copied'
 import type { IfErrorExplanation } from '../../src/explain-if'
 import type { MimeExplanation } from '../../src/explain-mime'
 import type { NameExplanation } from '../../src/explain-names'
 import type { NestedExplanation } from '../../src/explain-nested'
+import type { OpenBraceExplanation } from '../../src/explain-open-brace'
 import type { ParameterExplanation } from '../../src/explain-parameter'
 import type { RegexErrorExplanation } from '../../src/explain-regex'
 import type { ResolverExplanation } from '../../src/explain-resolver'
@@ -486,6 +488,20 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     return paragraphs(<Words text={why} code={code} />, <Words text={fixed === null ? how : fill(t.changeLine, { n: line })} code={code} />)
   }
 
+  const buffersExplained = ({ cause, module, size, at, fix, fixed }: BuffersExplanation): Child => {
+    const code = { a: `${module}_buffer_size`, b: `${module}_buffers`, c: `${module}_busy_buffers_size`, v: size, x: fixed }
+    const why = { size: t.buffersSize, total: t.buffersTotal, busy: t.buffersBusy }[cause]
+    const how = fix === 'add' ? t.buffersAdd : t.buffersChange
+    return paragraphs(<Words text={why} code={code} />, <Words text={how} code={code} parts={{ w: lineOf(at) }} />)
+  }
+
+  const openBraceExplained = ({ written, line, fix }: OpenBraceExplanation): Child => {
+    const cause = <Words text={t.noOpenBrace} code={{ l: written }} />
+    if (!fix) return <p class="wrap-anywhere">{cause}</p>
+    const how = fill(fix.how === 'empty' ? t.emptyBraces : t.changeLine, { n: line })
+    return paragraphs(cause, <Words text={how} code={{ x: fix.how === 'change' ? fix.fixed : '' }} />)
+  }
+
   const explained = (e: Explanation): Child => {
     switch (e.kind) {
       case 'load-module':
@@ -511,6 +527,16 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
         return nestedExplained(e)
       case 'regex-error':
         return regexErrorExplained(e)
+      case 'buffers':
+        return buffersExplained(e)
+      case 'duplicate-name':
+        if (!e.earlier) return paragraphs(<Words text={t.nameBuiltIn} code={{ x: e.name }} />, <Fmt text={t.nameBuiltInFix} />)
+        return paragraphs(
+          <Words text={t.nameTwice} code={{ x: e.written }} parts={{ w: lineOf(e.earlier) }} />,
+          <Fmt text={t.nameTwiceFix} />,
+        )
+      case 'open-brace':
+        return openBraceExplained(e)
       case 'characters':
         return charactersExplained(e)
       case 'copied':

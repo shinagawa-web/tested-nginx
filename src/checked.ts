@@ -30,11 +30,13 @@ import {
 import { type AliasExplanation, explainAlias } from './explain-alias'
 import { type AllowExplanation, explainAllow } from './explain-allow'
 import { explainBrace } from './explain-brace'
+import { explainBuffers } from './explain-buffers'
 import { textOf } from './explain-by-text'
 import { explainCertificate } from './explain-certificate'
 import { explainCharacters } from './explain-characters'
 import { explainCopied } from './explain-copied'
 import { cutsOf, dependsOnRest } from './explain-cut'
+import { explainDuplicateName } from './explain-duplicate-name'
 import { explainHidden, type HiddenExplanation } from './explain-hidden'
 import { explainHttps, type HttpsExplanation } from './explain-https'
 import { explainIf, gluedIn } from './explain-if'
@@ -45,6 +47,7 @@ import { explainMime, type MimeExplanation } from './explain-mime'
 import { explainNames, type NameExplanation } from './explain-names'
 import { explainNamesHash } from './explain-names-hash'
 import { explainNested } from './explain-nested'
+import { explainOpenBrace } from './explain-open-brace'
 import { explainParameter } from './explain-parameter'
 import { explainRegex } from './explain-regex'
 import { explainResolver, type ResolverExplanation } from './explain-resolver'
@@ -413,7 +416,10 @@ const explanationOf = (engine: Engine, files: Files, main: string, nginx: string
     explainLoadModule(error, tree) ??
     explainRootOrAlias(error, tree) ??
     explainNested(files, error, check, tree) ??
-    explainRegex(files, error, check)
+    explainRegex(files, error, check) ??
+    explainBuffers(files, error, check, tree) ??
+    explainDuplicateName(error, tree) ??
+    explainOpenBrace(files, error, check, directives)
   )
 }
 
