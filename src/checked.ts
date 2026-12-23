@@ -34,6 +34,7 @@ import { explainBuffers } from './explain-buffers'
 import { textOf } from './explain-by-text'
 import { explainCertificate } from './explain-certificate'
 import { explainCharacters } from './explain-characters'
+import { explainChoice } from './explain-choice'
 import { explainCopied } from './explain-copied'
 import { cutsOf, dependsOnRest } from './explain-cut'
 import { explainDuplicateName } from './explain-duplicate-name'
@@ -411,6 +412,7 @@ const explanationOf = (engine: Engine, files: Files, main: string, nginx: string
     explainCertificate(files, main, answer, tree) ??
     explainUndefined(files, main, answer, check, tree) ??
     explainValue(files, error, check, directives) ??
+    explainChoice(files, error, check) ??
     explainParameter(files, error, check, directives, tree) ??
     explainAddress(files, answer, check, tree) ??
     explainLoadModule(error, tree) ??

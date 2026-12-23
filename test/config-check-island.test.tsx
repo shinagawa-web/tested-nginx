@@ -3296,6 +3296,40 @@ describe('config check island', () => {
       code: ['{', 'location /', ';', '{ }'],
     },
     {
+      what: 'a protocol without its v',
+      text: inHttp('ssl_protocols TLS1.2;'),
+      en: ['ssl_protocols takes TLSv1.2 or TLSv1.3.', 'How to fix it: change line 3 to ssl_protocols TLSv1.2;.'],
+      ja: ['ssl_protocols に書けるのは、TLSv1.2、TLSv1.3 です。', '直し方：3 行目を ssl_protocols TLSv1.2; にします。'],
+      code: ['ssl_protocols', 'TLSv1.2', 'TLSv1.3', 'ssl_protocols TLSv1.2;'],
+    },
+    {
+      what: 'a value that is not in the list',
+      text: inHttp('server {\nsatisfy one;\n}'),
+      en: ['satisfy takes all or any.'],
+      ja: ['satisfy に書けるのは、all、any です。'],
+      code: ['satisfy', 'all', 'any'],
+    },
+    {
+      what: 'a log level that is not one',
+      text: 'error_log /tmp/a warning;\nevents {}\nhttp {}\n',
+      en: [
+        'The level of error_log is debug, info, notice, warn, error, crit, alert or emerg.',
+        'How to fix it: change line 1 to error_log /tmp/a warn;.',
+      ],
+      ja: [
+        'error_log のレベルに書けるのは、debug、info、notice、warn、error、crit、alert、emerg です。',
+        '直し方：1 行目を error_log /tmp/a warn; にします。',
+      ],
+      code: ['error_log', 'debug', 'info', 'notice', 'warn', 'error', 'crit', 'alert', 'emerg', 'error_log /tmp/a warn;'],
+    },
+    {
+      what: 'a method that is not one',
+      text: inHttp('server {\nlocation / {\nlimit_except GTE {\ndeny all;\n}\n}\n}'),
+      en: ['limit_except takes GET, POST and the like.', 'How to fix it: change line 5 to limit_except GET {.'],
+      ja: ['limit_except に書けるのは、GET、POST などです。', '直し方：5 行目を limit_except GET { にします。'],
+      code: ['limit_except', 'GET', 'POST', 'limit_except GET {'],
+    },
+    {
       what: 'a load_module after events',
       text: 'events {}\nload_module a.so;\nhttp {}\n',
       en: ['load_module goes before events and http.', 'How to fix it: move line 2 above events { on line 1.'],
@@ -3467,9 +3501,9 @@ describe('config check island', () => {
       expect(shown.every((x) => x.outerHTML.startsWith('<p class="wrap-anywhere">'))).toBe(true)
       const codes = new Set(shown.flatMap((x) => [...x.querySelectorAll('code')].map((c) => c.textContent)))
       expect([...codes].toSorted()).toEqual(codesOf.toSorted())
-      expect([...$('cres').querySelectorAll('strong')].map((x) => x.textContent?.trim())).toEqual([
-        L === 'en' ? 'How to fix it:' : '直し方：',
-      ])
+      expect([...$('cres').querySelectorAll('strong')].map((x) => x.textContent?.trim())).toEqual(
+        said.length === 1 ? [] : [L === 'en' ? 'How to fix it:' : '直し方：'],
+      )
     }
   })
 

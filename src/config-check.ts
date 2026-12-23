@@ -256,6 +256,9 @@ export type ConfigCheckText = {
   lineBreak: string
   joinLines: string
   notValue: string
+  choiceOf: string
+  choiceLevel: string
+  choiceSome: string
   noOff: string
   noOffAnother: string
   spdyGone: string

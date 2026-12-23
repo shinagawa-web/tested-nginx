@@ -5,6 +5,7 @@ import type { BuffersExplanation } from './explain-buffers'
 import { explainByText } from './explain-by-text'
 import type { CertificateExplanation } from './explain-certificate'
 import type { CharactersExplanation } from './explain-characters'
+import type { ChoiceExplanation } from './explain-choice'
 import type { CopiedExplanation } from './explain-copied'
 import type { DuplicateNameExplanation } from './explain-duplicate-name'
 import type { IfErrorExplanation } from './explain-if'
@@ -51,6 +52,7 @@ export type Explanation =
   | DuplicateNameExplanation
   | OpenBraceExplanation
   | ValueExplanation
+  | ChoiceExplanation
   | {
       kind: 'wrong-place'
       directive: string

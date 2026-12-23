@@ -24,6 +24,7 @@ import type {
 } from '../../src/explain-advice'
 import type { BuffersExplanation } from '../../src/explain-buffers'
 import type { CharactersExplanation } from '../../src/explain-characters'
+import type { ChoiceExplanation } from '../../src/explain-choice'
 import type { CopiedExplanation } from '../../src/explain-copied'
 import type { IfErrorExplanation } from '../../src/explain-if'
 import type { MimeExplanation } from '../../src/explain-mime'
@@ -303,6 +304,19 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     return fixed.length === 0 ? <p class="wrap-anywhere">{said}</p> : paragraphs(said, changedTo(line, fixed))
   }
 
+  const orOnly = (cause: Child, line: number, fixed: string | null): Child =>
+    fixed === null ? <p class="wrap-anywhere">{cause}</p> : paragraphs(cause, changedTo(line, [fixed]))
+
+  const choiceExplained = ({ directive, line, choices, of, fixed }: ChoiceExplanation): Child => {
+    const why = { value: t.choiceOf, level: t.choiceLevel, some: t.choiceSome }[of]
+    const c = listed(
+      choices.map((choice) => <code>{choice}</code>),
+      t.listSep,
+      of === 'some' ? t.listSep : t.listOr,
+    )
+    return orOnly(<Words text={why} code={{ d: directive }} parts={{ c }} />, line, fixed)
+  }
+
   const parameterExplained = (e: ParameterExplanation): Child => {
     const say = (text: string, more: Record<string, string> = {}) => (
       <Words text={fill(text, { n: e.line })} code={{ x: e.value, d: e.directive, ...more }} />
@@ -547,6 +561,8 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
         return ifErrorExplained(e)
       case 'value':
         return valueExplained(e)
+      case 'choice':
+        return choiceExplained(e)
       case 'invalid-parameter':
         return parameterExplained(e)
       case 'address':
