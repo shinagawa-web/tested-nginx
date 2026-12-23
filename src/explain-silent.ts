@@ -14,10 +14,11 @@ export type SilentSemicolon = {
 
 type NextGap = Gap & { next: number }
 
-const MAX_CHECKS = 20
+export const MAX_CHECKS = 20
 const PROBE = 'daemon'
 
-const isSame = (a: Message | null, b: Message | null): boolean => a?.message === b?.message && a?.file === b?.file && a?.line === b?.line
+export const isSame = (a: Message | null, b: Message | null): boolean =>
+  a?.message === b?.message && a?.file === b?.file && a?.line === b?.line
 
 export const explainSilent = (
   files: Files,

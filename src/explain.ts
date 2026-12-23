@@ -151,10 +151,14 @@ export const namesOf = (directives: () => NginxDirective[]) => {
   return { known, isDirective }
 }
 
-export const readBytes = <T extends { text: string; fixed: string; directive: string }>(found: T): T => {
-  const read = (text: string) => new TextDecoder().decode(Uint8Array.from(text, (c) => c.charCodeAt(0)))
-  return { ...found, text: read(found.text), fixed: read(found.fixed), directive: read(found.directive) }
-}
+export const fromLatin1 = (text: string): string => new TextDecoder().decode(Uint8Array.from(text, (c) => c.charCodeAt(0)))
+
+export const readBytes = <T extends { text: string; fixed: string; directive: string }>(found: T): T => ({
+  ...found,
+  text: fromLatin1(found.text),
+  fixed: fromLatin1(found.fixed),
+  directive: fromLatin1(found.directive),
+})
 
 export const explain = (
   files: Files,

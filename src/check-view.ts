@@ -362,13 +362,28 @@ export const droppedOf = ({ message }: Message): { directive: string; name: stri
 
 type At = Pick<Message, 'file' | 'line'>
 
+const SLASH =
+  /^"proxy_pass ([\s\S]+)" in location "([\s\S]*)" of ([\s\S]+):(\d+) sends a request for "([\s\S]*)" upstream as "([\s\S]*)", as the location and the URI part disagree about the trailing slash$/
+
+export type Slash = { url: string; location: string; file: string; line: number; request: string; sent: string }
+
+export const slashOf = ({ message }: Message): Slash | null => {
+  const m = SLASH.exec(message)
+  return m && { url: m[1], location: m[2], file: m[3], line: Number(m[4]), request: m[5], sent: m[6] }
+}
+
 export const samePlace = (a: At, b: At): boolean => a.file === b.file && a.line === b.line
 
+const explains = (e: AdviceExplanation, m: Message): boolean => {
+  if (!samePlace(e, m)) return false
+  if (e.kind === 'dropped') return e.directive === droppedOf(m)?.directive
+  const slash = slashOf(m)
+  if (!slash || e.location !== slash.location || e.url !== slash.url) return false
+  return e.fix.kind === 'url' || samePlace({ line: e.fix.line, file: e.fix.file ?? e.file }, slash)
+}
+
 const adviceOf = ({ advice, adviceExplanations = [] }: Checked): (Message | AdviceExplanation)[] => {
-  const shown = advice.map((m) => {
-    const directive = droppedOf(m)?.directive
-    return adviceExplanations.find((e) => e.directive === directive && samePlace(e, m)) ?? m
-  })
+  const shown = advice.map((m) => adviceExplanations.find((e) => explains(e, m)) ?? m)
   return [...new Set(shown)]
 }
 

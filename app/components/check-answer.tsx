@@ -3,7 +3,7 @@ import type { Child } from 'hono/jsx'
 import { type CertificateFor, type CheckView, isListenHttp2, isPerl, type Note, type Unjudged } from '../../src/check-view'
 import type { ConfigCheckText } from '../../src/config-check'
 import type { At, Explanation } from '../../src/explain'
-import type { AdviceExplanation } from '../../src/explain-advice'
+import type { DroppedExplanation, SlashExplanation } from '../../src/explain-advice'
 import type { SilentSemicolon } from '../../src/explain-silent'
 import type { ConflictExplanation, WarningExplanation } from '../../src/explain-warnings'
 import { fill } from '../../src/upgrade'
@@ -359,7 +359,7 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     return paragraphs(<Words text={cause} code={{ a: names[0] }} parts={{ s, p, w: lineOf(servers[0]) }} />, <Fmt text={t.sameNameFix} />)
   }
 
-  const droppedExplained = ({ directive, block, dropped, fix }: AdviceExplanation): Child => {
+  const droppedExplained = ({ directive, block, dropped, fix }: DroppedExplanation): Child => {
     const code = { b: block, k: directive, i: `${directive}_inherit merge;` }
     const more = dropped.length - MAX_DROPPED
     const shown = listed(
@@ -375,6 +375,15 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     return paragraphs(
       <Words text={t.droppedOutside} code={code} parts={{ p }} />,
       <Words text={fix === 'merge' ? t.droppedMerge : t.droppedRepeat} code={code} />,
+    )
+  }
+
+  const slashExplained = ({ cause, location, request, sent, fix }: SlashExplanation): Child => {
+    const code = { l: location, q: request, s: sent, a: fix.from, x: fix.to, r: fix.sent, d: `${location}/` }
+    const how = fix.kind === 'exact' ? t.slashFixExact : fix.redirects ? t.slashFixLocation : t.slashFixUrl
+    return paragraphs(
+      <Words text={cause === 'url' ? t.slashOfUrl : t.slashOfLocation} code={code} />,
+      <Words text={how} code={code} parts={{ w: lineOf(fix) }} />,
     )
   }
 
@@ -467,7 +476,7 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
             {view.advice.map((m) => (
               <li>
                 {where(m)}
-                {'kind' in m ? droppedExplained(m) : m.message}
+                {!('kind' in m) ? m.message : m.kind === 'dropped' ? droppedExplained(m) : slashExplained(m)}
               </li>
             ))}
           </ul>
