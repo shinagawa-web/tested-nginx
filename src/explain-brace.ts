@@ -5,7 +5,7 @@ import { changed, headOf, scan } from './look-past'
 
 type Failed = Message & { file: string; line: number }
 
-const LEFT_OUT =
+export const LEFT_OUT =
   /^(?:[[(]?\s*(?:\.[ \t]*\.[ \t]*\.|…)[^;{}"']*|\[[^;{}"'\]]*(?:\.{3}|…)[^;{}"'\]]*\]|\([^;{}"')]*(?:\.{3}|…)[^;{}"')]*\))\s*;?$/
 const UNEXPECTED = 'unexpected "}"'
 const NOT_ENDED = /^(?:unexpected "}"|unexpected end of file, expecting ";" or "}"|directive "[\s\S]*" is not terminated by ";")$/

@@ -1,6 +1,7 @@
 import type { Files, Message, NginxDirective } from '@shinagawa-web/twinx-engine'
-import { lineAt, type MissingSemicolon, namesOf, readBytes, splitAt } from './explain'
+import { type Explanation, lineAt, type MissingSemicolon, namesOf, readBytes, splitAt } from './explain'
 import { readOf } from './explain-advice'
+import { LEFT_OUT } from './explain-brace'
 import { isSame, MAX_CHECKS, PROBE, swallowingIn, valueBelow } from './explain-silent'
 import { changed, headOf, type Statement, statementsOf } from './look-past'
 
@@ -34,7 +35,7 @@ export const explainSwallowed = (
   error: Message,
   check: (files: Files) => Message | null,
   directives: () => NginxDirective[],
-): MissingSemicolon | null => {
+): Explanation | null => {
   let checks = 0
   const withText = (given: Files, file: string, at: number, added: string): Files => ({
     ...given,
@@ -82,6 +83,7 @@ export const explainSwallowed = (
   if (inFile.length === 0) return null
   const [{ file, text, directive, at, next }] = inFile
   const found: MissingSemicolon = { kind: 'missing-semicolon', directive, ...splitAt(text, at, next) }
+  if (LEFT_OUT.test(found.text)) return { kind: 'omitted', text: found.text, line: found.line, file }
   const read = typeof files[file] === 'string' ? found : readBytes(found)
   return file === (error.file ?? main) ? read : { ...read, file }
 }
