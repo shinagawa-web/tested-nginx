@@ -1,7 +1,8 @@
 import type { CheckAnswer, Directive, Files, Message, NginxDirective, ParseAnswer, Place } from '@shinagawa-web/twinx-engine'
 import { judgeBrotli } from './brotli'
-import { unjudgedOf } from './check-view'
+import { isListenHttp2, unjudgedOf } from './check-view'
 import { type Explanation, explain } from './explain'
+import { explainWarnings, type WarningExplanation } from './explain-warnings'
 import { changed, CONTEXTS, directivesIn, GEOIP, lookPast, type Statement, statementsOf, stopsAtDirective } from './look-past'
 import { fileName, loadsUnknownModule } from './modules'
 
@@ -11,7 +12,7 @@ type FromTree = {
 }
 type Variables = { name: string; file: string | null; line: number | null }[]
 type Judged = CheckAnswer & FromTree & { variables: Variables }
-export type Checked = Judged & { explanation?: Explanation }
+export type Checked = Judged & { explanation?: Explanation; warningExplanation?: WarningExplanation }
 
 type Engine = {
   check: (files: Files, main: string, nginx: string) => CheckAnswer
@@ -255,5 +256,11 @@ const explained = (engine: Engine, files: Files, main: string, nginx: string): C
   }
 }
 
+const withWarningExplanation = (answer: Checked, engine: Engine, files: Files, main: string, nginx: string): Checked => {
+  const { tree } = answer.warnings.some(isListenHttp2) ? treeOf(engine, files, main, nginx) : { tree: null }
+  const warningExplanation = tree && explainWarnings(tree, answer.warnings)
+  return warningExplanation ? { ...answer, warningExplanation } : answer
+}
+
 export const checked = (engine: Engine, files: Files, main: string, nginx: string): Checked =>
-  withNginxLines(explained(engine, files, main, nginx), files)
+  withNginxLines(withWarningExplanation(explained(engine, files, main, nginx), engine, files, main, nginx), files)

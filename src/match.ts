@@ -13,7 +13,7 @@ const PROTOCOLS = ['ssl', 'http2', 'proxy_protocol']
 const SOCKET_FLAGS = ['reuseport', 'bind', 'deferred']
 const SOCKET_VALUES = ['backlog=', 'rcvbuf=', 'sndbuf=', 'accept_filter=', 'setfib=', 'fastopen=', 'so_keepalive=', 'ipv6only=']
 
-function listenKey(address: string) {
+export function listenKey(address: string) {
   if (address.startsWith('unix:')) return address
   const s = /^\d+$/.test(address) ? `*:${address}` : /:\d+$/.test(address) ? address : `${address}:80`
   return s.replace(/^0\.0\.0\.0:/, '*:')

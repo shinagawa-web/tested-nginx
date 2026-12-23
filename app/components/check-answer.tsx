@@ -1,12 +1,15 @@
 import type { Message } from '@shinagawa-web/twinx-engine'
 import type { Child } from 'hono/jsx'
-import { type CertificateFor, type CheckView, isPerl, type Note, type Unjudged } from '../../src/check-view'
+import { type CertificateFor, type CheckView, isListenHttp2, isPerl, type Note, type Unjudged } from '../../src/check-view'
 import type { ConfigCheckText } from '../../src/config-check'
 import type { Explanation } from '../../src/explain'
+import type { WarningExplanation } from '../../src/explain-warnings'
 import { fill } from '../../src/upgrade'
 import { Fmt } from './fmt'
 
 type Props = { view: CheckView; nginx: string; t: ConfigCheckText }
+
+const MAX_OTHERS = 5
 
 type WordsProps = { text: string; code: Record<string, string>; parts?: Record<string, Child> }
 const Words = ({ text, code, parts = {} }: WordsProps) => (
@@ -272,6 +275,32 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     }
   }
 
+  const warningExplained = ({ count, servers, add, others }: WarningExplanation, line: number | null): Child => {
+    const one = add === 'none' ? t.http2Remove : t.http2Move
+    const many = { none: t.http2RemoveAll, some: t.http2MoveSome, all: servers === 1 ? t.http2MoveAll : t.http2MoveEach }[add]
+    const more = Math.max(0, others.length - MAX_OTHERS)
+    const lines = listed(
+      others
+        .slice(0, MAX_OTHERS)
+        .map((o) => <Words text={fill(o.file === null ? t.lineIn : t.lineInOf, { n: o.line })} code={{ f: o.file ?? '' }} />),
+      t.listSep,
+      more > 0 ? t.listSep : t.listAnd,
+    )
+    const those = (
+      <Words text={counted(more > 0 ? t.http2OthersMore : t.http2Others, { k: others.length, m: more })} code={{}} parts={{ p: lines }} />
+    )
+    return (
+      <>
+        {paragraphs(<Fmt text={t.listenHttp2} />, <Fmt text={count === 1 ? fill(one, { n: line ?? '' }) : many} />)}
+        {others.length ? (
+          <p class="wrap-anywhere">
+            <Words text={counted(t.http2Lost, { k: others.length })} code={{}} parts={{ s: those }} />
+          </p>
+        ) : null}
+      </>
+    )
+  }
+
   const items = (xs: Note[], say = words) =>
     xs.map((n) => (
       <li>
@@ -305,6 +334,7 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     accepted: fill(t.accepted, { v: nginx }),
   }[view.state]
   const said = [...view.nginx.warnings, ...view.nginx.conflicts, ...view.nginx.ignored]
+  const lastHttp2 = view.nginx.warnings.findLast(isListenHttp2)
   const { users, hosts, files, cpu } = view.folded
   const rest = users.length + hosts.length + files.length + cpu.length
 
@@ -338,6 +368,7 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
               <li>
                 {where(m)}
                 {m.message}
+                {view.nginx.explanation && m === lastHttp2 ? warningExplained(view.nginx.explanation, m.line) : null}
               </li>
             ))}
           </ul>

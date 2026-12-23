@@ -1640,6 +1640,125 @@ describe('config check island', () => {
     }
   })
 
+  const http2Warning = 'the "listen ... http2" directive is deprecated, use the "http2" directive instead'
+  const http2Cause = {
+    en: 'Writing http2 in listen has been deprecated since nginx 1.25.1. It still works for now.',
+    ja: 'listen に http2 を付ける書き方は、nginx 1.25.1 から古い書き方になりました。今はこのままでも動きます。',
+  }
+  const plainServers = (n: number) => Array.from({ length: n }, (_, i) => `server { listen 443; server_name s${i}; }`).join('\n')
+  const lost = 'but no longer after this change. To keep HTTP/2 there, add http2 on; there too.'
+  const lostJa =
+    'も、同じポートなので今は HTTP/2 を使えますが、書き換えると使えなくなります。使い続けるなら、そこにも http2 on; を足します。'
+  it.each<{ what: string; text: string; en: string[]; ja: string[] }>([
+    {
+      what: 'one listen',
+      text: inHttp('server { listen 443 http2; }'),
+      en: ['How to fix it: remove http2 from the listen on line 3, and add http2 on; to the same server.'],
+      ja: ['直し方：3 行目の listen から http2 を消し、同じ server の中に http2 on; を足します。'],
+    },
+    {
+      what: 'a listen over three lines',
+      text: inHttp('server {\nlisten\n443\nhttp2;\n}'),
+      en: ['How to fix it: remove http2 from the listen on line 6, and add http2 on; to the same server.'],
+      ja: ['直し方：6 行目の listen から http2 を消し、同じ server の中に http2 on; を足します。'],
+    },
+    {
+      what: 'one listen, with http2 on',
+      text: inHttp('server { listen 443 http2; http2 on; }'),
+      en: ['How to fix it: remove http2 from the listen on line 3.'],
+      ja: ['直し方：3 行目の listen から http2 を消します。'],
+    },
+    {
+      what: 'two listens of one server',
+      text: inHttp('server {\nlisten 443 http2;\nlisten [::]:443 http2;\n}'),
+      en: ['How to fix it: remove http2 from these listen directives, and add one http2 on; to the same server.'],
+      ja: ['直し方：これらの listen から http2 を消し、同じ server の中に http2 on; を 1 つ足します。'],
+    },
+    {
+      what: 'two servers',
+      text: inHttp('server { listen 443 http2; }\nserver { listen 444 http2; }'),
+      en: ['How to fix it: remove http2 from these listen directives, and add one http2 on; to each server.'],
+      ja: ['直し方：これらの listen から http2 を消し、それぞれの server の中に http2 on; を 1 つずつ足します。'],
+    },
+    {
+      what: 'two servers, one with http2 on',
+      text: inHttp('server { listen 443 http2; http2 on; }\nserver { listen 444 http2; }'),
+      en: ['How to fix it: remove http2 from these listen directives, and add http2 on; to each server that does not have it yet.'],
+      ja: ['直し方：これらの listen から http2 を消し、http2 on; がまだない server には、http2 on; を足します。'],
+    },
+    {
+      what: 'two servers, with http2 on in http',
+      text: inHttp('http2 on;\nserver { listen 443 http2; }\nserver { listen 444 http2; }'),
+      en: ['How to fix it: remove http2 from these listen directives.'],
+      ja: ['直し方：これらの listen から http2 を消します。'],
+    },
+    {
+      what: 'another server on the port',
+      text: inHttp(`server { listen 443 http2; }\n${plainServers(1)}`),
+      en: [
+        'How to fix it: remove http2 from the listen on line 3, and add http2 on; to the same server.',
+        `The server block on line 4 can also use HTTP/2 now, because it is on the same port, ${lost}`,
+      ],
+      ja: ['直し方：3 行目の listen から http2 を消し、同じ server の中に http2 on; を足します。', `4 行目の server ${lostJa}`],
+    },
+    {
+      what: 'five other servers on the port',
+      text: inHttp(`server { listen 443 http2; http2 on; }\n${plainServers(5)}`),
+      en: [
+        'How to fix it: remove http2 from the listen on line 3.',
+        `The server blocks on line 4, line 5, line 6, line 7 and line 8 can also use HTTP/2 now, because they are on the same port, ${lost}`,
+      ],
+      ja: ['直し方：3 行目の listen から http2 を消します。', `4 行目、5 行目、6 行目、7 行目、8 行目の server ${lostJa}`],
+    },
+    {
+      what: 'seven other servers on the port',
+      text: inHttp(`server { listen 443 http2; http2 on; }\n${plainServers(7)}`),
+      en: [
+        'How to fix it: remove http2 from the listen on line 3.',
+        `The server blocks on line 4, line 5, line 6, line 7, line 8, and 2 more, can also use HTTP/2 now, because they are on the same port, ${lost}`,
+      ],
+      ja: [
+        '直し方：3 行目の listen から http2 を消します。',
+        `4 行目、5 行目、6 行目、7 行目、8 行目の server と、ほか 2 つの server ${lostJa}`,
+      ],
+    },
+    {
+      what: 'another server on the port in another file',
+      text: withInclude(inHttp('server { listen 443 http2; http2 on; }\ninclude a.conf;'), plainServers(1)),
+      en: [
+        'How to fix it: remove http2 from the listen on line 3.',
+        `The server block on line 1 of /n/a.conf can also use HTTP/2 now, because it is on the same port, ${lost}`,
+      ],
+      ja: ['直し方：3 行目の listen から http2 を消します。', `/n/a.conf の 1 行目の server ${lostJa}`],
+    },
+  ])('explains http2 in listen once, under the last such warning: $what', async ({ text, en, ja }) => {
+    for (const [L, said] of [
+      ['en', en],
+      ['ja', ja],
+    ] as const) {
+      render(null, root)
+      await mount(L)
+      await type(text)
+      const items = [...$('cres').querySelectorAll('li')].filter((x) => x.textContent?.includes(http2Warning))
+      const shown = items.map((x) => [...x.querySelectorAll('p')].map((p) => p.textContent))
+      expect(shown).toEqual([...items.slice(1).map(() => []), [http2Cause[L], ...said]])
+    }
+  })
+
+  it('explains http2 in listen before other messages, and in a refused configuration', async () => {
+    await mount()
+    await type(inHttp('server { listen 443 http2; server_name a; }\nserver { listen 443; server_name a; }\ntypes { a/b c; d/e c; }'))
+    const withText = [...$('cres').querySelectorAll('li')].filter((x) => x.querySelector('p'))
+    expect(withText).toHaveLength(1)
+    expect(withText[0].textContent).toContain(http2Warning)
+    expect(list('What nginx says').length).toBeGreaterThan(2)
+    await type(`${inHttp('server { listen 443 http2; }')}pid /a;\npid /a;\n`)
+    expect(paragraphs()).toHaveLength(4)
+    expect(list('What nginx says')).toEqual([
+      `nginx.conf, line 3: ${http2Warning}${http2Cause.en}How to fix it: remove http2 from the listen on line 3, and add http2 on; to the same server.`,
+    ])
+  })
+
   it('explains only the samples with a mistake it knows, in any state', async () => {
     const explained: string[] = []
     const longer: string[] = []
@@ -1649,8 +1768,8 @@ describe('config check island', () => {
       if ($('cres').querySelector('strong')) explained.push(name)
       if (paragraphs().length > 2) longer.push(name)
     }
-    expect(explained).toEqual(['03-unclosed-block', '13-directive-in-wrong-place', 'd-nginx-T-with-error.txt'])
-    expect(longer).toEqual(explained)
+    expect(longer).toEqual(['03-unclosed-block', '13-directive-in-wrong-place', 'd-nginx-T-with-error.txt'])
+    expect(explained).toEqual(['03-unclosed-block', '11-http2-on-listen', ...longer.slice(1)])
   })
 
   it('gives only the line of an error in text that is one file (paste/e), and goes on answering after it', async () => {
@@ -1781,7 +1900,9 @@ describe('config check island', () => {
     await choose('1.25')
     await type(dumpOf('11-http2-on-listen'))
     expect(list('nginx が出すメッセージ')).toEqual([
-      '/etc/nginx/conf.d/site.conf の 2 行目：the "listen ... http2" directive is deprecated, use the "http2" directive instead',
+      '/etc/nginx/conf.d/site.conf の 2 行目：the "listen ... http2" directive is deprecated, use the "http2" directive instead' +
+        'listen に http2 を付ける書き方は、nginx 1.25.1 から古い書き方になりました。今はこのままでも動きます。' +
+        '直し方：2 行目の listen から http2 を消し、同じ server の中に http2 on; を足します。',
     ])
     expect(list('directive が指すファイル')).toHaveLength(2)
     await type(pasteFile('e-nested-too-deep.conf'))
