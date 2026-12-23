@@ -56,6 +56,15 @@ export type ConfigCheckText = {
   keepValuesMax: string
   quoteValue: string
   addValues: string
+  uriPart: string
+  inRegex: string
+  inNamed: string
+  inIf: string
+  inLimitExcept: string
+  pathSent: string
+  rewriteAll: string
+  rewritePrefix: string
+  rewriteAway: string
   listenHttp2: string
   http2Remove: string
   http2Move: string

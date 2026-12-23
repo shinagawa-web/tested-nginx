@@ -281,9 +281,167 @@ describe.each(['1.18', '1.30'])('at nginx %s', (nginx) => {
     expect(answer.explanation).toEqual({ kind: 'value-count', ...explanation })
   })
 
+  const uriPart =
+    '"proxy_pass" cannot have URI part in location given by regular expression, or inside named location, or inside "if" statement, or inside "limit_except" block'
+  const pathIn = (
+    where: Of<'proxy-pass-uri'>['where'],
+    line: number,
+    uri: string,
+    rewrite: string | null,
+    more: Partial<Of<'proxy-pass-uri'>> = {},
+  ): Of<'proxy-pass-uri'> => ({
+    where,
+    line,
+    uri,
+    fixed: 'proxy_pass http://127.0.0.1:81;',
+    rewritten: false,
+    rewrite,
+    example: false,
+    ...more,
+  })
+  const pass = (uri: string) => `proxy_pass http://127.0.0.1:81${uri};`
+  const all = 'rewrite ^ /v1/one.xml break;'
+  const prefix = 'rewrite ^/api/(.*)$ /v1/$1 break;'
+  const example = { example: true }
+  const rewritten = { rewritten: true }
+  it.each<Case<'proxy-pass-uri'>>([
+    {
+      what: 'a regex location',
+      given: inServer(`location ~ ^/a {\n${pass('/v1/one.xml')}\n}`),
+      line: 5,
+      explanation: pathIn('regex', 5, '/v1/one.xml', all),
+    },
+    {
+      what: 'a regex location without a space',
+      given: inServer(`location ~^/a {\n${pass('/v1/one.xml')}\n}`),
+      line: 5,
+      explanation: pathIn('regex', 5, '/v1/one.xml', all),
+    },
+    {
+      what: 'a regex location of any case, with a path that ends in "/"',
+      given: inServer(`location ~* ^/a {\n${pass('/v1/')}\n}`),
+      line: 5,
+      explanation: pathIn('regex', 5, '/v1/', prefix, example),
+    },
+    {
+      what: 'a named location, with only "/"',
+      given: inServer(`location @x {\n${pass('/')}\n}`),
+      line: 5,
+      explanation: pathIn('named', 5, '/', 'rewrite ^/api/(.*)$ /$1 break;', example),
+    },
+    {
+      what: 'an if',
+      given: inServer(`location / {\nif ($uri) {\n${pass('/v1/one.xml')}\n}\n}`),
+      line: 6,
+      explanation: pathIn('if', 6, '/v1/one.xml', all),
+    },
+    {
+      what: 'an if in a regex location with the same text as the path',
+      given: inServer(`location ~ /v1/ {\nif ($uri) {\n${pass('/v1/')}\n}\n}`),
+      line: 6,
+      explanation: pathIn('if', 6, '/v1/', prefix, example),
+    },
+    ...['/v1', '^~ /v1', '= /v1', '=/v1'].map((path) => ({
+      what: `an if in location ${path} with the same path`,
+      given: inServer(`location ${path} {\nif ($uri) {\n${pass('/v1')}\n}\n}`),
+      line: 6,
+      explanation: pathIn('if', 6, '/v1', null),
+    })),
+    {
+      what: 'a limit_except',
+      given: inServer(`location / {\nlimit_except GET {\n${pass('/v1/')}\n}\n}`),
+      line: 6,
+      explanation: pathIn('limit_except', 6, '/v1/', null),
+    },
+    {
+      what: 'a block with a rewrite',
+      given: inServer(`location ~ a {\nrewrite ^ /b break;\n${pass('/v1/')}\n}`),
+      line: 6,
+      explanation: pathIn('regex', 6, '/v1/', null, rewritten),
+    },
+    {
+      what: 'an if with a rewrite in the location around it',
+      given: inServer(`location / {\nif ($uri) {\n${pass('/v1/')}\n}\nrewrite ^ /b break;\n}`),
+      line: 6,
+      explanation: pathIn('if', 6, '/v1/', null, rewritten),
+    },
+    {
+      what: 'a block with a rewrite that has no break',
+      given: inServer(`location ~ a {\nrewrite ^/b /c last;\n${pass('/v1/')}\n}`),
+      line: 6,
+      explanation: pathIn('regex', 6, '/v1/', prefix, example),
+    },
+    ...['/a%20b/', '/a b', "/a'b", '/a;b', '/a{b}'].map((uri) => ({
+      what: `a path that a rewrite cannot take as it is, ${uri}`,
+      given: inServer(`location ~ a {\nproxy_pass "http://127.0.0.1:81${uri}";\n}`),
+      line: 5,
+      explanation: pathIn('regex', 5, uri, null),
+    })),
+    {
+      what: 'a path with a query that ends in "/"',
+      given: inServer(`location ~ a {\n${pass('/a?b=/')}\n}`),
+      line: 5,
+      explanation: pathIn('regex', 5, '/a?b=/', 'rewrite ^ /a?b=/ break;'),
+    },
+    {
+      what: 'a unix socket',
+      given: inServer('location ~ a {\nproxy_pass http://unix:/tmp/s:/v1/;\n}'),
+      line: 5,
+      explanation: pathIn('regex', 5, '/v1/', prefix, { example: true, fixed: 'proxy_pass http://unix:/tmp/s;' }),
+    },
+    {
+      what: 'the one that fails of two on a line',
+      given: inServer(`location /b { ${pass('/b')} } location ~ a { ${pass('/v1/')} }`),
+      line: 4,
+      explanation: pathIn('regex', 4, '/v1/', prefix, example),
+    },
+    {
+      what: 'over two lines, by the line it starts on',
+      given: inServer('location ~ a {\nproxy_pass\n  http://127.0.0.1:81/v1/;\n}'),
+      line: 6,
+      explanation: pathIn('regex', 5, '/v1/', prefix, example),
+    },
+  ])('explains a path in proxy_pass: $what', ({ given, line, explanation }) => {
+    const answer = answerOf(given, nginx)
+    expect(answer.error).toEqual({ file: main, line, message: uriPart })
+    expect(answer.explanation).toEqual({ kind: 'proxy-pass-uri', ...explanation })
+  })
+
+  it.each([
+    { what: 'a regex location', around: (body: string) => `location ~ ^/a {\n${body}\n}`, uri: '/v1/one.xml' },
+    { what: 'a named location', around: (body: string) => `location @x {\n${body}\n}`, uri: '/' },
+    { what: 'an if', around: (body: string) => `location / {\nif ($uri) {\n${body}\n}\n}`, uri: '/v1/' },
+    { what: 'a limit_except', around: (body: string) => `location / {\nlimit_except GET {\n${body}\n}\n}`, uri: '/v1/' },
+  ])('gives a fix that nginx accepts, in $what', ({ around, uri }) => {
+    const { explanation } = answerOf(inServer(around(pass(uri))), nginx)
+    if (explanation?.kind !== 'proxy-pass-uri') throw new Error('not explained')
+    expect(answerOf(inServer(around(explanation.fixed)), nginx).error).toBeNull()
+    expect(answerOf(inServer(around(`${explanation.rewrite ?? ''}\n${explanation.fixed}`)), nginx).error).toBeNull()
+  })
+
+  it('explains a missing ";" before a path in proxy_pass', () => {
+    const { explanation } = answerOf(inServer(`location ~ a {\nroot /a\nproxy_buffering off;\n${pass('/v1/')}\n}`), nginx)
+    expect(explanation?.kind).toBe('missing-semicolon')
+  })
+
+  it.each([
+    { what: 'a query without a path', given: inServer('location ~ a {\nproxy_pass http://127.0.0.1?a=/b;\n}') },
+    {
+      what: 'a query without a path, before a path on the same line',
+      given: inServer(`location ~ a { proxy_pass http://127.0.0.1?a=b; } location ~ b { ${pass('/v1/')} }`),
+    },
+    { what: 'a unix socket with nothing after the ":"', given: inServer('location ~ a {\nproxy_pass http://unix:/tmp/s:;\n}') },
+    { what: 'a unix socket with a space', given: inServer('location ~ a {\nproxy_pass "http://unix:/tmp/a b:/v1/";\n}') },
+  ])('explains no path in proxy_pass: $what', ({ given }) => {
+    const answer = answerOf(given, nginx)
+    expect(answer.error?.message).toBe(uriPart)
+    expect(answer).not.toHaveProperty('explanation')
+  })
+
   it.each([
     { what: 'only a server', given: 'server {\nlisten 80;\n}\n', message: notAllowed('server') },
     { what: 'only a location', given: 'location / {\n}\n', message: notAllowed('location') },
+    { what: 'only a location with a path in proxy_pass', given: `location ~ a {\n${pass('/v1/')}\n}\n`, message: notAllowed('location') },
     { what: 'only a server, not closed', given: 'server {\nlisten 80;\n', message: endOfFile },
     { what: 'one "}" too many before it', given: `${events}http {\nserver {\n}\n}\nlocation / {\n}\n}\n`, message: notAllowed('location') },
     {
@@ -346,6 +504,10 @@ describe.each(['1.18', '1.30'])('at nginx %s', (nginx) => {
     })
     expect(inFile('\nroot /a /b;')).toEqual({ kind: 'value-count', ...count('root', 1, 1, 2) })
     expect(inFile('gzip off;', inHttp('include a.conf;\ninclude a.conf;'))).toBeUndefined()
+    expect(inFile(`\n${pass('/v1/')}`, inServer('location /b {\ninclude a.conf;\n}\nlocation @x {\ninclude a.conf;\n}'))).toEqual({
+      kind: 'proxy-pass-uri',
+      ...pathIn('named', 2, '/v1/', prefix, example),
+    })
   })
 
   it('takes the place that fails when a file is included in two', () => {
@@ -358,6 +520,10 @@ describe.each(['1.18', '1.30'])('at nginx %s', (nginx) => {
 
   it('reads bytes', () => {
     const bytes = (text: string) => ({ [main]: [...new TextEncoder().encode(text)] })
+    expect(answerOf(bytes(inServer(`location ~ あ {\n${pass('/い')}\n}`)), nginx).explanation).toEqual({
+      kind: 'proxy-pass-uri',
+      ...pathIn('regex', 5, '/い', 'rewrite ^ /い break;'),
+    })
     expect(answerOf(bytes(inHttp('# あ\nroot "あ" /b;')), nginx).explanation).toEqual({
       kind: 'value-count',
       ...count('root', 1, 1, 2),
@@ -394,6 +560,7 @@ it.each([
   { what: 'a duplicate', text: inHttp('gzip on;\ngzip on;') },
   { what: 'a missing "}"', text: `${events}http {\ngzip on;\n` },
   { what: 'a number of values', text: inHttp('root /a /b;') },
+  { what: 'a path in proxy_pass', text: inServer('location ~ a {\nproxy_pass http://127.0.0.1/b;\n}') },
 ])('takes no check more than the first: $what', ({ text }) => {
   const spy = vi.fn<typeof check>(check)
   const answer = checked({ check: spy, parse, directives }, { [main]: text }, main, '1.30')

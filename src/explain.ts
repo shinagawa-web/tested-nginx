@@ -28,6 +28,16 @@ export type Explanation =
   | { kind: 'missing-brace'; open: { text: string; line: number }[]; closedAfter: boolean }
   | { kind: 'unclosed-block'; directive: string; line: number; blocks: { text: string; line: number }[]; closedAfter: boolean }
   | { kind: 'value-count'; directive: string; min: number; max: number | null; count: number; quote: boolean }
+  | {
+      kind: 'proxy-pass-uri'
+      where: 'regex' | 'named' | 'if' | 'limit_except'
+      line: number
+      uri: string
+      fixed: string
+      rewritten: boolean
+      rewrite: string | null
+      example: boolean
+    }
 
 export type Gap = { at: number; next: number | null }
 

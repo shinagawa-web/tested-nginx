@@ -190,6 +190,43 @@ const unclosedBlock = (
   return null
 }
 
+const URI_PART = '"proxy_pass" cannot have URI part'
+const URL_WITH_URI = /^(https?:\/\/(?:unix:[^:\s"'$;{}]+(?=:)|(?!unix:)[^/?\s"'$;{}]+)):?([/?][^$]*)$/i
+const NOT_IN_REWRITE = /[%\s"';{}]/
+
+const uriPlaceOf = (block: Directive | undefined) => {
+  if (block?.name === 'if' || block?.name === 'limit_except') return block.name
+  if (block?.name !== 'location') return null
+  if (block.args[0].startsWith('~')) return 'regex'
+  return block.args[0].startsWith('@') ? 'named' : null
+}
+
+const proxyPassUri = (found: Found[]): Explanation | null => {
+  for (const { directive, within } of found) {
+    const where = uriPlaceOf(within.at(-1))
+    const url = URL_WITH_URI.exec(directive.args[0])
+    if (!where || !url) continue
+    const [, base, uri] = url
+    if (uri.startsWith('?')) return null
+    const around = within.slice(where === 'if' ? -2 : -1)
+    const rewritten = around.some(({ block }) => block?.some((d) => d.name === 'rewrite' && d.args[2] === 'break'))
+    const samePath = where === 'if' && around[0].args.join('').replace(/^(?:=|\^~)/, '') === uri
+    const noRewrite = where === 'limit_except' || rewritten || samePath || NOT_IN_REWRITE.test(uri)
+    const example = !noRewrite && uri.endsWith('/') && !uri.includes('?')
+    return {
+      kind: 'proxy-pass-uri',
+      where,
+      line: directive.at.line ?? 0,
+      uri,
+      fixed: `proxy_pass ${base};`,
+      rewritten,
+      rewrite: noRewrite ? null : example ? `rewrite ^/api/(.*)$ ${uri}$1 break;` : `rewrite ^ ${uri} break;`,
+      example,
+    }
+  }
+  return null
+}
+
 const DUPLICATE = /^"([^"]+)" directive is duplicate$/
 const VALUES = /^invalid number of arguments in "([^"]+)" directive$/
 
@@ -203,6 +240,7 @@ export const explainByText = (
   const { file, message } = error
   if (!hasTopBlock(files)) return null
   if (message === 'unexpected end of file, expecting "}"') return missingBrace(textOf(files[file]))
+  if (message.startsWith(URI_PART)) return proxyPassUri(find(tree() ?? [], 'proxy_pass', error))
   const nameBy = (re: RegExp) => re.exec(message)?.[1]
   const placed = nameBy(NOT_ALLOWED)
   const repeated = nameBy(DUPLICATE)

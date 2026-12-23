@@ -274,6 +274,19 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
           <Fmt text={counted(keep, { n: max, m: count }) + (max > 0 && e.quote ? t.quoteValue : '')} />,
         )
       }
+      case 'proxy-pass-uri': {
+        const { uri, rewrite, example } = e
+        const place = { regex: t.inRegex, named: t.inNamed, if: t.inIf, limit_except: t.inLimitExcept }[e.where]
+        const more = !example ? t.rewriteAll : uri === '/' ? t.rewriteAway : t.rewritePrefix
+        return paragraphs(
+          <Words text={t.uriPart} code={{ u: uri }} parts={{ p: <Fmt text={place} /> }} />,
+          <>
+            <Words text={fill(t.addSemicolon, { n: e.line })} code={{ x: e.fixed }} />
+            {e.rewritten ? null : t.pathSent}
+            {rewrite === null ? null : <Words text={more} code={{ u: uri, r: rewrite }} />}
+          </>,
+        )
+      }
     }
   }
 
