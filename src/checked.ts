@@ -7,6 +7,7 @@ import {
   isNoScript,
   isScriptAdvice,
   isSslWarning,
+  mimeOf,
   notRunOf,
   samePlace,
   slashOf,
@@ -27,6 +28,7 @@ import {
 } from './explain-advice'
 import { explainListen } from './explain-listen'
 import { explainLocation } from './explain-location'
+import { explainMime, type MimeExplanation } from './explain-mime'
 import { explainNames, type NameExplanation } from './explain-names'
 import { explainNamesHash } from './explain-names-hash'
 import { explainParameter } from './explain-parameter'
@@ -46,7 +48,7 @@ type Judged = CheckAnswer & FromTree & { variables: Variables }
 export type Checked = Judged & {
   explanation?: Explanation
   warningExplanation?: WarningExplanation | SslExplanation
-  nameExplanations?: NameExplanation[]
+  lineExplanations?: (NameExplanation | MimeExplanation)[]
   conflictExplanations?: ConflictExplanation[]
   silentSemicolons?: SilentSemicolon[]
   adviceExplanations?: AdviceExplanation[]
@@ -264,12 +266,12 @@ const withNginxLines = (answer: Checked, files: Files): Checked => {
     const more = text.slice(last.start, last.inside ?? last.end).split('\n').length - 1
     return more > 0 && isAboutLast(message, text, onLine) ? { ...m, line: line + more } : m
   }
-  const { error, warnings, nameExplanations, ignored, conflicts } = answer
+  const { error, warnings, lineExplanations, ignored, conflicts } = answer
   return {
     ...answer,
     error: error && !unjudgedOf(error) ? moved(error) : error,
     warnings: warnings.map(moved),
-    ...(nameExplanations && { nameExplanations: nameExplanations.map(moved) }),
+    ...(lineExplanations && { lineExplanations: lineExplanations.map(moved) }),
     ignored: ignored.map(moved),
     conflicts: conflicts.map(moved),
   }
@@ -314,17 +316,19 @@ const withSilentExplained = (answer: Checked, engine: Engine, files: Files, main
 const withWarningsExplained = (answer: Checked, engine: Engine, files: Files, main: string, nginx: string): Checked => {
   try {
     const said = [...answer.warnings, ...answer.conflicts]
-    if (!said.some((m) => isListenHttp2(m) || isSslWarning(m) || suspiciousOf(m) !== null || conflictOf(m))) return answer
+    if (!said.some((m) => isListenHttp2(m) || isSslWarning(m) || suspiciousOf(m) !== null || mimeOf(m) !== null || conflictOf(m)))
+      return answer
     const { tree } = treeOf(engine, files, main, nginx)
     if (!tree) return answer
     const warningExplanation =
       explainWarnings(tree, answer.warnings) ?? explainSslWarnings(files, answer, (next) => judged(engine, next, main, nginx), tree)
-    const nameExplanations = explainNames(tree, answer.warnings, answer.silentSemicolons ?? [])
+    const silent = answer.silentSemicolons ?? []
+    const lineExplanations = [...explainNames(tree, answer.warnings, silent), ...explainMime(files, tree, answer.warnings, silent)]
     const conflictExplanations = explainConflicts(tree, said)
     return {
       ...answer,
       ...(warningExplanation && { warningExplanation }),
-      ...(nameExplanations.length > 0 && { nameExplanations }),
+      ...(lineExplanations.length > 0 && { lineExplanations }),
       ...(conflictExplanations.length > 0 && { conflictExplanations }),
     }
   } catch {

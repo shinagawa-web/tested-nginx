@@ -91,9 +91,9 @@ describe.each(['1.18', '1.30'])('at nginx %s', (nginx) => {
       found: [slash('http://a.com', 'a.com')],
     },
   ])('is explained: $what', ({ given, found }) => {
-    const { error, warnings, nameExplanations } = answerOf(given, nginx)
+    const { error, warnings, lineExplanations } = answerOf(given, nginx)
     expect(error).toBeNull()
-    expect(nameExplanations).toEqual(found)
+    expect(lineExplanations).toEqual(found)
     for (const { message, file, line } of found) expect(warnings).toContainEqual({ message, file, line })
   })
 
@@ -116,8 +116,8 @@ describe.each(['1.18', '1.30'])('at nginx %s', (nginx) => {
     '~^a$|^b/c$',
     '~^a[/.]com$',
   ])('is not explained: %s', (name) => {
-    const { error, warnings, nameExplanations } = answerOf(inServer(`server_name ${name};`), nginx)
-    expect([error, warnings.map((m) => m.message), nameExplanations]).toEqual([null, [messageOf(name.replaceAll('"', ''))], undefined])
+    const { error, warnings, lineExplanations } = answerOf(inServer(`server_name ${name};`), nginx)
+    expect([error, warnings.map((m) => m.message), lineExplanations]).toEqual([null, [messageOf(name.replaceAll('"', ''))], undefined])
   })
 
   it.each([
@@ -127,7 +127,7 @@ describe.each(['1.18', '1.30'])('at nginx %s', (nginx) => {
   ])('leaves a line read as names to the advice on the missing ;: $what', ({ names }) => {
     const answer = answerOf(inServer(`server_name ${names}\nreturn 301 https://a.com/x;`), nginx)
     expect(answer.warnings.map((m) => m.message)).toContain(messageOf('https://a.com/x'))
-    expect(answer.nameExplanations).toBeUndefined()
+    expect(answer.lineExplanations).toBeUndefined()
     expect(answer.silentSemicolons).toMatchObject([{ directive: 'server_name', next: { name: 'return' } }])
   })
 
@@ -135,7 +135,7 @@ describe.each(['1.18', '1.30'])('at nginx %s', (nginx) => {
     const server = 'server { server_name http://a.com a.test; }'
     const answer = answerOf(inHttp(`types { a/b c; d/e c; }\n${server}\n${server}`), nginx)
     expect(answer.warnings).toHaveLength(3)
-    expect(answer.nameExplanations).toEqual([slash('http://a.com', 'a.com'), slash('http://a.com', 'a.com', { line: 5 })])
+    expect(answer.lineExplanations).toEqual([slash('http://a.com', 'a.com'), slash('http://a.com', 'a.com', { line: 5 })])
     expect(answer.conflictExplanations).toHaveLength(1)
   })
 })

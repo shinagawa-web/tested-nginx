@@ -130,6 +130,9 @@ export type ConfigCheckText = {
   namePort: string
   namePath: string
   nameLocation: string
+  mimeAlways: string
+  mimeTwice: string
+  mimeRemove: string
   listenHttp2: string
   http2Remove: string
   http2Move: string
