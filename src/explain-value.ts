@@ -1,13 +1,14 @@
-import type { Files, Message } from '@shinagawa-web/twinx-engine'
+import type { Files, Message, NginxDirective } from '@shinagawa-web/twinx-engine'
 import { samePlace } from './check-view'
+import { namesOf } from './explain'
 import { headsAt, readOf, valueOf } from './explain-advice'
 import { type Fix, lineOf, withFixed } from './explain-parameter'
 import { isSame } from './explain-silent'
-import { statementsOf } from './look-past'
+import { headOf, statementsOf } from './look-past'
 
 export type ValueExplanation = {
   kind: 'value'
-  cause: 'size' | 'size-no-g' | 'time'
+  cause: 'size' | 'size-no-g' | 'time' | 'equals' | 'one-address' | 'one-path' | 'comma'
   directive: string
   line: number
   file: string
@@ -15,12 +16,21 @@ export type ValueExplanation = {
 }
 
 type Cause = Pick<ValueExplanation, 'cause' | 'fixed'> & Partial<ValueExplanation>
-type Given = { written: string[]; isNamed: (word: string) => boolean; attempt: (fix: Fix) => string[] | null }
+type Given = {
+  written: string[]
+  isBlock: boolean
+  isNamed: (word: string) => boolean
+  isDirective: (name: string) => boolean
+  attempt: (fix: Fix) => string[] | null
+}
 
 const INVALID = /^invalid |^"[^"]+" directive invalid value$/
 const NAMED = /"([^"]+)" directive/
 const NUMBER = /(?:^|[=:])[+-]?\d+$/
 const WITH_UNIT = /^((?:["']|[^"'$]*[=:])?[+-]?)(\d+)\s*([a-z]+)(["']?)$/i
+const ASSIGNED = /^\$?(\w+)\s*=\s*(\S[\s\S]*)$/
+const WITH_COMMAS = /^[\w./:*$-]*(?:,[\w./:*$-]*)+$/
+const NETMASK = /^255\./
 const UNITS = new Map(
   Object.entries({
     k: 'k kb kib',
@@ -67,7 +77,44 @@ const ofUnit = ({ written, isNamed, attempt }: Given): Cause | null => {
   return { cause: withWrong('g') ? 'size' : 'size-no-g', fixed: (OF_SIZE.test(unit) && inSize()) || [] }
 }
 
-export const explainValue = (files: Files, error: Message, check: (files: Files) => Message | null): ValueExplanation | null => {
+const withoutEquals: Fix = ([name, ...args]) => {
+  if (name === 'set') return [lineOf([name, args.join(' ').replace(ASSIGNED, '$$$1 $2')])]
+  return [lineOf([name, ...args.filter((word, i) => word !== '=' || i > 1)])]
+}
+
+const ofEquals = ({ written, isBlock, attempt }: Given): Cause | null => {
+  if (isBlock || !(written[0] === 'set' ? ASSIGNED.test(written.slice(1).join(' ')) : written.slice(1, 3).includes('='))) return null
+  const fixed = attempt(withoutEquals)
+  return fixed && { cause: 'equals', fixed }
+}
+
+const splitAtCommas = (words: string[]): string[] =>
+  words.flatMap((word) => (WITH_COMMAS.test(word) ? word.split(',').filter((part) => part !== '') : [word]))
+
+const ofOneEach = ({ written, isDirective, attempt }: Given): Cause | null => {
+  const [name, ...args] = written
+  if (!['allow', 'deny', 'include'].includes(name)) return null
+  const each = splitAtCommas(args)
+  if (each.length < 2 || each.some((word) => isDirective(word) || NETMASK.test(word))) return null
+  const fixed = attempt(([, ...own]) => splitAtCommas(own).map((word) => lineOf([name, word])))
+  return fixed && { cause: name === 'include' ? 'one-path' : 'one-address', fixed }
+}
+
+const ofCommas = ({ written, isBlock, attempt }: Given): Cause | null => {
+  if (!written.some((word) => WITH_COMMAS.test(word))) return null
+  const line = (words: string[]) => (isBlock ? `${words.join(' ')} {` : lineOf(words))
+  const atEnds = (words: string[]) => words.map((word) => (WITH_COMMAS.test(word) ? word.replace(/,$/, '') : word)).filter(Boolean)
+  const fixed = attempt((own) => [line(atEnds(own))]) ?? attempt((own) => [line(splitAtCommas(own))])
+  return fixed && { cause: 'comma', fixed }
+}
+
+export const explainValue = (
+  files: Files,
+  error: Message,
+  check: (files: Files) => Message | null,
+  directives: () => NginxDirective[],
+): ValueExplanation | null => {
+  const { isDirective } = namesOf(directives)
   const { file, line, message } = error
   if (file === null || line === null || !Object.hasOwn(files, file) || !INVALID.test(message)) return null
   const [text, read] = readOf(files[file])
@@ -83,7 +130,8 @@ export const explainValue = (files: Files, error: Message, check: (files: Files)
   for (const name of new Set(onLine.map((s) => s.name))) {
     const heads = headsAt(files, error, name, () => true).filter(({ written }) => isAbout(name, written.slice(1), message))
     if (heads.length === 0) continue
-    const [{ written }] = heads
+    const [{ written, words }] = heads
+    const isBlock = text[headOf(text, words[0].start).end] === '{'
     const attempt = (fix: Fix): string[] | null => {
       const fixed = fix(written)
       const left = check(withFixed(files, file, heads, fix))
@@ -91,8 +139,8 @@ export const explainValue = (files: Files, error: Message, check: (files: Files)
       const isStill = left && samePlace(left, error) && (onLine.length === 1 || isSame(left, error) || isAbout(name, args, left.message))
       return isStill ? null : fixed.map(read)
     }
-    const given = { written, isNamed: (word: string) => isIn(message, word), attempt }
-    const cause = ofUnit(given)
+    const given = { written, isBlock, isNamed: (word: string) => isIn(message, word), isDirective, attempt }
+    const cause = ofUnit(given) ?? ofEquals(given) ?? ofOneEach(given) ?? ofCommas(given)
     if (cause) return { kind: 'value', directive: read(name), line, file, ...cause }
   }
   return null

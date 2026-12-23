@@ -279,7 +279,15 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
   }
 
   const valueExplained = ({ cause, directive, line, fixed }: ValueExplanation): Child => {
-    const why = { size: t.unitSize, 'size-no-g': t.unitSizeNoG, time: t.unitTime }[cause]
+    const why = {
+      size: t.unitSize,
+      'size-no-g': t.unitSizeNoG,
+      time: t.unitTime,
+      equals: t.noEquals,
+      'one-address': t.oneAddress,
+      'one-path': t.onePath,
+      comma: t.noCommas,
+    }[cause]
     const said = <Words text={why} code={{ d: directive }} />
     return fixed.length === 0 ? <p class="wrap-anywhere">{said}</p> : paragraphs(said, changedTo(line, fixed))
   }

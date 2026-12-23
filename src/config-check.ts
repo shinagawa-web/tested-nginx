@@ -234,6 +234,10 @@ export type ConfigCheckText = {
   unitSize: string
   unitSizeNoG: string
   unitTime: string
+  noEquals: string
+  oneAddress: string
+  onePath: string
+  noCommas: string
   spdyGone: string
   spdyHttp2: string
   http3Quic: string

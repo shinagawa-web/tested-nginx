@@ -387,7 +387,7 @@ const explanationOf = (engine: Engine, files: Files, main: string, nginx: string
   const tree = () => treeIn(files)
   const byBrace = () => {
     const found = explainBrace(files, error, check, directives, tree)
-    return (found?.kind === 'value-count' ? explainValue(files, error, check) : null) ?? found
+    return (found?.kind === 'value-count' ? explainValue(files, error, check, directives) : null) ?? found
   }
   return (
     explainCharacters(files, error, check) ??
@@ -403,7 +403,7 @@ const explanationOf = (engine: Engine, files: Files, main: string, nginx: string
     explainSslError(files, error, judge, tree) ??
     explainCertificate(files, main, answer, tree) ??
     explainUndefined(files, main, answer, check, tree) ??
-    explainValue(files, error, check) ??
+    explainValue(files, error, check, directives) ??
     explainParameter(files, error, check, directives, tree) ??
     explainAddress(files, answer, check, tree) ??
     explainLoadModule(error, tree) ??
