@@ -16,7 +16,7 @@ type Found = Parts & Pick<NameExplanation, 'name' | 'fix'> & { at: Place; server
 
 const URL_NAME = /^(?:https?:\/\/)?(\[[^\]]*\]|[^/:]*)(?::(\d+))?(\/[^\s?#%*{};"'\\]*)?\*?$/i
 const LABELS = String.raw`[\p{L}\p{M}\p{N}_-]+(?:\.[\p{L}\p{M}\p{N}_-]+)*`
-const HOST = new RegExp(String.raw`^(?:(?:\*?\.)?${LABELS}|${LABELS}\.\*|\[[\da-f:.]+\])$`, 'iu')
+export const HOST = new RegExp(String.raw`^(?:(?:\*?\.)?${LABELS}|${LABELS}\.\*|\[[\da-f:.]+\])$`, 'iu')
 const IP_RANGE = /^[\d.]+\/\d+$/
 const NEEDS_SLASH = /^~\^?[^|([/^][^|([/]*\/(?![/?*{])[^|]*$/
 

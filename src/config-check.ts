@@ -94,6 +94,32 @@ export type ConfigCheckText = {
   sslChange: string
   sslChangeMore: string
   sslChangeTo: string
+  onePort: string
+  splitLine: string
+  changeLine: string
+  spdyGone: string
+  spdyHttp2: string
+  http3Quic: string
+  http3Old: string
+  takeOut: string
+  takeOutOr: string
+  udpInHttp: string
+  udpFix: string
+  hostOnListen: string
+  hostFix: string
+  spaceAround: string
+  onlyPlus: string
+  resolveOld: string
+  onlyAddress: string
+  noVariable: string
+  noHost: string
+  over255: string
+  over32: string
+  addressFix: string
+  noParameter: string
+  parameterFix: string
+  placeholder: string
+  placeholderFix: string
   nameSlash: string
   nameReplace: string
   nameRemove: string

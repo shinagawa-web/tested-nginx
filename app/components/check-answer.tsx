@@ -22,6 +22,7 @@ import type {
   UnusedExplanation,
 } from '../../src/explain-advice'
 import type { NameExplanation } from '../../src/explain-names'
+import type { ParameterExplanation } from '../../src/explain-parameter'
 import type { SilentSemicolon } from '../../src/explain-silent'
 import type { SslExplanation } from '../../src/explain-ssl'
 import type { ConflictExplanation, WarningExplanation } from '../../src/explain-warnings'
@@ -247,8 +248,59 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     )
   }
 
+  const parameterExplained = (e: ParameterExplanation): Child => {
+    const say = (text: string, more: Record<string, string> = {}) => (
+      <Words text={fill(text, { n: e.line })} code={{ x: e.value, d: e.directive, ...more }} />
+    )
+    const to = (fixed: string[]) => {
+      if (fixed.length === 1) return say(t.changeLine, { x: fixed[0] })
+      const x = listed(
+        fixed.slice(0, -1).map((line) => <code>{line}</code>),
+        t.listSep,
+        t.listSep,
+      )
+      return <Words text={fill(t.splitLine, { n: e.line })} code={{ y: fixed[fixed.length - 1] }} parts={{ x }} />
+    }
+    switch (e.cause) {
+      case 'ports':
+        return paragraphs(say(t.onePort), to(e.fixed))
+      case 'spdy':
+        return paragraphs(
+          say(t.spdyGone),
+          <>
+            {to(e.fixed)}
+            {e.addHttp2 ? say(t.spdyHttp2) : null}
+          </>,
+        )
+      case 'http3':
+        return paragraphs(say(t.http3Quic), to(e.fixed))
+      case 'no-http3':
+        return paragraphs(say(t.http3Old), say(fill(t.takeOutOr, { v: '1.25.0' })))
+      case 'udp':
+        return paragraphs(say(t.udpInHttp), say(t.udpFix))
+      case 'host':
+        return paragraphs(say(t.hostOnListen), say(t.hostFix))
+      case 'split':
+        return paragraphs(say(t.spaceAround), to(e.fixed))
+      case 'plus':
+        return paragraphs(say(t.onlyPlus), say(t.takeOut))
+      case 'resolve':
+        return paragraphs(say(t.resolveOld), say(fill(t.takeOutOr, { v: '1.27.3' })))
+      case 'address': {
+        const why = e.wrong && { variable: t.noVariable, host: t.noHost, number: t.over255, prefix: t.over32 }[e.wrong]
+        return paragraphs(say(t.onlyAddress + (why ?? '')), e.fixed.length > 0 ? to(e.fixed) : say(t.addressFix))
+      }
+      case 'similar':
+        return paragraphs(say(t.noParameter), say(t.parameterFix, { s: e.suggestion }))
+      case 'placeholder':
+        return paragraphs(say(t.placeholder), say(t.placeholderFix))
+    }
+  }
+
   const explained = (e: Explanation): Child => {
     switch (e.kind) {
+      case 'invalid-parameter':
+        return parameterExplained(e)
       case 'ssl-on':
         return sslExplained(e)
       case 'missing-semicolon':

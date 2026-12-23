@@ -2084,6 +2084,70 @@ describe('config check island', () => {
         'server_names_hash_bucket_size 128;',
       ],
     },
+    {
+      what: 'three ports on one listen',
+      text: inHttp('server { listen 80 443 8443 ssl; }'),
+      en: ['One listen takes only one address.', 'How to fix it: split line 3 into listen 80;, listen 443 ssl; and listen 8443 ssl;.'],
+      ja: [
+        '1 つの listen に書けるアドレスは 1 つだけです。',
+        '直し方：3 行目を listen 80;、listen 443 ssl; と listen 8443 ssl; に分けます。',
+      ],
+      code: ['listen', 'listen 80;', 'listen 443 ssl;', 'listen 8443 ssl;'],
+    },
+    {
+      what: 'spdy',
+      text: inHttp('server { listen 443 ssl spdy; }'),
+      en: [
+        'SPDY gave way to HTTP/2 in nginx 1.9.5.',
+        'How to fix it: change line 3 to listen 443 ssl;. To use HTTP/2, add http2 on; inside the server.',
+      ],
+      ja: [
+        'SPDY は nginx 1.9.5 で HTTP/2 に置き換わりました。',
+        '直し方：3 行目を listen 443 ssl; にします。HTTP/2 を使うなら、server の中に http2 on; を足します。',
+      ],
+      code: ['listen 443 ssl;', 'http2 on;', 'server'],
+    },
+    {
+      what: 'a parameter only NGINX Plus has',
+      text: inHttp('upstream u { server a:80 slow_start=30s; }'),
+      en: ['Only the commercial NGINX Plus has slow_start=30s.', 'How to fix it: take slow_start=30s out of line 3.'],
+      ja: ['slow_start=30s は、商用版の NGINX Plus でだけ使えます。', '直し方：3 行目から slow_start=30s を消します。'],
+      code: ['slow_start=30s'],
+    },
+    {
+      what: 'spaces around =',
+      text: inHttp('upstream u { server a:80 weight = 5; }'),
+      en: ['There can be no space around the = of weight.', 'How to fix it: change line 3 to server a:80 weight=5;.'],
+      ja: ['weight の = の前後に、空白は入れられません。', '直し方：3 行目を server a:80 weight=5; にします。'],
+      code: ['=', 'weight', 'server a:80 weight=5;'],
+    },
+    {
+      what: 'a number over 255',
+      text: inHttp('server { deny 256.1.1.1; }'),
+      en: [
+        'deny takes only an IP address, a range such as 192.168.1.0/24, or all. 256.1.1.1 has a number over 255.',
+        'How to fix it: change 256.1.1.1 to an IP address or a range.',
+      ],
+      ja: [
+        'deny に書けるのは、IP アドレスか、その範囲（192.168.1.0/24 など）、all だけです。256.1.1.1 には、255 より大きい数があります。',
+        '直し方：256.1.1.1 を IP アドレスか範囲に直します。',
+      ],
+      code: ['deny', '192.168.1.0/24', 'all', '256.1.1.1'],
+    },
+    {
+      what: 'a misspelled parameter',
+      text: inHttp('server { listen 80 defualt_server; }'),
+      en: ['listen has no parameter defualt_server.', 'How to fix it: if you mean default_server, write that.'],
+      ja: ['listen に defualt_server という書き方はありません。', '直し方：default_server の間違いなら、そう書き直します。'],
+      code: ['listen', 'defualt_server', 'default_server'],
+    },
+    {
+      what: 'a placeholder',
+      text: inHttp('server { allow <ip>; }'),
+      en: ['<ip> looks like a placeholder from an example.', 'How to fix it: put your own value there.'],
+      ja: ['<ip> は、手本の書き換え忘れではありませんか。', '直し方：自分の環境の値に書き換えます。'],
+      code: ['<ip>'],
+    },
   ])('explains what happened and how to fix it: $what', async ({ text, en, ja, code, codeJa = code }) => {
     for (const [L, said, codesOf] of [
       ['en', en, code],
