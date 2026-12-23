@@ -194,6 +194,13 @@ export type ConfigCheckText = {
   nestedRegex: string
   nestedClosed: string
   nestedMove: string
+  regexNoClose: string
+  regexNoCloseFix: string
+  regexNoOpen: string
+  regexNoOpenFix: string
+  regexRepeat: string
+  regexAny: string
+  regexItself: string
   sslRemoved: string
   sslOld: string
   sslOnListen: string

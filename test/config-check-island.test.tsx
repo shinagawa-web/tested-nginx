@@ -2957,6 +2957,70 @@ describe('config check island', () => {
       ja: ['location = /a の中に、ほかの location は書けません。', '直し方：5 行目の location /a/b を、location = /a の外に出します。'],
       code: ['location', 'location = /a', 'location /a/b'],
     },
+    {
+      what: 'a regex with a ( left open',
+      text: inHttp('server { location ~ ^/(a {} }'),
+      en: [
+        'In the regular expression ^/(a, a ( has no closing ).',
+        'How to fix it: add the missing ). If the ( was not meant to open anything, write \\(.',
+      ],
+      ja: ['正規表現 ^/(a の ( に、閉じる ) がありません。', '直し方：足りない ) を足します。書くつもりのなかった ( なら、\\( にします。'],
+      code: ['^/(a', '(', ')', '\\('],
+    },
+    {
+      what: 'a regex with a [ left open',
+      text: inHttp('server { location ~ ^/[a {} }'),
+      en: [
+        'In the regular expression ^/[a, a [ has no closing ].',
+        'How to fix it: add the missing ]. If the [ was not meant to open anything, write \\[.',
+      ],
+      ja: ['正規表現 ^/[a の [ に、閉じる ] がありません。', '直し方：足りない ] を足します。書くつもりのなかった [ なら、\\[ にします。'],
+      code: ['^/[a', '[', ']', '\\['],
+    },
+    {
+      what: 'a regex with one ) too many',
+      text: inHttp('server {\nlocation ~ ^/a)$ {\n}\n}'),
+      en: ['In the regular expression ^/a)$, a ) has no ( before it.', 'How to fix it: change line 4 to location ~ ^/a$ {.'],
+      ja: ['正規表現 ^/a)$ の ) に、対になる ( がありません。', '直し方：4 行目を location ~ ^/a$ { にします。'],
+      code: ['^/a)$', '(', ')', 'location ~ ^/a$ {'],
+    },
+    {
+      what: 'a regex with a ) after a pair',
+      text: inHttp('server { location ~ (a)) {} }'),
+      en: [
+        'In the regular expression (a)), a ) has no ( before it.',
+        'How to fix it: add the missing (, or remove the extra ). If you mean the character ) itself, write \\).',
+      ],
+      ja: [
+        '正規表現 (a)) の ) に、対になる ( がありません。',
+        '直し方：足りない ( を足すか、余分な ) を消します。文字としての ) なら、\\) にします。',
+      ],
+      code: ['(a))', '(', ')', '\\)'],
+    },
+    {
+      what: 'a wildcard as a regex',
+      text: inHttp('server {\nlocation ~ *.mp4$ {\n}\n}'),
+      en: ['In a regular expression, * needs something before it to repeat.', 'How to fix it: change line 4 to location ~ \\.mp4$ {.'],
+      ja: ['正規表現では、* の前に、繰り返す文字が要ります。', '直し方：4 行目を location ~ \\.mp4$ { にします。'],
+      code: ['*', 'location ~ \\.mp4$ {'],
+    },
+    {
+      what: 'a regex with * and nothing before it',
+      text: inHttp('server { location ~ *a {} }'),
+      en: ['In a regular expression, * needs something before it to repeat.', 'How to fix it: where any characters may come, write .*.'],
+      ja: ['正規表現では、* の前に、繰り返す文字が要ります。', '直し方：どんな文字でもよいところなら、.* にします。'],
+      code: ['*', '.*'],
+    },
+    {
+      what: 'a regex with + and nothing before it',
+      text: inHttp('server { location ~ +a {} }'),
+      en: [
+        'In a regular expression, + needs something before it to repeat.',
+        'How to fix it: if you mean the character + itself, write \\+.',
+      ],
+      ja: ['正規表現では、+ の前に、繰り返す文字が要ります。', '直し方：文字としての + なら、\\+ にします。'],
+      code: ['+', '\\+'],
+    },
   ])('explains what happened and how to fix it: $what', async ({ text, en, ja, code, codeJa = code }) => {
     for (const [L, said, codesOf] of [
       ['en', en, code],

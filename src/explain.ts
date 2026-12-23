@@ -8,6 +8,7 @@ import type { IfErrorExplanation } from './explain-if'
 import type { LoadModuleExplanation } from './explain-load-module'
 import type { NestedExplanation } from './explain-nested'
 import type { ParameterExplanation } from './explain-parameter'
+import type { RegexErrorExplanation } from './explain-regex'
 import type { RootOrAliasExplanation } from './explain-root-or-alias'
 import type { SslExplanation } from './explain-ssl'
 import type { SyntaxExplanation } from './explain-syntax'
@@ -39,6 +40,7 @@ export type Explanation =
   | LoadModuleExplanation
   | RootOrAliasExplanation
   | NestedExplanation
+  | RegexErrorExplanation
   | {
       kind: 'wrong-place'
       directive: string

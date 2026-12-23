@@ -28,6 +28,7 @@ import type { MimeExplanation } from '../../src/explain-mime'
 import type { NameExplanation } from '../../src/explain-names'
 import type { NestedExplanation } from '../../src/explain-nested'
 import type { ParameterExplanation } from '../../src/explain-parameter'
+import type { RegexErrorExplanation } from '../../src/explain-regex'
 import type { ResolverExplanation } from '../../src/explain-resolver'
 import type { SilentSemicolon } from '../../src/explain-silent'
 import type { AliasExplanation } from '../../src/explain-alias'
@@ -423,6 +424,17 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     return paragraphs(say({ prefix: t.nestedPrefix, regex: t.nestedRegex, closed: t.nestedClosed }[cause]), say(t.nestedMove))
   }
 
+  const regexErrorExplained = ({ cause, regex, sign, line, fixed }: RegexErrorExplanation): Child => {
+    const code = { r: regex, s: sign, e: `\\${sign}`, c: cause === 'no-bracket' ? ']' : ')', x: fixed ?? '' }
+    const [why, how] = {
+      'no-close': [t.regexNoClose, t.regexNoCloseFix],
+      'no-bracket': [t.regexNoClose, t.regexNoCloseFix],
+      'no-open': [t.regexNoOpen, t.regexNoOpenFix],
+      repeat: [t.regexRepeat, sign === '*' ? t.regexAny : t.regexItself],
+    }[cause]
+    return paragraphs(<Words text={why} code={code} />, <Words text={fixed === null ? how : fill(t.changeLine, { n: line })} code={code} />)
+  }
+
   const explained = (e: Explanation): Child => {
     switch (e.kind) {
       case 'load-module':
@@ -446,6 +458,8 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
         return paragraphs(<Words text={t.namedAlias} code={{ l: e.location }} />, <Fmt text={t.namedAliasFix} />)
       case 'nested-location':
         return nestedExplained(e)
+      case 'regex-error':
+        return regexErrorExplained(e)
       case 'characters':
         return charactersExplained(e)
       case 'syntax':

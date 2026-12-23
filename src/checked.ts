@@ -44,6 +44,7 @@ import { explainNames, type NameExplanation } from './explain-names'
 import { explainNamesHash } from './explain-names-hash'
 import { explainNested } from './explain-nested'
 import { explainParameter } from './explain-parameter'
+import { explainRegex } from './explain-regex'
 import { explainResolver, type ResolverExplanation } from './explain-resolver'
 import { explainRoot, type RootExplanation } from './explain-root'
 import { explainRootOrAlias } from './explain-root-or-alias'
@@ -389,7 +390,8 @@ const explanationOf = (engine: Engine, files: Files, main: string, nginx: string
     explainAddress(files, answer, check, tree) ??
     explainLoadModule(error, tree) ??
     explainRootOrAlias(error, tree) ??
-    explainNested(files, error, check, tree)
+    explainNested(files, error, check, tree) ??
+    explainRegex(files, error, check)
   )
 }
 
