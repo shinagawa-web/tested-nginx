@@ -1,10 +1,13 @@
 import type { Directive, Files, Message, NginxDirective } from '@shinagawa-web/twinx-engine'
-import type { Explanation } from './explain'
+import { type Explanation, linesIn } from './explain'
+import { readOf } from './explain-advice'
 import { hasTopBlock } from './explain-by-text'
-import { changed, directivesIn, latin1, statementsOf } from './look-past'
+import { changed, directivesIn, headOf, latin1, statementsOf } from './look-past'
 import { HEADER_VARIABLES, isElsewhere, NGINX_VARIABLES } from './nginx-variables'
 
 type Use = { directive: string; file: string; line: number; start: number; end: number; head: string }
+
+type Captured = { wrap: boolean; fixed: string | null }
 
 export const UNKNOWN_VARIABLE = /^unknown "(\w+)" variable$/
 export const useOf = (name: string, flags = 'i') => new RegExp(`\\$(?:${name}(?!\\w)|\\{${name}\\})`, flags)
@@ -13,6 +16,7 @@ const MAX_PLACES = 10
 const UPPER = /^[A-Z0-9_]+$/
 const SETS = new Set(['set', 'auth_request_set', 'js_set', 'js_var', 'perl_set'])
 const MAPS = new Set(['map', 'geo', 'split_clients'])
+const WHOLE_REGEX = /^("\^?|'\^?|\^?)([\s\S]*?)((?<!\\)\$["']?|["']?)$/
 const CAPTURE = /\(\?P?<(\w+)>/g
 
 const definedIn = (directives: Directive[]): string[] =>
@@ -26,7 +30,8 @@ const definedIn = (directives: Directive[]): string[] =>
     ]
   })
 
-const replaced = (text: string, use: RegExp, name: string): string => text.replace(use, (v) => (v[1] === '{' ? `\${${name}}` : `$${name}`))
+export const replaced = (text: string, use: RegExp, name: string): string =>
+  text.replace(use, (v) => (v[1] === '{' ? `\${${name}}` : `$${name}`))
 
 const allReplaced = (files: Files, use: RegExp, name: string, except?: Use): Files =>
   Object.fromEntries(
@@ -39,6 +44,18 @@ const allReplaced = (files: Files, use: RegExp, name: string, except?: Use): Fil
       }),
     ]),
   )
+
+const wholeCaptured = (files: Files, { file, start, end }: Use, isRight: (files: Files) => boolean): Captured => {
+  const [text, read] = readOf(files[file])
+  const { words } = headOf(text, start)
+  const { start: from, end: to } = words[1]
+  const [, before, regex, after] = WHOLE_REGEX.exec(text.slice(from, to)) ?? ['', '', '(', '']
+  if (regex.startsWith('(')) return { wrap: false, fixed: null }
+  if (regex === '' || /[(|]/.test(regex) || linesIn(text, start, end) > 0) return { wrap: true, fixed: null }
+  const fixed = `${text.slice(start, from)}${before}(${regex})${after}${text.slice(to, end).replace(useOf('0', 'g'), () => '$1')}`
+  const next = changed(files[file], (given) => given.slice(0, start) + fixed + given.slice(end))
+  return { wrap: true, fixed: isRight({ ...files, [file]: next }) ? read(fixed) : null }
+}
 
 const useAt = (files: Files, { name, at: { file, line } }: Directive, use: RegExp): Use[] => {
   if (file === null || line === null || !Object.hasOwn(files, file)) return []
@@ -86,8 +103,9 @@ export const explainVariable = (
   const isName = (word: string) => word.toLowerCase() === `$${name}`
   if (all.some((d) => !isRead.has(d.name) && [...d.args, ...(d.block ?? []).map((entry) => entry.name)].some(isName))) return null
 
+  const isNumber = /^[1-9]$/.test(name)
   const used = all
-    .filter(({ args }) => args.some((arg) => use.test(arg)))
+    .filter((d) => (!isNumber || d.name === 'if') && d.args.some((arg) => use.test(arg)))
     .slice(0, MAX_PLACES)
     .flatMap((d) => useAt(files, d, use))
     .find((u) => check(allReplaced(files, everyUse, 'hostname', u))?.message === message)
@@ -95,6 +113,13 @@ export const explainVariable = (
   if (!match) return null
   const [written] = match
   const place = { directive: used.directive, line: used.line, file: used.file === main ? null : used.file }
+  if (isNumber) return { kind: 'unknown-variable', written, ...place, cause: 'in-if', suggestion: null }
+  if (name === '0') {
+    const isRight = (next: Files) =>
+      check(allReplaced(next, everyUse, 'hostname'))?.message === check(allReplaced(files, everyUse, 'hostname'))?.message
+    const { wrap, fixed } = used.directive === 'rewrite' ? wholeCaptured(files, used, isRight) : { wrap: false, fixed: null }
+    return { kind: 'unknown-variable', written, ...place, cause: wrap ? 'whole-match' : 'zero', suggestion: fixed }
+  }
   const own = written.replace(/[${}]/g, '')
   const isUpper = UPPER.test(own)
   if (isElsewhere(name) && !isUpper) return null

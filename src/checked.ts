@@ -59,7 +59,7 @@ import { explainSelf, type SelfExplanation } from './explain-self'
 import { explainServerName, type ServerNameExplanation } from './explain-server-name'
 import { explainSilent, isSame, type SilentSemicolon } from './explain-silent'
 import { explainSilentCharacters, type SilentCharacters } from './explain-silent-characters'
-import { explainSslError, explainSslWarnings, type SslExplanation } from './explain-ssl'
+import { explainSslError, explainSslWarnings, named, type SslExplanation } from './explain-ssl'
 import { explainSwallowed } from './explain-swallowed'
 import { explainSyntax } from './explain-syntax'
 import { explainTls, type TlsExplanation } from './explain-tls'
@@ -84,6 +84,7 @@ import {
   straysIn,
 } from './look-past'
 import { fileName, loadsUnknownModule } from './modules'
+import { certificateVariables, numberOf, withNumbersNamed } from './odd-variables'
 
 type FromTree = {
   loaded: string[]
@@ -194,16 +195,35 @@ const addVariables = (block: Directive[], protocol: Protocol, loaded: ReadonlySe
 const hasPlace = (list: Directive[], place: Place): boolean =>
   list.some(({ at, block }) => samePlace(at, place) || hasPlace(block ?? [], place))
 
-const define = (files: Files, variables: string[], protocol: Protocol, { file, line }: Place): Files | null => {
+const insert = (files: Files, added: string, protocol: Protocol, { file, line }: Place): Files | null => {
   if (file === null || line === null || !Object.hasOwn(files, file)) return null
   let found = false
   const next = changed(files[file], (text) => {
     const inside = statementsOf(text).find((s) => s.name === protocol && s.line === line && s.within.length === 0)?.inside
     if (!inside) return text
     found = true
-    return `${text.slice(0, inside)} ${variables.map((v) => `geo $${v} { default ""; } `).join('')}${text.slice(inside)}`
+    return `${text.slice(0, inside)} ${added}${text.slice(inside)}`
   })
   return found ? { ...files, [file]: next } : null
+}
+
+const define = (files: Files, variables: string[], protocol: Protocol, place: Place): Files | null =>
+  insert(files, variables.map((v) => `geo $${v} { default ""; } `).join(''), protocol, place)
+
+const withCertificatesRead = (files: Files, tree: Directive[]): Files | null => {
+  let next: Files | null = null
+  for (const http of named(tree, 'http')) {
+    const names = certificateVariables(http.block ?? [])
+    if (names.length > 0) next = insert(next ?? files, `log_format ${MARK} "${names.map((n) => `\${${n}}`).join('')}"; `, 'http', http.at)
+  }
+  return next
+}
+
+const withNumbers = (answer: CheckAnswer, files: Files, check: (files: Files) => CheckAnswer): CheckAnswer => {
+  if (answer.error && !UNKNOWN_VARIABLE.test(answer.error.message)) return answer
+  const next = withNumbersNamed(files)
+  const number = next && numberOf(check(next).error)
+  return number ? { ...answer, error: { message: `unknown "${number}" variable`, file: null, line: null }, refused: true } : answer
 }
 
 const placeOf = (variable: string, directives: Directive[]): Place => {
@@ -232,8 +252,16 @@ const withVariables = (
   const anyName = loadsUnknownModule([...loaded])
   let answer = first
   let guessed = 0
+  let isRead = false
   for (;;) {
     const { error } = answer
+    const read = error || isRead ? null : withCertificatesRead(files, tree)
+    if (read) {
+      isRead = true
+      files = read
+      answer = check(files)
+      continue
+    }
     const name = error && UNKNOWN_VARIABLE.exec(error.message)?.[1].toLowerCase()
     if (!name) break
     const around = blocks.filter((b) => hasPlace(b.block, error))
@@ -258,7 +286,7 @@ const withVariables = (
   const directives = directivesIn(tree)
   const index = (v: Variables[number]) => directives.findIndex(({ at }) => samePlace(at, v))
   const variables = names.map((name) => ({ name, ...placeOf(name, directives) })).sort((a, b) => index(a) - index(b))
-  return { answer, variables }
+  return { answer: withNumbers(answer, files, check), variables }
 }
 
 const MODULE_NOTE = /^not checked: file "\/etc\/nginx\/(.+)" in "load_module" was not given$/

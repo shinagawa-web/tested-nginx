@@ -170,6 +170,11 @@ export type ConfigCheckText = {
   addMap: string
   notDefined: string
   defineVariable: string
+  captureNumbers: string
+  captureWhole: string
+  captureWholeLine: string
+  captureInIf: string
+  captureInIfFix: string
   oneDefault: string
   oneDefaultFix: string
   sameListen: string

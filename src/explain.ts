@@ -94,7 +94,7 @@ export type Explanation =
       directive: string
       line: number
       file: string | null
-      cause: 'environment' | 'similar' | 'upgrade' | 'undefined'
+      cause: 'environment' | 'similar' | 'upgrade' | 'undefined' | 'zero' | 'whole-match' | 'in-if'
       suggestion: string | null
     }
   | {
