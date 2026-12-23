@@ -77,7 +77,7 @@ export const ja: Strings = {
     addBrace: '足りない `}` を足します。',
     checkBlocks: '途中のブロックの閉じ忘れでも、このエラーになります。{n} 行目より後のブロックも確かめてください。',
     omitted: '{n} 行目の {x} は、設定の一部を省いた印です。nginx の設定としては書けません。',
-    omittedFix: '{n} 行目を消すか、省かれている設定を書きます。',
+    omittedFix: '{n} 行目の {x} を消すか、省かれている設定を書きます。',
     slashComment: 'nginx のコメントは `#` で始めます。`//` はコメントになりません。',
     extraBrace: '{n} 行目の `}` には、対になる `{` がありません。',
     extraBraceLast: '{o} 行目の {x} は、{c} 行目の `}` で閉じています。',

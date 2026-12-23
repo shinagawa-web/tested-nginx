@@ -27,6 +27,7 @@ import {
   explainUnused,
 } from './explain-advice'
 import { explainBrace } from './explain-brace'
+import { textOf } from './explain-by-text'
 import { explainListen } from './explain-listen'
 import { explainLocation } from './explain-location'
 import { explainMime, type MimeExplanation } from './explain-mime'
@@ -37,7 +38,20 @@ import { explainSilent, type SilentSemicolon } from './explain-silent'
 import { explainSslError, explainSslWarnings, type SslExplanation } from './explain-ssl'
 import { explainVariable, UNKNOWN_VARIABLE, useOf } from './explain-variable'
 import { type ConflictExplanation, explainConflicts, explainWarnings, type WarningExplanation } from './explain-warnings'
-import { changed, CONTEXTS, directivesIn, GEOIP, lookPast, type Statement, statementsOf, stopsAtDirective } from './look-past'
+import {
+  changed,
+  CONTEXTS,
+  directivesIn,
+  GEOIP,
+  isStray,
+  isStrayMessage,
+  latin1,
+  lookPast,
+  type Statement,
+  statementsOf,
+  stopsAtDirective,
+  straysIn,
+} from './look-past'
 import { fileName, loadsUnknownModule } from './modules'
 
 type FromTree = {
@@ -215,6 +229,41 @@ const withBrotli = (answer: CheckAnswer, tree: Directive[], loaded: ReadonlySet<
   return error && (!answer.error || comesFirst(tree, error, answer.error)) ? { ...all, error, refused: true } : all
 }
 
+const comesBefore = (stray: Place, given: Files, files: Files, check: (files: Files) => CheckAnswer): boolean => {
+  const { file, line } = stray
+  if (file === null || !Object.hasOwn(given, file)) return false
+  const text = given[file]
+  const start = straysIn(typeof text === 'string' ? text : latin1(text)).find((s) => s.line === line)?.start
+  if (start === undefined) return false
+  const stopped = changed(files[file], (t) => `${t.slice(0, start)};${t.slice(start)}`)
+  return check({ ...files, [file]: stopped }).error?.message === 'unexpected ";"'
+}
+
+const withStray = (
+  answer: CheckAnswer,
+  tree: Directive[],
+  given: Files,
+  files: Files,
+  check: (files: Files) => CheckAnswer,
+): CheckAnswer => {
+  const stray = directivesIn(tree).find((d) => isStray(d.name))
+  if (!stray) return answer
+  const known = { ...answer, notes: answer.notes.filter((n) => !isStrayMessage(n)) }
+  if (answer.error && !comesBefore(stray.at, given, files, check)) return known
+  return { ...known, error: { message: `unknown directive "${stray.name}"`, ...stray.at }, refused: true }
+}
+
+const atItsStart = (error: Message, files: Files): Message => {
+  const text = error.file !== null && Object.hasOwn(files, error.file) ? textOf(files[error.file]) : ''
+  const [stray] = straysIn(text)
+  return stray ? { ...error, line: stray.line } : error
+}
+
+const stoppedBy = (whole: CheckAnswer, unread: Message | null, files: Files): CheckAnswer => {
+  if (!unread || !whole.error || !stopsAtDirective(whole)) return whole
+  return { ...whole, error: isStrayMessage(whole.error) ? atItsStart(whole.error, files) : unread }
+}
+
 const judged = (engine: Engine, files: Files, main: string, nginx: string): Judged => {
   const asGiven = engine.check(files, main, nginx)
   const { wrapped } = asGiven
@@ -225,11 +274,11 @@ const judged = (engine: Engine, files: Files, main: string, nginx: string): Judg
   const found = walk(tree, { loaded: [], geoip: [] })
   const loaded = new Set(found.loaded.map(fileName))
   const check = (next: Files) => engine.check(next, main, nginx)
-  const first = parsed.error && stopsAtDirective(whole) ? { ...whole, error: parsed.error } : whole
+  const first = stoppedBy(whole, parsed.error, given)
   const past = lookPast(first, given, tree, loaded, check, (next) => treeOf(engine, next, main, nginx).tree)
   const { answer: known, variables } = withVariables(past.answer, check, past.files, tree, loaded)
   const noted = withPaths(past.withNotes(known), tree, main)
-  const answer = { ...withBrotli(noted, tree, loaded), ...found, variables }
+  const answer = { ...withBrotli(withStray(noted, tree, given, past.files, check), tree, loaded), ...found, variables }
   if (!wrapped || answer.error || (answer.refused && found.loaded.length === 0)) return answer
   return { ...answer, error: { message: 'no "events" section in configuration', file: null, line: null }, refused: true }
 }
@@ -263,9 +312,10 @@ const withNginxLines = (answer: Checked, files: Files): Checked => {
     const { text, statements } = known
     const onLine = statements.filter((s) => s.line === line)
     if (onLine.length === 0) return m
-    const last = onLine[onLine.length - 1]
+    const stray = isStrayMessage(m) ? straysIn(text).find((s) => s.line === line) : undefined
+    const last = stray ?? onLine[onLine.length - 1]
     const more = text.slice(last.start, last.inside ?? last.end).split('\n').length - 1
-    return more > 0 && isAboutLast(message, text, onLine) ? { ...m, line: line + more } : m
+    return more > 0 && (stray || isAboutLast(message, text, onLine)) ? { ...m, line: line + more } : m
   }
   const { error, warnings, lineExplanations, ignored, conflicts } = answer
   return {

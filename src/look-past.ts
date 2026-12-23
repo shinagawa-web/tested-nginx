@@ -109,6 +109,11 @@ export const headOf = (text: string, start: number): { words: { start: number; e
   }
 }
 
+export const isStray = (name: string): boolean => !/^[a-z_]/i.test(name)
+
+export const straysIn = (text: string): Statement[] =>
+  statementsOf(text).filter((s) => isStray(s.name) && s.within.every((block) => CONTEXTS.has(block)))
+
 export const latin1 = (bytes: Uint8Array | number[]) => Array.from(bytes, (byte) => String.fromCharCode(byte)).join('')
 
 export const changed = (given: Files[string], change: (text: string) => string): Files[string] =>
@@ -163,6 +168,8 @@ const errorKey = ({ error }: CheckAnswer): string | null => {
   const name = error && UNKNOWN_DIRECTIVE.exec(error.message)?.[1]
   return error && name !== null && name !== undefined ? keyOf(name, error) : null
 }
+
+export const isStrayMessage = ({ message }: Message): boolean => /^unknown directive "(?![a-z_])/i.test(message)
 
 export const stopsAtDirective = (answer: CheckAnswer): boolean => errorKey(answer) !== null
 

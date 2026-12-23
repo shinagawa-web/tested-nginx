@@ -67,7 +67,7 @@ describe.each(['1.18', '1.30'])('at nginx %s', (nginx) => {
     { what: '"//" after "{"', given: inServer('location / { // text\n}'), explanation: slash(4, 'location / { # text') },
     { what: '"//" after "}"', given: inServer('location / {\n} // text'), explanation: slash(5, '} # text') },
     { what: 'two "//"', given: inServer('// a\n// b'), explanation: slash(4, '# a') },
-    { what: 'a "//" before a block', given: inServer('//location / {\n//}\nroot /a;'), explanation: slash(5, '#}') },
+    { what: 'a "//" before a block', given: inServer('//location / {\n//}\nroot /a;'), explanation: slash(4, '#location / {') },
     { what: 'a "//" with a quote in it', given: inServer('// a "b\nroot /a;'), explanation: slash(4, '# a "b') },
     { what: 'a "//" between two lines of a directive', given: inServer('listen 80\n// x\nserver_name a;'), explanation: slash(5, '# x') },
     {
@@ -116,12 +116,181 @@ describe.each(['1.18', '1.30'])('at nginx %s', (nginx) => {
 
   it.each<{ what: string; given: string }>([
     { what: 'dots as a value', given: inServer('location / {\nproxy_pass ...;\n}') },
-    { what: 'dots inside a block on one line', given: inServer('location / { ... }') },
     { what: 'an address over two lines', given: inServer('location / {\nproxy_pass http:\n//x;\n}') },
     { what: 'a "}" too many in a part of a configuration', given: 'server {\n}\n}\n' },
   ])('says nothing about $what', ({ given }) => {
     const answer = answerOf(given, nginx)
     expect(answer.error).not.toBeNull()
+    expect(answer).not.toHaveProperty('explanation')
+  })
+
+  it.each<{ what: string; given: string | Files; name: string; at: [line: number, file?: string]; explanation?: Explanation }>([
+    { what: 'dots before a directive', given: inServer('listen 80;\n...\nroot /b;'), name: '...', at: [6], explanation: omitted('...', 5) },
+    {
+      what: '"//" before a directive',
+      given: inServer('listen 80; // main port\nroot /b;'),
+      name: '//',
+      at: [5],
+      explanation: slash(4, 'listen 80; # main port'),
+    },
+    {
+      what: 'the first of two "//"',
+      given: inServer('listen 80; // a\nroot /b; // b\nindex c;'),
+      name: '//',
+      at: [5],
+      explanation: slash(4, 'listen 80; # a'),
+    },
+    {
+      what: '"//" after a "//" that is a value',
+      given: inServer('error_page 404 //; // a\nroot /b;'),
+      name: '//',
+      at: [5],
+      explanation: slash(4, 'error_page 404 //; # a'),
+    },
+    { what: 'a variable', given: inServer('$name value;'), name: '$name', at: [4] },
+    { what: 'an option', given: inServer('-x;'), name: '-x', at: [4] },
+    { what: 'an empty name', given: inServer('""\na;'), name: '', at: [5] },
+    { what: 'an escaped quote', given: inServer('"...\\"x"\na;'), name: '..."x', at: [5] },
+    {
+      what: 'a long name',
+      given: inServer(`${'.'.repeat(3000)}\na;`),
+      name: '.'.repeat(3000),
+      at: [5],
+      explanation: omitted('.'.repeat(3000), 4),
+    },
+    { what: 'dots before a block', given: inServer('...\nlocation / {\n}'), name: '...', at: [5], explanation: omitted('...', 4) },
+    {
+      what: 'dots before another error',
+      given: inServer('...\nroot /b;\ngzip maybe;'),
+      name: '...',
+      at: [5],
+      explanation: omitted('...', 4),
+    },
+    { what: 'dots before a "}" too many', given: `${inServer('...\nroot /b;')}}\n`, name: '...', at: [5], explanation: omitted('...', 4) },
+    {
+      what: 'dots after an error found at the end of http',
+      given: inServer('location / {\n}\nlocation / {\n}\n...\nroot /b;'),
+      name: '...',
+      at: [9],
+      explanation: omitted('...', 8),
+    },
+    {
+      what: 'dots after an unknown variable',
+      given: inServer('return 200 $nope;\n...\nroot /b;'),
+      name: '...',
+      at: [6],
+      explanation: omitted('...', 5),
+    },
+    {
+      what: 'dots in an included file',
+      given: withFile('server {\n...\nroot /b;\n}\n'),
+      name: '...',
+      at: [3, 'a.conf'],
+      explanation: omitted('...', 2, 'a.conf'),
+    },
+    {
+      what: 'dots in a file given as bytes',
+      given: { [main]: Array.from(new TextEncoder().encode(inServer('# あ\n…\nroot /b;'))) },
+      name: '…',
+      at: [6],
+      explanation: omitted('…', 5),
+    },
+    { what: 'dots in a part of a configuration', given: '...\nlisten 80;', name: '...', at: [2], explanation: omitted('...', 1) },
+    {
+      what: 'dots in a server with no http',
+      given: 'server {\nlisten 80;\n...\nroot /b;\n}',
+      name: '...',
+      at: [4],
+      explanation: omitted('...', 3),
+    },
+    {
+      what: 'text in brackets',
+      given: inServer('[some config....]\nroot /b;'),
+      name: '[some',
+      at: [5],
+      explanation: omitted('[some config....]', 4),
+    },
+    {
+      what: 'dots in parentheses',
+      given: inServer('(...more fastcgi_param...)\nroot /b;'),
+      name: '(...more',
+      at: [5],
+      explanation: omitted('(...more fastcgi_param...)', 4),
+    },
+    { what: 'dots with a ";"', given: inServer('...;'), name: '...', at: [4], explanation: omitted('...;', 4) },
+    { what: 'dots with a ";" in a block', given: inServer('location / { ...; }'), name: '...', at: [4], explanation: omitted('...;', 4) },
+    {
+      what: 'dots with no space before "}"',
+      given: inServer('location / {...}\nroot /b;'),
+      name: '...}',
+      at: [5],
+      explanation: omitted('...', 4),
+    },
+    { what: 'a path', given: inServer('../x\nroot /b;'), name: '../x', at: [5] },
+    { what: 'two dots in brackets', given: inServer('[a.b..c]\nroot /b;'), name: '[a.b..c]', at: [5] },
+    { what: 'dots after brackets', given: inServer('[some] ...\nroot /b;'), name: '[some]', at: [5] },
+    { what: 'dots before a quote', given: inServer('... "x"\nroot /b;'), name: '...', at: [5] },
+  ])('stops as nginx does at $what', ({ given, name, at: [line, file = main], explanation }) => {
+    const answer = answerOf(given, nginx)
+    expect(answer.error).toEqual({ message: `unknown directive "${name}"`, line, file })
+    expect(answer.refused).toBe(true)
+    expect(answer.notes).toEqual([])
+    expect(answer.explanation).toEqual(explanation)
+  })
+
+  it.each([
+    ['... (same configuration as above) ...', '... (same configuration as above) ...'],
+    ['(...more fastcgi_param...)', '(...more fastcgi_param...)'],
+    ['[some config....]', '[some config....]'],
+    ['(some config...)', '(some config...)'],
+    ['location / { ... }', '...'],
+    ['location / { ... }\nroot /b;', '...'],
+    ['location / {...}', '...'],
+    ['location / { … other settings … }', '… other settings …'],
+  ])('takes %s for settings left out', (body, text) => {
+    expect(answerOf(inServer(body), nginx).explanation).toEqual(omitted(text, 4))
+  })
+
+  it.each<{ what: string; body: string; message: string }>([
+    { what: 'a wrong value', body: 'gzip maybe;', message: 'invalid value "maybe" in "gzip" directive, it must be "on" or "off"' },
+    { what: 'an unknown log format', body: 'access_log /a nofmt;', message: 'unknown log format "nofmt"' },
+  ])('keeps $what that comes before the dots', ({ body, message }) => {
+    const answer = answerOf(inServer(`${body}\n...\nroot /b;`), nginx)
+    expect(answer.error).toEqual({ message, line: 4, file: main })
+    expect(answer.notes).toEqual([])
+    expect(answer.explanation?.kind).not.toBe('omitted')
+  })
+
+  it('keeps an error at the end of http when the dots come after http', () => {
+    const { error } = answerOf(`${inServer('location / {\n}\nlocation / {\n}')}...\nx;\n`, nginx)
+    expect(error?.message).toBe('duplicate location "/"')
+  })
+
+  it.each([
+    ['1', 'brotli maybe;\n...\nroot /b;', 'invalid value "maybe" in "brotli" directive, it must be "on" or "off"'],
+    ['2', '...\nroot /b;\nbrotli maybe;', 'unknown directive "..."'],
+  ])('takes the first of dots and an error of brotli (%s)', (_, body, message) => {
+    const { error } = answerOf(`load_module modules/ngx_http_brotli_filter_module.so;\n${inServer(body)}`, nginx)
+    expect(error?.message).toBe(message)
+  })
+
+  it('leaves a name that a module may have as a note', () => {
+    const note = { message: 'unknown directive "foo_bar", perhaps from a third-party module', line: 4, file: main }
+    const alone = answerOf(inServer('foo_bar on;'), nginx)
+    expect([alone.error, alone.notes]).toEqual([null, [note]])
+    const withDots = answerOf(inServer('foo_bar on;\n...\nroot /b;'), nginx)
+    expect([withDots.error?.message, withDots.notes]).toEqual(['unknown directive "..."', [note]])
+  })
+
+  it.each([
+    ['map', 'events {}\nhttp {\nmap $uri $b {\n... x;\n-x y;\n}\n}\n'],
+    ['types', 'events {}\nhttp {\ntypes {\n... html2;\n}\n}\n'],
+    ['geo', 'events {}\nhttp {\ngeo $c {\n... 1;\n127.0.0.1 1;\n}\n}\n'],
+    ['a path', inServer('root /a/.../b;')],
+    ['include', inServer('include ../x;')],
+  ])('refuses no names or values in %s', (_, given) => {
+    const answer = answerOf(given, nginx)
+    expect(answer.error).toBeNull()
     expect(answer).not.toHaveProperty('explanation')
   })
 

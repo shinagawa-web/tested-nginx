@@ -76,7 +76,7 @@ export const en = {
     addBrace: ' add the missing `}`.',
     checkBlocks: ' A block further inside that is not closed gives this error too, so also check the blocks after line {n}.',
     omitted: 'The {x} on line {n} stands for settings that were left out. nginx does not take it.',
-    omittedFix: ' remove line {n}, or write the settings that were left out.',
+    omittedFix: ' remove the {x} on line {n}, or write the settings that were left out.',
     slashComment: 'Comments in nginx start with `#`. `//` does not start one.',
     extraBrace: 'The `}` on line {n} has no `{`.',
     extraBraceLast: ' The {x} on line {o} is closed by the `}` on line {c}.',
