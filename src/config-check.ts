@@ -44,6 +44,12 @@ export type ConfigCheckText = {
   omitted: string
   omittedFix: string
   slashComment: string
+  hiddenSpace: string
+  hiddenSpaceFix: string
+  hiddenCharacterFix: string
+  wrongQuote: string
+  fullWidth: string
+  writeAgain: string
   extraBrace: string
   extraBraceLast: string
   extraBraceOne: string
