@@ -145,7 +145,7 @@ export const headsAt = (files: Files, { file, line }: Place, name: string, isIt:
     if (s.line !== line || s.name !== name) return []
     const { words } = headOf(text, s.start)
     const written = words.map(({ start, end }) => text.slice(start, end))
-    return isIt(written.slice(1).map((word) => read(valueOf(word)))) ? [{ file, words, written, read }] : []
+    return isIt(written.slice(1).map((word) => read(valueOf(word)))) ? [{ file, words, end: s.end, written, read }] : []
   })
 }
 

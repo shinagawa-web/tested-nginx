@@ -62,6 +62,17 @@ export type Explanation =
       merge: boolean
     }
   | {
+      kind: 'duplicate-location'
+      path: string
+      written: string
+      line: number
+      file: string
+      earlier: At & { written: string }
+      exact: boolean
+      modifier: boolean
+      same: boolean
+    }
+  | {
       kind: 'names-hash'
       name: string
       at: At

@@ -474,7 +474,6 @@ describe.each(['1.18', '1.30'])('at nginx %s', (nginx) => {
       given: inServer('location / {\nalias /a;\nroot /b;\n}'),
       message: '"root" directive is duplicate, "alias" directive was specified earlier',
     },
-    { what: 'two locations', given: inServer('location / {\n}\nlocation / {\n}'), message: 'duplicate location "/"' },
     { what: 'values over two lines', given: inHttp('root /a\n/b;'), message: values('root') },
     { what: 'a directive among the values', given: inHttp('root /a index b;'), message: values('root') },
   ])('explains nothing: $what', ({ given, message }) => {

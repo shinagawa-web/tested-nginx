@@ -84,6 +84,10 @@ export type ConfigCheckText = {
   socketOptionsFix: string
   socketSettings: string
   socketSettingsFix: string
+  sameLocation: string
+  sameLocationPath: string
+  sameLocationFix: string
+  sameLocationMerge: string
   longName: string
   longNameAdd: string
   longNameChange: string

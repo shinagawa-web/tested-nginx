@@ -120,6 +120,10 @@ export const ja: Strings = {
     socketOptionsFix: '{n} 行目の `listen` から {o} を消します。',
     socketSettings: '{a} 全体の設定（{o} など）は、1 つの `listen` にまとめて書きます。{w}の `listen` に、もう書いてあります。',
     socketSettingsFix: '{n} 行目の {o} を消し、要るなら {w}の `listen` に足します。',
+    sameLocation: '同じ {l} が、{w}にもあります。',
+    sameLocationPath: '{w}にも、同じパスの {e} があります。`^~` を付けても、別の `location` にはなりません。',
+    sameLocationFix: '中身も同じなので、どちらか 1 つを消します。',
+    sameLocationMerge: '2 つの中身を 1 つの `location` にまとめて、もう 1 つを消します。',
     longName:
       '`server_name` に書ける名前の長さは、`server_names_hash_bucket_size` の大きさで決まります。いちばん長い {s}（{w}）が、今の {b} に収まりません。',
     longNameAdd: '`http` の中に、{x} を足します。',
