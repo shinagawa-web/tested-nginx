@@ -21,6 +21,7 @@ import type {
   SlashExplanation,
   UnusedExplanation,
 } from '../../src/explain-advice'
+import type { MimeExplanation } from '../../src/explain-mime'
 import type { NameExplanation } from '../../src/explain-names'
 import type { ParameterExplanation } from '../../src/explain-parameter'
 import type { SilentSemicolon } from '../../src/explain-silent'
@@ -487,8 +488,15 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     )
   }
 
-  const nameExplained = (e: NameExplanation | undefined): Child => {
+  const mimeExplained = ({ always, type, directive, remove, at }: MimeExplanation): Child =>
+    paragraphs(
+      <Words text={always ? t.mimeAlways : t.mimeTwice} code={{ x: type, d: directive }} />,
+      <Words text={fill(t.mimeRemove, { n: at })} code={{ x: remove }} />,
+    )
+
+  const lineExplained = (e: NameExplanation | MimeExplanation | undefined): Child => {
     if (!e) return null
+    if (e.kind === 'mime-type') return mimeExplained(e)
     const { name, host, path, port, fix } = e
     const how = { replace: t.nameReplace, remove: t.nameRemove, location: t.nameLocation }[fix]
     const more = (port === null ? '' : t.namePort) + (path === null ? '' : t.namePath)
@@ -622,9 +630,9 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
   }[view.state]
   const said = [...view.nginx.warnings, ...view.nginx.conflicts, ...view.nginx.ignored]
   const { explanation } = view.nginx
-  const nameExplanationOf = (m: Message, i: number): NameExplanation | undefined => {
+  const lineExplanationOf = (m: Message, i: number): NameExplanation | MimeExplanation | undefined => {
     const isSame = (x: Message) => x.message === m.message && samePlace(x, m)
-    return view.nginx.nameExplanations.filter(isSame)[said.slice(0, i).filter(isSame).length]
+    return view.nginx.lineExplanations.filter(isSame)[said.slice(0, i).filter(isSame).length]
   }
   const lastExplained = view.nginx.warnings.findLast(explanation?.kind === 'ssl-on' ? isSslWarning : isListenHttp2)
   const { users, hosts, files, cpu } = view.folded
@@ -661,7 +669,7 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
                 {where(m)}
                 {m.message}
                 {explanation && m === lastExplained ? warningExplained(explanation, m.line) : null}
-                {nameExplained(nameExplanationOf(m, i))}
+                {lineExplained(lineExplanationOf(m, i))}
                 {view.nginx.conflictExplanations
                   .filter(({ message }) => message === m.message && said.findLastIndex((x) => x.message === message) === i)
                   .map(conflictExplained)}

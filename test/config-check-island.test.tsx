@@ -2454,6 +2454,63 @@ describe('config check island', () => {
     }
   })
 
+  it.each<{ what: string; text: string; en: [string, string][]; ja: [string, string][]; code: string[] }>([
+    {
+      what: 'text/html and a type written twice',
+      text: 'gzip_types text/css\ntext/html\nTEXT/CSS;',
+      en: [
+        [
+          'gzip_types always has text/html in it. Leaving it there changes nothing.',
+          'How to fix it: to stop the warning, remove text/html from line 4.',
+        ],
+        [
+          'text/css is in gzip_types already. Leaving it there changes nothing.',
+          'How to fix it: to stop the warning, remove TEXT/CSS from line 5.',
+        ],
+      ],
+      ja: [
+        [
+          'text/html は、gzip_types にはじめから入っています。このままでも動きは変わりません。',
+          '直し方：警告を消すには、4 行目の text/html を消します。',
+        ],
+        [
+          'text/css は、gzip_types にもう書いてあります。このままでも動きは変わりません。',
+          '直し方：警告を消すには、5 行目の TEXT/CSS を消します。',
+        ],
+      ],
+      code: ['gzip_types', 'text/html', 'text/html'],
+    },
+    {
+      what: 'nothing but text/html',
+      text: 'gzip_types text/html;',
+      en: [
+        [
+          'gzip_types always has text/html in it. Leaving it there changes nothing.',
+          'How to fix it: to stop the warning, remove gzip_types text/html; from line 3.',
+        ],
+      ],
+      ja: [
+        [
+          'text/html は、gzip_types にはじめから入っています。このままでも動きは変わりません。',
+          '直し方：警告を消すには、3 行目の gzip_types text/html; を消します。',
+        ],
+      ],
+      code: ['gzip_types', 'text/html', 'gzip_types text/html;'],
+    },
+  ])('explains a duplicate MIME type under each warning: $what', async ({ text, en, ja, code }) => {
+    for (const [L, expected] of [
+      ['en', en],
+      ['ja', ja],
+    ] as const) {
+      render(null, root)
+      await mount(L)
+      await type(`events {}\nhttp {\n${text}\n}\n`)
+      const items = [...$('cres').querySelectorAll('li')].filter((x) => x.textContent?.includes('duplicate MIME type'))
+      expect(items.map((x) => [...x.querySelectorAll('p')].map((p) => p.textContent))).toEqual(expected)
+      expect([...items[0].querySelectorAll('code')].map((x) => x.textContent).toSorted()).toEqual(code.toSorted())
+    }
+  })
+
   const sslServer = (port: number) => `server {\nlisten ${port};\nssl on;\nssl_certificate a;\nssl_certificate_key b;\n}`
   const sslServers = (n: number) => Array.from({ length: n }, (_, i) => sslServer(8441 + i)).join('\n')
   const sslCause = {
