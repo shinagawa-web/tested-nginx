@@ -37,6 +37,7 @@ describe.each(['1.18', '1.30'])('at nginx %s', (nginx) => {
     ['ssl_protocols tls1.2 TLS1.3;', 'ssl_protocols TLSv1.2 TLSv1.3;'],
     ['ssl_protocols TLSv1.2 TLS1.2;', 'ssl_protocols TLSv1.2;'],
     ['ssl_protocols TLSv1_2;', 'ssl_protocols TLSv1.2;'],
+    ['ssl_protocols TLS1.1;', null],
     ['ssl_protocols TLSv1.4;', null],
     ['error_log /tmp/a warning;', 'error_log /tmp/a warn;'],
     ['error_log "/tmp/a b" err;', 'error_log "/tmp/a b" error;'],

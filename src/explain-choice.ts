@@ -86,7 +86,9 @@ export const explainChoice = (files: Files, error: Message, check: (files: Files
   const { all, shown = all, of = 'value' } = choicesOf(directive) ?? SWITCH
   const isBlock = text[headOf(text, at[0].start).end] === '{'
   const from = of === 'level' ? 2 : 1
-  const known = written.slice(from).map((word) => (all.includes(valueOf(word)) ? valueOf(word) : nearest(read(valueOf(word)), all)))
+  const known = written
+    .slice(from)
+    .map((word) => (all.includes(valueOf(word)) ? valueOf(word) : nearest(read(valueOf(word)), of === 'some' ? all : shown)))
   const values = [...written.slice(0, from), ...new Set(known)].filter((word) => word !== null)
   const fixed = known.includes(null)
     ? null
