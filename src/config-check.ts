@@ -60,6 +60,7 @@ export type ConfigCheckText = {
   moveWeb: string
   onceInBlock: string
   once: string
+  offAlone: string
   alsoOnLine: string
   alsoOnLineOf: string
   removeOne: string
@@ -184,6 +185,23 @@ export type ConfigCheckText = {
   longName: string
   longNameAdd: string
   longNameChange: string
+  loadModuleFirst: string
+  loadModuleMove: string
+  rootAndAlias: string
+  rootOrAlias: string
+  namedAlias: string
+  namedAliasFix: string
+  nestedPrefix: string
+  nestedRegex: string
+  nestedClosed: string
+  nestedMove: string
+  regexNoClose: string
+  regexNoCloseFix: string
+  regexNoOpen: string
+  regexNoOpenFix: string
+  regexRepeat: string
+  regexAny: string
+  regexItself: string
   sslRemoved: string
   sslOld: string
   sslOnListen: string
@@ -191,6 +209,7 @@ export type ConfigCheckText = {
   sslChange: string
   sslChangeMore: string
   sslChangeTo: string
+  sslAdd: string
   onePort: string
   splitLine: string
   changeLine: string

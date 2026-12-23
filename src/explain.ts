@@ -5,7 +5,11 @@ import { explainByText } from './explain-by-text'
 import type { CertificateExplanation } from './explain-certificate'
 import type { CharactersExplanation } from './explain-characters'
 import type { IfErrorExplanation } from './explain-if'
+import type { LoadModuleExplanation } from './explain-load-module'
+import type { NestedExplanation } from './explain-nested'
 import type { ParameterExplanation } from './explain-parameter'
+import type { RegexErrorExplanation } from './explain-regex'
+import type { RootOrAliasExplanation } from './explain-root-or-alias'
 import type { SslExplanation } from './explain-ssl'
 import type { SyntaxExplanation } from './explain-syntax'
 import type { UndefinedExplanation } from './explain-undefined'
@@ -33,6 +37,10 @@ export type Explanation =
   | IfErrorExplanation
   | CertificateExplanation
   | UndefinedExplanation
+  | LoadModuleExplanation
+  | RootOrAliasExplanation
+  | NestedExplanation
+  | RegexErrorExplanation
   | {
       kind: 'wrong-place'
       directive: string
@@ -41,7 +49,7 @@ export type Explanation =
       places: string[][]
       web: string[] | null
     }
-  | { kind: 'duplicate'; directive: string; isBlock: boolean; inBlock: boolean; line: number; file: string; earlier: At }
+  | { kind: 'duplicate'; directive: string; isBlock: boolean; inBlock: boolean; line: number; file: string; earlier: At; off?: boolean }
   | { kind: 'omitted'; text: string; line: number; file: string }
   | { kind: 'slash-comment'; line: number; file: string; fixed: string }
   | {

@@ -458,18 +458,23 @@ describe.each(['1.18', '1.30'])('at nginx %s', (nginx) => {
       given: inHttp('limit_req_zone $uri zone=a:1m rate=1r/s;\nlimit_req zone=a;\nlimit_req zone=a;'),
       message: duplicate('limit_req'),
     },
-    { what: 'mirror off after a mirror', given: inHttp('mirror /a;\nmirror off;'), message: duplicate('mirror') },
-    {
-      what: 'root after alias',
-      given: inServer('location / {\nalias /a;\nroot /b;\n}'),
-      message: '"root" directive is duplicate, "alias" directive was specified earlier',
-    },
+    { what: 'off twice on one line', given: inHttp('mirror off; mirror off;'), message: duplicate('mirror') },
     { what: 'values over two lines', given: inHttp('root /a\n/b;'), message: values('root') },
     { what: 'a directive among the values', given: inHttp('root /a index b;'), message: values('root') },
   ])('explains nothing: $what', ({ given, message }) => {
     const answer = answerOf(given, nginx)
     expect(answer.error?.message).toBe(message)
     expect(answer).not.toHaveProperty('explanation')
+  })
+
+  it.each([
+    { what: 'off after a value', body: 'mirror /a;\nmirror off;', earlier: 3, line: 4 },
+    { what: 'a value after off', body: 'mirror off;\nmirror /a;', earlier: 3, line: 4 },
+    { what: 'off after two values', body: 'mirror /a;\nmirror /b;\nmirror off;', earlier: 4, line: 5 },
+  ])('explains off beside another of a directive that can be there many times: $what', ({ body, earlier, line }) => {
+    const answer = answerOf(inHttp(body), nginx)
+    expect(answer.error).toEqual({ file: main, line, message: duplicate('mirror') })
+    expect(answer.explanation).toEqual({ kind: 'duplicate', ...twice('mirror', earlier, line, { off: true }) })
   })
 
   it('names the file of the other place when it is not the file of the error', () => {
@@ -554,4 +559,25 @@ it.each([
   const answer = checked({ check: spy, parse, directives }, { [main]: text }, main, '1.30')
   expect(answer.explanation).toBeDefined()
   expect(spy).toHaveBeenCalledTimes(1)
+})
+
+describe('proxy_redirect off beside another proxy_redirect', () => {
+  const redirects = (...values: string[]) =>
+    inServer(`location / {\nproxy_pass http://127.0.0.1;\n${values.map((value) => `proxy_redirect ${value};`).join('\n')}\n}`)
+
+  it.each([
+    { what: 'off twice', values: ['off', 'off'] },
+    { what: 'off first', values: ['off', 'http://a/ /'] },
+    { what: 'off last', values: ['http://a/ /', 'off'] },
+  ])('is explained at 1.30, and accepted at 1.18: $what', ({ values }) => {
+    const { error, explanation } = answerOf(redirects(...values))
+    expect(error).toEqual({ file: main, line: 7, message: duplicate('proxy_redirect') })
+    expect(explanation).toEqual({ kind: 'duplicate', ...twice('proxy_redirect', 6, 7, { off: true }) })
+    expect(answerOf(redirects(...values), '1.18').error).toBeNull()
+  })
+
+  it.each(['1.18', '1.30'])('is not there for two values at %s', (nginx) => {
+    const { error, explanation } = answerOf(redirects('http://a/ /', 'http://b/ /'), nginx)
+    expect([error, explanation]).toEqual([null, undefined])
+  })
 })

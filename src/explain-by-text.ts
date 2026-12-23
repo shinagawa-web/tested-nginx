@@ -26,7 +26,7 @@ export const textOf = (given: Files[string]): string =>
 
 const wordsAt = (text: string, start: number): string[] => headOf(text, start).words.map((w) => text.slice(w.start, w.end))
 
-const find = (tree: Directive[], name: string, { file, line }: Failed, within: Directive[] = []): Found[] =>
+export const find = (tree: Directive[], name: string, { file, line }: Failed, within: Directive[] = []): Found[] =>
   tree.flatMap((d, i) => [
     ...(d.name === name && d.at.file === file && d.at.line === line ? [{ directive: d, within, before: tree.slice(0, i) }] : []),
     ...(d.block && CONTEXTS.has(d.name) ? find(d.block, name, { file, line, message: '' }, [...within, d]) : []),
@@ -93,11 +93,15 @@ const wrongPlace = (found: Found[], { file }: Failed, table: NginxDirective[]): 
   }
 }
 
+const isOff = ({ args }: Directive): boolean => args[0] === 'off'
+
 const duplicate = (found: Found[], { file, line }: Failed): Explanation | null => {
   for (const { directive, within, before } of found) {
-    const earlier = before.findLast((d) => d.name === directive.name)
+    const canRepeat = REPEATABLE.has(directive.name)
+    const all = before.filter((d) => d.name === directive.name)
+    const earlier = canRepeat && !isOff(directive) ? all.findLast(isOff) : all.at(-1)
     if (!earlier) continue
-    if (REPEATABLE.has(directive.name) || (earlier.at.file === file && earlier.at.line === line)) return null
+    if (earlier.at.file === file && earlier.at.line === line) return null
     return {
       kind: 'duplicate',
       directive: directive.name,
@@ -106,6 +110,7 @@ const duplicate = (found: Found[], { file, line }: Failed): Explanation | null =
       line,
       file,
       earlier: atOf(earlier, file),
+      ...(canRepeat && { off: true }),
     }
   }
   return null
@@ -155,7 +160,7 @@ const missingBrace = (text: string): Explanation | null => {
   }
 }
 
-const unclosedBlock = (
+export const unclosedBlock = (
   text: string,
   directive: string,
   { file, line }: Failed,

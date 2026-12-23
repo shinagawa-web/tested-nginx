@@ -26,7 +26,9 @@ import type { CharactersExplanation } from '../../src/explain-characters'
 import type { IfErrorExplanation } from '../../src/explain-if'
 import type { MimeExplanation } from '../../src/explain-mime'
 import type { NameExplanation } from '../../src/explain-names'
+import type { NestedExplanation } from '../../src/explain-nested'
 import type { ParameterExplanation } from '../../src/explain-parameter'
+import type { RegexErrorExplanation } from '../../src/explain-regex'
 import type { ResolverExplanation } from '../../src/explain-resolver'
 import type { SilentSemicolon } from '../../src/explain-silent'
 import type { AliasExplanation } from '../../src/explain-alias'
@@ -240,7 +242,7 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     return { p: listed(items.slice(0, MAX_SERVERS), t.listSep, more > 0 ? t.listSep : t.listAnd), more }
   }
 
-  const sslExplained = ({ removed, inHttp, lines, listens }: SslExplanation): Child => {
+  const sslExplained = ({ removed, inHttp, lines, listens, onListen, add }: SslExplanation): Child => {
     const places = lines.filter((a, i) => lines.findIndex((b) => b.line === a.line && b.file === a.file) === i)
     const from = upToMax(places.map(lineOf))
     const x = listed(
@@ -251,9 +253,10 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     const p = from.more > 0 ? <Words text={fill(t.droppedMore, { m: from.more })} code={{}} parts={{ p: from.p }} /> : from.p
     const to = upToMax(listens.map((at) => <Words text={t.sslChangeTo} code={{ x: at.fixed }} parts={{ w: lineOf(at) }} />))
     return paragraphs(
-      <Fmt text={(removed ? t.sslRemoved : t.sslOld) + (inHttp || listens.length > 0 ? t.sslOnListen : '')} />,
+      <Fmt text={(removed ? t.sslRemoved : t.sslOld) + (inHttp || listens.length > 0 || onListen ? t.sslOnListen : '')} />,
       <>
         <Words text={t.sslRemove} code={{}} parts={{ p, x }} />
+        {add ? <Words text={t.sslAdd} code={{ l: add }} /> : null}
         {listens.length > 0 ? (
           <Words text={to.more > 0 ? fill(t.sslChangeMore, { m: to.more }) : t.sslChange} code={{}} parts={{ p: to.p }} />
         ) : null}
@@ -417,8 +420,47 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     return fix ? paragraphs(said, <Words text={fill(fix, { n: line })} code={code} />) : <p class="wrap-anywhere">{said}</p>
   }
 
+  const nestedExplained = ({ cause, line, written, outer, path }: NestedExplanation): Child => {
+    const say = (text: string) => <Words text={fill(text, { n: line })} code={{ l: written, o: outer, p: path }} />
+    return paragraphs(say({ prefix: t.nestedPrefix, regex: t.nestedRegex, closed: t.nestedClosed }[cause]), say(t.nestedMove))
+  }
+
+  const regexErrorExplained = ({ cause, regex, sign, line, fixed }: RegexErrorExplanation): Child => {
+    const code = { r: regex, s: sign, e: `\\${sign}`, c: cause === 'no-bracket' ? ']' : ')', x: fixed ?? '' }
+    const [why, how] = {
+      'no-close': [t.regexNoClose, t.regexNoCloseFix],
+      'no-bracket': [t.regexNoClose, t.regexNoCloseFix],
+      'no-open': [t.regexNoOpen, t.regexNoOpenFix],
+      repeat: [t.regexRepeat, sign === '*' ? t.regexAny : t.regexItself],
+    }[cause]
+    return paragraphs(<Words text={why} code={code} />, <Words text={fixed === null ? how : fill(t.changeLine, { n: line })} code={code} />)
+  }
+
   const explained = (e: Explanation): Child => {
     switch (e.kind) {
+      case 'load-module':
+        return paragraphs(
+          <Fmt text={t.loadModuleFirst} />,
+          <Words
+            text={t.loadModuleMove}
+            code={{ b: e.block.text }}
+            parts={{ w: lineOf({ line: e.line, file: null }), o: lineOf(e.block) }}
+          />,
+        )
+      case 'root-and-alias': {
+        const isOneLine = e.earlier.file === null && e.earlier.line === e.line
+        const parts = { o: lineOf(e.earlier), w: lineOf({ line: e.line, file: null }) }
+        return paragraphs(
+          <Fmt text={t.rootAndAlias} />,
+          <Words text={isOneLine ? t.sameListenFix : t.rootOrAlias} code={{}} parts={parts} />,
+        )
+      }
+      case 'named-alias':
+        return paragraphs(<Words text={t.namedAlias} code={{ l: e.location }} />, <Fmt text={t.namedAliasFix} />)
+      case 'nested-location':
+        return nestedExplained(e)
+      case 'regex-error':
+        return regexErrorExplained(e)
       case 'characters':
         return charactersExplained(e)
       case 'syntax':
@@ -465,11 +507,11 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
       }
       case 'duplicate': {
         const { line, file } = e.earlier
-        const code = { d: e.directive, f: file ?? '', g: e.file }
+        const code = { d: e.directive, x: `${e.directive} off`, f: file ?? '', g: e.file }
         const fix = e.isBlock ? (file === null ? t.mergeBlocks : t.mergeBlocksOf) : file === null ? t.removeOne : t.removeOneOf
         return paragraphs(
           <>
-            <Words text={e.inBlock ? t.onceInBlock : t.once} code={code} />
+            <Words text={e.off ? t.offAlone : e.inBlock ? t.onceInBlock : t.once} code={code} />
             <Words text={fill(file === null ? t.alsoOnLine : t.alsoOnLineOf, { m: line })} code={code} />
           </>,
           <Words text={fill(fix, { m: line, n: e.line })} code={code} />,
