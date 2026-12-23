@@ -31,12 +31,11 @@ import { type AliasExplanation, explainAlias } from './explain-alias'
 import { type AllowExplanation, explainAllow } from './explain-allow'
 import { explainBrace } from './explain-brace'
 import { explainBuffers } from './explain-buffers'
-import { textOf } from './explain-by-text'
 import { explainCertificate } from './explain-certificate'
 import { explainCharacters } from './explain-characters'
 import { explainChoice } from './explain-choice'
 import { explainCopied } from './explain-copied'
-import { cutsOf, dependsOnRest } from './explain-cut'
+import { beforeSyntaxError, cutsOf, dependsOnRest, isRaisedWhileReading, MARK } from './explain-cut'
 import { explainDuplicateName } from './explain-duplicate-name'
 import { explainHidden, type HiddenExplanation } from './explain-hidden'
 import { explainHttps, type HttpsExplanation } from './explain-https'
@@ -60,7 +59,7 @@ import { explainSelf, type SelfExplanation } from './explain-self'
 import { explainServerName, type ServerNameExplanation } from './explain-server-name'
 import { explainSilent, isSame, type SilentSemicolon } from './explain-silent'
 import { explainSilentCharacters, type SilentCharacters } from './explain-silent-characters'
-import { explainSslError, explainSslWarnings, type SslExplanation } from './explain-ssl'
+import { explainSslError, explainSslWarnings, named, type SslExplanation } from './explain-ssl'
 import { explainSwallowed } from './explain-swallowed'
 import { explainSyntax } from './explain-syntax'
 import { explainTls, type TlsExplanation } from './explain-tls'
@@ -85,6 +84,7 @@ import {
   straysIn,
 } from './look-past'
 import { fileName, loadsUnknownModule } from './modules'
+import { certificateVariables, numberOf, withNumbersNamed } from './odd-variables'
 
 type FromTree = {
   loaded: string[]
@@ -164,6 +164,14 @@ const comesFirst = (tree: Directive[], b: Message, a: Message): boolean => {
   return first(tree) === b
 }
 
+const isBeforeMark = (tree: Directive[], error: Message): boolean => {
+  const all = tree.flatMap(function inside(d): Directive[] {
+    return [d, ...(d.block ?? []).flatMap(inside)]
+  })
+  const met = all.find((d) => d.name === MARK || samePlace(d.at, error))
+  return met !== undefined && met.name !== MARK
+}
+
 type Protocol = 'http' | 'stream'
 
 const DEFINES = /^(?:js_set|perl_set|set_by_lua(?:_block|_file)?)$/
@@ -187,16 +195,35 @@ const addVariables = (block: Directive[], protocol: Protocol, loaded: ReadonlySe
 const hasPlace = (list: Directive[], place: Place): boolean =>
   list.some(({ at, block }) => samePlace(at, place) || hasPlace(block ?? [], place))
 
-const define = (files: Files, variables: string[], protocol: Protocol, { file, line }: Place): Files | null => {
+const insert = (files: Files, added: string, protocol: Protocol, { file, line }: Place): Files | null => {
   if (file === null || line === null || !Object.hasOwn(files, file)) return null
   let found = false
   const next = changed(files[file], (text) => {
     const inside = statementsOf(text).find((s) => s.name === protocol && s.line === line && s.within.length === 0)?.inside
     if (!inside) return text
     found = true
-    return `${text.slice(0, inside)} ${variables.map((v) => `geo $${v} { default ""; } `).join('')}${text.slice(inside)}`
+    return `${text.slice(0, inside)} ${added}${text.slice(inside)}`
   })
   return found ? { ...files, [file]: next } : null
+}
+
+const define = (files: Files, variables: string[], protocol: Protocol, place: Place): Files | null =>
+  insert(files, variables.map((v) => `geo $${v} { default ""; } `).join(''), protocol, place)
+
+const withCertificatesRead = (files: Files, tree: Directive[]): Files | null => {
+  let next: Files | null = null
+  for (const http of named(tree, 'http')) {
+    const names = certificateVariables(http.block ?? [])
+    if (names.length > 0) next = insert(next ?? files, `log_format ${MARK} "${names.map((n) => `\${${n}}`).join('')}"; `, 'http', http.at)
+  }
+  return next
+}
+
+const withNumbers = (answer: CheckAnswer, files: Files, check: (files: Files) => CheckAnswer): CheckAnswer => {
+  if (answer.error && !UNKNOWN_VARIABLE.test(answer.error.message)) return answer
+  const next = withNumbersNamed(files)
+  const number = next && numberOf(check(next).error)
+  return number ? { ...answer, error: { message: `unknown "${number}" variable`, file: null, line: null }, refused: true } : answer
 }
 
 const placeOf = (variable: string, directives: Directive[]): Place => {
@@ -225,8 +252,16 @@ const withVariables = (
   const anyName = loadsUnknownModule([...loaded])
   let answer = first
   let guessed = 0
+  let isRead = false
   for (;;) {
     const { error } = answer
+    const read = error || isRead ? null : withCertificatesRead(files, tree)
+    if (read) {
+      isRead = true
+      files = read
+      answer = check(files)
+      continue
+    }
     const name = error && UNKNOWN_VARIABLE.exec(error.message)?.[1].toLowerCase()
     if (!name) break
     const around = blocks.filter((b) => hasPlace(b.block, error))
@@ -251,7 +286,7 @@ const withVariables = (
   const directives = directivesIn(tree)
   const index = (v: Variables[number]) => directives.findIndex(({ at }) => samePlace(at, v))
   const variables = names.map((name) => ({ name, ...placeOf(name, directives) })).sort((a, b) => index(a) - index(b))
-  return { answer, variables }
+  return { answer: withNumbers(answer, files, check), variables }
 }
 
 const MODULE_NOTE = /^not checked: file "\/etc\/nginx\/(.+)" in "load_module" was not given$/
@@ -304,24 +339,10 @@ const withGlued = (answer: CheckAnswer, tree: Directive[], loaded: ReadonlySet<s
   return { ...answer, error: { message: `unknown "${names[0]}" variable`, file: null, line: null }, refused: true }
 }
 
-const atItsStart = (error: Message, files: Files): Message => {
-  const text = error.file !== null && Object.hasOwn(files, error.file) ? textOf(files[error.file]) : ''
-  const [stray] = straysIn(text)
-  return stray ? { ...error, line: stray.line } : error
-}
+const stoppedBy = (whole: CheckAnswer, unread: Message | null): CheckAnswer =>
+  unread && stopsAtDirective(whole) ? { ...whole, error: unread } : whole
 
-const stoppedBy = (whole: CheckAnswer, unread: Message | null, files: Files): CheckAnswer => {
-  if (!unread || !whole.error || !stopsAtDirective(whole)) return whole
-  return { ...whole, error: isStrayMessage(whole.error) ? atItsStart(whole.error, files) : unread }
-}
-
-const stoppedEarlier = (whole: CheckAnswer, unread: Message | null, files: Files, main: string, check: (files: Files) => CheckAnswer) => {
-  if (!unread || !isSame(whole.error, unread) || straysIn(textOf(files[main])).length === 0) return whole
-  const { error } = check({ ...files, [main]: changed(files[main], (text) => `events {} ${text}`) })
-  return error && isStrayMessage(error) ? { ...whole, error } : whole
-}
-
-const judged = (engine: Engine, files: Files, main: string, nginx: string): Judged => {
+const judgedAsRead = (engine: Engine, files: Files, main: string, nginx: string): Judged => {
   const asGiven = engine.check(files, main, nginx)
   const { wrapped } = asGiven
   const given = wrapped ? { ...files, [main]: withEvents(files[main]) } : files
@@ -331,7 +352,7 @@ const judged = (engine: Engine, files: Files, main: string, nginx: string): Judg
   const found = walk(tree, { loaded: [], geoip: [] })
   const loaded = new Set(found.loaded.map(fileName))
   const check = (next: Files) => engine.check(next, main, nginx)
-  const first = stoppedBy(stoppedEarlier(whole, parsed.error, given, main, check), parsed.error, given)
+  const first = stoppedBy(whole, parsed.error)
   const past = lookPast(first, given, tree, loaded, check, (next) => treeOf(engine, next, main, nginx).tree)
   const { answer: known, variables } = withVariables(past.answer, check, past.files, tree, loaded)
   const noted = withPaths(past.withNotes(known), tree, main)
@@ -342,6 +363,19 @@ const judged = (engine: Engine, files: Files, main: string, nginx: string): Judg
   }
   if (!wrapped || answer.error || (answer.refused && found.loaded.length === 0)) return answer
   return { ...answer, error: { message: 'no "events" section in configuration', file: null, line: null }, refused: true }
+}
+
+const MAX_CUTS = 2
+
+const judged = (engine: Engine, files: Files, main: string, nginx: string, cuts = MAX_CUTS): Judged => {
+  const whole = judgedAsRead(engine, files, main, nginx)
+  const cut = cuts > 0 && whole.error && beforeSyntaxError(files, whole.error)
+  if (!cut) return whole
+  const { tree } = treeOf(engine, cut.marked, main, nginx)
+  if (!tree) return whole
+  const before = judged(engine, cut.files, main, nginx, cuts - 1)
+  const { error } = before
+  return error && isRaisedWhileReading(error) && isBeforeMark(tree, error) ? before : whole
 }
 
 const isAboutLast = (message: string, text: string, onLine: Statement[]): boolean => {

@@ -721,6 +721,25 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
         const { written, cause, suggestion } = e
         const code = { d: e.directive, f: e.file ?? '', v: written }
         const plain = { v: written.replace(/[{}]/g, '') }
+        if (cause === 'in-if')
+          return paragraphs(
+            <Words text={t.captureInIf} code={code} parts={{ w: lineOf(e) }} />,
+            <Words text={t.captureInIfFix} code={{ s: `set $x ${written};` }} />,
+          )
+        const said = <Words text={fill(e.file === null ? t.unknownVariable : t.unknownVariableOf, { n: e.line })} code={code} />
+        if (cause === 'zero' || cause === 'whole-match') {
+          const numbers = (
+            <>
+              {said}
+              <Fmt text={t.captureNumbers} />
+            </>
+          )
+          if (cause === 'zero') return <p class="wrap-anywhere">{numbers}</p>
+          return paragraphs(
+            numbers,
+            <Words text={fill(suggestion === null ? t.captureWhole : t.captureWholeLine, { n: e.line })} code={{ x: suggestion ?? '' }} />,
+          )
+        }
         const more = {
           similar: written.includes('-') ? t.noHyphen : '',
           upgrade: '',
@@ -730,7 +749,7 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
         const fix = { similar: t.useSimilar, upgrade: t.addMap, environment: t.useValue, undefined: t.defineVariable }
         return paragraphs(
           <>
-            <Words text={fill(e.file === null ? t.unknownVariable : t.unknownVariableOf, { n: e.line })} code={code} />
+            {said}
             <Words text={more[cause]} code={plain} />
           </>,
           <Words text={fix[cause]} code={{ ...plain, s: suggestion ?? '', m: UPGRADE_MAP }} />,

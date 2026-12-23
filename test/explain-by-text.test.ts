@@ -442,10 +442,10 @@ describe.each(['1.18', '1.30'])('at nginx %s', (nginx) => {
     { what: 'only a server', given: 'server {\nlisten 80;\n}\n', message: notAllowed('server') },
     { what: 'only a location', given: 'location / {\n}\n', message: notAllowed('location') },
     { what: 'only a location with a path in proxy_pass', given: `location ~ a {\n${pass('/v1/')}\n}\n`, message: notAllowed('location') },
-    { what: 'only a server, not closed', given: 'server {\nlisten 80;\n', message: endOfFile },
+    { what: 'only a server, not closed', given: 'server {\nlisten 80;\n', message: notAllowed('server') },
     { what: 'one "}" too many before it', given: `${events}http {\nserver {\n}\n}\nlocation / {\n}\n}\n`, message: notAllowed('location') },
     { what: 'two of the same on the line', given: `${events}http {\nserver { server {\n}\n}\n`, message: notAllowed('server') },
-    { what: 'only servers, one not closed', given: 'server {\nlisten 80;\nserver {\nlisten 81;\n}\n', message: endOfFile },
+    { what: 'only servers, one not closed', given: 'server {\nlisten 80;\nserver {\nlisten 81;\n}\n', message: notAllowed('server') },
     {
       what: 'a directive of http in stream',
       given: `${events}stream {\nserver {\nproxy_set_header A b;\n}\n}\n`,
@@ -549,16 +549,16 @@ it('takes the places and the numbers of the chosen version', () => {
 })
 
 it.each([
-  { what: 'a wrong place', text: inHttp('user a;') },
-  { what: 'a duplicate', text: inHttp('gzip on;\ngzip on;') },
-  { what: 'a missing "}"', text: `${events}http {\ngzip on;\n` },
-  { what: 'a number of values', text: inHttp('root /a /b;') },
-  { what: 'a path in proxy_pass', text: inServer('location ~ a {\nproxy_pass http://127.0.0.1/b;\n}') },
-])('takes no check more than the first: $what', ({ text }) => {
+  { what: 'a wrong place', text: inHttp('user a;'), checks: 1 },
+  { what: 'a duplicate', text: inHttp('gzip on;\ngzip on;'), checks: 1 },
+  { what: 'a missing "}", with what stands before it', text: `${events}http {\ngzip on;\n`, checks: 2 },
+  { what: 'a number of values', text: inHttp('root /a /b;'), checks: 1 },
+  { what: 'a path in proxy_pass', text: inServer('location ~ a {\nproxy_pass http://127.0.0.1/b;\n}'), checks: 1 },
+])('takes no check more than it needs: $what', ({ text, checks }) => {
   const spy = vi.fn<typeof check>(check)
   const answer = checked({ check: spy, parse, directives }, { [main]: text }, main, '1.30')
   expect(answer.explanation).toBeDefined()
-  expect(spy).toHaveBeenCalledTimes(1)
+  expect(spy).toHaveBeenCalledTimes(checks)
 })
 
 describe('proxy_redirect off beside another proxy_redirect', () => {

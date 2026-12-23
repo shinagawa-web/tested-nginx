@@ -2719,6 +2719,66 @@ describe('config check island', () => {
       code: ['${bad_bot}', '$bad_bot', 'return', 'set', 'map'],
     },
     {
+      what: 'a certificate with a variable defined nowhere',
+      text: inHttp('server {\nlisten 443 ssl;\nssl_certificate $cert_path;\nssl_certificate_key /a/b.key;\n}'),
+      en: [
+        'On line 5, ssl_certificate uses $cert_path, which is not a variable in nginx. No line in this configuration defines $cert_path either.',
+        'How to fix it: if the name is misspelled, correct it. Otherwise, add a line that defines $cert_path, for example with set or map.',
+      ],
+      ja: [
+        '5 行目の ssl_certificate で使っている $cert_path という変数は、nginx にありません。この設定の中にも、$cert_path を決めている行がありません。',
+        '直し方：名前の打ち間違いなら直します。そうでなければ、set や map などで $cert_path を決める行を足します。',
+      ],
+      code: ['$cert_path', 'ssl_certificate', 'set', 'map'],
+    },
+    {
+      what: '$0 in a rewrite',
+      text: inHttp('server {\nrewrite ^/a /b/$0 last;\n}'),
+      en: [
+        'On line 4, rewrite uses $0, which is not a variable in nginx. What you can use is $1 to $9, which stand for the parts of the regular expression inside ( ).',
+        'How to fix it: to use the whole match, put ( ) around the whole regular expression and write $1. Line 4 then becomes rewrite ^(/a) /b/$1 last;.',
+      ],
+      ja: [
+        '4 行目の rewrite で使っている $0 という変数は、nginx にありません。使えるのは、正規表現の ( ) で囲んだ部分を表す $1 から $9 です。',
+        '直し方：全体を使うには、正規表現の全体を ( ) で囲み、$1 と書きます。4 行目を rewrite ^(/a) /b/$1 last; にします。',
+      ],
+      code: ['rewrite', '$0', '$1', '$9', '( )', 'rewrite ^(/a) /b/$1 last;'],
+    },
+    {
+      what: '$0 in a rewrite with groups',
+      text: withInclude(inHttp('include a.conf;'), 'server {\nrewrite ^/(a)$ /b/$0 last;\n}'),
+      en: [
+        'On line 2 of /n/a.conf, rewrite uses $0, which is not a variable in nginx. What you can use is $1 to $9, which stand for the parts of the regular expression inside ( ).',
+        'How to fix it: to use the whole match, put ( ) around the whole regular expression and write $1.',
+      ],
+      ja: [
+        '/n/a.conf の 2 行目の rewrite で使っている $0 という変数は、nginx にありません。使えるのは、正規表現の ( ) で囲んだ部分を表す $1 から $9 です。',
+        '直し方：全体を使うには、正規表現の全体を ( ) で囲み、$1 と書きます。',
+      ],
+      code: ['/n/a.conf', 'rewrite', '$0', '$1', '$9', '( )'],
+    },
+    {
+      what: '$0 outside a rewrite',
+      text: inHttp('server {\nreturn 200 $0;\n}'),
+      en: [
+        'On line 4, return uses $0, which is not a variable in nginx. What you can use is $1 to $9, which stand for the parts of the regular expression inside ( ).',
+      ],
+      ja: [
+        '4 行目の return で使っている $0 という変数は、nginx にありません。使えるのは、正規表現の ( ) で囲んだ部分を表す $1 から $9 です。',
+      ],
+      code: ['return', '$0', '$1', '$9', '( )'],
+    },
+    {
+      what: '$2 directly in an if',
+      text: inHttp('server {\nif ($2) {\nreturn 403;\n}\n}'),
+      en: [
+        'On line 4, $2 cannot be written directly in if.',
+        'How to fix it: put it in a variable first, as in set $x $2;, and then write if ($x).',
+      ],
+      ja: ['4 行目の if の中に $2 を直接は書けません。', '直し方：set $x $2; のように変数に入れてから、if ($x) と書きます。'],
+      code: ['$2', 'if', 'set $x $2;', 'if ($x)'],
+    },
+    {
       what: 'two default servers',
       text: inHttp('server { listen 80 default_server; }\nserver { listen *:80 default_server; }'),
       en: [

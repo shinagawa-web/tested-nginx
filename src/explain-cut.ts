@@ -1,4 +1,5 @@
 import type { Files, Message } from '@shinagawa-web/twinx-engine'
+import { unjudgedOf } from './check-view'
 import type { Explanation } from './explain'
 import { readOf } from './explain-advice'
 import { changed, scan, type Statement } from './look-past'
@@ -24,6 +25,38 @@ const isMisplacedByBrace = ({ directive, places }: WrongPlace, text: string, lin
     const before = found.filter((s) => s.inside !== null && s.start > (parent?.start ?? -1) && s.end <= start)
     return before.some((s) => places.some((path) => path.at(-1) === s.name))
   })
+}
+
+export const MARK = 'read_up_to_here'
+const HANDLED = /^directive "([\s\S]*)" (?:is not terminated by ";"|has no opening "\{")$/
+const SYNTAX = /^unexpected |^too long parameter/
+const WHILE_READING = [
+  HANDLED,
+  /^unknown directive "/,
+  /directive is not allowed here$/,
+  /^invalid (?:number of arguments|value|parameter|URL prefix|condition|port)\b/,
+  /^"[^"]+" directive invalid (?:value|number)$/,
+  /" (?:directive )?is (?:duplicate|invalid)$|cannot have URI part/,
+  /^duplicate (?:location|upstream) "/,
+  /^pcre2?_compile\(\) failed/,
+]
+
+export const isRaisedWhileReading = (error: Message): boolean =>
+  WHILE_READING.some((pattern) => pattern.test(error.message)) && !unjudgedOf(error)
+
+export const beforeSyntaxError = (files: Files, { file, line, message }: Message): { files: Files; marked: Files } | null => {
+  const handled = HANDLED.exec(message)?.[1]
+  if ((handled === undefined && !SYNTAX.test(message)) || file === null || line === null || !Object.hasOwn(files, file)) return null
+  const [text] = readOf(files[file])
+  const found = scan(text).found.filter((s) => s.line <= line)
+  const end = handled === undefined ? endOf(found) : (found.findLast((s) => s.name === handled)?.start ?? 0)
+  const { open } = scan(text.slice(0, end))
+  if (!open) return null
+  const endedBy = (mark: string): Files => ({
+    ...files,
+    [file]: changed(files[file], (given) => `${given.slice(0, end)}\n${mark}${'}'.repeat(open.length)}\n`),
+  })
+  return { files: endedBy(''), marked: endedBy(`${MARK};`) }
 }
 
 export const cutsOf = (files: Files, { file, line }: Message): Cut[] => {
