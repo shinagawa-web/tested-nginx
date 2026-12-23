@@ -10,6 +10,7 @@ type Found = { directive: Directive; within: Directive[]; before: Directive[] }
 const PROTOCOLS: Protocol[] = ['http', 'stream', 'mail']
 const TOP_BLOCKS = new Set(['events', ...PROTOCOLS])
 const MAX_CLOSED = 5
+const NOT_ALLOWED = /^"([^"]+)" directive is not allowed here$/
 const REPEATABLE = new Set([
   'limit_conn',
   'limit_req',
@@ -171,6 +172,7 @@ const unclosedBlock = (
       return `${given.slice(0, start)}${'}'.repeat(braces)} ${given.slice(start)}`
     })
     if (!left || left.line === null) return true
+    if (braces === open.length && NOT_ALLOWED.test(left.message)) return false
     return left.file === file && (left.line > line || left.message.startsWith('unexpected end of file'))
   }
   for (let braces = 1; braces <= Math.min(open.length, around.length, MAX_CLOSED); braces++) {
@@ -188,7 +190,6 @@ const unclosedBlock = (
   return null
 }
 
-const NOT_ALLOWED = /^"([^"]+)" directive is not allowed here$/
 const DUPLICATE = /^"([^"]+)" directive is duplicate$/
 const VALUES = /^invalid number of arguments in "([^"]+)" directive$/
 
