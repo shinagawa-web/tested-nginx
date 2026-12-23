@@ -59,7 +59,9 @@ const editOf = (cause: TryFilesExplanation['cause'], tried: Tried[]): ((word: st
   if (cause === 'cycle') return (word) => `${word} =404`
   if (cause === 'no-slash') return (word) => word.replace(/^["']?/, '$&/')
   const value = valueOf(tried[0].directive)
-  const near = new Set(tried.flatMap(({ server }) => namesOf(server)).filter((name) => distance(value, name) <= 2))
+  const near = new Set(
+    tried.flatMap(({ server }) => namesOf(server)).filter((name) => distance(value, name) <= Math.min(2, value.length - 3)),
+  )
   const [name] = near
   return near.size === 1 && tried.every(({ server }) => namesOf(server).includes(name)) ? (word) => word.replace(value, () => name) : null
 }

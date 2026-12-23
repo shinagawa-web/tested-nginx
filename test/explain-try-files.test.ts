@@ -163,4 +163,9 @@ describe.each(['1.18', '1.30'])('the last value of try_files, on nginx %s', (ngi
     expect(answer.error?.message).toContain('gzip')
     expect(answer.tryFiles).toEqual([fault('cycle', 6, '$uri/', 'try_files $uri $uri/ =404;')])
   })
+
+  it('suggests no other name for a very short one', () => {
+    const { tryFiles } = answerOf(inServer('location / {\ntry_files $uri @a;\n}\nlocation @b { }'), nginx)
+    expect(tryFiles).toMatchObject([{ cause: 'no-name', value: '@a', fixed: null }])
+  })
 })
