@@ -29,19 +29,19 @@ export type Explanation =
   | { kind: 'unclosed-block'; directive: string; line: number; blocks: { text: string; line: number }[]; closedAfter: boolean }
   | { kind: 'value-count'; directive: string; min: number; max: number | null; count: number; quote: boolean }
 
-type Gap = { at: number; next: number | null }
+export type Gap = { at: number; next: number | null }
 
 const MAX_CHECKS = 10
 const UNEXPECTED_END = /^unexpected end of file/
 
-const linesIn = (text: string, from: number, to: number): number => {
+export const linesIn = (text: string, from: number, to: number): number => {
   let lines = 0
   for (let i = text.indexOf('\n', from); i >= 0 && i < to; i = text.indexOf('\n', i + 1)) lines++
   return lines
 }
 const lineAt = (text: string, index: number): number => 1 + linesIn(text, 0, index)
 
-const gapsOf = (text: string, start: number, isDirective: (name: string) => boolean): Gap[] => {
+export const gapsOf = (text: string, start: number, isDirective: (name: string) => boolean): Gap[] => {
   const { words, end } = headOf(text, start)
   const word = (i: number) => text.slice(words[i].start, words[i].end)
   const gaps: Gap[] = []
@@ -52,6 +52,12 @@ const gapsOf = (text: string, start: number, isDirective: (name: string) => bool
   }
   if (words.length > 0 && (end >= text.length || text[end] === '}')) gaps.push({ at: words[words.length - 1].end, next: null })
   return gaps
+}
+
+export const splitAt = (text: string, at: number, next: number) => {
+  const own = text.slice(text.lastIndexOf('\n', at - 1) + 1, at).trim()
+  const name = text.slice(next, headOf(text, next).words[0].end)
+  return { line: lineAt(text, at), text: own, fixed: `${own};`, next: { name, line: lineAt(text, next) } }
 }
 
 const around = (text: string, line: number): Statement[] => {
@@ -94,20 +100,10 @@ const missingSemicolon = (
     const gap = gapIn(text, start)
     if (!gap) continue
     const { at, next } = gap
+    if (next !== null) return { kind: 'missing-semicolon', directive: name, ...splitAt(text, at, next) }
     const from = text.lastIndexOf('\n', at - 1) + 1
     const line = lineAt(text, at)
     const own = text.slice(from, at).trim()
-    if (next !== null) {
-      const word = text.slice(next, headOf(text, next).words[0].end)
-      return {
-        kind: 'missing-semicolon',
-        line,
-        text: own,
-        fixed: `${own};`,
-        directive: name,
-        next: { name: word, line: lineAt(text, next) },
-      }
-    }
     const { end } = headOf(text, start)
     if (end >= text.length || linesIn(text, at, end) > 0)
       return { kind: 'missing-semicolon', line, text: own, fixed: `${own};`, directive: name, next: null }
@@ -125,6 +121,22 @@ const missingSemicolon = (
   return null
 }
 
+export const namesOf = (directives: () => NginxDirective[]) => {
+  let table: NginxDirective[] | null = null
+  const known = () => (table ??= directives())
+  let names: Set<string> | null = null
+  const isDirective = (name: string) => {
+    names ??= new Set(known().map((d) => d.name))
+    return names.has(name) || NO_NOTE.has(name) || isOfModule(name)
+  }
+  return { known, isDirective }
+}
+
+export const readBytes = <T extends { text: string; fixed: string; directive: string }>(found: T): T => {
+  const read = (text: string) => new TextDecoder().decode(Uint8Array.from(text, (c) => c.charCodeAt(0)))
+  return { ...found, text: read(found.text), fixed: read(found.fixed), directive: read(found.directive) }
+}
+
 export const explain = (
   files: Files,
   { file, line, message }: Message,
@@ -135,13 +147,7 @@ export const explain = (
   if (file === null || line === null || !Object.hasOwn(files, file)) return null
   const given = files[file]
   const recheck = (change: (text: string) => string) => check({ ...files, [file]: changed(given, change) })
-  let table: NginxDirective[] | null = null
-  const known = () => (table ??= directives())
-  let names: Set<string> | null = null
-  const isDirective = (name: string) => {
-    names ??= new Set(known().map((d) => d.name))
-    return names.has(name) || NO_NOTE.has(name) || isOfModule(name)
-  }
+  const { known, isDirective } = namesOf(directives)
   const found = missingSemicolon(
     typeof given === 'string' ? given : latin1(given),
     { file, line, message },
@@ -149,7 +155,5 @@ export const explain = (
     isDirective,
   )
   if (!found) return explainByText(files, { file, line, message }, known, tree, recheck)
-  if (typeof given === 'string') return found
-  const read = (text: string) => new TextDecoder().decode(Uint8Array.from(text, (c) => c.charCodeAt(0)))
-  return { ...found, text: read(found.text), fixed: read(found.fixed), directive: read(found.directive) }
+  return typeof given === 'string' ? found : readBytes(found)
 }

@@ -1155,6 +1155,40 @@ describe('config check island', () => {
     ])
   })
 
+  it.each<{ L: 'en' | 'ja'; heading: string; items: string[] }>([
+    {
+      L: 'en',
+      heading: 'Advice from this site',
+      items: [
+        'nginx.conf, line 5: index a has no ; at its end. nginx gives no error, but root on line 6 is read as a value of index, so it has no effect.How to fix it: make line 5 index a;.',
+        'nginx.conf, line 6: root /b has no ; at its end. nginx gives no error, but autoindex on line 7 is read as a value of index, so it has no effect.How to fix it: make line 6 root /b;.',
+      ],
+    },
+    {
+      L: 'ja',
+      heading: 'このサイトからの助言',
+      items: [
+        'nginx.conf の 5 行目：index a の終わりに ; がありません。nginx はエラーを出しませんが、6 行目の root は index の値として読まれるので、効きません。直し方：5 行目を index a; にします。',
+        'nginx.conf の 6 行目：root /b の終わりに ; がありません。nginx はエラーを出しませんが、7 行目の autoindex は index の値として読まれるので、効きません。直し方：6 行目を root /b; にします。',
+      ],
+    },
+  ])('advises on a missing ";" that nginx accepts, before the advice of the engine ($L)', async ({ L, heading: h, items }) => {
+    await mount(L)
+    const text = 'events {}\nhttp {\nserver {\nlisten 80;\nindex a\nroot /b\nautoindex on;\n}\n}\n'
+    await type(text)
+    expect(list(h)).toEqual(items)
+    expect([...(heading(h)?.parentElement?.querySelector('li')?.querySelectorAll('code') ?? [])].map((x) => x.textContent)).toEqual([
+      'index a',
+      ';',
+      'root',
+      'index',
+      'index a;',
+    ])
+    ask.mockImplementation(async (q) => ({ ...(await byEngine(q)), advice: [{ message: 'x', file: 'nginx.conf', line: 4 }] }))
+    await type(`${text}\n`)
+    expect(list(h)).toEqual([...items, L === 'en' ? 'nginx.conf, line 4: x' : 'nginx.conf の 4 行目：x'])
+  })
+
   it('shows a conflict under what nginx says, as the engine gives it (07-duplicate-server-name)', async () => {
     await mount()
     await type(dumpOf('07-duplicate-server-name'))

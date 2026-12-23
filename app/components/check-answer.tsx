@@ -1,8 +1,9 @@
-import type { Message } from '@shinagawa-web/twinx-engine'
+import type { Place } from '@shinagawa-web/twinx-engine'
 import type { Child } from 'hono/jsx'
 import { type CertificateFor, type CheckView, isListenHttp2, isPerl, type Note, type Unjudged } from '../../src/check-view'
 import type { ConfigCheckText } from '../../src/config-check'
 import type { At, Explanation } from '../../src/explain'
+import type { SilentSemicolon } from '../../src/explain-silent'
 import type { ConflictExplanation, WarningExplanation } from '../../src/explain-warnings'
 import { fill } from '../../src/upgrade'
 import { Fmt } from './fmt'
@@ -82,7 +83,7 @@ const unjudgedSubject = (u: Unjudged): string | null => {
 
 export const CheckAnswer = ({ view, nginx, t }: Props) => {
   const { why } = view
-  const where = ({ file, line }: Message) =>
+  const where = ({ file, line }: Place) =>
     line === null ? null : (
       <span class="text-muted-foreground">{fill(file === null ? t.errLine : t.errFile, { n: line, f: file ?? '' })}</span>
     )
@@ -276,6 +277,12 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     }
   }
 
+  const silentExplained = (s: SilentSemicolon): Child =>
+    paragraphs(
+      <Words text={fill(t.silentSemicolon, { m: s.next.line })} code={{ x: s.text, w: s.next.name, d: s.directive }} />,
+      <Words text={fill(t.addSemicolon, { n: s.line })} code={{ x: s.fixed }} />,
+    )
+
   const lineOf = ({ line, file }: At): Child => (
     <Words text={fill(file === null ? t.lineIn : t.lineInOf, { n: line })} code={{ f: file ?? '' }} />
   )
@@ -393,10 +400,16 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
           </ul>
         </>
       ) : null}
-      {view.advice.length ? (
+      {view.silentSemicolons.length + view.advice.length ? (
         <section class="mt-6 mb-4 rounded-lg bg-muted px-6 py-4 narrow:px-4">
           <h3 class="mb-2 font-semibold">{t.adviceH}</h3>
           <ul class="list-disc pl-[1.2em] wrap-anywhere">
+            {view.silentSemicolons.map((s) => (
+              <li>
+                {where(s)}
+                {silentExplained(s)}
+              </li>
+            ))}
             {view.advice.map((m) => (
               <li>
                 {where(m)}
