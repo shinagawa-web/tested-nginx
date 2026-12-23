@@ -33,6 +33,7 @@ import type { AliasExplanation } from '../../src/explain-alias'
 import type { SilentCharacters } from '../../src/explain-silent-characters'
 import type { SslExplanation } from '../../src/explain-ssl'
 import type { SyntaxExplanation } from '../../src/explain-syntax'
+import type { WebsocketExplanation } from '../../src/explain-websocket'
 import type { ConflictExplanation, WarningExplanation } from '../../src/explain-warnings'
 import { fill } from '../../src/upgrade'
 import { Fmt } from './fmt'
@@ -674,6 +675,20 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     )
   }
 
+  const websocketExplained = ({ cause, line, add, fixed }: WebsocketExplanation): Child => {
+    const isWritten = add.length === 0
+    const text = { version: isWritten ? t.websocketHttp10 : t.websocketDefault, connection: t.websocketConnection, both: t.websocketBoth }
+    const said = <Fmt text={fill(text[cause], { v: nginx })} />
+    if (fixed !== null) return paragraphs(said, <Words text={fill(t.changeLine, { n: line })} code={{ x: fixed }} />)
+    if (isWritten) return <p class="wrap-anywhere">{said}</p>
+    const x = listed(
+      add.map((one) => <code>{one}</code>),
+      t.listSep,
+      t.listAnd,
+    )
+    return paragraphs(said, <Words text={t.websocketAdd} code={{}} parts={{ x }} />)
+  }
+
   const serversAt = (servers: At[]): Child => {
     const more = Math.max(0, servers.length - MAX_SERVERS)
     const lines = listed(servers.slice(0, MAX_SERVERS).map(lineOf), t.listSep, more > 0 ? t.listSep : t.listAnd)
@@ -889,7 +904,12 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
           </ul>
         </>
       ) : null}
-      {view.silentSemicolons.length + view.silentCharacters.length + view.aliases.length + view.resolvers.length + view.advice.length ? (
+      {view.silentSemicolons.length +
+      view.silentCharacters.length +
+      view.aliases.length +
+      view.resolvers.length +
+      view.websockets.length +
+      view.advice.length ? (
         <section class="mt-6 mb-4 rounded-lg bg-muted px-6 py-4 narrow:px-4">
           <h3 class="mb-2 font-semibold">{t.adviceH}</h3>
           <ul class="list-disc pl-[1.2em] wrap-anywhere">
@@ -915,6 +935,12 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
               <li>
                 {where(r)}
                 {resolverExplained(r)}
+              </li>
+            ))}
+            {view.websockets.map((w) => (
+              <li>
+                {where(w)}
+                {websocketExplained(w)}
               </li>
             ))}
             {view.advice.map((m) => (

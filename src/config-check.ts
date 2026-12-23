@@ -26,6 +26,11 @@ export type ConfigCheckText = {
   resolverAdd: string
   resolverInstead: string
   resolverOnly: string
+  websocketDefault: string
+  websocketHttp10: string
+  websocketConnection: string
+  websocketBoth: string
+  websocketAdd: string
   fixH: string
   addSemicolon: string
   wrongOutside: string

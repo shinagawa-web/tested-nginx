@@ -1268,6 +1268,45 @@ describe('config check island', () => {
       L: 'en',
       heading: 'Advice from this site',
       items: [
+        'nginx.conf, line 6: WebSocket cannot be passed on. Without proxy_http_version, nginx 1.24 passes requests on as HTTP/1.0. nginx -t gives no error for this.How to fix it: add proxy_http_version 1.1; in the same block.',
+        'nginx.conf, line 11: WebSocket cannot be passed on, because HTTP/1.0 does not have it. nginx -t gives no error for this.How to fix it: change line 11 to proxy_http_version 1.1;.',
+        'nginx.conf, line 18: WebSocket cannot be passed on. The Connection header is needed too. nginx -t gives no error for this.How to fix it: add proxy_set_header Connection "upgrade"; in the same block.',
+        'nginx.conf, line 22: WebSocket cannot be passed on. It also needs HTTP/1.1 and the Connection header. nginx -t gives no error for this.How to fix it: add proxy_http_version 1.1; and proxy_set_header Connection "upgrade"; in the same block.',
+        'nginx.conf, line 26: WebSocket cannot be passed on, because HTTP/1.0 does not have it. nginx -t gives no error for this.',
+      ],
+    },
+    {
+      L: 'ja',
+      heading: 'このサイトからの助言',
+      items: [
+        'nginx.conf の 6 行目：WebSocket を転送できません。nginx 1.24 は、proxy_http_version がないと HTTP/1.0 で転送します。nginx -t では、エラーになりません。直し方：同じブロックに proxy_http_version 1.1; を足します。',
+        'nginx.conf の 11 行目：WebSocket を転送できません。HTTP/1.0 では使えないからです。nginx -t では、エラーになりません。直し方：11 行目を proxy_http_version 1.1; にします。',
+        'nginx.conf の 18 行目：WebSocket を転送できません。Connection ヘッダーも要ります。nginx -t では、エラーになりません。直し方：同じブロックに proxy_set_header Connection "upgrade"; を足します。',
+        'nginx.conf の 22 行目：WebSocket を転送できません。HTTP/1.1 での転送と、Connection ヘッダーも要ります。nginx -t では、エラーになりません。直し方：同じブロックに proxy_http_version 1.1;、proxy_set_header Connection "upgrade"; を足します。',
+        'nginx.conf の 26 行目：WebSocket を転送できません。HTTP/1.0 では使えないからです。nginx -t では、エラーになりません。',
+      ],
+    },
+  ])('advises on a location that cannot pass WebSocket on ($L)', async ({ L, heading: h, items }) => {
+    await mount(L)
+    await choose('1.24')
+    const upgrade = 'proxy_set_header Upgrade $http_upgrade;'
+    const connection = 'proxy_set_header Connection "upgrade";'
+    const locations = [
+      [upgrade, connection],
+      ['proxy_http_version 1.0;', upgrade, connection],
+      ['proxy_http_version 1.1;', upgrade],
+      [upgrade],
+      ['proxy_http_version', '1.0;', upgrade, connection],
+    ].map((lines, i) => `location /${i} {\n${lines.join('\n')}\nproxy_pass http://127.0.0.1:81;\n}`)
+    await type(`# configuration file nginx.conf:\nevents {}\nhttp {\n\nserver {\n${locations.join('\n')}\n}\n}\n`)
+    expect(list(h)).toEqual(items)
+  })
+
+  it.each<{ L: 'en' | 'ja'; heading: string; items: string[] }>([
+    {
+      L: 'en',
+      heading: 'Advice from this site',
+      items: [
         'nginx.conf, line 5: index a has no ; at its end. nginx gives no error, but root on line 6 is read as a value of index, so it has no effect.How to fix it: make line 5 index a;.',
         'nginx.conf, line 6: root /b has no ; at its end. nginx gives no error, but autoindex on line 7 is read as a value of index, so it has no effect.How to fix it: make line 6 root /b;.',
       ],

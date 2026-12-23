@@ -19,7 +19,7 @@ type Target = { scheme: string; host: string; port: string | null; hasPort: bool
 type Pass = Target & { directive: Directive; around: Directive[][] }
 type Fix = Pick<ResolverExplanation, 'fixed' | 'add'>
 
-const UNREAD = 'unread'
+export const UNREAD = 'unread'
 const HOLDS_NO_RESOLVER =
   /(?:^|\/)(?:mime\.types|(?:fastcgi|uwsgi|scgi|proxy)_params|fastcgi\.conf|koi-utf|koi-win|win-utf|options-ssl-nginx\.conf)$/
 const URL = /^(?:(\w+):\/\/)?([^/:?#$@[\]{}"'\\]+)(?::(\d+|\$\w+|\$\{\w+\}))?(?=[/?$]|$)/
@@ -50,12 +50,12 @@ const passesIn = (block: Directive[], outer: Directive[][] = []): Pass[] => {
 
 const isHost = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCase()
 
-const withUnread = (files: Files, notes: Message[]): Files => {
+export const withUnread = (files: Files, notes: Message[], holdsNone: RegExp): Files => {
   const next = { ...files }
   for (const at of notes) {
     const note = noteOf(at)
     const path = note.kind === 'include-not-given' ? note.path : note.kind === 'include-no-match' ? note.pattern : null
-    if (path === null || HOLDS_NO_RESOLVER.test(path)) continue
+    if (path === null || holdsNone.test(path)) continue
     for (const { file, words } of headsAt(next, at, 'include', (args) => args[0] === path).reverse())
       next[file] = changed(next[file], (text) => text.slice(0, words[0].start) + UNREAD + text.slice(words[0].end))
   }
@@ -71,7 +71,11 @@ const withAdded = (files: Files, { file, line }: Directive['at'], add: string): 
   return { ...files, [file]: changed(given, (text) => `${text.slice(0, inside)} ${written} ${text.slice(inside)}`) }
 }
 
-const withUrl = (files: Files, { name, at, args }: Directive, edit: (word: string) => string): { next: Files; fixed: string } | null => {
+export const withWord = (
+  files: Files,
+  { name, at, args }: Directive,
+  edit: (word: string) => string,
+): { next: Files; fixed: string } | null => {
   const [head, ...others] = headsAt(files, at, name, (own) => JSON.stringify(own) === JSON.stringify(args))
   if (!head || others.length > 0) return null
   const { file, words, read } = head
@@ -95,7 +99,7 @@ export const explainResolver = (
     if (isAdded && (port?.startsWith('$') || passes.some((p) => isHost(p.host, host) && p.port !== port))) return NO_FIX
     const add = isAdded ? `upstream ${host} { server ${host}:${port}; }` : null
     const edit = (word: string) => (cause === 'local' ? word.replace(/localhost/i, '127.0.0.1') : word.replace(PORT, '$1'))
-    const edited = cause === 'local' || hasPort ? withUrl(files, directive, edit) : { next: files, fixed: null }
+    const edited = cause === 'local' || hasPort ? withWord(files, directive, edit) : { next: files, fixed: null }
     const next = edited && (add === null ? edited.next : withAdded(edited.next, http.at, add))
     if (!next || checks >= MAX_CHECKS) return NO_FIX
     checks++
@@ -105,7 +109,7 @@ export const explainResolver = (
 
   const order = Object.keys(files)
   const seen = new Set<string>()
-  return (treeIn(withUnread(files, notes)) ?? [])
+  return (treeIn(withUnread(files, notes, HOLDS_NO_RESOLVER)) ?? [])
     .filter(({ name }) => name === 'http')
     .flatMap((http) => {
       const block = http.block ?? []
