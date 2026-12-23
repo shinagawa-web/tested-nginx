@@ -631,6 +631,7 @@ describe('config check island', () => {
     unread?: Line[]
     warnings?: (At & { message: string })[]
     error?: At & { message: string }
+    explained?: Record<'en' | 'ja', string[]>
   }
   const modules: Case[] = [
     { what: 'geoip_country in http', text: http('geoip_country /g.dat;'), state: 'stock', stock: [needs(3, 'geoip_country', 'geoip')] },
@@ -919,6 +920,13 @@ describe('config check island', () => {
       text: load('ngx_http_js_module.so', 'log_format m $urii;'),
       state: 'refused',
       error: { n: 0, message: 'unknown "urii" variable' },
+      explained: {
+        en: [
+          'On line 4, log_format uses $urii, which is not a variable in nginx.',
+          'How to fix it: if you meant $uri, write that instead.',
+        ],
+        ja: ['4 行目の log_format で使っている $urii という変数は、nginx にありません。', '直し方：$uri の間違いなら、そう書き直します。'],
+      },
     },
     {
       what: 'the variable of brotli, brotli loaded',
@@ -940,13 +948,13 @@ describe('config check island', () => {
   ]
   it.each(modules)(
     'knows geoip and the loaded modules: $what',
-    async ({ text, state, stock = [], features = [], unread = [], warnings = [], error }) => {
+    async ({ text, state, stock = [], features = [], unread = [], warnings = [], error, explained }) => {
       for (const L of ['en', 'ja'] as const) {
         const en = L === 'en'
         const place = ({ f = 'nginx.conf', n }: At) => (n === 0 ? '' : en ? `${f}, line ${n}: ` : `${f} の ${n} 行目：`)
         await mount(L)
         await type(text)
-        expect(paragraphs()).toEqual([verdicts[state][L], ...(error ? [place(error) + error.message] : [])])
+        expect(paragraphs()).toEqual([verdicts[state][L], ...(error ? [place(error) + error.message] : []), ...(explained?.[L] ?? [])])
         const groups = [
           { h: en ? 'Directives this nginx does not have' : 'この nginx にない directive', lines: stock },
           { h: en ? 'Includes not read' : '読んでいない include', lines: unread },
@@ -1738,6 +1746,90 @@ describe('config check island', () => {
         '直し方：4 行目の proxy_pass を proxy_pass http://127.0.0.1:81; にします。',
       ],
       code: ['/blog', 'location', 'proxy_pass', 'proxy_pass http://127.0.0.1:81;'],
+    },
+    {
+      what: 'an environment variable',
+      text: inHttp('server {\nlocation / {\nproxy_pass http://${UPSTREAM};\n}\n}'),
+      en: [
+        'On line 5, proxy_pass uses ${UPSTREAM}, which is not a variable in nginx. If it is an environment variable, nginx does not read environment variables written in its configuration.',
+        'How to fix it: write the value itself. With the official Docker image, you can instead put the configuration in /etc/nginx/templates/ under a name such as default.conf.template: environment variables in it are replaced with their values at start.',
+      ],
+      ja: [
+        '5 行目の proxy_pass で使っている ${UPSTREAM} という変数は、nginx にありません。環境変数だとすると、nginx は設定に書いた環境変数を読みません。',
+        '直し方：値を直接書きます。Docker の公式イメージなら、設定を /etc/nginx/templates/ に default.conf.template のような名前で置くと、起動するときに環境変数の値に置き換わります。',
+      ],
+      code: ['/etc/nginx/templates/', 'default.conf.template', '${UPSTREAM}', 'proxy_pass'],
+    },
+    {
+      what: 'an environment variable in an included file',
+      text: withInclude(inHttp('include a.conf;'), 'server {\nroot $APP_ROOT;\n}'),
+      en: [
+        'On line 2 of /n/a.conf, root uses $APP_ROOT, which is not a variable in nginx. If it is an environment variable, nginx does not read environment variables written in its configuration.',
+        'How to fix it: write the value itself. With the official Docker image, you can instead put the configuration in /etc/nginx/templates/ under a name such as default.conf.template: environment variables in it are replaced with their values at start.',
+      ],
+      ja: [
+        '/n/a.conf の 2 行目の root で使っている $APP_ROOT という変数は、nginx にありません。環境変数だとすると、nginx は設定に書いた環境変数を読みません。',
+        '直し方：値を直接書きます。Docker の公式イメージなら、設定を /etc/nginx/templates/ に default.conf.template のような名前で置くと、起動するときに環境変数の値に置き換わります。',
+      ],
+      code: ['/etc/nginx/templates/', 'default.conf.template', '$APP_ROOT', '/n/a.conf', 'root'],
+    },
+    {
+      what: 'a variable with a "-"',
+      text: inHttp('log_format a $remote-addr;'),
+      en: [
+        'On line 3, log_format uses $remote-addr, which is not a variable in nginx. The name of a variable cannot contain -.',
+        'How to fix it: if you meant $remote_addr, write that instead.',
+      ],
+      ja: [
+        '3 行目の log_format で使っている $remote-addr という変数は、nginx にありません。変数の名前に - は使えません。',
+        '直し方：$remote_addr の間違いなら、そう書き直します。',
+      ],
+      code: ['$remote-addr', '$remote_addr', '-', 'log_format'],
+    },
+    {
+      what: 'a variable like another',
+      text: inHttp('log_format a $user_agent;'),
+      en: [
+        'On line 3, log_format uses $user_agent, which is not a variable in nginx.',
+        'How to fix it: if you meant $http_user_agent, write that instead.',
+      ],
+      ja: [
+        '3 行目の log_format で使っている $user_agent という変数は、nginx にありません。',
+        '直し方：$http_user_agent の間違いなら、そう書き直します。',
+      ],
+      code: ['$user_agent', '$http_user_agent', 'log_format'],
+    },
+    {
+      what: 'a missing map for $connection_upgrade',
+      text: inHttp('proxy_set_header Connection $connection_upgrade;'),
+      en: [
+        'On line 3, proxy_set_header uses $connection_upgrade, which is not a variable in nginx.',
+        "How to fix it: add this map inside http: map $http_upgrade $connection_upgrade { default upgrade; '' close; }",
+      ],
+      ja: [
+        '3 行目の proxy_set_header で使っている $connection_upgrade という変数は、nginx にありません。',
+        "直し方：http の中に、次の map を足します。map $http_upgrade $connection_upgrade { default upgrade; '' close; }",
+      ],
+      code: [
+        '$connection_upgrade',
+        'proxy_set_header',
+        'http',
+        'map',
+        "map $http_upgrade $connection_upgrade { default upgrade; '' close; }",
+      ],
+    },
+    {
+      what: 'a variable defined nowhere',
+      text: inHttp('server {\nreturn 200 ${bad_bot};\n}'),
+      en: [
+        'On line 4, return uses ${bad_bot}, which is not a variable in nginx. No line in this configuration defines $bad_bot either.',
+        'How to fix it: if the name is misspelled, correct it. Otherwise, add a line that defines $bad_bot, for example with set or map.',
+      ],
+      ja: [
+        '4 行目の return で使っている ${bad_bot} という変数は、nginx にありません。この設定の中にも、$bad_bot を決めている行がありません。',
+        '直し方：名前の打ち間違いなら直します。そうでなければ、set や map などで $bad_bot を決める行を足します。',
+      ],
+      code: ['${bad_bot}', '$bad_bot', 'return', 'set', 'map'],
     },
   ])('explains what happened and how to fix it: $what', async ({ text, en, ja, code }) => {
     for (const [L, said] of [

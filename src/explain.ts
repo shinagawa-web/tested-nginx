@@ -38,6 +38,15 @@ export type Explanation =
       rewrite: string | null
       example: boolean
     }
+  | {
+      kind: 'unknown-variable'
+      written: string
+      directive: string
+      line: number
+      file: string | null
+      cause: 'environment' | 'similar' | 'upgrade' | 'undefined'
+      suggestion: string | null
+    }
 
 export type Gap = { at: number; next: number | null }
 
