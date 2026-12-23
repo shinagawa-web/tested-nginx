@@ -1661,6 +1661,84 @@ describe('config check island', () => {
       ja: ['error_page には値が 2 つ以上要りますが、1 つしかありません。', '直し方：足りない値を足します。'],
       code: ['error_page'],
     },
+    {
+      what: 'a path in proxy_pass in a regex location',
+      text: inHttp('server { location ~ a {\nproxy_pass http://127.0.0.1:81/v1/one.xml;\n} }'),
+      en: [
+        'The URL of proxy_pass has the path /v1/one.xml. The URL cannot have a path in a location given by a regular expression.',
+        'How to fix it: change proxy_pass on line 4 to proxy_pass http://127.0.0.1:81;. The original path is then sent as it is. To always send requests to /v1/one.xml, also add rewrite ^ /v1/one.xml break; before it.',
+      ],
+      ja: [
+        'proxy_pass の URL に、パス /v1/one.xml が付いています。正規表現の location の中では、URL にパスを付けられません。',
+        '直し方：4 行目の proxy_pass を proxy_pass http://127.0.0.1:81; にします。元のパスがそのまま送られます。いつも /v1/one.xml に送るなら、その前に rewrite ^ /v1/one.xml break; も足します。',
+      ],
+      code: ['/v1/one.xml', 'location', 'proxy_pass', 'proxy_pass http://127.0.0.1:81;', 'rewrite ^ /v1/one.xml break;'],
+    },
+    {
+      what: 'a path in proxy_pass in a named location',
+      text: inHttp('server { location @x {\nproxy_pass http://127.0.0.1:81/v1/;\n} }'),
+      en: [
+        'The URL of proxy_pass has the path /v1/. The URL cannot have a path in a named location.',
+        'How to fix it: change proxy_pass on line 4 to proxy_pass http://127.0.0.1:81;. The original path is then sent as it is. To send a different path, also add a rewrite before it. For example, to change /api/ to /v1/, add rewrite ^/api/(.*)$ /v1/$1 break;.',
+      ],
+      ja: [
+        'proxy_pass の URL に、パス /v1/ が付いています。名前付きの location の中では、URL にパスを付けられません。',
+        '直し方：4 行目の proxy_pass を proxy_pass http://127.0.0.1:81; にします。元のパスがそのまま送られます。パスを変えて送るなら、その前に rewrite も足します。たとえば /api/ を /v1/ に変えるなら、rewrite ^/api/(.*)$ /v1/$1 break; です。',
+      ],
+      code: ['/api/', '/v1/', 'location', 'proxy_pass', 'proxy_pass http://127.0.0.1:81;', 'rewrite', 'rewrite ^/api/(.*)$ /v1/$1 break;'],
+    },
+    {
+      what: 'only "/" in proxy_pass in an if',
+      text: inHttp('server { location /b { if ($uri) {\nproxy_pass http://127.0.0.1:81/;\n} } }'),
+      en: [
+        'The URL of proxy_pass has the path /. The URL cannot have a path in an if block.',
+        'How to fix it: change proxy_pass on line 4 to proxy_pass http://127.0.0.1:81;. The original path is then sent as it is. To send a different path, also add a rewrite before it. For example, to remove /api from the start, add rewrite ^/api/(.*)$ /$1 break;.',
+      ],
+      ja: [
+        'proxy_pass の URL に、パス / が付いています。if の中では、URL にパスを付けられません。',
+        '直し方：4 行目の proxy_pass を proxy_pass http://127.0.0.1:81; にします。元のパスがそのまま送られます。パスを変えて送るなら、その前に rewrite も足します。たとえば先頭の /api を消すなら、rewrite ^/api/(.*)$ /$1 break; です。',
+      ],
+      code: ['/', '/api', 'if', 'proxy_pass', 'proxy_pass http://127.0.0.1:81;', 'rewrite', 'rewrite ^/api/(.*)$ /$1 break;'],
+    },
+    {
+      what: 'a path in proxy_pass in an if of the same location',
+      text: inHttp('server { location /blog { if ($uri) {\nproxy_pass http://127.0.0.1:81/blog;\n} } }'),
+      en: [
+        'The URL of proxy_pass has the path /blog. The URL cannot have a path in an if block.',
+        'How to fix it: change proxy_pass on line 4 to proxy_pass http://127.0.0.1:81;. The original path is then sent as it is.',
+      ],
+      ja: [
+        'proxy_pass の URL に、パス /blog が付いています。if の中では、URL にパスを付けられません。',
+        '直し方：4 行目の proxy_pass を proxy_pass http://127.0.0.1:81; にします。元のパスがそのまま送られます。',
+      ],
+      code: ['/blog', 'if', 'proxy_pass', 'proxy_pass http://127.0.0.1:81;'],
+    },
+    {
+      what: 'a path in proxy_pass in a limit_except',
+      text: inHttp('server { location / { limit_except GET {\nproxy_pass http://127.0.0.1:81/blog;\n} } }'),
+      en: [
+        'The URL of proxy_pass has the path /blog. The URL cannot have a path in a limit_except block.',
+        'How to fix it: change proxy_pass on line 4 to proxy_pass http://127.0.0.1:81;. The original path is then sent as it is.',
+      ],
+      ja: [
+        'proxy_pass の URL に、パス /blog が付いています。limit_except の中では、URL にパスを付けられません。',
+        '直し方：4 行目の proxy_pass を proxy_pass http://127.0.0.1:81; にします。元のパスがそのまま送られます。',
+      ],
+      code: ['/blog', 'limit_except', 'proxy_pass', 'proxy_pass http://127.0.0.1:81;'],
+    },
+    {
+      what: 'a path in proxy_pass after a rewrite',
+      text: inHttp('server { location ~ a { rewrite ^ /b break;\nproxy_pass http://127.0.0.1:81/blog;\n} }'),
+      en: [
+        'The URL of proxy_pass has the path /blog. The URL cannot have a path in a location given by a regular expression.',
+        'How to fix it: change proxy_pass on line 4 to proxy_pass http://127.0.0.1:81;.',
+      ],
+      ja: [
+        'proxy_pass の URL に、パス /blog が付いています。正規表現の location の中では、URL にパスを付けられません。',
+        '直し方：4 行目の proxy_pass を proxy_pass http://127.0.0.1:81; にします。',
+      ],
+      code: ['/blog', 'location', 'proxy_pass', 'proxy_pass http://127.0.0.1:81;'],
+    },
   ])('explains what happened and how to fix it: $what', async ({ text, en, ja, code }) => {
     for (const [L, said] of [
       ['en', en],
