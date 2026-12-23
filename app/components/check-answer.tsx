@@ -21,6 +21,7 @@ import type {
   SlashExplanation,
   UnusedExplanation,
 } from '../../src/explain-advice'
+import type { CharactersExplanation } from '../../src/explain-characters'
 import type { MimeExplanation } from '../../src/explain-mime'
 import type { NameExplanation } from '../../src/explain-names'
 import type { ParameterExplanation } from '../../src/explain-parameter'
@@ -298,8 +299,29 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     }
   }
 
+  const charactersExplained = ({ what, found, normal, lines, fixed }: CharactersExplanation): Child => {
+    const { p: shown, more } = upToMax(lines.map((line) => lineOf({ line, file: null })))
+    const p = more > 0 ? <Words text={fill(t.droppedMore, { m: more })} code={{}} parts={{ p: shown }} /> : shown
+    const codes = (chars: string[]) =>
+      listed(
+        chars.map((char) => <code>{char}</code>),
+        ' ',
+        ' ',
+      )
+    const say = (text: string) => (
+      <Words text={counted(text, { k: lines.length, c: found.length })} code={{}} parts={{ p, x: codes(found), y: codes(normal) }} />
+    )
+    if (what === 'space') return paragraphs(say(t.hiddenSpace), say(normal.includes(' ') ? t.hiddenSpaceFix : t.hiddenCharacterFix))
+    return paragraphs(
+      say(what === 'quote' ? t.wrongQuote : t.fullWidth),
+      fixed === null ? say(t.writeAgain) : <Words text={fill(t.changeLine, { n: lines[0] })} code={{ x: fixed }} />,
+    )
+  }
+
   const explained = (e: Explanation): Child => {
     switch (e.kind) {
+      case 'characters':
+        return charactersExplained(e)
       case 'invalid-parameter':
         return parameterExplained(e)
       case 'ssl-on':

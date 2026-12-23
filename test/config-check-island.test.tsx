@@ -1714,6 +1714,59 @@ describe('config check island', () => {
       code: ['#', '//', 'gzip on; # text'],
     },
     {
+      what: 'a character that only looks like a space',
+      text: 'events {}\nhttp {\n\u00a0gzip on;\n}\n',
+      en: [
+        'On line 3, there is an invisible character that is not a normal space. It often comes with text copied from a web page.',
+        'How to fix it: delete the spaces on that line and type them again.',
+      ],
+      ja: [
+        '3 行目に、普通の空白ではない、見えない文字が入っています。Web ページなどからコピーすると入ることがあります。',
+        '直し方：その行の空白を消して、打ち直します。',
+      ],
+      code: [],
+    },
+    {
+      what: 'invisible characters of no width on seven lines',
+      text: `events {}\nhttp {\n${'\u200bgzip_vary on;\n'.repeat(7)}}\n`.replace(/gzip_vary on;\n(?=[^}])/g, '# x\n'),
+      en: [
+        'On line 3, line 4, line 5, line 6, line 7, and 2 more, there is an invisible character that is not a normal space. It often comes with text copied from a web page.',
+        'How to fix it: delete those lines and type them again.',
+      ],
+      ja: [
+        '3 行目、4 行目、5 行目、6 行目、7 行目、ほか 2 件に、普通の空白ではない、見えない文字が入っています。Web ページなどからコピーすると入ることがあります。',
+        '直し方：それらの行を消して、打ち直します。',
+      ],
+      code: [],
+    },
+    {
+      what: 'quotes that are not straight',
+      text: 'events {}\nhttp {\nadd_header A \u201cb c\u201d;\n}\n',
+      en: ['On line 3, the quotes are \u201c \u201d. nginx takes only " or \'.', 'How to fix it: change line 3 to add_header A "b c";.'],
+      ja: [
+        '3 行目の引用符が、\u201c \u201d になっています。nginx の引用符は " か \' です。',
+        '直し方：3 行目を add_header A "b c"; にします。',
+      ],
+      code: ['\u201c', '\u201d', '"', "'", 'add_header A "b c";'],
+    },
+    {
+      what: 'a full-width ;',
+      text: 'events {}\nhttp {\ngzip on\uff1b\n}\n',
+      en: ['The \uff1b on line 3 is a full-width character. nginx takes only the normal one.', 'How to fix it: change line 3 to gzip on;.'],
+      ja: ['3 行目の \uff1b は全角です。nginx には半角で書きます。', '直し方：3 行目を gzip on; にします。'],
+      code: ['\uff1b', 'gzip on;'],
+    },
+    {
+      what: 'full-width braces',
+      text: 'events {}\nhttp \uff5b\ngzip on;\n\uff5d\n',
+      en: [
+        'The \uff5b \uff5d on line 2 and line 4 are full-width characters. nginx takes only the normal ones.',
+        'How to fix it: write those lines again with { }.',
+      ],
+      ja: ['2 行目、4 行目の \uff5b \uff5d は全角です。nginx には半角で書きます。', '直し方：それらの行を、半角の { } で書き直します。'],
+      code: ['\uff5b', '\uff5d', '{', '}'],
+    },
+    {
       what: 'two } too many',
       text: 'events {}\nhttp {\n}\n}\n}\n',
       en: [
