@@ -17,6 +17,7 @@ type Found = Parts & Pick<NameExplanation, 'name' | 'fix'> & { at: Place; server
 const URL_NAME = /^(?:https?:\/\/)?(\[[^\]]*\]|[^/:]*)(?::(\d+))?(\/[^\s?#%*{};"'\\]*)?\*?$/i
 const LABELS = String.raw`[\p{L}\p{M}\p{N}_-]+(?:\.[\p{L}\p{M}\p{N}_-]+)*`
 const HOST = new RegExp(String.raw`^(?:(?:\*?\.)?${LABELS}|${LABELS}\.\*|\[[\da-f:.]+\])$`, 'iu')
+const IP_RANGE = /^[\d.]+\/\d+$/
 const NEEDS_SLASH = /^~\^?[^|([/^][^|([/]*\/(?![/?*{])[^|]*$/
 
 const isRegexWithPath = (name: string): boolean =>
@@ -29,7 +30,7 @@ const isRegexWithPath = (name: string): boolean =>
 
 const partsOf = (name: string): Parts | null => {
   if (name.startsWith('~')) return isRegexWithPath(name) ? { host: null, path: null, port: null } : null
-  const [, host = '', port = null, path = ''] = (!name.includes('$') && URL_NAME.exec(name)) || []
+  const [, host = '', port = null, path = ''] = (!name.includes('$') && !IP_RANGE.test(name) && URL_NAME.exec(name)) || []
   return HOST.test(host) ? { host, port, path: /^\/*$/.test(path) ? null : path } : null
 }
 

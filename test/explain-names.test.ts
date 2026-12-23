@@ -103,6 +103,7 @@ describe.each(['1.18', '1.30'])('at nginx %s', (nginx) => {
     '/a',
     'http:///x',
     'ftp://a.com',
+    '10.0.0.0/8',
     'a.com:/x',
     'a.com./x',
     '"a b/c"',
