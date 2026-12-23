@@ -16,7 +16,7 @@ import {
   unjudgedOf,
   unusedOf,
 } from './check-view'
-import { type Explanation, explain } from './explain'
+import type { Explanation } from './explain'
 import {
   type AdviceExplanation,
   explainAdvice,
@@ -26,6 +26,7 @@ import {
   explainSlashes,
   explainUnused,
 } from './explain-advice'
+import { explainBrace } from './explain-brace'
 import { explainListen } from './explain-listen'
 import { explainLocation } from './explain-location'
 import { explainMime, type MimeExplanation } from './explain-mime'
@@ -286,7 +287,7 @@ const explained = (engine: Engine, files: Files, main: string, nginx: string): C
     const directives = () => engine.directives(nginx)
     const tree = () => treeOf(engine, files, main, nginx).tree
     const explanation =
-      explain(files, answer.error, check, directives, tree) ??
+      explainBrace(files, answer.error, check, directives, tree) ??
       explainVariable(files, main, answer.error, check, directives, tree) ??
       explainListen(files, answer.error, check, tree) ??
       explainLocation(files, answer.error, check, tree) ??

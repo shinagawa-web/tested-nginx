@@ -41,6 +41,14 @@ export type ConfigCheckText = {
   blockOnLine: string
   addBrace: string
   checkBlocks: string
+  omitted: string
+  omittedFix: string
+  slashComment: string
+  extraBrace: string
+  extraBraceLast: string
+  extraBraceOne: string
+  extraBraceMany: string
+  extraBraceLook: string
   unclosed: string
   closeBefore: string
   closeBeforeMany: string

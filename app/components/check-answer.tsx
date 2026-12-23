@@ -345,6 +345,22 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
           <Words text={fill(fix, { m: line, n: e.line })} code={code} />,
         )
       }
+      case 'omitted': {
+        const say = (text: string) => <Words text={fill(text, { n: e.line })} code={{ x: e.text }} />
+        return paragraphs(say(t.omitted), say(t.omittedFix))
+      }
+      case 'slash-comment':
+        return paragraphs(<Fmt text={t.slashComment} />, <Words text={fill(t.changeLine, { n: e.line })} code={{ x: e.fixed }} />)
+      case 'extra-brace': {
+        const { last, line } = e
+        const extra = last ? e.extra : (e.extra ?? 1)
+        const fix = extra === null ? t.extraBraceLook : extra === 1 ? t.extraBraceOne : t.extraBraceMany
+        const numbers = { n: line, o: last?.line ?? '', c: last?.closed ?? '', k: extra ?? '' }
+        return paragraphs(
+          <Words text={fill(t.extraBrace + (last ? t.extraBraceLast : ''), numbers)} code={{ x: last?.text ?? '' }} />,
+          <Fmt text={fill(fix, numbers)} />,
+        )
+      }
       case 'missing-brace':
         return paragraphs(
           <>

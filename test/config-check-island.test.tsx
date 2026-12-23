@@ -705,6 +705,16 @@ describe('config check island', () => {
       text: 'events {}\nhttp {\ngeoip_country /g.dat;\n}\n}\n',
       state: 'refused',
       error: { n: 5, message: 'unexpected "}"' },
+      explained: {
+        en: [
+          'The } on line 5 has no {. The http { on line 2 is closed by the } on line 4.',
+          'How to fix it: there is one } too many, so remove one of them.',
+        ],
+        ja: [
+          '5 行目の } には、対になる { がありません。2 行目の http { は、4 行目の } で閉じています。',
+          '直し方：} が 1 つ多いので、どれか 1 つを消します。',
+        ],
+      },
     },
     { what: 'geoip loaded', text: load('ngx_http_geoip_module.so', 'geoip_country /g.dat;\ngeoip_proxy 10.0.0.0/8;'), state: 'accepted' },
     {
@@ -1662,6 +1672,52 @@ describe('config check island', () => {
         '直し方：足りない } を足します。途中のブロックの閉じ忘れでも、このエラーになります。2 行目より後のブロックも確かめてください。',
       ],
       code: ['http {', '}'],
+    },
+    {
+      what: 'a line of dots',
+      text: 'events {}\nhttp {\n...\n}\n',
+      en: [
+        'The ... on line 3 stands for settings that were left out. nginx does not take it.',
+        'How to fix it: remove line 3, or write the settings that were left out.',
+      ],
+      ja: [
+        '3 行目の ... は、設定の一部を省いた印です。nginx の設定としては書けません。',
+        '直し方：3 行目を消すか、省かれている設定を書きます。',
+      ],
+      code: ['...'],
+    },
+    {
+      what: 'a comment with //',
+      text: 'events {}\nhttp {\ngzip on; // text\n}\n',
+      en: ['Comments in nginx start with #. // does not start one.', 'How to fix it: change line 3 to gzip on; # text.'],
+      ja: ['nginx のコメントは # で始めます。// はコメントになりません。', '直し方：3 行目を gzip on; # text にします。'],
+      code: ['#', '//', 'gzip on; # text'],
+    },
+    {
+      what: 'two } too many',
+      text: 'events {}\nhttp {\n}\n}\n}\n',
+      en: [
+        'The } on line 4 has no {. The http { on line 2 is closed by the } on line 3.',
+        'How to fix it: there are 2 } too many, so remove 2 of them.',
+      ],
+      ja: [
+        '4 行目の } には、対になる { がありません。2 行目の http { は、3 行目の } で閉じています。',
+        '直し方：} が 2 つ多いので、2 つ消します。',
+      ],
+      code: ['http {', '{', '}'],
+    },
+    {
+      what: 'a } too many with a block after it',
+      text: 'events {\n}\n}\nhttp {\n}\n',
+      en: [
+        'The } on line 3 has no {. The events { on line 1 is closed by the } on line 2.',
+        'How to fix it: look for a } too many before line 2. If there is none, remove the } on line 3.',
+      ],
+      ja: [
+        '3 行目の } には、対になる { がありません。1 行目の events { は、2 行目の } で閉じています。',
+        '直し方：2 行目より前に、余分な } がないかを見ます。なければ、3 行目の } を消します。',
+      ],
+      code: ['events {', '{', '}'],
     },
     {
       what: 'one } missing with no block after it',
