@@ -433,6 +433,15 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
         )
         return paragraphs(say(cause), say(fix))
       }
+      case 'duplicate-location':
+        return paragraphs(
+          <Words
+            text={e.modifier ? t.sameLocationPath : t.sameLocation}
+            code={{ l: e.written, e: e.earlier.written }}
+            parts={{ w: lineOf(e.earlier) }}
+          />,
+          <Fmt text={e.same ? t.sameLocationFix : t.sameLocationMerge} />,
+        )
       case 'names-hash': {
         const { existing, directive } = e.fix
         return paragraphs(

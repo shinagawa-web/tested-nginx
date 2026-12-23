@@ -2048,6 +2048,26 @@ describe('config check island', () => {
       code: ['0.0.0.0:80', 'backlog=5', 'listen', 'reuseport'],
     },
     {
+      what: 'the same location twice, with other contents',
+      text: inHttp('server {\nlocation = /a { return 200; }\nlocation = /a { return 204; }\n}'),
+      en: ['The same location = /a is on line 4 too.', 'How to fix it: put what both hold into one location, and remove the other.'],
+      ja: ['同じ location = /a が、4 行目にもあります。', '直し方：2 つの中身を 1 つの location にまとめて、もう 1 つを消します。'],
+      code: ['location = /a', 'location'],
+    },
+    {
+      what: 'the same path with "^~", the earlier in an included file',
+      text: withInclude(inHttp('server {\ninclude a.conf;\nlocation /a { return 200; }\n}'), 'location ^~ /a { return 200; }'),
+      en: [
+        'There is also location ^~ /a on line 1 of /n/a.conf, with the same path. ^~ does not make it another location.',
+        'How to fix it: both hold the same, so remove one of them.',
+      ],
+      ja: [
+        '/n/a.conf の 1 行目にも、同じパスの location ^~ /a があります。^~ を付けても、別の location にはなりません。',
+        '直し方：中身も同じなので、どちらか 1 つを消します。',
+      ],
+      code: ['/n/a.conf', 'location ^~ /a', '^~', 'location'],
+    },
+    {
       what: 'a server name too long for the hash',
       text: inHttp(`server { server_name ${LONG_NAME}; }\nserver { server_name b; }`),
       en: [

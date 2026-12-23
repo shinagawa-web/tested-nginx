@@ -26,6 +26,7 @@ import {
   explainUnused,
 } from './explain-advice'
 import { explainListen } from './explain-listen'
+import { explainLocation } from './explain-location'
 import { explainNames, type NameExplanation } from './explain-names'
 import { explainNamesHash } from './explain-names-hash'
 import { explainParameter } from './explain-parameter'
@@ -286,6 +287,7 @@ const explained = (engine: Engine, files: Files, main: string, nginx: string): C
       explain(files, answer.error, check, directives, tree) ??
       explainVariable(files, main, answer.error, check, directives, tree) ??
       explainListen(files, answer.error, check, tree) ??
+      explainLocation(files, answer.error, check, tree) ??
       explainNamesHash(files, main, answer.error, check, tree) ??
       explainSslError(files, answer.error, judge, tree) ??
       explainParameter(files, answer.error, check, directives, tree)

@@ -120,6 +120,10 @@ export const en = {
     socketOptionsFix: ' remove {o} from the `listen` on line {n}.',
     socketSettings: 'Settings for all of {a}, such as {o}, go together on one `listen`. The `listen` on {w} already has some.',
     socketSettingsFix: ' remove {o} from line {n}, and add {k:it|them} to the `listen` on {w} if you need {k:it|them}.',
+    sameLocation: 'The same {l} is on {w} too.',
+    sameLocationPath: 'There is also {e} on {w}, with the same path. `^~` does not make it another `location`.',
+    sameLocationFix: ' both hold the same, so remove one of them.',
+    sameLocationMerge: ' put what both hold into one `location`, and remove the other.',
     longName:
       'How long a name in `server_name` can be depends on `server_names_hash_bucket_size`. The longest one, {s} ({w}), does not fit in the present {b}.',
     longNameAdd: ' add {x} inside `http`.',
