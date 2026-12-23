@@ -93,11 +93,15 @@ const wrongPlace = (found: Found[], { file }: Failed, table: NginxDirective[]): 
   }
 }
 
+const isOff = ({ args }: Directive): boolean => args[0] === 'off'
+
 const duplicate = (found: Found[], { file, line }: Failed): Explanation | null => {
   for (const { directive, within, before } of found) {
-    const earlier = before.findLast((d) => d.name === directive.name)
+    const canRepeat = REPEATABLE.has(directive.name)
+    const all = before.filter((d) => d.name === directive.name)
+    const earlier = canRepeat && !isOff(directive) ? all.findLast(isOff) : all.at(-1)
     if (!earlier) continue
-    if (REPEATABLE.has(directive.name) || (earlier.at.file === file && earlier.at.line === line)) return null
+    if (earlier.at.file === file && earlier.at.line === line) return null
     return {
       kind: 'duplicate',
       directive: directive.name,
@@ -106,6 +110,7 @@ const duplicate = (found: Found[], { file, line }: Failed): Explanation | null =
       line,
       file,
       earlier: atOf(earlier, file),
+      ...(canRepeat && { off: true }),
     }
   }
   return null

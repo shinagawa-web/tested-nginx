@@ -242,7 +242,7 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     return { p: listed(items.slice(0, MAX_SERVERS), t.listSep, more > 0 ? t.listSep : t.listAnd), more }
   }
 
-  const sslExplained = ({ removed, inHttp, lines, listens }: SslExplanation): Child => {
+  const sslExplained = ({ removed, inHttp, lines, listens, onListen, add }: SslExplanation): Child => {
     const places = lines.filter((a, i) => lines.findIndex((b) => b.line === a.line && b.file === a.file) === i)
     const from = upToMax(places.map(lineOf))
     const x = listed(
@@ -253,9 +253,10 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     const p = from.more > 0 ? <Words text={fill(t.droppedMore, { m: from.more })} code={{}} parts={{ p: from.p }} /> : from.p
     const to = upToMax(listens.map((at) => <Words text={t.sslChangeTo} code={{ x: at.fixed }} parts={{ w: lineOf(at) }} />))
     return paragraphs(
-      <Fmt text={(removed ? t.sslRemoved : t.sslOld) + (inHttp || listens.length > 0 ? t.sslOnListen : '')} />,
+      <Fmt text={(removed ? t.sslRemoved : t.sslOld) + (inHttp || listens.length > 0 || onListen ? t.sslOnListen : '')} />,
       <>
         <Words text={t.sslRemove} code={{}} parts={{ p, x }} />
+        {add ? <Words text={t.sslAdd} code={{ l: add }} /> : null}
         {listens.length > 0 ? (
           <Words text={to.more > 0 ? fill(t.sslChangeMore, { m: to.more }) : t.sslChange} code={{}} parts={{ p: to.p }} />
         ) : null}
@@ -506,11 +507,11 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
       }
       case 'duplicate': {
         const { line, file } = e.earlier
-        const code = { d: e.directive, f: file ?? '', g: e.file }
+        const code = { d: e.directive, x: `${e.directive} off`, f: file ?? '', g: e.file }
         const fix = e.isBlock ? (file === null ? t.mergeBlocks : t.mergeBlocksOf) : file === null ? t.removeOne : t.removeOneOf
         return paragraphs(
           <>
-            <Words text={e.inBlock ? t.onceInBlock : t.once} code={code} />
+            <Words text={e.off ? t.offAlone : e.inBlock ? t.onceInBlock : t.once} code={code} />
             <Words text={fill(file === null ? t.alsoOnLine : t.alsoOnLineOf, { m: line })} code={code} />
           </>,
           <Words text={fill(fix, { m: line, n: e.line })} code={code} />,

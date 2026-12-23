@@ -3021,6 +3021,36 @@ describe('config check island', () => {
       ja: ['正規表現では、+ の前に、繰り返す文字が要ります。', '直し方：文字としての + なら、\\+ にします。'],
       code: ['+', '\\+'],
     },
+    {
+      what: 'two proxy_redirect off',
+      text: inHttp('server {\nlocation / {\nproxy_pass http://127.0.0.1;\nproxy_redirect off;\nproxy_redirect off;\n}\n}'),
+      en: [
+        'proxy_redirect off cannot be in the same block as another proxy_redirect. It is also on line 6.',
+        'How to fix it: remove the one you do not need, on line 6 or line 7.',
+      ],
+      ja: [
+        'proxy_redirect off は、ほかの proxy_redirect と同じブロックに書けません。6 行目にも書いてあります。',
+        '直し方：6 行目と 7 行目のうち、要らないほうを消します。',
+      ],
+      code: ['proxy_redirect off', 'proxy_redirect'],
+    },
+    {
+      what: 'ssl on without a listen',
+      text: inHttp('server {\nserver_name a.example;\nssl  on;\nlocation /a {}\n}'),
+      en: ['ssl was removed in nginx 1.25.1.', 'How to fix it: remove ssl on; on line 5. Write listen 443 ssl; in this server instead.'],
+      ja: [
+        'ssl は nginx 1.25.1 でなくなりました。',
+        '直し方：5 行目の ssl on; を消します。代わりに、この server に listen 443 ssl; と書きます。',
+      ],
+      code: ['ssl', 'ssl on;', 'server', 'listen 443 ssl;'],
+    },
+    {
+      what: 'ssl on whose listen another server shares',
+      text: withInclude(inHttp('server { include a.conf; ssl on; }\nserver { include a.conf; }'), 'listen 443;'),
+      en: ['ssl was removed in nginx 1.25.1. Write ssl on listen instead.', 'How to fix it: remove ssl on; on line 3.'],
+      ja: ['ssl は nginx 1.25.1 でなくなりました。代わりに、listen に ssl を付けます。', '直し方：3 行目の ssl on; を消します。'],
+      code: ['ssl', 'listen', 'ssl on;'],
+    },
   ])('explains what happened and how to fix it: $what', async ({ text, en, ja, code, codeJa = code }) => {
     for (const [L, said, codesOf] of [
       ['en', en, code],

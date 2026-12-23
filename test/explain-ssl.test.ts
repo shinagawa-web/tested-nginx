@@ -150,14 +150,59 @@ describe.each(['1.25', '1.30'])('the error at nginx %s', (nginx) => {
 
   it.each([
     { what: 'another value', given: httpOf('server { listen 443; ssl certificate x; }') },
-    { what: 'another value in another server', given: httpOf('server { listen 443; ssl on; }\nserver { listen 444; ssl certificate x; }') },
-    { what: 'no listen', given: httpOf('server { ssl on; }') },
-    { what: 'a listen shared with a server without ssl', given: SHARED },
     { what: 'ssl in mail', given: 'events {}\nmail { server { listen 993; ssl on; } }' },
-    { what: 'ssl in a location too', given: httpOf('server { listen 443; ssl on;\nlocation / { ssl on; } }') },
   ])('is not explained: $what', ({ given }) => {
     const { error, explanation } = answerOf(given, nginx)
     expect([error?.message, explanation]).toEqual(['unknown directive "ssl"', undefined])
+  })
+
+  it.each<{ what: string; given: string | Files; line: number; more?: Partial<SslExplanation>; written?: string }>([
+    {
+      what: 'no listen',
+      given: 'events {}\nhttp {\nserver {\nserver_name a.example;\nssl  on;\nlocation /a {}\n}\n}\n',
+      line: 5,
+      more: { add: 'listen 443 ssl;' },
+    },
+    {
+      what: 'no listen beside a server that has one',
+      given: httpOf('server { listen 443; ssl on; }\nserver { ssl on; }'),
+      line: 4,
+      more: { onListen: true },
+    },
+    { what: 'a listen shared with a server without ssl', given: SHARED, line: 4, more: { onListen: true } },
+    {
+      what: 'another value in another server',
+      given: httpOf('server { listen 443; ssl on; }\nserver { listen 444; ssl certificate x; }'),
+      line: 4,
+      more: { onListen: true },
+    },
+    {
+      what: 'ssl on listen already, and another value in another server',
+      given: httpOf('server { listen 443 ssl; ssl on; }\nserver { listen 444; ssl certificate x; }'),
+      line: 4,
+    },
+    {
+      what: 'off, and another value in another server',
+      given: httpOf('server { ssl off; }\nserver { listen 444; ssl certificate x; }'),
+      line: 4,
+      written: 'ssl off;',
+    },
+    {
+      what: 'ssl in a location too',
+      given: httpOf('server { listen 443; ssl on;\nlocation / { ssl on; } }'),
+      line: 4,
+      more: { onListen: true },
+    },
+  ])('is explained in words for its own server: $what', ({ given, line, more, written = 'ssl on;' }) => {
+    const { error, explanation } = answerOf(given, nginx)
+    expect(error).toEqual({ message: 'unknown directive "ssl"', file: main, line })
+    expect(explanation).toEqual({ kind: 'ssl-on', removed: true, inHttp: false, lines: [on(line, null, written)], listens: [], ...more })
+  })
+
+  it('does not say to add a listen that may come after text that cannot be read', () => {
+    const { error, explanation } = answerOf(httpOf('server {\nssl on;\nlocation / {\nindex "a;\n}\nlisten 443;\n}'), nginx)
+    expect(error).not.toBeNull()
+    expect(explanation).not.toMatchObject({ kind: 'ssl-on', add: 'listen 443 ssl;' })
   })
 
   it('leaves a listen with quic as it is', () => {

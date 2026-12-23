@@ -60,6 +60,7 @@ export type ConfigCheckText = {
   moveWeb: string
   onceInBlock: string
   once: string
+  offAlone: string
   alsoOnLine: string
   alsoOnLineOf: string
   removeOne: string
@@ -208,6 +209,7 @@ export type ConfigCheckText = {
   sslChange: string
   sslChangeMore: string
   sslChangeTo: string
+  sslAdd: string
   onePort: string
   splitLine: string
   changeLine: string

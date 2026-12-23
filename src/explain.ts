@@ -49,7 +49,7 @@ export type Explanation =
       places: string[][]
       web: string[] | null
     }
-  | { kind: 'duplicate'; directive: string; isBlock: boolean; inBlock: boolean; line: number; file: string; earlier: At }
+  | { kind: 'duplicate'; directive: string; isBlock: boolean; inBlock: boolean; line: number; file: string; earlier: At; off?: boolean }
   | { kind: 'omitted'; text: string; line: number; file: string }
   | { kind: 'slash-comment'; line: number; file: string; fixed: string }
   | {

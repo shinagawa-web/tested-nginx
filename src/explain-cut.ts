@@ -62,6 +62,8 @@ export const dependsOnRest = (explanation: Explanation, { text, rest }: Cut, lin
       const { open } = scan(text)
       return open ? open.length > 0 : surplusOf(text) > 0
     }
+    case 'ssl-on':
+      return explanation.add !== undefined && /\blisten\s/.test(rest)
     case 'undefined-name':
       return isNamedIn(rest, explanation.name, explanation.directive)
     case 'address':

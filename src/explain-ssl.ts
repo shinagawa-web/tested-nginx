@@ -1,8 +1,9 @@
 import type { CheckAnswer, Directive, Files, Message, Place } from '@shinagawa-web/twinx-engine'
-import { isSslWarning } from './check-view'
+import { isSslWarning, samePlace } from './check-view'
 import type { At } from './explain'
-import { readOf, valueOf } from './explain-advice'
+import { headsAt, readOf, valueOf } from './explain-advice'
 import { blank } from './explain-listen'
+import { isSame } from './explain-silent'
 import { changed, headOf, statementsOf } from './look-past'
 import { listenKey } from './match'
 
@@ -12,12 +13,16 @@ export type SslExplanation = {
   inHttp: boolean
   lines: (At & { written: string })[]
   listens: (At & { fixed: string })[]
+  onListen?: boolean
+  add?: string
 }
 
 type Judge = (files: Files) => Pick<CheckAnswer, 'error' | 'warnings'>
 type Targets = Map<string, Place>
 type Plan = { ssls: Targets; listens: Targets; inHttp: boolean }
 type Edit = { at: Place; text: string }
+
+const LISTEN_SSL = 'listen 443 ssl;'
 
 const keyOf = (name: string, { file, line }: Place, args: string[]): string => JSON.stringify([file, line, name, args])
 const targetsOf = (directives: Directive[]): Targets => new Map(directives.map(({ name, at, args }) => [keyOf(name, at, args), at]))
@@ -91,16 +96,49 @@ const fixOf = (
 
 const placeOf = ({ file, line }: Place, shown: string | null): At => ({ line: line ?? 0, file: file === shown ? null : file })
 
+const inServer = (files: Files, tree: Directive[], error: Message, judge: Judge): SslExplanation | null => {
+  const servers = named(tree.find((d) => d.name === 'http')?.block ?? [], 'server')
+  const isIt = (d: Directive) => samePlace(d.at, error) && isOnOrOff(d)
+  const server = servers.find(({ block }) => named(block, 'ssl').some(isIt))
+  const ssl = named(server?.block ?? [], 'ssl').find(isIt)
+  if (!server || !ssl || error.file === null) return null
+  const heads = headsAt(files, error, 'ssl', (args) => JSON.stringify(args) === JSON.stringify(ssl.args))
+  if (heads.length === 0) return null
+  const listens = named(server.block, 'listen')
+  const onListen = isOn(ssl) && listens.some(isPlain)
+  const add = isOn(ssl) && listens.length === 0
+  if (add) {
+    const next = changed(files[error.file], (text) =>
+      heads.reduceRight((left, { words: [{ start }], end }) => left.slice(0, start) + LISTEN_SSL + left.slice(end), text),
+    )
+    if (isSame(judge({ ...files, [error.file]: next }).error, error)) return null
+  }
+  const [{ written, read }] = heads
+  const lines = [{ ...placeOf(ssl.at, error.file), written: read(`${written.join(' ')};`) }]
+  return {
+    kind: 'ssl-on',
+    removed: true,
+    inHttp: false,
+    lines,
+    listens: [],
+    ...(onListen && { onListen }),
+    ...(add && { add: LISTEN_SSL }),
+  }
+}
+
 export const explainSslError = (files: Files, error: Message, judge: Judge, tree: () => Directive[] | null): SslExplanation | null => {
-  const fix = isSslError(error) ? fixOf(files, tree() ?? [], error, judge) : null
+  if (!isSslError(error)) return null
+  const parsed = tree() ?? []
+  const fix = fixOf(files, parsed, error, judge)
   return (
-    fix && {
+    (fix && {
       kind: 'ssl-on',
       removed: true,
       inHttp: fix.inHttp,
       lines: fix.lines.map(({ at, text }) => ({ ...placeOf(at, error.file), written: text })),
       listens: fix.listens.map(({ at, text }) => ({ ...placeOf(at, error.file), fixed: text })),
-    }
+    }) ??
+    inServer(files, parsed, error, judge)
   )
 }
 
