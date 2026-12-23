@@ -496,6 +496,21 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
           <Fmt text={fix + (e.canDropSsl ? t.certNoTls : '')} />,
         )
       }
+      case 'undefined-name': {
+        const { what, later, similar, included, alone } = e
+        const say = (text: string) => (
+          <Words
+            text={text}
+            code={{ x: e.name, d: e.define, s: similar ?? '' }}
+            parts={{ w: lineOf(e.at), o: later ? lineOf(later) : null }}
+          />
+        )
+        if (later) return paragraphs(say(t.definedLater), say(included ? t.moveFormatInclude : t.moveFormat))
+        if (what === 'log-level') return paragraphs(say(t.logLevel), say(alone ? t.removeName : t.useCombined))
+        const add =
+          what === 'log-format' ? (included ? t.addFormatInclude : t.addFormat) + (alone ? t.orRemove : t.orCombined) : t.addDefinition
+        return paragraphs(say(t.undefinedName), say(similar === null ? add : t.useSimilar))
+      }
       case 'names-hash': {
         const { existing, directive } = e.fix
         return paragraphs(
