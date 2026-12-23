@@ -47,6 +47,7 @@ export const en = {
     partial: (v: string) => `nginx ${v} would accept this configuration, but some of it was not checked.`,
     noSemicolon: 'Line {n}, {x}, has no `;` at its end.',
     noSemicolonBefore: 'Line {n}, {x}, has no `;` at its end, so {w} on line {m} is read as a value of {d}.',
+    noSemicolonBeforeOf: 'Line {n} of {f}, {x}, has no `;` at its end, so {w} on line {m} is read as a value of {d}.',
     silentSemicolon: '{x} has no `;` at its end. nginx gives no error, but {w} on line {m} is read as a value of {d}, so it has no effect.',
     fixH: 'How to fix it:',
     addSemicolon: ' make line {n} {x}.',

@@ -210,7 +210,7 @@ describe('the checks it takes', () => {
     { what: 'no error', body: 'listen 80;\nserver_name a\nb\nindex c;', explained: false, checks: 3, names: 1 },
     { what: 'an error on one line', body: 'listen 80 bogus;', explained: false, checks: 1, names: 0 },
     { what: 'a missing ";"', body: 'root /a\nindex b;', explained: true, checks: 3, names: 2 },
-    { what: 'more places than it tries', body: `root /a${'\ngzip'.repeat(30)};`, explained: false, checks: 13, names: 2 },
+    { what: 'more places than it tries', body: `root /a${'\ngzip'.repeat(30)};`, explained: false, checks: 14, names: 3 },
   ])('$what', ({ body, explained, checks, names }) => {
     expect(asked(inServer(body))).toEqual({ explained, checks, names })
   })

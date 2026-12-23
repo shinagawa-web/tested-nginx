@@ -152,12 +152,16 @@ describe.each(['1.18', '1.24', '1.30'])('at nginx %s', (nginx) => {
   it.each([
     ['a misspelled ssl_certificate', 'listen 443 ssl; ssl_certficate /c.pem; ssl_certificate_key /k.pem;', NO_CERTIFICATE],
     ['a misspelled ssl_certificate_key', 'listen 443 ssl; ssl_certificate /c.pem; ssl_certificate_kye /k.pem;', NO_KEY],
-    ['a certificate after a missing ";"', '\nlisten 443 ssl;\nserver_name a\nssl_certificate /c.pem;', NO_CERTIFICATE],
     ['two certificates without a key', 'listen 443 ssl; ssl_certificate /d.pem; ssl_certificate /c.pem;', NO_KEY],
   ])('explains nothing: %s', (_, body, message) => {
     const answer = answerOf(inHttp(`server { ${body} }`), nginx)
     expect(answer.error?.message).toBe(message)
     expect(answer).not.toHaveProperty('explanation')
+  })
+
+  it('leaves a certificate after a missing ";" to the explanation of that', () => {
+    const answer = answerOf(inHttp('server {\nlisten 443 ssl;\nserver_name a\nssl_certificate /c.pem;\n}'), nginx)
+    expect(answer.explanation).toMatchObject({ kind: 'missing-semicolon', line: 5, next: { name: 'ssl_certificate' } })
   })
 
   it('explains nothing where only another server has ssl on the listen', () => {

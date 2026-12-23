@@ -38,6 +38,7 @@ import { explainNamesHash } from './explain-names-hash'
 import { explainParameter } from './explain-parameter'
 import { explainSilent, type SilentSemicolon } from './explain-silent'
 import { explainSslError, explainSslWarnings, type SslExplanation } from './explain-ssl'
+import { explainSwallowed } from './explain-swallowed'
 import { explainUndefined } from './explain-undefined'
 import { explainVariable, UNKNOWN_VARIABLE, useOf } from './explain-variable'
 import { type ConflictExplanation, explainConflicts, explainWarnings, type WarningExplanation } from './explain-warnings'
@@ -342,6 +343,7 @@ const explained = (engine: Engine, files: Files, main: string, nginx: string): C
     const explanation =
       explainCharacters(files, answer.error, check) ??
       explainBrace(files, answer.error, check, directives, tree) ??
+      explainSwallowed(files, main, answer.error, check, directives) ??
       explainVariable(files, main, answer.error, check, directives, tree) ??
       explainListen(files, answer.error, check, tree) ??
       explainLocation(files, answer.error, check, tree) ??
@@ -370,6 +372,12 @@ const withSilentExplained = (answer: Checked, engine: Engine, files: Files, main
   }
 }
 
+const swallowingOf = ({ silentSemicolons = [], explanation, error }: Checked, main: string): SilentSemicolon[] => {
+  if (explanation?.kind !== 'missing-semicolon' || !explanation.next) return silentSemicolons
+  const { next, file = error?.file ?? main } = explanation
+  return [...silentSemicolons, { ...explanation, kind: 'silent-semicolon', file, next }]
+}
+
 const withWarningsExplained = (answer: Checked, engine: Engine, files: Files, main: string, nginx: string): Checked => {
   try {
     const said = [...answer.warnings, ...answer.conflicts]
@@ -379,7 +387,7 @@ const withWarningsExplained = (answer: Checked, engine: Engine, files: Files, ma
     if (!tree) return answer
     const warningExplanation =
       explainWarnings(tree, answer.warnings) ?? explainSslWarnings(files, answer, (next) => judged(engine, next, main, nginx), tree)
-    const silent = answer.silentSemicolons ?? []
+    const silent = swallowingOf(answer, main)
     const lineExplanations = [...explainNames(tree, answer.warnings, silent), ...explainMime(files, tree, answer.warnings, silent)]
     const conflictExplanations = explainConflicts(tree, said)
     return {

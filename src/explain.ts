@@ -8,13 +8,14 @@ import type { SslExplanation } from './explain-ssl'
 import type { UndefinedExplanation } from './explain-undefined'
 import { changed, headOf, latin1, NO_NOTE, scan, type Statement } from './look-past'
 
-type MissingSemicolon = {
+export type MissingSemicolon = {
   kind: 'missing-semicolon'
   line: number
   text: string
   fixed: string
   directive: string
   next: { name: string; line: number } | null
+  file?: string
 }
 
 export type At = { line: number; file: string | null }

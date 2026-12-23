@@ -13,12 +13,25 @@ export type SilentSemicolon = {
 }
 
 type NextGap = Gap & { next: number }
+type Swallowing = { name: string; gaps: NextGap[] }
 
 export const MAX_CHECKS = 20
-const PROBE = 'daemon'
+export const PROBE = 'daemon'
 
 export const isSame = (a: Message | null, b: Message | null): boolean =>
   a?.message === b?.message && a?.file === b?.file && a?.line === b?.line
+
+export const swallowingIn = (text: string, isDirective: (name: string) => boolean): Swallowing[] =>
+  statementsOf(text).flatMap(({ name, start, inside, within }) => {
+    if (inside !== null || !within.every((block) => CONTEXTS.has(block))) return []
+    const gaps = gapsOf(text, start, isDirective).filter((gap): gap is NextGap => gap.next !== null)
+    return gaps.length > 0 && isDirective(name) ? [{ name, gaps }] : []
+  })
+
+export const valueBelow = (text: string, next: number): number | null => {
+  const [own, value] = headOf(text, next).words
+  return value && linesIn(text, own.end, value.start) > 0 ? value.start : null
+}
 
 export const explainSilent = (
   files: Files,
@@ -39,17 +52,14 @@ export const explainSilent = (
       const probed = recheck(`${fixed.slice(0, at)}; ${PROBE}${fixed.slice(at)}`)
       return probed !== null && probed.message.includes(`"${PROBE}" directive`) && !isSame(probed, error)
     }
-    for (const { name, start, inside, within } of statementsOf(text)) {
-      if (inside !== null || !within.every((block) => CONTEXTS.has(block))) continue
-      const gaps = gapsOf(text, start, isDirective).filter((gap): gap is NextGap => gap.next !== null)
-      if (gaps.length === 0 || !isDirective(name)) continue
+    for (const { name, gaps } of swallowingIn(text, isDirective)) {
       const kept: NextGap[] = []
       let fixed = text
       for (const gap of gaps.reverse()) {
         if (checks + 2 > MAX_CHECKS) break
         const { at, next } = gap
-        const [own, value] = headOf(text, next).words
-        if (value && linesIn(text, own.end, value.start) > 0 && value.start !== kept[0]?.next) continue
+        const below = valueBelow(text, next)
+        if (below !== null && below !== kept[0]?.next) continue
         const tried = `${fixed.slice(0, at)};${fixed.slice(at)}`
         if (!isSame(recheck(tried), error) || !isRead(tried, at)) continue
         fixed = tried

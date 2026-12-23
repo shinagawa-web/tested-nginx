@@ -193,11 +193,15 @@ describe.each(['1.18', '1.30'])('at nginx %s', (nginx) => {
     { what: 'defined in http, used in stream', given: `${inHttp('geo $a1 {\n}')}stream {\nmap $a1 $b {\na b;\n}\n}\n` },
     { what: 'defined by a directive that nginx does not have', given: inServer('set_random $nowhere 1 2;\nreturn 200 $nowhere;') },
     { what: 'defined in a block that nginx does not have', given: inHttp('geoip2 /a {\n$nowhere country;\n}\nlog_format a $nowhere;') },
-    { what: 'defined after a missing ";"', given: inServer('server_name a\nset $nowhere 1;\nreturn 200 $nowhere;') },
   ])('explains nothing: $what', ({ given }) => {
     const answer = answerOf(given, nginx)
     expect(answer.error?.message).toMatch(/^unknown "\w+" variable$/)
     expect(answer).not.toHaveProperty('explanation')
+  })
+
+  it('leaves a variable defined after a missing ";" to the explanation of that', () => {
+    const answer = answerOf(inServer('server_name a\nset $nowhere 1;\nreturn 200 $nowhere;'), nginx)
+    expect(answer.explanation).toMatchObject({ kind: 'missing-semicolon', line: 4, next: { name: 'set' } })
   })
 
   it.each(['server {\nreturn 200 $nowhere;\n}\n', 'return 200 $nowhere;\n'])('explains nothing in a part of a configuration', (given) => {

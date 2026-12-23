@@ -329,8 +329,11 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
       case 'missing-semicolon':
         return paragraphs(
           <Words
-            text={fill(e.next ? t.noSemicolonBefore : t.noSemicolon, { n: e.line, m: e.next?.line ?? '' })}
-            code={{ x: e.text, d: e.directive, w: e.next?.name ?? '' }}
+            text={fill(e.file !== undefined ? t.noSemicolonBeforeOf : e.next ? t.noSemicolonBefore : t.noSemicolon, {
+              n: e.line,
+              m: e.next?.line ?? '',
+            })}
+            code={{ x: e.text, d: e.directive, w: e.next?.name ?? '', f: e.file ?? '' }}
           />,
           <Words text={fill(t.addSemicolon, { n: e.line })} code={{ x: e.fixed }} />,
         )
