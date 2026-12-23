@@ -4,6 +4,7 @@ import type { AddressExplanation } from './explain-address'
 import { explainByText } from './explain-by-text'
 import type { CertificateExplanation } from './explain-certificate'
 import type { CharactersExplanation } from './explain-characters'
+import type { IfErrorExplanation } from './explain-if'
 import type { ParameterExplanation } from './explain-parameter'
 import type { SslExplanation } from './explain-ssl'
 import type { SyntaxExplanation } from './explain-syntax'
@@ -29,6 +30,7 @@ export type Explanation =
   | AddressExplanation
   | CharactersExplanation
   | SyntaxExplanation
+  | IfErrorExplanation
   | CertificateExplanation
   | UndefinedExplanation
   | {

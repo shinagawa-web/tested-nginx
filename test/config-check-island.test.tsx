@@ -1857,6 +1857,61 @@ describe('config check island', () => {
       code: ['msie6""', ';', 'gzip_disable "msie6";'],
     },
     {
+      what: 'no space between if and (',
+      text: 'events {}\nhttp {\nserver {\nif($uri = /a) { return 404; }\n}\n}\n',
+      en: ['A space must come between if and (.', 'How to fix it: change line 4 to if ($uri = /a) { return 404; }.'],
+      ja: ['if と ( の間に、空白が要ります。', '直し方：4 行目を if ($uri = /a) { return 404; } にします。'],
+      code: ['if', '(', 'if ($uri = /a) { return 404; }'],
+    },
+    {
+      what: 'two hosts in one if',
+      text: 'events {}\nhttp {\nserver {\nif ($host = a.com || $host = b.com) { return 404; }\n}\n}\n',
+      en: ['An if takes one condition only.', 'How to fix it: change line 4 to if ($host ~ ^(a\\.com|b\\.com)$) { return 404; }.'],
+      ja: ['1 つの if に書ける条件は、1 つだけです。', '直し方：4 行目を if ($host ~ ^(a\\.com|b\\.com)$) { return 404; } にします。'],
+      code: ['if', 'if ($host ~ ^(a\\.com|b\\.com)$) { return 404; }'],
+    },
+    {
+      what: 'two conditions in one if',
+      text: 'events {}\nhttp {\nserver {\nif ($uri = /a && $host = b) { return 404; }\n}\n}\n',
+      en: ['An if takes one condition only.', 'How to fix it: make a variable from the conditions with map, and test that variable in if.'],
+      ja: ['1 つの if に書ける条件は、1 つだけです。', '直し方：条件ごとに map で変数を作り、その変数を if で調べます。'],
+      code: ['if', 'map'],
+    },
+    {
+      what: '! before a variable',
+      text: 'events {}\nhttp {\nserver {\nif (!$uri) { return 404; }\n}\n}\n',
+      en: [
+        '! cannot come before a variable.',
+        'How to fix it: change line 4 to if ($uri = "") { return 404; }. To include the value 0 too, use if ($uri ~ ^0?$).',
+      ],
+      ja: [
+        '! は、変数の前には付けられません。',
+        '直し方：4 行目を if ($uri = "") { return 404; } にします。値が 0 のときも含めるなら、if ($uri ~ ^0?$) にします。',
+      ],
+      code: ['!', 'if ($uri = "") { return 404; }', '0', 'if ($uri ~ ^0?$)'],
+    },
+    {
+      what: 'no space around =',
+      text: 'events {}\nhttp {\nserver {\nif ($uri=/a) { return 404; }\n}\n}\n',
+      en: ['A space must come before and after =.', 'How to fix it: change line 4 of nginx.conf to if ($uri = /a) { return 404; }.'],
+      ja: ['= の前後に、空白が要ります。', '直し方：nginx.conf の 4 行目を if ($uri = /a) { return 404; } にします。'],
+      code: ['=', 'nginx.conf', 'if ($uri = /a) { return 404; }'],
+    },
+    {
+      what: 'else after an if that returns',
+      text: 'events {}\nhttp {\nserver {\nif ($uri = /a) { return 404; } else { return 403; }\n}\n}\n',
+      en: ['nginx has no else.', 'How to fix it: the if before ends the request, so take else away and write what is in it after the if.'],
+      ja: ['nginx に else はありません。', '直し方：前の if で処理が終わるので、else を外して中身だけを if の後ろに書きます。'],
+      code: ['else', 'if'],
+    },
+    {
+      what: 'else if',
+      text: 'events {}\nhttp {\nserver {\nif ($uri = /a) { return 404; } else if ($uri = /b) { return 403; }\n}\n}\n',
+      en: ['nginx has no else if.', 'How to fix it: write another if with the opposite of the condition before.'],
+      ja: ['nginx に else if はありません。', '直し方：前の if と逆の条件の if を、別に書きます。'],
+      code: ['else if', 'if'],
+    },
+    {
       what: 'two } too many',
       text: 'events {}\nhttp {\n}\n}\n}\n',
       en: [
@@ -2609,6 +2664,16 @@ describe('config check island', () => {
   ] as const)('gives no fix for text after a closing quote that can be meant in two ways (%s)', async (L, said) => {
     await mount(L)
     await type('events {}\nhttp {\nadd_header A "b"c;\n}\n')
+    expect(paragraphs().slice(2)).toEqual([said])
+    expect($('cres').querySelector('strong')).toBeNull()
+  })
+
+  it.each([
+    ['en', 'if cannot compare which number is larger.'],
+    ['ja', 'if では、数の大小を比べられません。'],
+  ] as const)('gives no fix for an if that compares numbers (%s)', async (L, said) => {
+    await mount(L)
+    await type('events {}\nhttp {\nserver {\nif ($uri > 3) { return 404; }\n}\n}\n')
     expect(paragraphs().slice(2)).toEqual([said])
     expect($('cres').querySelector('strong')).toBeNull()
   })

@@ -23,6 +23,7 @@ import type {
   UnusedExplanation,
 } from '../../src/explain-advice'
 import type { CharactersExplanation } from '../../src/explain-characters'
+import type { IfErrorExplanation } from '../../src/explain-if'
 import type { MimeExplanation } from '../../src/explain-mime'
 import type { NameExplanation } from '../../src/explain-names'
 import type { ParameterExplanation } from '../../src/explain-parameter'
@@ -379,12 +380,38 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     return how === null ? <p class="wrap-anywhere">{say(why)}</p> : paragraphs(say(why), say(how))
   }
 
+  const ifErrorExplained = ({ cause, line, file, value, fixed, how }: IfErrorExplanation): Child => {
+    const code = { x: fixed ?? value, z: `if (${value} ~ ^0?$)`, f: file }
+    const change = why.error?.file === null ? t.changeLine.replace(t.lineIn, t.lineInOf) : t.changeLine
+    const whys: Record<IfErrorExplanation['cause'], string> = {
+      'no-space': t.ifSpace,
+      'double-equals': t.ifEquals,
+      'and-or': t.ifOne,
+      not: t.ifNot,
+      'no-dollar': t.ifDollar,
+      'quoted-variable': t.ifQuoted,
+      'extra-paren': t.ifParens,
+      'no-paren': t.ifNoParens,
+      'operator-space': t.ifSpaces,
+      else: t.noElse,
+      'no-block': t.ifBlock,
+      spaces: t.ifValueSpace,
+      comparison: t.ifNumbers,
+    }
+    const said = <Words text={whys[cause]} code={{ x: value }} />
+    const hows = { map: t.ifOneMap, opposite: t.elseOpposite, after: t.elseAfter, zero: null }
+    const fix = fixed === null ? how && hows[how] : change + (how === 'zero' ? t.ifNotZero : '')
+    return fix ? paragraphs(said, <Words text={fill(fix, { n: line })} code={code} />) : <p class="wrap-anywhere">{said}</p>
+  }
+
   const explained = (e: Explanation): Child => {
     switch (e.kind) {
       case 'characters':
         return charactersExplained(e)
       case 'syntax':
         return syntaxExplained(e)
+      case 'if':
+        return ifErrorExplained(e)
       case 'invalid-parameter':
         return parameterExplained(e)
       case 'address':
