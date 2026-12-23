@@ -5,6 +5,7 @@ import type { Explanation } from './explain'
 import type { AdviceExplanation } from './explain-advice'
 import type { SilentSemicolon } from './explain-silent'
 import type { SslExplanation } from './explain-ssl'
+import type { NameExplanation } from './explain-names'
 import type { ConflictExplanation, WarningExplanation } from './explain-warnings'
 import { fileName, loadsUnknownModule, MODULE_FILES, type Module } from './modules'
 
@@ -85,6 +86,7 @@ export type CheckView = {
   nginx: {
     warnings: Message[]
     explanation: WarningExplanation | SslExplanation | null
+    nameExplanations: NameExplanation[]
     conflicts: Message[]
     conflictExplanations: ConflictExplanation[]
     ignored: Message[]
@@ -351,6 +353,9 @@ export const isListenHttp2 = ({ message }: Message): boolean =>
 export const isSslWarning = ({ message }: Message): boolean =>
   message === 'the "ssl" directive is deprecated, use the "listen ... ssl" directive instead'
 
+export const suspiciousOf = ({ message }: Message): string | null =>
+  /^server name "([\s\S]*)" has suspicious symbols$/.exec(message)?.[1] ?? null
+
 export const conflictOf = ({ message }: Message): { name: string; address: string } | null => {
   const m = /^conflicting server name "(.*)" on (.+), ignored$/.exec(message)
   return m && { name: m[1], address: m[2] }
@@ -531,6 +536,7 @@ export const checkView = (answer: Checked, dump = false): CheckView => {
     nginx: {
       warnings: answer.warnings,
       explanation: answer.warningExplanation ?? null,
+      nameExplanations: answer.nameExplanations ?? [],
       conflicts: answer.conflicts,
       conflictExplanations: answer.conflictExplanations ?? [],
       ignored: answer.ignored,

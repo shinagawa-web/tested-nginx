@@ -966,6 +966,7 @@ describe('the five states', () => {
     expect(view.nginx).toEqual({
       warnings: answer.warnings,
       explanation: { kind: 'ssl-on', removed: false, inHttp: false, lines: [{ line: 7, file: null, written: 'ssl on;' }], listens: [] },
+      nameExplanations: [],
       conflicts: answer.conflicts,
       conflictExplanations: [],
       ignored: answer.ignored,
