@@ -133,6 +133,12 @@ export const ja: Strings = {
     underscoreName:
       '{s} は、同じポートで、いずれも `server_name _;` です。`_` は実際の名前ではないので、使う `server` を名前で選べません。',
     underscoreNameFix: 'それぞれに実際の名前を書くか、要らない `server` を消します。',
+    droppedOutside: 'この {b} に {k} があるので、外側にある {p} は、ここでは効きません。',
+    droppedAt: '{x}（{n} 行目）',
+    droppedAtOf: '{x}（{f} の {n} 行目）',
+    droppedMore: '{p}、ほか {m} 件',
+    droppedMerge: 'ここでも効かせるなら、この {b} の中に {i} を足します。',
+    droppedRepeat: 'ここでも効かせるなら、その {k} の行を、この {b} の中にも書きます。',
     listSep: '、',
     listOr: '、',
     listAnd: '、',

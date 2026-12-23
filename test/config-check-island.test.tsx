@@ -1152,9 +1152,9 @@ describe('config check island', () => {
     expect(headings()).toEqual(['Advice from this site', 'Users and groups'])
     const box = heading('Advice from this site')?.parentElement
     expect(box?.tagName).toBe('SECTION')
-    expect(box?.querySelector('p')).toBeNull()
+    expect(box?.querySelector(':scope > p')).toBeNull()
     expect(list('Advice from this site')).toEqual([
-      '/etc/nginx/conf.d/site.conf, line 11: "add_header X-Frame-Options" of /etc/nginx/conf.d/site.conf:5 is dropped by the "add_header"',
+      '/etc/nginx/conf.d/site.conf, line 11: This location has its own add_header, so these from outside it have no effect here: X-Frame-Options (line 5).How to fix it: to keep them here too, add add_header_inherit merge; to this location.',
       '/etc/nginx/conf.d/site.conf, line 8: "proxy_pass http://127.0.0.1:8080/" in location "/app" of /etc/nginx/conf.d/site.conf:7 sends a request for "/app/x" upstream as "//x", as the location and the URI part disagree about the trailing slash',
       '/etc/nginx/conf.d/site.conf, line 22: location "~ \\.php$" is never used: location "~ .*" of /etc/nginx/conf.d/site.conf:19 before it matches every URI',
       '/etc/nginx/conf.d/site.conf, line 7: location "~ .*" of /etc/nginx/conf.d/site.conf:19 answers "/appaa" instead of location "/app": nginx tries the regexes before a prefix without "^~"',
@@ -1195,6 +1195,38 @@ describe('config check island', () => {
     ask.mockImplementation(async (q) => ({ ...(await byEngine(q)), advice: [{ message: 'x', file: 'nginx.conf', line: 4 }] }))
     await type(`${text}\n`)
     expect(list(h)).toEqual([...items, L === 'en' ? 'nginx.conf, line 4: x' : 'nginx.conf の 4 行目：x'])
+  })
+
+  it.each<{ L: 'en' | 'ja'; heading: string; merge: string; repeat: string }>([
+    {
+      L: 'en',
+      heading: 'Advice from this site',
+      merge:
+        'nginx.conf, line 6: This location has its own add_header, so these from outside it have no effect here: A (line 1 of a.conf) and B (line 4).How to fix it: to keep them here too, add add_header_inherit merge; to this location.',
+      repeat:
+        'nginx.conf, line 11: This location has its own proxy_set_header, so these from outside it have no effect here: H1 (line 4), H2 (line 5), H3 (line 6), H4 (line 7), H5 (line 8), and 2 more.How to fix it: to keep them here too, write those proxy_set_header lines in this location as well.',
+    },
+    {
+      L: 'ja',
+      heading: 'このサイトからの助言',
+      merge:
+        'nginx.conf の 6 行目：この location に add_header があるので、外側にある A（a.conf の 1 行目）、B（4 行目） は、ここでは効きません。直し方：ここでも効かせるなら、この location の中に add_header_inherit merge; を足します。',
+      repeat:
+        'nginx.conf の 11 行目：この location に proxy_set_header があるので、外側にある H1（4 行目）、H2（5 行目）、H3（6 行目）、H4（7 行目）、H5（8 行目）、ほか 2 件 は、ここでは効きません。直し方：ここでも効かせるなら、その proxy_set_header の行を、この location の中にも書きます。',
+    },
+  ])('explains settings from outside that have no effect ($L)', async ({ L, heading: h, merge, repeat }) => {
+    await mount(L)
+    const included = 'events {}\nhttp { server {\ninclude a.conf;\nadd_header B 1;\nlocation / {\nadd_header C 1;\n}\n}\n}\n'
+    await type(`# configuration file nginx.conf:\n${included}\n# configuration file a.conf:\nadd_header A 1;\n`)
+    expect(list(h)).toEqual([merge])
+    expect([...(heading(h)?.parentElement?.querySelectorAll('code') ?? [])].map((x) => x.textContent)).toEqual(
+      L === 'en'
+        ? ['location', 'add_header', 'A', 'a.conf', 'B', 'add_header_inherit merge;', 'location']
+        : ['location', 'add_header', 'A', 'a.conf', 'B', 'location', 'add_header_inherit merge;'],
+    )
+    const seven = [1, 2, 3, 4, 5, 6, 7].map((n) => `proxy_set_header H${n} 1;\n`).join('')
+    await type(`events {}\nhttp {\nserver {\n${seven}location / { proxy_set_header Z 1; }\n}\n}\n`)
+    expect(list(h)).toEqual([repeat])
   })
 
   it('shows a conflict under what nginx says, as the engine gives it (07-duplicate-server-name)', async () => {
@@ -2072,7 +2104,13 @@ describe('config check island', () => {
       if (paragraphs().length > 2) longer.push(name)
     }
     expect(longer).toEqual(['03-unclosed-block', '13-directive-in-wrong-place', 'd-nginx-T-with-error.txt'])
-    expect(explained).toEqual(['03-unclosed-block', '07-duplicate-server-name', '11-http2-on-listen', ...longer.slice(1)])
+    expect(explained).toEqual([
+      '03-unclosed-block',
+      '06-easy-to-get-wrong',
+      '07-duplicate-server-name',
+      '11-http2-on-listen',
+      ...longer.slice(1),
+    ])
   })
 
   it('gives only the line of an error in text that is one file (paste/e), and goes on answering after it', async () => {

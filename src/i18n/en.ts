@@ -133,6 +133,12 @@ export const en = {
     underscoreName:
       '{s} are on the same port and have only `server_name _;`. `_` is not a real name, so nginx cannot choose between them by name.',
     underscoreNameFix: ' write a real name in each, or remove any `server` you do not need.',
+    droppedOutside: 'This {b} has its own {k}, so these from outside it have no effect here: {p}.',
+    droppedAt: '{x} (line {n})',
+    droppedAtOf: '{x} (line {n} of {f})',
+    droppedMore: '{p}, and {m} more',
+    droppedMerge: ' to keep them here too, add {i} to this {b}.',
+    droppedRepeat: ' to keep them here too, write those {k} lines in this {b} as well.',
     listSep: ', ',
     listOr: ' or ',
     listAnd: ' and ',

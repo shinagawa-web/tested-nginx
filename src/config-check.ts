@@ -95,6 +95,12 @@ export type ConfigCheckText = {
   noServerNameFix: string
   underscoreName: string
   underscoreNameFix: string
+  droppedOutside: string
+  droppedAt: string
+  droppedAtOf: string
+  droppedMore: string
+  droppedMerge: string
+  droppedRepeat: string
   listSep: string
   listOr: string
   listAnd: string

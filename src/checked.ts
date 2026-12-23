@@ -1,7 +1,8 @@
 import type { CheckAnswer, Directive, Files, Message, NginxDirective, ParseAnswer, Place } from '@shinagawa-web/twinx-engine'
 import { judgeBrotli } from './brotli'
-import { conflictOf, isListenHttp2, unjudgedOf } from './check-view'
+import { conflictOf, droppedOf, isListenHttp2, samePlace, unjudgedOf } from './check-view'
 import { type Explanation, explain } from './explain'
+import { type AdviceExplanation, explainAdvice } from './explain-advice'
 import { explainSilent, type SilentSemicolon } from './explain-silent'
 import { explainVariable, UNKNOWN_VARIABLE, useOf } from './explain-variable'
 import { type ConflictExplanation, explainConflicts, explainWarnings, type WarningExplanation } from './explain-warnings'
@@ -19,6 +20,7 @@ export type Checked = Judged & {
   warningExplanation?: WarningExplanation
   conflictExplanations?: ConflictExplanation[]
   silentSemicolons?: SilentSemicolon[]
+  adviceExplanations?: AdviceExplanation[]
 }
 
 type Engine = {
@@ -60,8 +62,6 @@ const treeOf = (engine: Engine, files: Files, main: string, nginx: string): Pars
     return { tree: null, error: null }
   }
 }
-
-const samePlace = (a: Place, b: Place) => a.file === b.file && a.line === b.line
 
 const comesFirst = (tree: Directive[], b: Message, a: Message): boolean => {
   const first = (list: Directive[]): Message | null => {
@@ -288,7 +288,19 @@ const withWarningsExplained = (answer: Checked, engine: Engine, files: Files, ma
   }
 }
 
+const withAdviceExplained = (answer: Checked, engine: Engine, files: Files, main: string, nginx: string): Checked => {
+  try {
+    if (!answer.advice.some(droppedOf)) return answer
+    const { tree } = treeOf(engine, files, main, nginx)
+    const adviceExplanations = explainAdvice(answer.advice, tree, () => engine.directives(nginx))
+    return adviceExplanations.length > 0 ? { ...answer, adviceExplanations } : answer
+  } catch {
+    return answer
+  }
+}
+
 export const checked = (engine: Engine, files: Files, main: string, nginx: string): Checked => {
   const answer = withSilentExplained(explained(engine, files, main, nginx), engine, files, main, nginx)
-  return withNginxLines(withWarningsExplained(answer, engine, files, main, nginx), files)
+  const advised = withAdviceExplained(answer, engine, files, main, nginx)
+  return withNginxLines(withWarningsExplained(advised, engine, files, main, nginx), files)
 }

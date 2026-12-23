@@ -2,6 +2,7 @@ import type { Message } from '@shinagawa-web/twinx-engine'
 import { BROTLI_FILES } from './brotli'
 import type { Checked } from './checked'
 import type { Explanation } from './explain'
+import type { AdviceExplanation } from './explain-advice'
 import type { SilentSemicolon } from './explain-silent'
 import type { ConflictExplanation, WarningExplanation } from './explain-warnings'
 import { fileName, loadsUnknownModule, MODULE_FILES, type Module } from './modules'
@@ -88,7 +89,7 @@ export type CheckView = {
     ignored: Message[]
   }
   silentSemicolons: SilentSemicolon[]
-  advice: Message[]
+  advice: (Message | AdviceExplanation)[]
   folded: { users: Note[]; hosts: Note[]; files: Note[]; cpu: Note[] }
   dropped: Note[]
   other: Note[]
@@ -351,6 +352,26 @@ export const conflictOf = ({ message }: Message): { name: string; address: strin
   return m && { name: m[1], address: m[2] }
 }
 
+const DROPPED =
+  /^"(add_header|add_trailer|proxy_set_header|grpc_set_header|fastcgi_param|scgi_param|uwsgi_param) ([\s\S]*)" of ([\s\S]+):(\d+) is dropped by the "\1"$/
+
+export const droppedOf = ({ message }: Message): { directive: string; name: string; file: string; line: number } | null => {
+  const m = DROPPED.exec(message)
+  return m && { directive: m[1], name: m[2], file: m[3], line: Number(m[4]) }
+}
+
+type At = Pick<Message, 'file' | 'line'>
+
+export const samePlace = (a: At, b: At): boolean => a.file === b.file && a.line === b.line
+
+const adviceOf = ({ advice, adviceExplanations = [] }: Checked): (Message | AdviceExplanation)[] => {
+  const shown = advice.map((m) => {
+    const directive = droppedOf(m)?.directive
+    return adviceExplanations.find((e) => e.directive === directive && samePlace(e, m)) ?? m
+  })
+  return [...new Set(shown)]
+}
+
 export const isPerl = (directive: string): boolean => /^perl(_modules|_require|_set)?$/.test(directive)
 
 const KNOWN_TO_ENGINE = new Set<Module>(['image_filter', 'xslt', 'geoip'])
@@ -455,7 +476,7 @@ export const checkView = (answer: Checked, dump = false): CheckView => {
       ignored: answer.ignored,
     },
     silentSemicolons: answer.silentSemicolons ?? [],
-    advice: answer.advice,
+    advice: adviceOf(answer),
     folded: {
       users: at('users'),
       hosts: at('hosts'),
