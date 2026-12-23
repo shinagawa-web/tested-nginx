@@ -33,6 +33,7 @@ import { textOf } from './explain-by-text'
 import { explainCertificate } from './explain-certificate'
 import { explainCharacters } from './explain-characters'
 import { cutsOf, dependsOnRest } from './explain-cut'
+import { explainHttps, type HttpsExplanation } from './explain-https'
 import { explainIf, gluedIn } from './explain-if'
 import { explainListen } from './explain-listen'
 import { explainLocation } from './explain-location'
@@ -82,6 +83,7 @@ export type Checked = Judged & {
   aliases?: AliasExplanation[]
   resolvers?: ResolverExplanation[]
   websockets?: WebsocketExplanation[]
+  https?: HttpsExplanation[]
   adviceExplanations?: AdviceExplanation[]
 }
 
@@ -480,6 +482,21 @@ const withWebsockets = (answer: Checked, engine: Engine, files: Files, main: str
   }
 }
 
+const withHttps = (answer: Checked, engine: Engine, files: Files, main: string, nginx: string): Checked => {
+  try {
+    const https = explainHttps(
+      files,
+      answer,
+      nginx,
+      (next) => judged(engine, next, main, nginx).error,
+      (next) => treeOf(engine, next, main, nginx).tree,
+    )
+    return https.length > 0 ? { ...answer, https } : answer
+  } catch {
+    return answer
+  }
+}
+
 const swallowingOf = ({ silentSemicolons = [], explanation, error }: Checked, main: string): SilentSemicolon[] => {
   if (explanation?.kind !== 'missing-semicolon' || !explanation.next) return silentSemicolons
   const { next, file = error?.file ?? main } = explanation
@@ -545,7 +562,7 @@ export const checked = (engine: Engine, files: Files, main: string, nginx: strin
   const silent = withSilentExplained(explained(engine, files, main, nginx), engine, files, main, nginx)
   const aliased = withAliases(withSilentCharacters(silent, engine, files, main, nginx), engine, files, main, nginx)
   const resolved = withResolvers(aliased, engine, files, main, nginx)
-  const answer = withWebsockets(resolved, engine, files, main, nginx)
+  const answer = withHttps(withWebsockets(resolved, engine, files, main, nginx), engine, files, main, nginx)
   const kept = { ...answer, advice: answer.advice.filter((m) => !isScriptAdvice(m)) }
   const dropped = withAdviceExplained(kept, engine, files, main, nginx)
   const slashed = withFixesExplained(dropped, engine, files, main, nginx, explainSlashes, (m) => slashOf(m) !== null)

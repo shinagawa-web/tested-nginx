@@ -17,13 +17,14 @@ export type ResolverExplanation = {
 
 type Target = { scheme: string; host: string; port: string | null; hasPort: boolean; hasVariable: boolean }
 type Pass = Target & { directive: Directive; around: Directive[][] }
+type Range = { start: number; end: number }
 type Fix = Pick<ResolverExplanation, 'fixed' | 'add'>
 
 export const UNREAD = 'unread'
-const HOLDS_NO_RESOLVER =
+export const KNOWN_INCLUDES =
   /(?:^|\/)(?:mime\.types|(?:fastcgi|uwsgi|scgi|proxy)_params|fastcgi\.conf|koi-utf|koi-win|win-utf|options-ssl-nginx\.conf)$/
 const URL = /^(?:(\w+):\/\/)?([^/:?#$@[\]{}"'\\]+)(?::(\d+|\$\w+|\$\{\w+\}))?(?=[/?$]|$)/
-const STARTS_AFTER_HOST = /^\$(?:\{(?:request_uri|uri|document_uri|is_args)\}|(?:request_uri|uri|document_uri|is_args)(?!\w))/i
+export const STARTS_AFTER_HOST = /^\$(?:\{(?:request_uri|uri|document_uri|is_args)\}|(?:request_uri|uri|document_uri|is_args)(?!\w))/i
 const PORT = /^(["']?\w+:\/\/[^:]+):(?:\d+|\$\w+|\$\{\w+\})/
 const PATH_WITHOUT_VARIABLE = /^\w+:\/\/[^/?$]+[/?][^$]*$/
 const IP = /^\d+(?:\.\d+){3}$/
@@ -75,11 +76,12 @@ export const withWord = (
   files: Files,
   { name, at, args }: Directive,
   edit: (word: string) => string,
+  rangeOf: (words: Range[], end: number) => Range = (words) => words[1],
 ): { next: Files; fixed: string } | null => {
   const [head, ...others] = headsAt(files, at, name, (own) => JSON.stringify(own) === JSON.stringify(args))
   if (!head || others.length > 0) return null
   const { file, words, read } = head
-  const { start, end } = words[1]
+  const { start, end } = rangeOf(words, head.end)
   const next = changed(files[file], (text) => text.slice(0, start) + edit(text.slice(start, end)) + text.slice(end))
   const [text] = readOf(next)
   if (lineAt(text, start) !== at.line) return null
@@ -109,7 +111,7 @@ export const explainResolver = (
 
   const order = Object.keys(files)
   const seen = new Set<string>()
-  return (treeIn(withUnread(files, notes, HOLDS_NO_RESOLVER)) ?? [])
+  return (treeIn(withUnread(files, notes, KNOWN_INCLUDES)) ?? [])
     .filter(({ name }) => name === 'http')
     .flatMap((http) => {
       const block = http.block ?? []

@@ -31,6 +31,12 @@ export type ConfigCheckText = {
   websocketConnection: string
   websocketBoth: string
   websocketAdd: string
+  httpsNoSsl: string
+  httpsOn80: string
+  httpsLoop: string
+  httpsAddCertificate: string
+  httpsSplit: string
+  httpsRemove: string
   fixH: string
   addSemicolon: string
   wrongOutside: string

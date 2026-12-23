@@ -30,6 +30,7 @@ import type { ParameterExplanation } from '../../src/explain-parameter'
 import type { ResolverExplanation } from '../../src/explain-resolver'
 import type { SilentSemicolon } from '../../src/explain-silent'
 import type { AliasExplanation } from '../../src/explain-alias'
+import type { HttpsExplanation } from '../../src/explain-https'
 import type { SilentCharacters } from '../../src/explain-silent-characters'
 import type { SslExplanation } from '../../src/explain-ssl'
 import type { SyntaxExplanation } from '../../src/explain-syntax'
@@ -689,6 +690,15 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     return paragraphs(said, <Words text={t.websocketAdd} code={{}} parts={{ x }} />)
   }
 
+  const httpsExplained = ({ cause, line, listen, hasCertificate, fixed }: HttpsExplanation): Child => {
+    const code = { l: listen ?? '', x: fixed ?? '' }
+    const said = <Words text={{ 'no-ssl': t.httpsNoSsl, 'ssl-on-80': t.httpsOn80, loop: t.httpsLoop }[cause]} code={code} />
+    if (listen !== null && cause === 'loop') return paragraphs(said, <Words text={t.httpsSplit} code={code} />)
+    if (fixed === null) return <p class="wrap-anywhere">{said}</p>
+    const fix = fixed === '' ? t.httpsRemove : cause === 'no-ssl' && !hasCertificate ? t.httpsAddCertificate : t.changeLine
+    return paragraphs(said, <Words text={fill(fix, { n: line })} code={code} />)
+  }
+
   const serversAt = (servers: At[]): Child => {
     const more = Math.max(0, servers.length - MAX_SERVERS)
     const lines = listed(servers.slice(0, MAX_SERVERS).map(lineOf), t.listSep, more > 0 ? t.listSep : t.listAnd)
@@ -909,6 +919,7 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
       view.aliases.length +
       view.resolvers.length +
       view.websockets.length +
+      view.https.length +
       view.advice.length ? (
         <section class="mt-6 mb-4 rounded-lg bg-muted px-6 py-4 narrow:px-4">
           <h3 class="mb-2 font-semibold">{t.adviceH}</h3>
@@ -941,6 +952,12 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
               <li>
                 {where(w)}
                 {websocketExplained(w)}
+              </li>
+            ))}
+            {view.https.map((h) => (
+              <li>
+                {where(h)}
+                {httpsExplained(h)}
               </li>
             ))}
             {view.advice.map((m) => (

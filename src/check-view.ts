@@ -4,6 +4,7 @@ import type { Checked } from './checked'
 import type { Explanation } from './explain'
 import type { AdviceExplanation } from './explain-advice'
 import type { AliasExplanation } from './explain-alias'
+import type { HttpsExplanation } from './explain-https'
 import type { ResolverExplanation } from './explain-resolver'
 import type { SilentSemicolon } from './explain-silent'
 import type { SilentCharacters } from './explain-silent-characters'
@@ -101,6 +102,7 @@ export type CheckView = {
   aliases: AliasExplanation[]
   resolvers: ResolverExplanation[]
   websockets: WebsocketExplanation[]
+  https: HttpsExplanation[]
   advice: (Message | AdviceExplanation)[]
   folded: { users: Note[]; hosts: Note[]; files: Note[]; cpu: Note[] }
   dropped: Note[]
@@ -557,6 +559,7 @@ export const checkView = (answer: Checked, dump = false): CheckView => {
     aliases: answer.aliases ?? [],
     resolvers: answer.resolvers ?? [],
     websockets: answer.websockets ?? [],
+    https: answer.https ?? [],
     advice: adviceOf(answer),
     folded: {
       users: at('users'),
