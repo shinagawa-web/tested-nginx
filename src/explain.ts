@@ -26,6 +26,7 @@ export type Explanation =
     }
   | { kind: 'duplicate'; directive: string; isBlock: boolean; inBlock: boolean; line: number; file: string; earlier: At }
   | { kind: 'missing-brace'; open: { text: string; line: number }[]; closedAfter: boolean }
+  | { kind: 'unclosed-block'; directive: string; line: number; blocks: { text: string; line: number }[]; closedAfter: boolean }
   | { kind: 'value-count'; directive: string; min: number; max: number | null; count: number; quote: boolean }
 
 type Gap = { at: number; next: number | null }
@@ -133,6 +134,7 @@ export const explain = (
 ): Explanation | null => {
   if (file === null || line === null || !Object.hasOwn(files, file)) return null
   const given = files[file]
+  const recheck = (change: (text: string) => string) => check({ ...files, [file]: changed(given, change) })
   let table: NginxDirective[] | null = null
   const known = () => (table ??= directives())
   let names: Set<string> | null = null
@@ -143,10 +145,10 @@ export const explain = (
   const found = missingSemicolon(
     typeof given === 'string' ? given : latin1(given),
     { file, line, message },
-    (text) => check({ ...files, [file]: changed(given, () => text) }),
+    (text) => recheck(() => text),
     isDirective,
   )
-  if (!found) return explainByText(files, { file, line, message }, known, tree)
+  if (!found) return explainByText(files, { file, line, message }, known, tree, recheck)
   if (typeof given === 'string') return found
   const read = (text: string) => new TextDecoder().decode(Uint8Array.from(text, (c) => c.charCodeAt(0)))
   return { ...found, text: read(found.text), fixed: read(found.fixed), directive: read(found.directive) }

@@ -40,6 +40,9 @@ export type ConfigCheckText = {
   blockOnLine: string
   addBrace: string
   checkBlocks: string
+  unclosed: string
+  closeBefore: string
+  closeBeforeMany: string
   tooManyNone: string
   tooMany: string
   tooManyMax: string

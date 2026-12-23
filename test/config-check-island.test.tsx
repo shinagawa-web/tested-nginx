@@ -1517,6 +1517,45 @@ describe('config check island', () => {
       code: ['http {', 'location ~ "a{2}" {', 'server {', '}'],
     },
     {
+      what: 'a server not closed before a server',
+      text: 'events {}\nhttp {\nserver {\nlisten 80;\nserver {\nlisten 81;\n}\n}\n',
+      en: [
+        'server { on line 3 does not seem to be closed, so server on line 5 is read as being inside it.',
+        'How to fix it: add a } before server on line 5.',
+      ],
+      ja: [
+        '3 行目の server { が閉じていないようです。そのため、5 行目の server が、その中に書かれたことになっています。',
+        '直し方：5 行目の server の前に } を足します。',
+      ],
+      code: ['server', 'server {', '}'],
+    },
+    {
+      what: 'a location and a server not closed before a server',
+      text: 'events {}\nhttp {\nserver {\nlocation / {\nserver {\nlisten 81;\n}\n}\n',
+      en: [
+        'server { on line 3 and location / { on line 4 do not seem to be closed, so server on line 5 is read as being inside them.',
+        'How to fix it: add 2 } before server on line 5.',
+      ],
+      ja: [
+        '3 行目の server {、4 行目の location / { が閉じていないようです。そのため、5 行目の server が、その中に書かれたことになっています。',
+        '直し方：5 行目の server の前に } を 2 つ足します。',
+      ],
+      code: ['location / {', 'server', 'server {', '}'],
+    },
+    {
+      what: 'a location closed by the } of its server',
+      text: 'events {}\nhttp {\nserver {\nlocation / {\n}\nserver {\nlisten 81;\n}\n}\n',
+      en: [
+        'server { on line 3 does not seem to be closed, so server on line 6 is read as being inside it.',
+        'How to fix it: add a } before server on line 6. A block further inside that is not closed gives this error too, so also check the blocks after line 3.',
+      ],
+      ja: [
+        '3 行目の server { が閉じていないようです。そのため、6 行目の server が、その中に書かれたことになっています。',
+        '直し方：6 行目の server の前に } を足します。途中のブロックの閉じ忘れでも、このエラーになります。3 行目より後のブロックも確かめてください。',
+      ],
+      code: ['server', 'server {', '}'],
+    },
+    {
       what: 'two values for root',
       text: inHttp('root /a /b;'),
       en: ['root takes 1 value, but there are 2.', 'How to fix it: keep only 1 value. If a value contains spaces, put " around it.'],

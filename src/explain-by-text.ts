@@ -1,6 +1,6 @@
-import type { Directive, Files, NginxDirective } from '@shinagawa-web/twinx-engine'
+import type { Directive, Files, Message, NginxDirective } from '@shinagawa-web/twinx-engine'
 import type { At, Explanation } from './explain'
-import { CONTEXTS, headOf, scan } from './look-past'
+import { CONTEXTS, headOf, scan, type Statement } from './look-past'
 
 type Protocol = 'http' | 'stream' | 'mail'
 type Place = { protocol: Protocol | null; context: string }
@@ -9,6 +9,7 @@ type Found = { directive: Directive; within: Directive[]; before: Directive[] }
 
 const PROTOCOLS: Protocol[] = ['http', 'stream', 'mail']
 const TOP_BLOCKS = new Set(['events', ...PROTOCOLS])
+const MAX_CLOSED = 5
 const REPEATABLE = new Set([
   'limit_conn',
   'limit_req',
@@ -139,15 +140,52 @@ const valueCount = (found: Found[], { file, line }: Failed, table: NginxDirectiv
   return null
 }
 
+const quoted = (text: string, { start, line }: Statement) => ({ text: `${wordsAt(text, start).join(' ')} {`, line })
+
 const missingBrace = (text: string): Explanation | null => {
   const { found, open } = scan(text)
   if (!open || open.length === 0) return null
   const [{ line }] = open
   return {
     kind: 'missing-brace',
-    open: open.map((s) => ({ text: `${wordsAt(text, s.start).join(' ')} {`, line: s.line })),
+    open: open.map((s) => quoted(text, s)),
     closedAfter: found.some((s) => s.inside !== null && s.line > line && !open.includes(s)),
   }
+}
+
+const unclosedBlock = (
+  text: string,
+  directive: string,
+  { file, line }: Failed,
+  check: (change: (text: string) => string) => Message | null,
+): Explanation | null => {
+  const { found, open } = scan(text)
+  const named = found.filter((s) => s.name === directive && s.line === line)
+  if (!open || named.length !== 1) return null
+  const [statement] = named
+  const index = found.indexOf(statement)
+  const around = found.slice(0, index).filter((s) => s.inside !== null && (s.end > statement.start || open.includes(s)))
+  const allowedAfter = (braces: number): boolean => {
+    const left = check((given) => {
+      const { start } = scan(given).found[index]
+      return `${given.slice(0, start)}${'}'.repeat(braces)} ${given.slice(start)}`
+    })
+    if (!left || left.line === null) return true
+    return left.file === file && (left.line > line || left.message.startsWith('unexpected end of file'))
+  }
+  for (let braces = 1; braces <= Math.min(open.length, around.length, MAX_CLOSED); braces++) {
+    if (!allowedAfter(braces)) continue
+    const blocks = around.slice(-braces)
+    const { start } = blocks[braces - 1]
+    return {
+      kind: 'unclosed-block',
+      directive,
+      line,
+      blocks: blocks.map((s) => quoted(text, s)),
+      closedAfter: found.some((s) => s.inside !== null && s.start > start && s.end <= statement.start),
+    }
+  }
+  return null
 }
 
 const NOT_ALLOWED = /^"([^"]+)" directive is not allowed here$/
@@ -159,6 +197,7 @@ export const explainByText = (
   error: Failed,
   directives: () => NginxDirective[],
   tree: () => Directive[] | null,
+  check: (change: (text: string) => string) => Message | null,
 ): Explanation | null => {
   const { file, message } = error
   if (!hasTopBlock(files)) return null
@@ -169,7 +208,7 @@ export const explainByText = (
   const name = placed ?? repeated ?? nameBy(VALUES)
   if (name === undefined) return null
   const parsed = tree()
-  if (!parsed) return null
+  if (!parsed) return placed === undefined ? null : unclosedBlock(textOf(files[file]), name, error, check)
   const found = find(parsed, name, error)
   if (repeated !== undefined) return duplicate(found, error)
   return placed !== undefined

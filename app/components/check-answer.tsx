@@ -183,6 +183,13 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
   const placed = (path: string[]): Child =>
     path.length === 1 ? <code>{path[0]}</code> : <Words text={t.placeIn} code={{ a: path[0], b: path[1] }} />
 
+  const blocksOf = (blocks: { text: string; line: number }[]): Child =>
+    listed(
+      blocks.map(({ text, line }) => <Words text={fill(t.blockOnLine, { n: line })} code={{ x: text }} />),
+      t.listSep,
+      t.listAnd,
+    )
+
   const explained = (e: Explanation): Child => {
     switch (e.kind) {
       case 'missing-semicolon':
@@ -226,14 +233,23 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
           <Words text={fill(fix, { m: line, n: e.line })} code={code} />,
         )
       }
-      case 'missing-brace': {
-        const open = e.open.map(({ text, line }) => <Words text={fill(t.blockOnLine, { n: line })} code={{ x: text }} />)
+      case 'missing-brace':
         return paragraphs(
           <>
             <Fmt text={counted(t.braceMissing, { n: e.open.length })} />
-            <Words text={t.notClosed} code={{}} parts={{ p: listed(open, t.listSep, t.listAnd) }} />
+            <Words text={t.notClosed} code={{}} parts={{ p: blocksOf(e.open) }} />
           </>,
           <Fmt text={t.addBrace + (e.closedAfter ? fill(t.checkBlocks, { n: e.open[0].line }) : '')} />,
+        )
+      case 'unclosed-block': {
+        const { blocks } = e
+        const numbers = { n: e.line, k: blocks.length }
+        const code = { d: e.directive }
+        const fix = fill(blocks.length === 1 ? t.closeBefore : t.closeBeforeMany, numbers)
+        const more = e.closedAfter ? fill(t.checkBlocks, { n: blocks[blocks.length - 1].line }) : ''
+        return paragraphs(
+          <Words text={counted(t.unclosed, numbers)} code={code} parts={{ p: blocksOf(blocks) }} />,
+          <Words text={fix + more} code={code} />,
         )
       }
       case 'value-count': {
