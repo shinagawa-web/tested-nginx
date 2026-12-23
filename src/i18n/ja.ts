@@ -4,9 +4,9 @@ export const ja: Strings = {
   ...en,
   vers: 'バージョン',
   sections: [
+    ['config-check', '設定チェック', 'nginx.conf をブラウザでチェック・解説します'],
     ['versions', 'バージョン', 'nginx のバージョンごとの動作の違い'],
     ['traps', '間違えやすい設定', '間違えやすい設定と、その動き'],
-    ['config-check', '設定チェック', 'nginx.conf をブラウザでチェック・解説します'],
   ],
   soon: '準備中',
   intro: [
@@ -32,7 +32,7 @@ export const ja: Strings = {
       h: 'ブラウザで nginx.conf をチェック・解説',
       when: 'nginx -t でエラーや警告が出たが、直し方が分からない／エラーは出ないが、設定に問題がないか知りたい',
       what: () =>
-        'nginx.conf を貼ると、エラーの原因と直し方を説明します。nginx -t ではエラーにならない間違いも知らせます。貼った設定は、どこにも送信しません。',
+        'nginx.conf を貼ると、エラーの原因と直し方を説明します。nginx -t ではエラーにならない間違いも知らせます。貼った設定内容は、どこにも送信しません。',
       links: [['設定を貼ってチェックする', 'config-check/']],
     },
   },

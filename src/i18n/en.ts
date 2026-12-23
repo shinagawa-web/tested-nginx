@@ -4,9 +4,9 @@ const numberWord = (n: number) =>
 export const en = {
   vers: 'Versions',
   sections: [
+    ['config-check', 'Config check', 'Check and explain an nginx.conf in the browser'],
     ['versions', 'Versions', 'How nginx behavior changes between versions'],
     ['traps', 'Configuration that is easy to get wrong', 'Configuration that is easy to get wrong, and how it behaves'],
-    ['config-check', 'Config check', 'Check and explain an nginx.conf in the browser'],
   ] as [string, string, string][],
   soon: 'Coming later',
   intro: [
