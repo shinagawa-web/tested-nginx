@@ -50,6 +50,7 @@ describe.each(['1.18', '1.24', '1.30'])('at nginx %s', (nginx) => {
     similar('listen 443 sll;', 'sll', 'ssl'),
     similar('listen 80 backlg=5;', 'backlg=5', 'backlog=5'),
     similar('rewrite ^/a /b premanent;', 'premanent', 'permanent'),
+    address('allow x.x.x.x;', null),
     address('allow 192.168.1.*;', null, 'allow 192.168.1.0/24;'),
     address('allow 192.168.*;', null, 'allow 192.168.0.0/16;'),
     address('deny 10.*;', null, 'deny 10.0.0.0/8;'),

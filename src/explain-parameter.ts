@@ -114,7 +114,7 @@ const ofAddress = (value: string, attempt: Try): Cause => {
   const [address, prefix] = value.split('/')
   const parts = address.split('.')
   const isIpv4 = IPV4.test(value)
-  const isName = isHost(value) && !parts.some((part) => /^\d+$/.test(part))
+  const isName = isHost(value) && !parts.some((part) => /^(?:\d+|x+)$/i.test(part))
   const wrong = value.includes('$')
     ? 'variable'
     : isName
