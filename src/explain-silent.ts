@@ -41,6 +41,7 @@ export const explainSilent = (
     for (const { name, start, inside, within } of statementsOf(text)) {
       if (inside !== null || !within.every((block) => CONTEXTS.has(block))) continue
       const gaps = gapsOf(text, start, isDirective).filter((gap): gap is NextGap => gap.next !== null)
+      if (gaps.length === 0 || !isDirective(name)) continue
       const kept: NextGap[] = []
       let fixed = text
       for (const gap of gaps.reverse()) {

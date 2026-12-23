@@ -48,7 +48,7 @@ export const ja: Strings = {
     noSemicolon: '{n} 行目の {x} の末尾に `;` がありません。',
     noSemicolonBefore: '{n} 行目の {x} の末尾に `;` がありません。そのため、{m} 行目の {w} まで {d} の値として読まれています。',
     silentSemicolon:
-      '{x} の終わりに `;` がありません。nginx はエラーを出しませんが、{m} 行目の {w} は {d} の値として読まれるので、効きません。',
+      '{x} の末尾に `;` がありません。nginx はエラーを出しませんが、{m} 行目の {w} は {d} の値として読まれるので、効きません。',
     fixH: '直し方：',
     addSemicolon: '{n} 行目を {x} にします。',
     wrongOutside: '{d} を、どのブロックの中でもないところに書いています。',

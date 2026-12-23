@@ -1168,8 +1168,8 @@ describe('config check island', () => {
       L: 'ja',
       heading: 'このサイトからの助言',
       items: [
-        'nginx.conf の 5 行目：index a の終わりに ; がありません。nginx はエラーを出しませんが、6 行目の root は index の値として読まれるので、効きません。直し方：5 行目を index a; にします。',
-        'nginx.conf の 6 行目：root /b の終わりに ; がありません。nginx はエラーを出しませんが、7 行目の autoindex は index の値として読まれるので、効きません。直し方：6 行目を root /b; にします。',
+        'nginx.conf の 5 行目：index a の末尾に ; がありません。nginx はエラーを出しませんが、6 行目の root は index の値として読まれるので、効きません。直し方：5 行目を index a; にします。',
+        'nginx.conf の 6 行目：root /b の末尾に ; がありません。nginx はエラーを出しませんが、7 行目の autoindex は index の値として読まれるので、効きません。直し方：6 行目を root /b; にします。',
       ],
     },
   ])('advises on a missing ";" that nginx accepts, before the advice of the engine ($L)', async ({ L, heading: h, items }) => {
