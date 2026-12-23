@@ -17,6 +17,7 @@ const UPPER = /^[A-Z0-9_]+$/
 export const SETS = new Set(['set', 'auth_request_set', 'js_set', 'js_var', 'perl_set'])
 export const MAPS = new Set(['map', 'geo', 'split_clients'])
 const WHOLE_REGEX = /^("\^?|'\^?|\^?)([\s\S]*?)((?<!\\)\$["']?|["']?)$/
+const UNKNOWN_IN_IF = /^unknown "\{([1-9])\}" variable$/
 const IF_CAPTURE = /^if\s*\(\s*\$[1-9](?!\w)/
 const CAPTURE = /\(\?P?<(\w+)>/g
 
@@ -85,6 +86,24 @@ const joinedWith = (name: string, rest: string): { written: string; name: string
   return parts.map((_, i) => [name, ...parts.slice(0, parts.length - i)]).map((all) => ({ written: all.join('-'), name: all.join('_') }))
 }
 
+const bracesInIf = (files: Files, main: string, number: string, tree: Directive[]): Explanation | null => {
+  const use = new RegExp(`^if\\s*\\(\\s*\\$\\{${number}\\}`)
+  const used = directivesIn(tree)
+    .filter((d) => d.name === 'if')
+    .flatMap((d) => useAt(files, d, use))[0]
+  if (!used) return null
+  const { directive, line, file } = used
+  return {
+    kind: 'unknown-variable',
+    written: `\${${number}}`,
+    directive,
+    line,
+    file: file === main ? null : file,
+    cause: 'in-if',
+    suggestion: null,
+  }
+}
+
 export const explainVariable = (
   files: Files,
   main: string,
@@ -93,6 +112,8 @@ export const explainVariable = (
   directives: () => NginxDirective[],
   tree: () => Directive[] | null,
 ): Explanation | null => {
+  const inIf = UNKNOWN_IN_IF.exec(message)?.[1]
+  if (inIf) return bracesInIf(files, main, inIf, tree() ?? [])
   const name = UNKNOWN_VARIABLE.exec(message)?.[1].toLowerCase()
   if (!name || NGINX_VARIABLES.has(name) || !hasTopBlock(files)) return null
   const all = directivesIn(tree() ?? [])

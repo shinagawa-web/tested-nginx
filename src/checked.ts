@@ -221,8 +221,10 @@ const withCertificatesRead = (files: Files, tree: Directive[]): Files | null => 
   return next
 }
 
+const UNKNOWN_READ = /^unknown "(?:\w+|\{\w+\})" variable$/
+
 const withNumbers = (answer: CheckAnswer, files: Files, check: (files: Files) => CheckAnswer): CheckAnswer => {
-  if (answer.error && !UNKNOWN_VARIABLE.test(answer.error.message)) return answer
+  if (answer.error && !UNKNOWN_READ.test(answer.error.message)) return answer
   const next = withNumbersNamed(files)
   const number = next && numberOf(check(next).error)
   return number ? { ...answer, error: { message: `unknown "${number}" variable`, file: null, line: null }, refused: true } : answer

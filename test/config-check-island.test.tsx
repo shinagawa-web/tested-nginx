@@ -2779,6 +2779,16 @@ describe('config check island', () => {
       code: ['$2', 'if', 'set $x $2;', 'if ($x)'],
     },
     {
+      what: '$1 in braces directly in an if',
+      text: inHttp('server {\nif (${1}) {\nreturn 403;\n}\n}'),
+      en: [
+        'On line 4, ${1} cannot be written directly in if.',
+        'How to fix it: put it in a variable first, as in set $x $1;, and then write if ($x).',
+      ],
+      ja: ['4 行目の if の中に ${1} を直接は書けません。', '直し方：set $x $1; のように変数に入れてから、if ($x) と書きます。'],
+      code: ['${1}', 'if', 'set $x $1;', 'if ($x)'],
+    },
+    {
       what: '$1 in braces',
       text: inHttp('server {\nrewrite ^/(a) /b/${1} last;\n}'),
       en: ['On line 4, ${1} in rewrite does not work with braces.', 'How to fix it: write $1 instead.'],

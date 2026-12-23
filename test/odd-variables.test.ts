@@ -173,6 +173,7 @@ describe.each(['1.18', '1.30'])('at nginx %s', (nginx) => {
     { what: 'an undefined one before', text: inServer('return 200 $nope;\nroot /${1};'), name: 'nope' },
     { what: 'an undefined one after', text: inServer('return 200 ${1};\nroot /$nope;'), name: '1' },
     { what: 'a certificate after', text: inServer(`return 200 \${2};\n${tls('/a/${1}.pem')}`), name: '2' },
+    { what: 'an if with braces after', text: inServer('return 200 ${2};\nif (${1}) {\nreturn 403;\n}\nroot /$nope;'), name: '2' },
     { what: 'an if with braces before', text: inServer('if (${1}) {\nreturn 403;\n}\nreturn 200 ${2};'), name: '{1}' },
   ])('names the first that is read: $what', ({ text, name }) => {
     expect(answerOf(text, nginx)).toMatchObject({ error: unknown(name), refused: true })
@@ -184,6 +185,41 @@ describe.each(['1.18', '1.30'])('at nginx %s', (nginx) => {
     { body: 'if ($1 = ${1}) {\nreturn 403;\n}', written: '$1', cause: 'in-if' },
   ])('tells which one is refused: $body', ({ body, written, cause }) => {
     expect(answerOf(inServer(body), nginx)).toMatchObject({ error: unknown('1'), explanation: { written, cause, line: 7 } })
+  })
+
+  it.each([
+    { variable: '$1a', name: '1a', cause: 'zero' },
+    { variable: '$10', name: '10', cause: 'zero' },
+    { variable: '$0a', name: '0a', cause: 'zero' },
+    { variable: '${1}', name: '{1}', cause: 'in-if' },
+    { variable: '${9}', name: '{9}', cause: 'in-if' },
+  ])('takes no $variable as the variable of an if', ({ variable, name, cause }) => {
+    for (const test of [variable, `${variable} = a`]) {
+      const answer = answerOf(inServer(`return 200 $1a;\nif (${test}) {\nreturn 403;\n}`), nginx)
+      expect(answer).toMatchObject({ error: unknown(name), refused: true })
+      expect(answer.explanation).toEqual({
+        kind: 'unknown-variable',
+        written: variable,
+        directive: 'if',
+        line: 8,
+        file: null,
+        cause,
+        suggestion: null,
+      })
+    }
+  })
+
+  it('takes no ${12} as the variable of an if', () => {
+    for (const test of ['${12}', '${12} = a'])
+      expect(answerOf(inServer(`if (${test}) {\nreturn 403;\n}`), nginx)).toMatchObject({ error: unknown('{12}'), refused: true })
+  })
+
+  it('finds ${1} of an if in an included file and in bytes', () => {
+    const files = { [main]: inServer('include a.conf;'), 'a.conf': bytes('# あ\nif (${1}) {\nreturn 403;\n}\n') }
+    expect(answerOf(files, nginx)).toMatchObject({
+      error: unknown('{1}'),
+      explanation: { file: 'a.conf', line: 2, written: '${1}', cause: 'in-if' },
+    })
   })
 
   it('finds ${1} in an included file and in bytes', () => {

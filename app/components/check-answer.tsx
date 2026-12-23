@@ -724,7 +724,7 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
         if (cause === 'in-if')
           return paragraphs(
             <Words text={t.captureInIf} code={code} parts={{ w: lineOf(e) }} />,
-            <Words text={t.captureInIfFix} code={{ s: `set $x ${written};` }} />,
+            <Words text={t.captureInIfFix} code={{ s: `set $x ${plain.v};` }} />,
           )
         if (cause === 'braces')
           return paragraphs(

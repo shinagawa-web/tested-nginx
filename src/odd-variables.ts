@@ -4,9 +4,8 @@ import { MAPS, SETS } from './explain-variable'
 import { changed, statementsOf } from './look-past'
 
 const NAMED = 'tested_nginx_'
-const UNKNOWN = new RegExp(`^unknown "(?:${NAMED}(\\w+)|(\\{\\d\\w*\\}))" variable$`)
-const IF_NUMBER = /^(if\s*\(\s*\$)(?=[1-9](?!\w))/
-const IF_BRACES = /^if\s*\(\s*\$\{\d/
+const UNKNOWN = new RegExp(`^unknown "(\\{?)${NAMED}(\\w+\\}?)" variable$`)
+const IF_NUMBER = /^(if\s*\(\s*\$)(?=[1-9])/
 const READ_NUMBER = /\$(?:(?=0)|\{(?=\d\w*\}))/g
 const ANY_NUMBER = /\$\{?(?=\d)/g
 const SET_NUMBER = /^(\w+\s+\$)(?=\d)/
@@ -16,9 +15,8 @@ const readNamed = (text: string): string => text.replace(READ_NUMBER, `$&${NAMED
 
 const headNamed = (name: string, head: string): string => {
   if (name === 'log_format') return head.replace(ANY_NUMBER, `$&${NAMED}`)
-  const kept = (name === 'if' && IF_BRACES.exec(head)?.[0]) || ''
   const own = SETS.has(name) ? SET_NUMBER : MAPS.has(name) ? MAP_NUMBER : IF_NUMBER
-  return kept + readNamed(head.slice(kept.length).replace(own, `$1${NAMED}`))
+  return readNamed(head.replace(own, `$1${NAMED}`))
 }
 
 const numbersNamed = (text: string): string => {
@@ -46,8 +44,8 @@ export const withNumbersNamed = (files: Files): Files | null => {
 }
 
 export const numberOf = (error: Message | null): string | null => {
-  const [, number, inBraces] = UNKNOWN.exec(error?.message ?? '') ?? []
-  return number ?? inBraces ?? null
+  const found = UNKNOWN.exec(error?.message ?? '')
+  return found && found[1] + found[2]
 }
 
 export const certificateVariables = (http: Directive[]): string[] => {
