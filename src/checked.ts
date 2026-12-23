@@ -58,6 +58,7 @@ import { explainSwallowed } from './explain-swallowed'
 import { explainSyntax } from './explain-syntax'
 import { explainTryFiles, type TryFilesExplanation } from './explain-try-files'
 import { explainUndefined } from './explain-undefined'
+import { explainValue } from './explain-value'
 import { explainVariable, UNKNOWN_VARIABLE, useOf } from './explain-variable'
 import { type ConflictExplanation, explainConflicts, explainWarnings, type WarningExplanation } from './explain-warnings'
 import { explainWebsocket, type WebsocketExplanation } from './explain-websocket'
@@ -384,12 +385,16 @@ const explanationOf = (engine: Engine, files: Files, main: string, nginx: string
   const directives = () => engine.directives(nginx)
   const treeIn = (next: Files) => treeOf(engine, next, main, nginx).tree
   const tree = () => treeIn(files)
+  const byBrace = () => {
+    const found = explainBrace(files, error, check, directives, tree)
+    return (found?.kind === 'value-count' ? explainValue(files, error, check, directives) : null) ?? found
+  }
   return (
     explainCharacters(files, error, check) ??
     explainCopied(files, error, check, directives) ??
     explainSyntax(files, error, check) ??
     explainIf(files, error, check, treeIn) ??
-    explainBrace(files, error, check, directives, tree) ??
+    byBrace() ??
     explainSwallowed(files, main, error, check, directives) ??
     explainVariable(files, main, error, check, directives, tree) ??
     explainListen(files, error, check, tree) ??
@@ -398,6 +403,7 @@ const explanationOf = (engine: Engine, files: Files, main: string, nginx: string
     explainSslError(files, error, judge, tree) ??
     explainCertificate(files, main, answer, tree) ??
     explainUndefined(files, main, answer, check, tree) ??
+    explainValue(files, error, check, directives) ??
     explainParameter(files, error, check, directives, tree) ??
     explainAddress(files, answer, check, tree) ??
     explainLoadModule(error, tree) ??

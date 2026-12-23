@@ -231,6 +231,18 @@ export type ConfigCheckText = {
   onePort: string
   splitLine: string
   changeLine: string
+  unitSize: string
+  unitSizeNoG: string
+  unitTime: string
+  noEquals: string
+  oneAddress: string
+  onePath: string
+  noCommas: string
+  lineBreak: string
+  joinLines: string
+  notValue: string
+  noOff: string
+  noOffAnother: string
   spdyGone: string
   spdyHttp2: string
   http3Quic: string

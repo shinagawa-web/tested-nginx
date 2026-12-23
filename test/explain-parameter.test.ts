@@ -84,7 +84,6 @@ describe.each(['1.18', '1.24', '1.30'])('at nginx %s', (nginx) => {
   })
 
   it.each([
-    ['limit_req off;', 'off'],
     ['rewrite ^/a /b xyzzy;', 'xyzzy'],
     ['rewrite ^/(?<a>b)$ /b xyzzy;', 'xyzzy'],
     ['listen 80 *:80;', '*:80'],
@@ -181,10 +180,6 @@ it.each(['1.18', '1.24'])('explains what nginx %s does not have yet', (nginx) =>
     message: invalid('resolve'),
     explanation: { ...at, directive: 'server', value: 'resolve', cause: 'resolve' },
   })
-})
-
-it.each(['1.24', '1.30'])('explains nothing for proxy_redirect false at nginx %s', (nginx) => {
-  expect(said(inServer('location / { proxy_redirect false; }'), nginx)).toEqual({ message: invalid('false'), explanation: undefined })
 })
 
 it('explains only a misspelled parameter in stream', () => {

@@ -633,6 +633,10 @@ describe('config check island', () => {
     error?: At & { message: string }
     explained?: Record<'en' | 'ja', string[]>
   }
+  const explainedYes = (n: number, directive: string) => ({
+    en: [`yes is not a value of ${directive}.`, `How to fix it: change line ${n} to ${directive} on;.`],
+    ja: [`yes は ${directive} の値ではありません。`, `直し方：${n} 行目を ${directive} on; にします。`],
+  })
   const modules: Case[] = [
     { what: 'geoip_country in http', text: http('geoip_country /g.dat;'), state: 'stock', stock: [needs(3, 'geoip_country', 'geoip')] },
     { what: 'geoip_proxy alone', text: http('geoip_proxy 10.0.0.0/8;'), state: 'stock', stock: [needs(3, 'geoip_proxy', 'geoip')] },
@@ -801,6 +805,7 @@ describe('config check island', () => {
       text: brotli(http('brotli yes;')),
       state: 'refused',
       error: { n: 5, message: 'invalid value "yes" in "brotli" directive, it must be "on" or "off"' },
+      explained: explainedYes(5, 'brotli'),
     },
     {
       what: 'brotli loaded, with a level of 20',
@@ -831,12 +836,14 @@ describe('config check island', () => {
       text: brotli(http('brotli yes;\ngzip yes;')),
       state: 'refused',
       error: { n: 5, message: 'invalid value "yes" in "brotli" directive, it must be "on" or "off"' },
+      explained: explainedYes(5, 'brotli'),
     },
     {
       what: 'an error of brotli after one of gzip',
       text: brotli(http('gzip yes;\nbrotli yes;')),
       state: 'refused',
       error: { n: 5, message: 'invalid value "yes" in "gzip" directive, it must be "on" or "off"' },
+      explained: explainedYes(5, 'gzip'),
     },
     {
       what: 'an error of brotli, with no events block',
@@ -896,6 +903,7 @@ describe('config check island', () => {
       state: 'refused',
       features: [cannot(4, 'geoip2')],
       error: { n: 8, message: 'invalid value "yes" in "gzip" directive, it must be "on" or "off"' },
+      explained: explainedYes(8, 'gzip'),
     },
     {
       what: 'a variable of geoip2, geoip2 not loaded',
@@ -2921,6 +2929,104 @@ describe('config check island', () => {
       ],
     },
     {
+      what: 'the unit of a size',
+      text: inHttp('client_max_body_size 10MB;'),
+      en: [
+        'The unit of a size is k, m or g, written right after the number.',
+        'How to fix it: change line 3 to client_max_body_size 10m;.',
+      ],
+      ja: ['サイズの単位は k、m、g で、数字に続けて書きます。', '直し方：3 行目を client_max_body_size 10m; にします。'],
+      code: ['k', 'm', 'g', 'client_max_body_size 10m;'],
+    },
+    {
+      what: 'the unit of a size that cannot be g',
+      text: inHttp('client_body_buffer_size 1GB;'),
+      en: [
+        'The unit of a size in client_body_buffer_size is k or m, written right after the number.',
+        'How to fix it: change line 3 to client_body_buffer_size 1024m;.',
+      ],
+      ja: [
+        'client_body_buffer_size のサイズの単位は k か m で、数字に続けて書きます。',
+        '直し方：3 行目を client_body_buffer_size 1024m; にします。',
+      ],
+      code: ['client_body_buffer_size', 'k', 'm', 'client_body_buffer_size 1024m;'],
+    },
+    {
+      what: 'the unit of a time',
+      text: inHttp('expires 30 days;'),
+      en: [
+        'The unit of a time is s (seconds), m (minutes), h (hours), d (days) and so on, written right after the number.',
+        'How to fix it: change line 3 to expires 30d;.',
+      ],
+      ja: ['時間の単位は s（秒）、m（分）、h（時間）、d（日）などで、数字に続けて書きます。', '直し方：3 行目を expires 30d; にします。'],
+      code: ['s', 'm', 'h', 'd', 'expires 30d;'],
+    },
+    {
+      what: 'commas between values',
+      text: inHttp('error_page 500, 502 /x;'),
+      en: ['Values are separated by spaces, not by ,.', 'How to fix it: change line 3 to error_page 500 502 /x;.'],
+      ja: ['値は、, ではなく空白で区切ります。', '直し方：3 行目を error_page 500 502 /x; にします。'],
+      code: [',', 'error_page 500 502 /x;'],
+    },
+    {
+      what: 'two addresses on one allow',
+      text: inHttp('allow 1.1.1.1 2.2.2.2;'),
+      en: ['One allow takes only one address.', 'How to fix it: split line 3 into allow 1.1.1.1; and allow 2.2.2.2;.'],
+      ja: ['allow に書けるアドレスは 1 つです。', '直し方：3 行目を allow 1.1.1.1; と allow 2.2.2.2; に分けます。'],
+      code: ['allow', 'allow 1.1.1.1;', 'allow 2.2.2.2;'],
+    },
+    {
+      what: 'two paths on one include',
+      text: inHttp('include a b;'),
+      en: ['One include takes only one path.', 'How to fix it: split line 3 into include a; and include b;.'],
+      ja: ['include に書けるパスは 1 つです。', '直し方：3 行目を include a; と include b; に分けます。'],
+      code: ['include', 'include a;', 'include b;'],
+    },
+    {
+      what: '= in set',
+      text: inHttp('server { set a = b; }'),
+      en: ['In set, no = goes before the value. A space is enough.', 'How to fix it: change line 3 to set $a b;.'],
+      ja: ['set では、値の前に = を書かず、空白で区切ります。', '直し方：3 行目を set $a b; にします。'],
+      code: ['set', '=', 'set $a b;'],
+    },
+    {
+      what: 'a line break inside a value',
+      text: inHttp('ssl_ciphers A:\nB;'),
+      en: [
+        'There is a line break inside the value, so it is read as two values.',
+        'How to fix it: join lines 3 to 4 into one line, with no space between them.',
+      ],
+      ja: ['値の途中に改行があるので、2 つの値として読まれます。', '直し方：3 行目から 4 行目を、空白を入れずに 1 行につなげます。'],
+      code: [],
+    },
+    {
+      what: 'false for off',
+      text: inHttp('proxy_redirect false;'),
+      en: ['false is not a value of proxy_redirect.', 'How to fix it: change line 3 to proxy_redirect off;.'],
+      ja: ['false は proxy_redirect の値ではありません。', '直し方：3 行目を proxy_redirect off; にします。'],
+      code: ['false', 'proxy_redirect', 'proxy_redirect off;'],
+    },
+    {
+      what: 'limit_req off',
+      text: inHttp('server { limit_req off; }'),
+      en: ['There is no off for limit_req.', 'How to fix it: remove line 3.'],
+      ja: ['limit_req に off はありません。', '直し方：3 行目を消します。'],
+      code: ['limit_req', 'off'],
+    },
+    {
+      what: 'limit_req off in a location',
+      text: inHttp('server { location / {\nlimit_req off;\n} }'),
+      en: [
+        'There is no off for limit_req.',
+        'How to fix it: remove line 4. To stop the outer limit_req, write another limit_req in this location.',
+      ],
+      ja: [
+        'limit_req に off はありません。',
+        '直し方：4 行目を消します。外側の limit_req を止めるには、この location に別の limit_req を書きます。',
+      ],
+      code: ['limit_req', 'off', 'location'],
+    },
+    {
       what: 'three ports on one listen',
       text: inHttp('server { listen 80 443 8443 ssl; }'),
       en: ['One listen takes only one address.', 'How to fix it: split line 3 into listen 80;, listen 443 ssl; and listen 8443 ssl;.'],
@@ -3225,6 +3331,16 @@ describe('config check island', () => {
   ] as const)('gives no fix for text after a closing quote that can be meant in two ways (%s)', async (L, said) => {
     await mount(L)
     await type('events {}\nhttp {\nadd_header A "b"c;\n}\n')
+    expect(paragraphs().slice(2)).toEqual([said])
+    expect($('cres').querySelector('strong')).toBeNull()
+  })
+
+  it.each([
+    ['en', 'The unit of a time is s (seconds), m (minutes), h (hours), d (days) and so on, written right after the number.'],
+    ['ja', '時間の単位は s（秒）、m（分）、h（時間）、d（日）などで、数字に続けて書きます。'],
+  ] as const)('gives no fix for a time with M (%s)', async (L, said) => {
+    await mount(L)
+    await type('events {}\nhttp {\nproxy_read_timeout 5 M;\n}\n')
     expect(paragraphs().slice(2)).toEqual([said])
     expect($('cres').querySelector('strong')).toBeNull()
   })

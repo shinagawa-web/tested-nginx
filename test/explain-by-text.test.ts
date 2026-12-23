@@ -459,7 +459,7 @@ describe.each(['1.18', '1.30'])('at nginx %s', (nginx) => {
       message: duplicate('limit_req'),
     },
     { what: 'off twice on one line', given: inHttp('mirror off; mirror off;'), message: duplicate('mirror') },
-    { what: 'values over two lines', given: inHttp('root /a\n/b;'), message: values('root') },
+    { what: 'values over two lines', given: inHttp('root /a\nb;'), message: values('root') },
     { what: 'a directive among the values', given: inHttp('root /a index b;'), message: values('root') },
   ])('explains nothing: $what', ({ given, message }) => {
     const answer = answerOf(given, nginx)
