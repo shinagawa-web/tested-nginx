@@ -258,6 +258,7 @@ describe('the configurations of tests/ and of the samples', () => {
       ...(nginx === '1.30'
         ? { '04-ssl-on-old-style': 'ssl-on', 'ssl-directive-removed.toml test': 'ssl-on' }
         : {
+            'geo-volatile.toml test': 'map',
             'listen-quic.toml test': 'invalid-parameter',
             'upstream-keepalive-local.toml test': 'value-count',
             'upstream-resolver.toml test': 'wrong-place',

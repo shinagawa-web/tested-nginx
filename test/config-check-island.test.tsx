@@ -812,6 +812,10 @@ describe('config check island', () => {
       text: brotli(http('brotli_comp_level 20;')),
       state: 'refused',
       error: { n: 5, message: 'value must be between 0 and 11' },
+      explained: {
+        en: ['brotli_comp_level takes a number from 0 to 11.'],
+        ja: ['brotli_comp_level に書けるのは、0 から 11 までです。'],
+      },
     },
     {
       what: 'brotli loaded, in events',
@@ -3296,6 +3300,167 @@ describe('config check island', () => {
       code: ['{', 'location /', ';', '{ }'],
     },
     {
+      what: 'a protocol without its v',
+      text: inHttp('ssl_protocols TLS1.2;'),
+      en: ['ssl_protocols takes TLSv1.2 or TLSv1.3.', 'How to fix it: change line 3 to ssl_protocols TLSv1.2;.'],
+      ja: ['ssl_protocols に書けるのは、TLSv1.2、TLSv1.3 です。', '直し方：3 行目を ssl_protocols TLSv1.2; にします。'],
+      code: ['ssl_protocols', 'TLSv1.2', 'TLSv1.3', 'ssl_protocols TLSv1.2;'],
+    },
+    {
+      what: 'a value that is not in the list',
+      text: inHttp('server {\nsatisfy one;\n}'),
+      en: ['satisfy takes all or any.'],
+      ja: ['satisfy に書けるのは、all、any です。'],
+      code: ['satisfy', 'all', 'any'],
+    },
+    {
+      what: 'a log level that is not one',
+      text: 'error_log /tmp/a warning;\nevents {}\nhttp {}\n',
+      en: [
+        'The level of error_log is debug, info, notice, warn, error, crit, alert or emerg.',
+        'How to fix it: change line 1 to error_log /tmp/a warn;.',
+      ],
+      ja: [
+        'error_log のレベルに書けるのは、debug、info、notice、warn、error、crit、alert、emerg です。',
+        '直し方：1 行目を error_log /tmp/a warn; にします。',
+      ],
+      code: ['error_log', 'debug', 'info', 'notice', 'warn', 'error', 'crit', 'alert', 'emerg', 'error_log /tmp/a warn;'],
+    },
+    {
+      what: 'a method that is not one',
+      text: inHttp('server {\nlocation / {\nlimit_except GTE {\ndeny all;\n}\n}\n}'),
+      en: ['limit_except takes GET, POST and the like.', 'How to fix it: change line 5 to limit_except GET {.'],
+      ja: ['limit_except に書けるのは、GET、POST などです。', '直し方：5 行目を limit_except GET { にします。'],
+      code: ['limit_except', 'GET', 'POST', 'limit_except GET {'],
+    },
+    {
+      what: 'a port over 65535',
+      text: inHttp('server {\nlisten 99999;\n}'),
+      en: ['A port is a number from 1 to 65535.'],
+      ja: ['ポートは 1 から 65535 までです。'],
+      code: [],
+    },
+    {
+      what: 'a number out of range',
+      text: inHttp('gzip_comp_level 20;'),
+      en: ['gzip_comp_level takes a number from 1 to 9.'],
+      ja: ['gzip_comp_level に書けるのは、1 から 9 までです。'],
+      code: ['gzip_comp_level'],
+    },
+    {
+      what: 'an error_page for 200',
+      text: inHttp('server {\nerror_page 200 /x;\n}'),
+      en: ['error_page takes status codes from 300 to 599.'],
+      ja: ['error_page に書けるのは、300 から 599 までの状態コードです。'],
+      code: ['error_page'],
+    },
+    {
+      what: 'a return with only a path',
+      text: inHttp('server {\nreturn /b;\n}'),
+      en: [
+        'The first value of return is a status code, such as 301 or 404, or a URL that starts with http:// or https://.',
+        'How to fix it: change line 4 to return 302 /b;.',
+      ],
+      ja: [
+        'return の最初の値は、状態コード（301 や 404 など）か、http://・https:// で始まる URL です。',
+        '直し方：4 行目を return 302 /b; にします。',
+      ],
+      code: ['return', '301', '404', 'http://', 'https://', 'return 302 /b;'],
+    },
+    {
+      what: 'a rate per hour',
+      text: inHttp('limit_req_zone $uri zone=a:1m rate=5r/h;'),
+      en: ['The unit of rate is r/s (per second) or r/m (per minute).'],
+      ja: ['rate の単位は、r/s（1 秒あたり）か r/m（1 分あたり）です。'],
+      code: ['rate', 'r/s', 'r/m'],
+    },
+    {
+      what: 'a zone that is too small',
+      text: inHttp('limit_conn_zone $uri zone=a:1k;'),
+      en: ['The shared memory is too small. 1m is enough.', 'How to fix it: change line 3 to limit_conn_zone $uri zone=a:1m;.'],
+      ja: ['共有メモリの大きさが足りません。1m あれば足ります。', '直し方：3 行目を limit_conn_zone $uri zone=a:1m; にします。'],
+      code: ['1m', 'limit_conn_zone $uri zone=a:1m;'],
+    },
+    {
+      what: 'a session cache without a size',
+      text: inHttp('ssl_session_cache shared:SSL;'),
+      en: ['shared:SSL needs a size after it.', 'How to fix it: change line 3 to ssl_session_cache shared:SSL:10m;.'],
+      ja: ['shared:SSL の後に、大きさを書きます。', '直し方：3 行目を ssl_session_cache shared:SSL:10m; にします。'],
+      code: ['shared:SSL', 'ssl_session_cache shared:SSL:10m;'],
+    },
+    {
+      what: 'a cache path without a keys_zone',
+      text: inHttp('fastcgi_cache_path /tmp/a levels=1:2;'),
+      en: [
+        'fastcgi_cache_path needs keys_zone=name:size.',
+        'How to fix it: add it, as in keys_zone=my_cache:10m, and use it with fastcgi_cache my_cache;.',
+      ],
+      ja: [
+        'fastcgi_cache_path には keys_zone=名前:大きさ が要ります。',
+        '直し方：keys_zone=my_cache:10m のように足し、fastcgi_cache my_cache; で使います。',
+      ],
+      code: ['fastcgi_cache_path', 'keys_zone=name:size', 'keys_zone=my_cache:10m', 'fastcgi_cache my_cache;'],
+      codeJa: ['fastcgi_cache_path', 'keys_zone=名前:大きさ', 'keys_zone=my_cache:10m', 'fastcgi_cache my_cache;'],
+    },
+    {
+      what: 'a zone before its key',
+      text: inHttp('limit_req_zone zone=a:1m $uri rate=5r/s;'),
+      en: [
+        'In limit_req_zone, the key, such as $uri, comes first.',
+        'How to fix it: change line 3 to limit_req_zone $uri zone=a:1m rate=5r/s;.',
+      ],
+      ja: [
+        'limit_req_zone では、$uri のようなキーを最初に書きます。',
+        '直し方：3 行目を limit_req_zone $uri zone=a:1m rate=5r/s; にします。',
+      ],
+      code: ['limit_req_zone', '$uri', 'limit_req_zone $uri zone=a:1m rate=5r/s;'],
+    },
+    {
+      what: 'a value twice in a map',
+      text: inHttp('map $uri $b {\na 1;\na 2;\n}'),
+      en: ['a is also on line 4.', 'How to fix it: remove one of them.'],
+      ja: ['a は、4 行目にも書いてあります。', '直し方：どちらかを消します。'],
+      code: ['a'],
+    },
+    {
+      what: 'a value twice on one line of a map',
+      text: inHttp('map $uri $b { a 1; a 2; }'),
+      en: ['a is on this line twice.', 'How to fix it: remove one of them.'],
+      ja: ['a が、この行に 2 回書いてあります。', '直し方：どちらかを消します。'],
+      code: ['a'],
+    },
+    {
+      what: 'three values on a line of a map',
+      text: inHttp('map $uri $b {\na b 2;\n}'),
+      en: ['A line of map takes two things: a value and its result.', 'How to fix it: put " around a value that contains spaces.'],
+      ja: ['map の 1 行に書けるのは、値と、それに対する結果の 2 つです。', '直し方：空白を含む値は " で囲みます。'],
+      code: ['map', '"'],
+    },
+    {
+      what: 'one value on a line of a map',
+      text: inHttp('map $uri $b {\na;\n}'),
+      en: ['A line of map takes two things: a value and its result.'],
+      ja: ['map の 1 行に書けるのは、値と、それに対する結果の 2 つです。'],
+      code: ['map'],
+    },
+    {
+      what: 'a line of a map without its ;',
+      text: inHttp('map $uri $b {\na 1\nb 2;\n}'),
+      en: ['Line 4, a 1, has no ; at its end, so b on line 5 is read as a value of a.', 'How to fix it: make line 4 a 1;.'],
+      ja: [
+        '4 行目の a 1 の末尾に ; がありません。そのため、5 行目の b まで a の値として読まれています。',
+        '直し方：4 行目を a 1; にします。',
+      ],
+      code: ['a 1', ';', 'b', 'a', 'a 1;'],
+    },
+    {
+      what: 'a geo with a number over 255',
+      text: inHttp('geo $b {\n1.2.3.400 1;\n}'),
+      en: ['1.2.3.400 is not a valid IP address.', 'How to fix it: change 1.2.3.400 to an IP address or a range.'],
+      ja: ['1.2.3.400 は、IP アドレスとして正しくありません。', '直し方：1.2.3.400 を IP アドレスか範囲に直します。'],
+      code: ['1.2.3.400'],
+    },
+    {
       what: 'a load_module after events',
       text: 'events {}\nload_module a.so;\nhttp {}\n',
       en: ['load_module goes before events and http.', 'How to fix it: move line 2 above events { on line 1.'],
@@ -3467,9 +3632,9 @@ describe('config check island', () => {
       expect(shown.every((x) => x.outerHTML.startsWith('<p class="wrap-anywhere">'))).toBe(true)
       const codes = new Set(shown.flatMap((x) => [...x.querySelectorAll('code')].map((c) => c.textContent)))
       expect([...codes].toSorted()).toEqual(codesOf.toSorted())
-      expect([...$('cres').querySelectorAll('strong')].map((x) => x.textContent?.trim())).toEqual([
-        L === 'en' ? 'How to fix it:' : '直し方：',
-      ])
+      expect([...$('cres').querySelectorAll('strong')].map((x) => x.textContent?.trim())).toEqual(
+        said.length === 1 ? [] : [L === 'en' ? 'How to fix it:' : '直し方：'],
+      )
     }
   })
 

@@ -34,6 +34,7 @@ import { explainBuffers } from './explain-buffers'
 import { textOf } from './explain-by-text'
 import { explainCertificate } from './explain-certificate'
 import { explainCharacters } from './explain-characters'
+import { explainChoice } from './explain-choice'
 import { explainCopied } from './explain-copied'
 import { cutsOf, dependsOnRest } from './explain-cut'
 import { explainDuplicateName } from './explain-duplicate-name'
@@ -43,12 +44,14 @@ import { explainIf, gluedIn } from './explain-if'
 import { explainListen } from './explain-listen'
 import { explainLoadModule } from './explain-load-module'
 import { explainLocation } from './explain-location'
+import { explainMap } from './explain-map'
 import { explainMime, type MimeExplanation } from './explain-mime'
 import { explainNames, type NameExplanation } from './explain-names'
 import { explainNamesHash } from './explain-names-hash'
 import { explainNested } from './explain-nested'
 import { explainOpenBrace } from './explain-open-brace'
 import { explainParameter } from './explain-parameter'
+import { explainRange } from './explain-range'
 import { explainRegex } from './explain-regex'
 import { explainResolver, type ResolverExplanation } from './explain-resolver'
 import { explainRoot, type RootExplanation } from './explain-root'
@@ -411,6 +414,9 @@ const explanationOf = (engine: Engine, files: Files, main: string, nginx: string
     explainCertificate(files, main, answer, tree) ??
     explainUndefined(files, main, answer, check, tree) ??
     explainValue(files, error, check, directives) ??
+    explainChoice(files, error, check) ??
+    explainRange(files, error, check) ??
+    explainMap(files, error, check, tree) ??
     explainParameter(files, error, check, directives, tree) ??
     explainAddress(files, answer, check, tree) ??
     explainLoadModule(error, tree) ??

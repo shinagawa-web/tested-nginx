@@ -24,13 +24,16 @@ import type {
 } from '../../src/explain-advice'
 import type { BuffersExplanation } from '../../src/explain-buffers'
 import type { CharactersExplanation } from '../../src/explain-characters'
+import type { ChoiceExplanation } from '../../src/explain-choice'
 import type { CopiedExplanation } from '../../src/explain-copied'
 import type { IfErrorExplanation } from '../../src/explain-if'
+import type { MapExplanation } from '../../src/explain-map'
 import type { MimeExplanation } from '../../src/explain-mime'
 import type { NameExplanation } from '../../src/explain-names'
 import type { NestedExplanation } from '../../src/explain-nested'
 import type { OpenBraceExplanation } from '../../src/explain-open-brace'
 import type { ParameterExplanation } from '../../src/explain-parameter'
+import type { RangeExplanation } from '../../src/explain-range'
 import type { RegexErrorExplanation } from '../../src/explain-regex'
 import type { ResolverExplanation } from '../../src/explain-resolver'
 import type { SilentSemicolon } from '../../src/explain-silent'
@@ -303,6 +306,52 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     return fixed.length === 0 ? <p class="wrap-anywhere">{said}</p> : paragraphs(said, changedTo(line, fixed))
   }
 
+  const orOnly = (cause: Child, line: number, fixed: string | null): Child =>
+    fixed === null ? <p class="wrap-anywhere">{cause}</p> : paragraphs(cause, changedTo(line, [fixed]))
+
+  const choiceExplained = ({ directive, line, choices, of, fixed }: ChoiceExplanation): Child => {
+    const why = { value: t.choiceOf, level: t.choiceLevel, some: t.choiceSome }[of]
+    const c = listed(
+      choices.map((choice) => <code>{choice}</code>),
+      t.listSep,
+      of === 'some' ? t.listSep : t.listOr,
+    )
+    return orOnly(<Words text={why} code={{ d: directive }} parts={{ c }} />, line, fixed)
+  }
+
+  const rangeExplained = (e: RangeExplanation): Child => {
+    const why = {
+      port: t.portRange,
+      number: t.numberRange,
+      status: t.statusRange,
+      return: t.returnValue,
+      rate: t.rateUnit,
+      memory: t.memorySmall,
+      'no-size': t.sizeMissing,
+      'no-zone': t.keysZone,
+      key: t.keyFirst,
+    }[e.cause]
+    const numbers = e.cause === 'number' ? { a: e.min, b: e.max } : { a: '', b: '' }
+    const said = <Words text={fill(why, numbers)} code={{ d: e.directive, x: e.cause === 'no-size' ? e.value : '' }} />
+    if (e.cause !== 'no-zone') return orOnly(said, e.line, e.fixed)
+    return paragraphs(said, <Words text={t.keysZoneAdd} code={{ u: `${e.directive.replace(/_path$/, '')} my_cache;` }} />)
+  }
+
+  const mapExplained = (e: MapExplanation): Child => {
+    if (e.cause === 'count') {
+      const said = <Words text={t.mapCount} code={{ d: e.directive }} />
+      return e.quote ? paragraphs(said, <Fmt text={t.mapQuote} />) : <p class="wrap-anywhere">{said}</p>
+    }
+    const code = { x: e.value }
+    if (e.cause === 'network') return paragraphs(<Words text={t.mapNetwork} code={code} />, <Words text={t.addressFix} code={code} />)
+    const said = e.earlier ? (
+      <Words text={t.nameTwice} code={code} parts={{ w: lineOf(e.earlier) }} />
+    ) : (
+      <Words text={t.mapTwice} code={code} />
+    )
+    return paragraphs(said, <Fmt text={t.mapTwiceFix} />)
+  }
+
   const parameterExplained = (e: ParameterExplanation): Child => {
     const say = (text: string, more: Record<string, string> = {}) => (
       <Words text={fill(text, { n: e.line })} code={{ x: e.value, d: e.directive, ...more }} />
@@ -547,6 +596,12 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
         return ifErrorExplained(e)
       case 'value':
         return valueExplained(e)
+      case 'choice':
+        return choiceExplained(e)
+      case 'range':
+        return rangeExplained(e)
+      case 'map':
+        return mapExplained(e)
       case 'invalid-parameter':
         return parameterExplained(e)
       case 'address':

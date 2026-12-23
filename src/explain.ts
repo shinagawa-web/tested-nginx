@@ -5,13 +5,16 @@ import type { BuffersExplanation } from './explain-buffers'
 import { explainByText } from './explain-by-text'
 import type { CertificateExplanation } from './explain-certificate'
 import type { CharactersExplanation } from './explain-characters'
+import type { ChoiceExplanation } from './explain-choice'
 import type { CopiedExplanation } from './explain-copied'
 import type { DuplicateNameExplanation } from './explain-duplicate-name'
 import type { IfErrorExplanation } from './explain-if'
 import type { LoadModuleExplanation } from './explain-load-module'
+import type { MapExplanation } from './explain-map'
 import type { NestedExplanation } from './explain-nested'
 import type { OpenBraceExplanation } from './explain-open-brace'
 import type { ParameterExplanation } from './explain-parameter'
+import type { RangeExplanation } from './explain-range'
 import type { RegexErrorExplanation } from './explain-regex'
 import type { RootOrAliasExplanation } from './explain-root-or-alias'
 import type { SslExplanation } from './explain-ssl'
@@ -51,6 +54,9 @@ export type Explanation =
   | DuplicateNameExplanation
   | OpenBraceExplanation
   | ValueExplanation
+  | ChoiceExplanation
+  | RangeExplanation
+  | MapExplanation
   | {
       kind: 'wrong-place'
       directive: string

@@ -256,6 +256,24 @@ export type ConfigCheckText = {
   lineBreak: string
   joinLines: string
   notValue: string
+  choiceOf: string
+  choiceLevel: string
+  choiceSome: string
+  portRange: string
+  numberRange: string
+  statusRange: string
+  returnValue: string
+  rateUnit: string
+  memorySmall: string
+  sizeMissing: string
+  keysZone: string
+  keysZoneAdd: string
+  keyFirst: string
+  mapTwice: string
+  mapTwiceFix: string
+  mapCount: string
+  mapQuote: string
+  mapNetwork: string
   noOff: string
   noOffAnother: string
   spdyGone: string
