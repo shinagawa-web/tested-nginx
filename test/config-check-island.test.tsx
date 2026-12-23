@@ -1160,7 +1160,13 @@ describe('config check island', () => {
     await type(dumpOf('07-duplicate-server-name'))
     expect(paragraphs()).toEqual(['nginx 1.30 would accept this configuration.'])
     expect(headings()).toEqual(['What nginx says', 'Users and groups'])
-    expect(list('What nginx says')).toEqual(['conflicting server name "example.com" on 0.0.0.0:80, ignored'])
+    expect(list('What nginx says')).toEqual([
+      'conflicting server name "example.com" on 0.0.0.0:80, ignored' +
+        'The server blocks on line 1 of /etc/nginx/conf.d/site.conf and line 6 of /etc/nginx/conf.d/site.conf have the name example.com. ' +
+        'They are on the same port, so only the first one, on line 1 of /etc/nginx/conf.d/site.conf, is used for example.com.' +
+        'How to fix it: remove any server you do not need, or change its server_name to another name. ' +
+        'If you need the settings of each, put them together in one server.',
+    ])
   })
 
   it('checks the same text again at the chosen version: ssl on is warned at 1.24 and refused at 1.25 (04)', async () => {
@@ -1749,14 +1755,107 @@ describe('config check island', () => {
     await mount()
     await type(inHttp('server { listen 443 http2; server_name a; }\nserver { listen 443; server_name a; }\ntypes { a/b c; d/e c; }'))
     const withText = [...$('cres').querySelectorAll('li')].filter((x) => x.querySelector('p'))
-    expect(withText).toHaveLength(1)
+    expect(withText).toHaveLength(2)
     expect(withText[0].textContent).toContain(http2Warning)
+    expect(withText[1].textContent).toContain('conflicting server name "a" on 0.0.0.0:443, ignored')
     expect(list('What nginx says').length).toBeGreaterThan(2)
     await type(`${inHttp('server { listen 443 http2; }')}pid /a;\npid /a;\n`)
     expect(paragraphs()).toHaveLength(4)
     expect(list('What nginx says')).toEqual([
       `nginx.conf, line 3: ${http2Warning}${http2Cause.en}How to fix it: remove http2 from the listen on line 3, and add http2 on; to the same server.`,
     ])
+  })
+
+  const sameServers = (n: number, body: string) => Array.from({ length: n }, () => `server { ${body} }`).join('\n')
+  const nameFix = {
+    en: 'How to fix it: remove any server you do not need, or change its server_name to another name. If you need the settings of each, put them together in one server.',
+    ja: '直し方：要らない server を消すか、server_name を別の名前に変えます。それぞれの設定が要るなら、1 つの server にまとめます。',
+  }
+  it.each<{ what: string; text: string; en: string[]; ja: string[] }>([
+    {
+      what: 'two servers',
+      text: inHttp(sameServers(2, 'server_name a.test;')),
+      en: [
+        'The server blocks on line 3 and line 4 have the name a.test. They are on the same port, so only the first one, on line 3, is used for a.test.',
+        nameFix.en,
+      ],
+      ja: [
+        'a.test を、3 行目、4 行目の server に書いています。同じポートなので、a.test で使われるのは先にある 3 行目の server だけです。',
+        nameFix.ja,
+      ],
+    },
+    {
+      what: 'two names on two ports of IPv4 and IPv6',
+      text: inHttp(sameServers(2, 'listen 80; listen [::]:80; listen 443; listen [::]:443; server_name a.test b.test;')),
+      en: [
+        'The server blocks on line 3 and line 4 have the names a.test and b.test. They are on the same port, so only the first one, on line 3, is used for these names.',
+        nameFix.en,
+      ],
+      ja: [
+        'a.test、b.test を、3 行目、4 行目の server に書いています。同じポートなので、これらの名前で使われるのは先にある 3 行目の server だけです。',
+        nameFix.ja,
+      ],
+    },
+    {
+      what: 'four names in seven servers',
+      text: inHttp(sameServers(7, 'server_name a b c d;')),
+      en: [
+        'The server blocks on line 3, line 4, line 5, line 6, line 7, and 2 more, have the names a, b, c and others. They are on the same port, so only the first one, on line 3, is used for these names.',
+        nameFix.en,
+      ],
+      ja: [
+        'a、b、c などを、3 行目、4 行目、5 行目、6 行目、7 行目の server と、ほか 2 つの server に書いています。同じポートなので、これらの名前で使われるのは先にある 3 行目の server だけです。',
+        nameFix.ja,
+      ],
+    },
+    {
+      what: 'servers in two files',
+      text: withInclude(inHttp('include a.conf;\nserver { server_name a.test; }'), 'server { server_name a.test; }'),
+      en: [
+        'The server blocks on line 1 of /n/a.conf and line 4 of /n/nginx.conf have the name a.test. They are on the same port, so only the first one, on line 1 of /n/a.conf, is used for a.test.',
+        nameFix.en,
+      ],
+      ja: [
+        'a.test を、/n/a.conf の 1 行目、/n/nginx.conf の 4 行目の server に書いています。同じポートなので、a.test で使われるのは先にある /n/a.conf の 1 行目の server だけです。',
+        nameFix.ja,
+      ],
+    },
+    {
+      what: 'three servers without server_name',
+      text: inHttp(sameServers(3, 'listen 80;')),
+      en: [
+        'The server blocks on line 3, line 4 and line 5 are on the same port and have no server_name. As it is, nginx cannot choose between them by name.',
+        'How to fix it: write a server_name in each, or remove any server you do not need.',
+      ],
+      ja: [
+        '3 行目、4 行目、5 行目の server は、同じポートで、いずれも server_name がありません。このままでは、使う server を名前で選べません。',
+        '直し方：それぞれに server_name を書くか、要らない server を消します。',
+      ],
+    },
+    {
+      what: 'server_name _',
+      text: inHttp(sameServers(2, 'server_name _;')),
+      en: [
+        'The server blocks on line 3 and line 4 are on the same port and have only server_name _;. _ is not a real name, so nginx cannot choose between them by name.',
+        'How to fix it: write a real name in each, or remove any server you do not need.',
+      ],
+      ja: [
+        '3 行目、4 行目の server は、同じポートで、いずれも server_name _; です。_ は実際の名前ではないので、使う server を名前で選べません。',
+        '直し方：それぞれに実際の名前を書くか、要らない server を消します。',
+      ],
+    },
+  ])('explains servers with the same name once, under the last such warning: $what', async ({ text, en, ja }) => {
+    for (const [L, said] of [
+      ['en', en],
+      ['ja', ja],
+    ] as const) {
+      render(null, root)
+      await mount(L)
+      await type(text)
+      const items = [...$('cres').querySelectorAll('li')].filter((x) => x.textContent?.includes('conflicting server name'))
+      const shown = items.map((x) => [...x.querySelectorAll('p')].map((p) => p.textContent))
+      expect(shown).toEqual([...items.slice(1).map(() => []), said])
+    }
   })
 
   it('explains only the samples with a mistake it knows, in any state', async () => {
@@ -1769,7 +1868,7 @@ describe('config check island', () => {
       if (paragraphs().length > 2) longer.push(name)
     }
     expect(longer).toEqual(['03-unclosed-block', '13-directive-in-wrong-place', 'd-nginx-T-with-error.txt'])
-    expect(explained).toEqual(['03-unclosed-block', '11-http2-on-listen', ...longer.slice(1)])
+    expect(explained).toEqual(['03-unclosed-block', '07-duplicate-server-name', '11-http2-on-listen', ...longer.slice(1)])
   })
 
   it('gives only the line of an error in text that is one file (paste/e), and goes on answering after it', async () => {
@@ -1896,7 +1995,12 @@ describe('config check island', () => {
     expect(headings()).toEqual(['このサイトからの助言', 'ユーザーとグループ'])
     expect(heading('このサイトからの助言')?.nextElementSibling?.tagName).toBe('UL')
     await type(dumpOf('07-duplicate-server-name'))
-    expect(list('nginx が出すメッセージ')).toEqual(['conflicting server name "example.com" on 0.0.0.0:80, ignored'])
+    expect(list('nginx が出すメッセージ')).toEqual([
+      'conflicting server name "example.com" on 0.0.0.0:80, ignored' +
+        'example.com を、/etc/nginx/conf.d/site.conf の 1 行目、/etc/nginx/conf.d/site.conf の 6 行目の server に書いています。' +
+        '同じポートなので、example.com で使われるのは先にある /etc/nginx/conf.d/site.conf の 1 行目の server だけです。' +
+        '直し方：要らない server を消すか、server_name を別の名前に変えます。それぞれの設定が要るなら、1 つの server にまとめます。',
+    ])
     await choose('1.25')
     await type(dumpOf('11-http2-on-listen'))
     expect(list('nginx が出すメッセージ')).toEqual([

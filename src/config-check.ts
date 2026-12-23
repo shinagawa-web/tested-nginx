@@ -67,6 +67,14 @@ export type ConfigCheckText = {
   http2Others: string
   http2OthersMore: string
   http2Lost: string
+  sameName: string
+  sameNames: string
+  sameNamesMore: string
+  sameNameFix: string
+  noServerName: string
+  noServerNameFix: string
+  underscoreName: string
+  underscoreNameFix: string
   listSep: string
   listOr: string
   listAnd: string

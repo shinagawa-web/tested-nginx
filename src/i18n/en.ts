@@ -102,6 +102,16 @@ export const en = {
     http2OthersMore: 'The `server` blocks on {p}, and {m} more,',
     http2Lost:
       '{s} can also use HTTP/2 now, because {k:it is|they are} on the same port, but no longer after this change. To keep HTTP/2 there, add `http2 on;` there too.',
+    sameName: '{s} have the name {a}. They are on the same port, so only the first one, on {w}, is used for {a}.',
+    sameNames: '{s} have the names {p}. They are on the same port, so only the first one, on {w}, is used for these names.',
+    sameNamesMore: '{s} have the names {p} and others. They are on the same port, so only the first one, on {w}, is used for these names.',
+    sameNameFix:
+      ' remove any `server` you do not need, or change its `server_name` to another name. If you need the settings of each, put them together in one `server`.',
+    noServerName: '{s} are on the same port and have no `server_name`. As it is, nginx cannot choose between them by name.',
+    noServerNameFix: ' write a `server_name` in each, or remove any `server` you do not need.',
+    underscoreName:
+      '{s} are on the same port and have only `server_name _;`. `_` is not a real name, so nginx cannot choose between them by name.',
+    underscoreNameFix: ' write a real name in each, or remove any `server` you do not need.',
     listSep: ', ',
     listOr: ' or ',
     listAnd: ' and ',

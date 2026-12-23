@@ -2,14 +2,15 @@ import type { Message } from '@shinagawa-web/twinx-engine'
 import type { Child } from 'hono/jsx'
 import { type CertificateFor, type CheckView, isListenHttp2, isPerl, type Note, type Unjudged } from '../../src/check-view'
 import type { ConfigCheckText } from '../../src/config-check'
-import type { Explanation } from '../../src/explain'
-import type { WarningExplanation } from '../../src/explain-warnings'
+import type { At, Explanation } from '../../src/explain'
+import type { ConflictExplanation, WarningExplanation } from '../../src/explain-warnings'
 import { fill } from '../../src/upgrade'
 import { Fmt } from './fmt'
 
 type Props = { view: CheckView; nginx: string; t: ConfigCheckText }
 
-const MAX_OTHERS = 5
+const MAX_SERVERS = 5
+const MAX_NAMES = 3
 
 type WordsProps = { text: string; code: Record<string, string>; parts?: Record<string, Child> }
 const Words = ({ text, code, parts = {} }: WordsProps) => (
@@ -275,30 +276,45 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     }
   }
 
+  const lineOf = ({ line, file }: At): Child => (
+    <Words text={fill(file === null ? t.lineIn : t.lineInOf, { n: line })} code={{ f: file ?? '' }} />
+  )
+
+  const serversAt = (servers: At[]): Child => {
+    const more = Math.max(0, servers.length - MAX_SERVERS)
+    const lines = listed(servers.slice(0, MAX_SERVERS).map(lineOf), t.listSep, more > 0 ? t.listSep : t.listAnd)
+    return (
+      <Words text={counted(more > 0 ? t.http2OthersMore : t.http2Others, { k: servers.length, m: more })} code={{}} parts={{ p: lines }} />
+    )
+  }
+
   const warningExplained = ({ count, servers, add, others }: WarningExplanation, line: number | null): Child => {
     const one = add === 'none' ? t.http2Remove : t.http2Move
     const many = { none: t.http2RemoveAll, some: t.http2MoveSome, all: servers === 1 ? t.http2MoveAll : t.http2MoveEach }[add]
-    const more = Math.max(0, others.length - MAX_OTHERS)
-    const lines = listed(
-      others
-        .slice(0, MAX_OTHERS)
-        .map((o) => <Words text={fill(o.file === null ? t.lineIn : t.lineInOf, { n: o.line })} code={{ f: o.file ?? '' }} />),
-      t.listSep,
-      more > 0 ? t.listSep : t.listAnd,
-    )
-    const those = (
-      <Words text={counted(more > 0 ? t.http2OthersMore : t.http2Others, { k: others.length, m: more })} code={{}} parts={{ p: lines }} />
-    )
     return (
       <>
         {paragraphs(<Fmt text={t.listenHttp2} />, <Fmt text={count === 1 ? fill(one, { n: line ?? '' }) : many} />)}
         {others.length ? (
           <p class="wrap-anywhere">
-            <Words text={counted(t.http2Lost, { k: others.length })} code={{}} parts={{ s: those }} />
+            <Words text={counted(t.http2Lost, { k: others.length })} code={{}} parts={{ s: serversAt(others) }} />
           </p>
         ) : null}
       </>
     )
+  }
+
+  const conflictExplained = ({ names, servers }: ConflictExplanation): Child => {
+    const s = serversAt(servers)
+    if (names[0] === '') return paragraphs(<Words text={t.noServerName} code={{}} parts={{ s }} />, <Fmt text={t.noServerNameFix} />)
+    if (names[0] === '_') return paragraphs(<Words text={t.underscoreName} code={{}} parts={{ s }} />, <Fmt text={t.underscoreNameFix} />)
+    const more = names.length > MAX_NAMES
+    const p = listed(
+      names.slice(0, MAX_NAMES).map((name) => <code>{name}</code>),
+      t.listSep,
+      more ? t.listSep : t.listAnd,
+    )
+    const cause = names.length === 1 ? t.sameName : more ? t.sameNamesMore : t.sameNames
+    return paragraphs(<Words text={cause} code={{ a: names[0] }} parts={{ s, p, w: lineOf(servers[0]) }} />, <Fmt text={t.sameNameFix} />)
   }
 
   const items = (xs: Note[], say = words) =>
@@ -364,11 +380,14 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
         <>
           <h3 class="mt-6 mb-2 font-semibold">{t.nginxH}</h3>
           <ul class="mb-4 list-disc pl-[1.2em] wrap-anywhere">
-            {said.map((m) => (
+            {said.map((m, i) => (
               <li>
                 {where(m)}
                 {m.message}
                 {view.nginx.explanation && m === lastHttp2 ? warningExplained(view.nginx.explanation, m.line) : null}
+                {view.nginx.conflictExplanations
+                  .filter(({ message }) => message === m.message && said.findLastIndex((x) => x.message === message) === i)
+                  .map(conflictExplained)}
               </li>
             ))}
           </ul>

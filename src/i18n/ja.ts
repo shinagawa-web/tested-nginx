@@ -102,6 +102,15 @@ export const ja: Strings = {
     http2OthersMore: '{p}の `server` と、ほか {m} {m:つ|つ|個}の `server`',
     http2Lost:
       '{s} も、同じポートなので今は HTTP/2 を使えますが、書き換えると使えなくなります。使い続けるなら、そこにも `http2 on;` を足します。',
+    sameName: '{a} を、{s} に書いています。同じポートなので、{a} で使われるのは先にある {w}の `server` だけです。',
+    sameNames: '{p} を、{s} に書いています。同じポートなので、これらの名前で使われるのは先にある {w}の `server` だけです。',
+    sameNamesMore: '{p} などを、{s} に書いています。同じポートなので、これらの名前で使われるのは先にある {w}の `server` だけです。',
+    sameNameFix: '要らない `server` を消すか、`server_name` を別の名前に変えます。それぞれの設定が要るなら、1 つの `server` にまとめます。',
+    noServerName: '{s} は、同じポートで、いずれも `server_name` がありません。このままでは、使う `server` を名前で選べません。',
+    noServerNameFix: 'それぞれに `server_name` を書くか、要らない `server` を消します。',
+    underscoreName:
+      '{s} は、同じポートで、いずれも `server_name _;` です。`_` は実際の名前ではないので、使う `server` を名前で選べません。',
+    underscoreNameFix: 'それぞれに実際の名前を書くか、要らない `server` を消します。',
     listSep: '、',
     listOr: '、',
     listAnd: '、',
