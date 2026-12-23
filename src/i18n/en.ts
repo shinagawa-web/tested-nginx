@@ -63,6 +63,12 @@ export const en = {
     resolverAdd: ' add {u} inside `http`.',
     resolverInstead: ' If the IP address of {h} can change, name a DNS server with `resolver` instead.',
     resolverOnly: ' name a DNS server with `resolver`.',
+    websocketDefault:
+      'WebSocket cannot be passed on. Without `proxy_http_version`, nginx {v} passes requests on as HTTP/1.0. `nginx -t` gives no error for this.',
+    websocketHttp10: 'WebSocket cannot be passed on, because HTTP/1.0 does not have it. `nginx -t` gives no error for this.',
+    websocketConnection: 'WebSocket cannot be passed on. The `Connection` header is needed too. `nginx -t` gives no error for this.',
+    websocketBoth: 'WebSocket cannot be passed on. It also needs HTTP/1.1 and the `Connection` header. `nginx -t` gives no error for this.',
+    websocketAdd: ' add {x} in the same block.',
     fixH: 'How to fix it:',
     addSemicolon: ' make line {n} {x}.',
     wrongOutside: '{d} is outside every block.',

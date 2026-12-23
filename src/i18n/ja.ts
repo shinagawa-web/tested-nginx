@@ -64,6 +64,13 @@ export const ja: Strings = {
     resolverAdd: '`http` の中に {u} を足します。',
     resolverInstead: '{h} の IP アドレスが変わるなら、代わりに `resolver` で DNS サーバーを指定します。',
     resolverOnly: '`resolver` で DNS サーバーを指定します。',
+    websocketDefault:
+      'WebSocket を転送できません。nginx {v} は、`proxy_http_version` がないと HTTP/1.0 で転送します。`nginx -t` では、エラーになりません。',
+    websocketHttp10: 'WebSocket を転送できません。HTTP/1.0 では使えないからです。`nginx -t` では、エラーになりません。',
+    websocketConnection: 'WebSocket を転送できません。`Connection` ヘッダーも要ります。`nginx -t` では、エラーになりません。',
+    websocketBoth:
+      'WebSocket を転送できません。HTTP/1.1 での転送と、`Connection` ヘッダーも要ります。`nginx -t` では、エラーになりません。',
+    websocketAdd: '同じブロックに {x} を足します。',
     fixH: '直し方：',
     addSemicolon: '{n} 行目を {x} にします。',
     wrongOutside: '{d} を、どのブロックの中でもないところに書いています。',
