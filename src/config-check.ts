@@ -62,6 +62,23 @@ export type ConfigCheckText = {
   templateCommandFix: string
   regexBrace: string
   afterQuote: string
+  ifSpace: string
+  ifEquals: string
+  ifOne: string
+  ifOneMap: string
+  ifNot: string
+  ifNotZero: string
+  ifDollar: string
+  ifQuoted: string
+  ifParens: string
+  ifNoParens: string
+  ifSpaces: string
+  noElse: string
+  elseOpposite: string
+  elseAfter: string
+  ifBlock: string
+  ifValueSpace: string
+  ifNumbers: string
   extraBrace: string
   extraBraceLast: string
   extraBraceOne: string

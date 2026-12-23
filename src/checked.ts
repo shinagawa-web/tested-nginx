@@ -31,6 +31,7 @@ import { explainBrace } from './explain-brace'
 import { textOf } from './explain-by-text'
 import { explainCertificate } from './explain-certificate'
 import { explainCharacters } from './explain-characters'
+import { explainIf, gluedIn } from './explain-if'
 import { explainListen } from './explain-listen'
 import { explainLocation } from './explain-location'
 import { explainMime, type MimeExplanation } from './explain-mime'
@@ -259,6 +260,13 @@ const withStray = (
   return { ...known, error: { message: `unknown directive "${stray.name}"`, ...stray.at }, refused: true }
 }
 
+const withGlued = (answer: CheckAnswer, tree: Directive[], loaded: ReadonlySet<string>): CheckAnswer => {
+  if (answer.error || loadsUnknownModule([...loaded])) return answer
+  const names = directivesIn(tree).flatMap(({ name, args }) => (name === 'if' && gluedIn(args)) || [])
+  if (names.length === 0) return answer
+  return { ...answer, error: { message: `unknown "${names[0]}" variable`, file: null, line: null }, refused: true }
+}
+
 const atItsStart = (error: Message, files: Files): Message => {
   const text = error.file !== null && Object.hasOwn(files, error.file) ? textOf(files[error.file]) : ''
   const [stray] = straysIn(text)
@@ -284,7 +292,11 @@ const judged = (engine: Engine, files: Files, main: string, nginx: string): Judg
   const past = lookPast(first, given, tree, loaded, check, (next) => treeOf(engine, next, main, nginx).tree)
   const { answer: known, variables } = withVariables(past.answer, check, past.files, tree, loaded)
   const noted = withPaths(past.withNotes(known), tree, main)
-  const answer = { ...withBrotli(withStray(noted, tree, given, past.files, check), tree, loaded), ...found, variables }
+  const answer = {
+    ...withGlued(withBrotli(withStray(noted, tree, given, past.files, check), tree, loaded), tree, loaded),
+    ...found,
+    variables,
+  }
   if (!wrapped || answer.error || (answer.refused && found.loaded.length === 0)) return answer
   return { ...answer, error: { message: 'no "events" section in configuration', file: null, line: null }, refused: true }
 }
@@ -341,10 +353,12 @@ const explained = (engine: Engine, files: Files, main: string, nginx: string): C
     const judge = (next: Files) => judged(engine, next, main, nginx)
     const check = (next: Files) => judge(next).error
     const directives = () => engine.directives(nginx)
-    const tree = () => treeOf(engine, files, main, nginx).tree
+    const treeIn = (next: Files) => treeOf(engine, next, main, nginx).tree
+    const tree = () => treeIn(files)
     const explanation =
       explainCharacters(files, answer.error, check) ??
       explainSyntax(files, answer.error, check) ??
+      explainIf(files, answer.error, check, treeIn) ??
       explainBrace(files, answer.error, check, directives, tree) ??
       explainSwallowed(files, main, answer.error, check, directives) ??
       explainVariable(files, main, answer.error, check, directives, tree) ??
