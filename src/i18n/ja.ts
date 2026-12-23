@@ -30,7 +30,10 @@ export const ja: Strings = {
     },
     'config-check': {
       h: 'ブラウザで nginx.conf をチェック・解説',
-      when: 'nginx を立てずに、設定に問題がないか、どの server と location が受けるかを知りたい',
+      when: 'nginx -t でエラーや警告が出たが、直し方が分からない／エラーは出ないが、設定に問題がないか知りたい',
+      what: () =>
+        'nginx.conf を貼ると、エラーの原因と直し方を説明します。nginx -t ではエラーにならない間違いも知らせます。貼った設定は、どこにも送信しません。',
+      links: [['設定を貼ってチェックする', 'config-check/']],
     },
   },
   notready: '準備中です。',

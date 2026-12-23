@@ -30,7 +30,10 @@ export const en = {
     },
     'config-check': {
       h: 'Check and explain an nginx.conf in the browser',
-      when: 'you want to know, without setting up nginx, whether a configuration has problems and which server and location handle a request',
+      when: 'nginx -t gives an error or a warning you do not know how to fix, or it gives none and you want to know whether the configuration has problems',
+      what: () =>
+        'Paste your nginx.conf to see what causes an error and how to fix it. It also points out mistakes that nginx -t gives no error for. What you paste is not sent anywhere.',
+      links: [['Check your configuration', 'config-check/']],
     },
   } as Record<string, { h: string; when: string; what?: (n: number, r: string) => string; links?: [string, string][] }>,
   notready: 'Not ready yet.',

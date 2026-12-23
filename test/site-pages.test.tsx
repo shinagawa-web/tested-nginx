@@ -17,9 +17,12 @@ describe.each(['en', 'ja'] as const)('top page (%s)', (L) => {
     expect(html).toContain(
       `<section class="text-muted-foreground [&amp;_b]:font-medium [&amp;_h2]:text-lg [&amp;_h2]:font-medium"><h2>${t.home.traps.h} <span class="ml-2 inline-block rounded-sm border border-border px-2 align-middle text-xs leading-[1.6] font-medium tracking-normal">${t.soon}</span></h2>`,
     )
-    expect(html).toContain(
-      `<section class="text-muted-foreground [&amp;_b]:font-medium [&amp;_h2]:text-lg [&amp;_h2]:font-medium"><h2>${t.home['config-check'].h} <span class="ml-2 inline-block rounded-sm border border-border px-2 align-middle text-xs leading-[1.6] font-medium tracking-normal">${t.soon}</span></h2>`,
-    )
+  })
+
+  it('links to the config check', () => {
+    const { h, links } = t.home['config-check']
+    expect(html).toContain(`<section><h2>${h}</h2>`)
+    expect(html).toContain(`href="${url(L, 'config-check/')}">${links![0][0]}</a>`)
   })
 
   it('shows the first link of a section as a button and the others as plain links', () => {
