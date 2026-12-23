@@ -3251,11 +3251,11 @@ describe('config check island', () => {
       what: 'a proxy_busy_buffers_size that is too large',
       text: inHttp('server {\nproxy_busy_buffers_size 64k;\n}'),
       en: [
-        'proxy_busy_buffers_size must be at least as large as proxy_buffer_size and one of the proxy_buffers, and smaller than the total of proxy_buffers minus one buffer.',
+        'proxy_busy_buffers_size must be at least as large as proxy_buffer_size and one of the proxy_buffers, and no larger than the total of proxy_buffers minus one buffer.',
         'How to fix it: change line 4 to proxy_busy_buffers_size 8k;.',
       ],
       ja: [
-        'proxy_busy_buffers_size は、proxy_buffer_size と proxy_buffers の 1 つ分以上で、proxy_buffers の合計から 1 つ分を引いた値より小さくします。',
+        'proxy_busy_buffers_size は、proxy_buffer_size と proxy_buffers の 1 つ分以上で、proxy_buffers の合計から 1 つ分を引いた値以下にします。',
         '直し方：4 行目を proxy_busy_buffers_size 8k; にします。',
       ],
       code: ['proxy_busy_buffers_size', 'proxy_buffer_size', 'proxy_buffers', 'proxy_busy_buffers_size 8k;'],

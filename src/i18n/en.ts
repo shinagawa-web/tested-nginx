@@ -273,7 +273,7 @@ export const en = {
     regexItself: ' if you mean the character {s} itself, write {e}.',
     buffersSize: 'With {a} at {v}, {b} must be larger too.',
     buffersTotal: 'The total size of {b} is too small.',
-    buffersBusy: '{c} must be at least as large as {a} and one of the {b}, and smaller than the total of {b} minus one buffer.',
+    buffersBusy: '{c} must be at least as large as {a} and one of the {b}, and no larger than the total of {b} minus one buffer.',
     buffersAdd: ' add {x} after {w}.',
     buffersChange: ' change {w} to {x}.',
     nameTwice: '{x} is also on {w}.',

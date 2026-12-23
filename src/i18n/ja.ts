@@ -276,7 +276,7 @@ export const ja: Strings = {
     regexItself: '文字としての {s} なら、{e} にします。',
     buffersSize: '{a} を {v} にするなら、{b} も大きくする必要があります。',
     buffersTotal: '{b} の合計が足りません。',
-    buffersBusy: '{c} は、{a} と {b} の 1 つ分以上で、{b} の合計から 1 つ分を引いた値より小さくします。',
+    buffersBusy: '{c} は、{a} と {b} の 1 つ分以上で、{b} の合計から 1 つ分を引いた値以下にします。',
     buffersAdd: '{w}の次に {x} を足します。',
     buffersChange: '{w}を {x} にします。',
     nameTwice: '{x} は、{w}にも書いてあります。',
