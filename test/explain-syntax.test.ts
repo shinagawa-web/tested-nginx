@@ -135,6 +135,14 @@ describe.each(['1.18', '1.30'])('at nginx %s', (nginx) => {
     expect(answerOf(inServer(body), nginx).explanation).toMatchObject({ kind: 'syntax', cause, line: 4 })
   })
 
+  it.each([`"/etc/nginx/a.conf":`, `add_header A 'b': c;`, `location /a {"A"}:5000;`])('gives no line to write for %j', (body) => {
+    expect(answerOf(inServer(body), nginx).explanation).toMatchObject({ kind: 'syntax', cause: 'after-quote', fixed: null })
+  })
+
+  it('does not take a ";" with text after it for one too many', () => {
+    expect(answerOf(inServer("; Start a new pool named 'www'."), nginx).explanation?.kind).not.toBe('syntax')
+  })
+
   it.each(['root /a{2};', 'location /a{2} { }', 'root /a;;;', 'location / {internal}'])('says nothing false about %j', (body) => {
     expect(answerOf(inServer(body), nginx).explanation?.kind).not.toBe('syntax')
   })

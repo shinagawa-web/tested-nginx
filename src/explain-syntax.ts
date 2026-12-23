@@ -28,8 +28,8 @@ const FIXES: [written: RegExp, normal: string][] = [
   [/^(["'])\1([^"'\n]+)\1\1(?=[\s;{)])/, '$1$2$1'],
   [/^(["'])([^"'\n]+)\1\1(?=[\s;{)])/, '$1$2$1'],
   [/^'((?:[^'"\n]|(?<=\w)'(?=\w))*)'(?=[\s;{)])/, '"$1"'],
-  [/^(["'])([^"'\n]*)\1([^\w\s"'#,;{}][^\s"';{}]*)(?=[\s;{])/, '$1$2$3$1'],
-  [/^((["'])[^"'\n]*\2)(?=\})/, '$1;'],
+  [/^(["'])([^"'\n]*)\1\$(?=[\s;{)])/, '$1$2$$$1'],
+  [/^((["'])[^"'\n]*\2)(?=\}[\s}]*(?:#.*)?$)/m, '$1;'],
 ]
 
 const replaced = (text: string, from: number, to: number, by: string): string => text.slice(0, from) + by + text.slice(to)
@@ -49,6 +49,7 @@ const lineOf = (text: string, line: number): string => text.split('\n')[line - 1
 const extraSemicolon = ({ text, message, isGone }: Given): Found | null => {
   const { words, end } = stopOf(text)
   if (!message.startsWith('unexpected ') || words.length > 0 || text[end] !== ';') return null
+  if (!/^[\s;}]*(?:#.*)?$/.test(text.slice(end + 1, lineEnd(text, end)))) return null
   const next = replaced(text, end, end + 1, '')
   if (!isGone(next, end)) return null
   const line = lineAt(text, end)
