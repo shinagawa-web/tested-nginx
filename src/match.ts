@@ -19,7 +19,7 @@ export function listenKey(address: string) {
   return s.replace(/^0\.0\.0\.0:/, '*:')
 }
 
-const isSocket = (o: string) => SOCKET_FLAGS.includes(o) || SOCKET_VALUES.some((p) => o.startsWith(p))
+export const isSocket = (o: string) => SOCKET_FLAGS.includes(o) || SOCKET_VALUES.some((p) => o.startsWith(p))
 
 function mailProtocol(server: Node) {
   const own = server.d.block ?? []

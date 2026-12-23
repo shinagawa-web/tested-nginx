@@ -47,6 +47,16 @@ export type Explanation =
       cause: 'environment' | 'similar' | 'upgrade' | 'undefined'
       suggestion: string | null
     }
+  | {
+      kind: 'duplicate-listen'
+      what: 'default' | 'listen' | 'options'
+      address: string
+      line: number
+      file: string
+      earlier: At
+      options: string[]
+      merge: boolean
+    }
 
 export type Gap = { at: number; next: number | null }
 

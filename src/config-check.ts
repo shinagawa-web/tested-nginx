@@ -75,6 +75,15 @@ export type ConfigCheckText = {
   addMap: string
   notDefined: string
   defineVariable: string
+  oneDefault: string
+  oneDefaultFix: string
+  sameListen: string
+  sameListenFix: string
+  sameListenMerge: string
+  socketOptions: string
+  socketOptionsFix: string
+  socketSettings: string
+  socketSettingsFix: string
   listenHttp2: string
   http2Remove: string
   http2Move: string

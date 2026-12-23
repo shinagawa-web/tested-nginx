@@ -1474,7 +1474,7 @@ describe('config check island', () => {
   const inHttp = (body: string) => `events {}\nhttp {\n${body}\n}\n`
   const withInclude = (main: string, included: string) =>
     `# configuration file /n/nginx.conf:\n${main}\n# configuration file /n/a.conf:\n${included}\n`
-  it.each<{ what: string; text: string; en: string[]; ja: string[]; code: string[] }>([
+  it.each<{ what: string; text: string; en: string[]; ja: string[]; code: string[]; codeJa?: string[] }>([
     {
       what: 'a server outside every block',
       text: 'events {}\nhttp {\n}\nserver {\n}\n',
@@ -1946,10 +1946,97 @@ describe('config check island', () => {
       ],
       code: ['${bad_bot}', '$bad_bot', 'return', 'set', 'map'],
     },
-  ])('explains what happened and how to fix it: $what', async ({ text, en, ja, code }) => {
-    for (const [L, said] of [
-      ['en', en],
-      ['ja', ja],
+    {
+      what: 'two default servers',
+      text: inHttp('server { listen 80 default_server; }\nserver { listen *:80 default_server; }'),
+      en: [
+        'Only one server can have default_server for 0.0.0.0:80. It is also on line 3.',
+        'How to fix it: remove default_server from one of them.',
+      ],
+      ja: [
+        '0.0.0.0:80 の default_server は、1 つの server にしか書けません。3 行目にも書いてあります。',
+        '直し方：どちらか片方の default_server を消します。',
+      ],
+      code: ['0.0.0.0:80', 'default_server', 'server'],
+    },
+    {
+      what: 'two default servers, the later in an included file',
+      text: withInclude(inHttp('server { listen 80 default_server; }\ninclude a.conf;'), 'server { listen 80 default; }'),
+      en: [
+        'Only one server can have default for 0.0.0.0:80. It is also on line 3 of /n/nginx.conf.',
+        'How to fix it: remove default from one of them.',
+      ],
+      ja: [
+        '0.0.0.0:80 の default は、1 つの server にしか書けません。/n/nginx.conf の 3 行目にも書いてあります。',
+        '直し方：どちらか片方の default を消します。',
+      ],
+      code: ['/n/nginx.conf', '0.0.0.0:80', 'default', 'server'],
+    },
+    {
+      what: 'the same listen twice',
+      text: inHttp('server {\nlisten 80;\nlisten *:80;\n}'),
+      en: ['This server already listens on 0.0.0.0:80 on line 4.', 'How to fix it: remove one of the two.'],
+      ja: ['この server には、同じ 0.0.0.0:80 で待ち受ける listen が 4 行目にもあります。', '直し方：どちらか片方を消します。'],
+      code: ['0.0.0.0:80', 'server'],
+      codeJa: ['0.0.0.0:80', 'listen', 'server'],
+    },
+    {
+      what: 'the same listen twice, one with an option',
+      text: inHttp('server {\nlisten 80;\nlisten *:80 bind;\n}'),
+      en: [
+        'This server already listens on 0.0.0.0:80 on line 4.',
+        'How to fix it: remove one of the two. If you need the options of both, put them on one line.',
+      ],
+      ja: [
+        'この server には、同じ 0.0.0.0:80 で待ち受ける listen が 4 行目にもあります。',
+        '直し方：どちらか片方を消します。両方のオプションが要るなら、1 行にまとめます。',
+      ],
+      code: ['0.0.0.0:80', 'server'],
+      codeJa: ['0.0.0.0:80', 'listen', 'server'],
+    },
+    {
+      what: 'an option of the socket twice',
+      text: inHttp('server { listen [::]:80 ipv6only=on; }\nserver { listen [::]:80 ipv6only=on; }'),
+      en: [
+        'ipv6only=on applies to all of [::]:80, so it can be on only one listen. The listen on line 3 already has it.',
+        'How to fix it: remove ipv6only=on from the listen on line 4.',
+      ],
+      ja: [
+        'ipv6only=on は [::]:80 全体の設定なので、1 つの listen にしか書けません。3 行目の listen に、もう書いてあります。',
+        '直し方：4 行目の listen から ipv6only=on を消します。',
+      ],
+      code: ['[::]:80', 'ipv6only=on', 'listen'],
+    },
+    {
+      what: 'two options of the socket twice',
+      text: inHttp('server { listen 80 bind reuseport; }\nserver { listen 80 reuseport bind; }'),
+      en: [
+        'reuseport and bind apply to all of 0.0.0.0:80, so they can be on only one listen. The listen on line 3 already has them.',
+        'How to fix it: remove reuseport and bind from the listen on line 4.',
+      ],
+      ja: [
+        'reuseport、bind は 0.0.0.0:80 全体の設定なので、1 つの listen にしか書けません。3 行目の listen に、もう書いてあります。',
+        '直し方：4 行目の listen から reuseport、bind を消します。',
+      ],
+      code: ['0.0.0.0:80', 'bind', 'listen', 'reuseport'],
+    },
+    {
+      what: 'other options of the socket',
+      text: inHttp('server { listen 80 bind; }\nserver { listen 80 reuseport backlog=5; }'),
+      en: [
+        'Settings for all of 0.0.0.0:80, such as reuseport and backlog=5, go together on one listen. The listen on line 3 already has some.',
+        'How to fix it: remove reuseport and backlog=5 from line 4, and add them to the listen on line 3 if you need them.',
+      ],
+      ja: [
+        '0.0.0.0:80 全体の設定（reuseport、backlog=5 など）は、1 つの listen にまとめて書きます。3 行目の listen に、もう書いてあります。',
+        '直し方：4 行目の reuseport、backlog=5 を消し、要るなら 3 行目の listen に足します。',
+      ],
+      code: ['0.0.0.0:80', 'backlog=5', 'listen', 'reuseport'],
+    },
+  ])('explains what happened and how to fix it: $what', async ({ text, en, ja, code, codeJa = code }) => {
+    for (const [L, said, codesOf] of [
+      ['en', en, code],
+      ['ja', ja, codeJa],
     ] as const) {
       render(null, root)
       await mount(L)
@@ -1958,7 +2045,7 @@ describe('config check island', () => {
       expect(shown.map((x) => x.textContent)).toEqual(said)
       expect(shown.every((x) => x.outerHTML.startsWith('<p class="wrap-anywhere">'))).toBe(true)
       const codes = new Set(shown.flatMap((x) => [...x.querySelectorAll('code')].map((c) => c.textContent)))
-      expect([...codes].toSorted()).toEqual(code.toSorted())
+      expect([...codes].toSorted()).toEqual(codesOf.toSorted())
       expect([...$('cres').querySelectorAll('strong')].map((x) => x.textContent?.trim())).toEqual([
         L === 'en' ? 'How to fix it:' : '直し方：',
       ])
