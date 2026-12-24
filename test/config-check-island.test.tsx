@@ -1249,6 +1249,7 @@ describe('config check island', () => {
       items: [
         'nginx.conf, line 5: $uri has %0a in the request turned into a real line break, so a link can add headers such as Set-Cookie to this redirect.How to fix it: change line 5 to return 301 https://$host$request_uri;.',
         'nginx.conf, line 8: ${uri} has %0a in the request turned into a real line break, so a link can add headers such as Set-Cookie to this redirect.How to fix it: use $request_uri, which stays as it was sent. It also has the part after ?.',
+        'nginx.conf, line 11: $uri has %0a in the request turned into a real line break, so a link can add headers such as Set-Cookie to this redirect.How to fix it: change line 11 to error_page 404 =301 https://$host$request_uri;.',
       ],
     },
     {
@@ -1257,11 +1258,13 @@ describe('config check island', () => {
       items: [
         'nginx.conf の 5 行目：$uri では、リクエストの %0a が本物の改行に戻るので、細工した URL で、このリダイレクトの応答に Set-Cookie などのヘッダーを足せてしまいます。直し方：5 行目を return 301 https://$host$request_uri; にします。',
         'nginx.conf の 8 行目：${uri} では、リクエストの %0a が本物の改行に戻るので、細工した URL で、このリダイレクトの応答に Set-Cookie などのヘッダーを足せてしまいます。直し方：届いたままの値の $request_uri を使います。? から後ろも含まれます。',
+        'nginx.conf の 11 行目：$uri では、リクエストの %0a が本物の改行に戻るので、細工した URL で、このリダイレクトの応答に Set-Cookie などのヘッダーを足せてしまいます。直し方：11 行目を error_page 404 =301 https://$host$request_uri; にします。',
       ],
     },
   ])('advises on a decoded path in a redirect ($L)', async ({ L, heading: h, items }) => {
     await mount(L)
-    await type(inHttp('server {\nlocation /a {\nreturn 301 https://$host$uri;\n}\nlocation /b {\nreturn 301 ${uri}/;\n}\n}'))
+    const moved = 'location /a {\nreturn 301 https://$host$uri;\n}\nlocation /b {\nreturn 301 ${uri}/;\n}'
+    await type(inHttp(`server {\n${moved}\nlocation /c {\nerror_page 404 =301 https://$host$uri;\n}\n}`))
     expect(list(h)).toEqual(items)
   })
 

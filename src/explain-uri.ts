@@ -56,7 +56,9 @@ const isSafeInside = (block: Directive): boolean => {
 
 const targetOf = ({ name, args }: Directive): string | null => {
   const [first = '', second] = args
+  const last = args.at(-1) ?? ''
   if (name === 'rewrite') return second !== undefined && redirects(args) && !isClosed(first) ? second : null
+  if (name === 'error_page') return OTHER_SITE.test(last) ? last : null
   if (name !== 'return') return null
   if (second === undefined) return OTHER_SITE.test(first) ? first : null
   return REDIRECT_CODE.test(first) ? second : null
@@ -90,7 +92,7 @@ const captured = (regex: string): string => {
 const isFixable = ({ name, args }: Directive): boolean => {
   if (args.some((arg) => arg.includes('\n'))) return false
   if (name === 'add_header') return true
-  if (name === 'return') return !PATH.test(withRequestUri(args[args.length - 1]))
+  if (name !== 'rewrite') return !PATH.test(withRequestUri(args[args.length - 1]))
   const [regex, url] = args
   const hasGroup = tokensOf(regex).some((token) => token.startsWith('(') || token === '|')
   return !hasGroup && isClosed(captured(regex)) && url.split(PATH).length === 2 && !/\$\d/.test(url) && !/\$1\d/.test(withCapture(url))
