@@ -53,6 +53,7 @@ import { explainOrigin, type OriginExplanation } from './explain-origin'
 import { explainParameter } from './explain-parameter'
 import { explainPhp, type PhpExplanation } from './explain-php'
 import { explainRange } from './explain-range'
+import { explainRealIp, type RealIpExplanation } from './explain-real-ip'
 import { explainRegex } from './explain-regex'
 import { explainResolver, type ResolverExplanation } from './explain-resolver'
 import { explainRoot, type RootExplanation } from './explain-root'
@@ -118,6 +119,7 @@ export type Checked = Judged & {
   phps?: PhpExplanation[]
   targets?: TargetExplanation[]
   origins?: OriginExplanation[]
+  realIps?: RealIpExplanation[]
   adviceExplanations?: AdviceExplanation[]
 }
 
@@ -712,6 +714,15 @@ const withOrigins = (answer: Checked, engine: Engine, files: Files, main: string
   }
 }
 
+const withRealIps = (answer: Checked, engine: Engine, files: Files, main: string, nginx: string): Checked => {
+  try {
+    const realIps = explainRealIp(files, answer, (next) => treeOf(engine, next, main, nginx).tree)
+    return realIps.length > 0 ? { ...answer, realIps } : answer
+  } catch {
+    return answer
+  }
+}
+
 const swallowingOf = ({ silentSemicolons = [], explanation, error }: Checked, main: string): SilentSemicolon[] => {
   if (explanation?.kind !== 'missing-semicolon' || !explanation.next) return silentSemicolons
   const { next, file = error?.file ?? main } = explanation
@@ -798,7 +809,8 @@ export const checked = (engine: Engine, files: Files, main: string, nginx: strin
   const passed = withSelfPasses(withHidden(rooted, engine, files, main, nginx), engine, files, main, nginx)
   const allowed = withAllows(withTls(passed, engine, files, main, nginx), engine, files, main, nginx)
   const limited = withPhps(withUris(allowed, engine, files, main, nginx), engine, files, main, nginx)
-  const answer = withOrigins(withTargets(limited, engine, files, main, nginx), engine, files, main, nginx)
+  const opened = withOrigins(withTargets(limited, engine, files, main, nginx), engine, files, main, nginx)
+  const answer = withRealIps(opened, engine, files, main, nginx)
   const kept = { ...answer, advice: answer.advice.filter((m) => !isScriptAdvice(m)) }
   const dropped = withAdviceExplained(kept, engine, files, main, nginx)
   const slashed = withFixesExplained(dropped, engine, files, main, nginx, explainSlashes, (m) => slashOf(m) !== null)

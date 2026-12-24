@@ -22,6 +22,7 @@ import type { MimeExplanation } from './explain-mime'
 import type { NameExplanation } from './explain-names'
 import type { PhpExplanation } from './explain-php'
 import type { OriginExplanation } from './explain-origin'
+import type { RealIpExplanation } from './explain-real-ip'
 import type { TargetExplanation } from './explain-target'
 import type { ConflictExplanation, WarningExplanation } from './explain-warnings'
 import { fileName, loadsUnknownModule, MODULE_FILES, type Module } from './modules'
@@ -125,6 +126,7 @@ export type CheckView = {
   phps: PhpExplanation[]
   targets: TargetExplanation[]
   origins: OriginExplanation[]
+  realIps: RealIpExplanation[]
   advice: (Message | AdviceExplanation)[]
   folded: { users: Note[]; hosts: Note[]; files: Note[]; cpu: Note[] }
   dropped: Note[]
@@ -593,6 +595,7 @@ export const checkView = (answer: Checked, dump = false): CheckView => {
     phps: answer.phps ?? [],
     targets: answer.targets ?? [],
     origins: answer.origins ?? [],
+    realIps: answer.realIps ?? [],
     advice: adviceOf(answer),
     folded: {
       users: at('users'),

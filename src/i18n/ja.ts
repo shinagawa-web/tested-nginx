@@ -121,6 +121,10 @@ export const ja: Strings = {
       '{u} は、アクセス元のサイトをそのまま許可します。`Access-Control-Allow-Credentials` もあるので、どのサイトのページからでも、ログイン中の利用者の Cookie を使って応答を読めてしまいます。`nginx -t` では、エラーになりません。',
     originMap:
       '{m} のように、許可するサイトを `http` の中に並べ、{u} の代わりに {v} を書きます。ほかのサイトには、このヘッダーが送られなくなります。',
+    realIpAny:
+      '`set_real_ip_from` が {v} だと、誰がヘッダーに書いたアドレスでも、nginx は接続元として信じます。nginx に直接つながる相手なら、アドレスを偽って `allow` や `deny` を通り抜けられます。`nginx -t` では、エラーになりません。',
+    realIpProxy:
+      '`set_real_ip_from 10.0.0.5;` のように、手前にあるプロキシのアドレスだけを書きます。手前にプロキシがなければ、この行を消します。',
     fixH: '直し方：',
     addSemicolon: '{n} 行目を {x} にします。',
     wrongOutside: '{d} を、どのブロックの中でもないところに書いています。',

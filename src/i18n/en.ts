@@ -117,6 +117,10 @@ export const en = {
     originAny:
       '{u} allows whichever site asks, so with `Access-Control-Allow-Credentials` a page of any site can read the responses with the cookies of your visitors. `nginx -t` gives no error for this.',
     originMap: ' list the allowed sites in `http`, such as {m}, and write {v} instead of {u}. For other sites the header is then not sent.',
+    realIpAny:
+      'With `set_real_ip_from` {v}, nginx believes the address that any client writes in a header, so a client that reaches nginx directly can get past `allow` and `deny`. `nginx -t` gives no error for this.',
+    realIpProxy:
+      ' write only the address of your proxy, such as `set_real_ip_from 10.0.0.5;`. If there is no proxy in front of nginx, remove the line.',
     fixH: 'How to fix it:',
     addSemicolon: ' make line {n} {x}.',
     wrongOutside: '{d} is outside every block.',
