@@ -5,6 +5,7 @@ import type { Explanation } from './explain'
 import type { AdviceExplanation } from './explain-advice'
 import type { AliasExplanation } from './explain-alias'
 import type { AllowExplanation } from './explain-allow'
+import type { AlwaysExplanation } from './explain-always'
 import type { HttpsExplanation } from './explain-https'
 import type { ResolverExplanation } from './explain-resolver'
 import type { SelfExplanation } from './explain-self'
@@ -127,6 +128,7 @@ export type CheckView = {
   targets: TargetExplanation[]
   origins: OriginExplanation[]
   realIps: RealIpExplanation[]
+  always: AlwaysExplanation[]
   advice: (Message | AdviceExplanation)[]
   folded: { users: Note[]; hosts: Note[]; files: Note[]; cpu: Note[] }
   dropped: Note[]
@@ -596,6 +598,7 @@ export const checkView = (answer: Checked, dump = false): CheckView => {
     targets: answer.targets ?? [],
     origins: answer.origins ?? [],
     realIps: answer.realIps ?? [],
+    always: answer.always ?? [],
     advice: adviceOf(answer),
     folded: {
       users: at('users'),
