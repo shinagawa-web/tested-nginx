@@ -17,11 +17,11 @@ export type HiddenExplanation = {
 
 type Answer = Pick<CheckAnswer, 'error' | 'notes'> & { https?: HttpsExplanation[] }
 
-const OTHER_SITE = /^(?:https?:\/\/|\$scheme)/
+export const OTHER_SITE = /^(?:https?:\/\/|\$scheme)/
 const WRAPPED = /location \/ \{ .*; \}/
 const SMALL = new Set(['return', 'deny', 'access_log', 'log_not_found'])
 
-const redirects = ([, url = '', flag = '']: string[]): boolean => REDIRECT_FLAG.test(flag) || OTHER_SITE.test(url)
+export const redirects = ([, url = '', flag = '']: string[]): boolean => REDIRECT_FLAG.test(flag) || OTHER_SITE.test(url)
 
 const endsAll = ({ name, args }: Directive): boolean =>
   name === 'return' || (name === 'rewrite' && EVERY_URI.test(args[0] ?? '') && redirects(args))

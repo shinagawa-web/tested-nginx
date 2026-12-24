@@ -100,6 +100,9 @@ export const en = {
     allowOnly: '`allow` alone does not keep other addresses out. `nginx -t` gives no error for this.',
     allowOutside: ' The `deny` outside does not count inside a {b} that has an `allow`.',
     allowAdd: ' add {x} after line {n}.',
+    uriBreak:
+      '{u} has `%0a` in the request turned into a real line break, so a link can add headers such as `Set-Cookie` to this redirect. `nginx -t` gives no error for this.',
+    uriInstead: ' use `$request_uri`, which stays as it was sent. It also has the part after `?`.',
     fixH: 'How to fix it:',
     addSemicolon: ' make line {n} {x}.',
     wrongOutside: '{d} is outside every block.',

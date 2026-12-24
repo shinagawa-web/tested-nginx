@@ -50,6 +50,7 @@ import type { SyntaxExplanation } from '../../src/explain-syntax'
 import type { ValueExplanation } from '../../src/explain-value'
 import type { TlsExplanation } from '../../src/explain-tls'
 import type { TryFilesExplanation } from '../../src/explain-try-files'
+import type { UriExplanation } from '../../src/explain-uri'
 import type { WebsocketExplanation } from '../../src/explain-websocket'
 import type { ConflictExplanation, WarningExplanation } from '../../src/explain-warnings'
 import { fill } from '../../src/upgrade'
@@ -957,6 +958,12 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     return paragraphs(said, <Words text={fill(add === null ? t.changeLine : t.allowAdd, { n: line })} code={{ x }} />)
   }
 
+  const uriExplained = ({ line, variable, fixed }: UriExplanation): Child =>
+    paragraphs(
+      <Words text={t.uriBreak} code={{ u: variable }} />,
+      <Words text={fixed === null ? t.uriInstead : fill(t.changeLine, { n: line })} code={{ x: fixed ?? '' }} />,
+    )
+
   const serversAt = (servers: At[]): Child => {
     const more = Math.max(0, servers.length - MAX_SERVERS)
     const lines = listed(servers.slice(0, MAX_SERVERS).map(lineOf), t.listSep, more > 0 ? t.listSep : t.listAnd)
@@ -1185,6 +1192,7 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
       view.serverNames.length +
       view.tls.length +
       view.allows.length +
+      view.uris.length +
       view.advice.length ? (
         <section class="mt-6 mb-4 rounded-lg bg-muted px-6 py-4 narrow:px-4">
           <h3 class="mb-2 font-semibold">{t.adviceH}</h3>
@@ -1265,6 +1273,12 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
               <li>
                 {where(one)}
                 {allowExplained(one)}
+              </li>
+            ))}
+            {view.uris.map((one) => (
+              <li>
+                {where(one)}
+                {uriExplained(one)}
               </li>
             ))}
             {view.advice.map((m) => (

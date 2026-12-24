@@ -16,6 +16,7 @@ import type { HiddenExplanation } from './explain-hidden'
 import type { RootExplanation } from './explain-root'
 import type { TlsExplanation } from './explain-tls'
 import type { TryFilesExplanation } from './explain-try-files'
+import type { UriExplanation } from './explain-uri'
 import type { WebsocketExplanation } from './explain-websocket'
 import type { MimeExplanation } from './explain-mime'
 import type { NameExplanation } from './explain-names'
@@ -117,6 +118,7 @@ export type CheckView = {
   serverNames: ServerNameExplanation[]
   tls: TlsExplanation[]
   allows: AllowExplanation[]
+  uris: UriExplanation[]
   advice: (Message | AdviceExplanation)[]
   folded: { users: Note[]; hosts: Note[]; files: Note[]; cpu: Note[] }
   dropped: Note[]
@@ -581,6 +583,7 @@ export const checkView = (answer: Checked, dump = false): CheckView => {
     serverNames: answer.serverNames ?? [],
     tls: answer.tls ?? [],
     allows: answer.allows ?? [],
+    uris: answer.uris ?? [],
     advice: adviceOf(answer),
     folded: {
       users: at('users'),

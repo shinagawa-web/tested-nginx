@@ -65,6 +65,7 @@ import { explainSyntax } from './explain-syntax'
 import { explainTls, type TlsExplanation } from './explain-tls'
 import { explainTryFiles, type TryFilesExplanation } from './explain-try-files'
 import { explainUndefined } from './explain-undefined'
+import { explainUri, type UriExplanation } from './explain-uri'
 import { explainValue } from './explain-value'
 import { explainVariable, UNKNOWN_VARIABLE, useOf } from './explain-variable'
 import { type ConflictExplanation, explainConflicts, explainWarnings, type WarningExplanation } from './explain-warnings'
@@ -110,6 +111,7 @@ export type Checked = Judged & {
   serverNames?: ServerNameExplanation[]
   tls?: TlsExplanation[]
   allows?: AllowExplanation[]
+  uris?: UriExplanation[]
   adviceExplanations?: AdviceExplanation[]
 }
 
@@ -663,6 +665,20 @@ const withAllows = (answer: Checked, engine: Engine, files: Files, main: string,
   }
 }
 
+const withUris = (answer: Checked, engine: Engine, files: Files, main: string, nginx: string): Checked => {
+  try {
+    const uris = explainUri(
+      files,
+      answer,
+      (next) => judged(engine, next, main, nginx).error,
+      (next) => treeOf(engine, next, main, nginx).tree,
+    )
+    return uris.length > 0 ? { ...answer, uris } : answer
+  } catch {
+    return answer
+  }
+}
+
 const swallowingOf = ({ silentSemicolons = [], explanation, error }: Checked, main: string): SilentSemicolon[] => {
   if (explanation?.kind !== 'missing-semicolon' || !explanation.next) return silentSemicolons
   const { next, file = error?.file ?? main } = explanation
@@ -747,7 +763,8 @@ export const checked = (engine: Engine, files: Files, main: string, nginx: strin
   const secured = withHttps(withWebsockets(resolved, engine, files, main, nginx), engine, files, main, nginx)
   const rooted = withRoots(withTryFiles(secured, engine, files, main, nginx), engine, files, main, nginx)
   const passed = withSelfPasses(withHidden(rooted, engine, files, main, nginx), engine, files, main, nginx)
-  const answer = withAllows(withTls(passed, engine, files, main, nginx), engine, files, main, nginx)
+  const allowed = withAllows(withTls(passed, engine, files, main, nginx), engine, files, main, nginx)
+  const answer = withUris(allowed, engine, files, main, nginx)
   const kept = { ...answer, advice: answer.advice.filter((m) => !isScriptAdvice(m)) }
   const dropped = withAdviceExplained(kept, engine, files, main, nginx)
   const slashed = withFixesExplained(dropped, engine, files, main, nginx, explainSlashes, (m) => slashOf(m) !== null)
