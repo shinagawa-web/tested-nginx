@@ -114,6 +114,9 @@ export const en = {
       '{u} comes from the request, so anyone can make nginx connect to a server they choose, also one that only nginx can reach. `nginx -t` gives no error for this.',
     targetMap:
       ' if there is one server, write it in `proxy_pass` without {u}. To choose among several, list the allowed ones in `http`, such as {m}, and use `$backend`.',
+    originAny:
+      '{u} allows whichever site asks, so with `Access-Control-Allow-Credentials` a page of any site can read the responses with the cookies of your visitors. `nginx -t` gives no error for this.',
+    originMap: ' list the allowed sites in `http`, such as {m}, and write {v} instead of {u}. For other sites the header is then not sent.',
     fixH: 'How to fix it:',
     addSemicolon: ' make line {n} {x}.',
     wrongOutside: '{d} is outside every block.',
