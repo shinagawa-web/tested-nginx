@@ -1264,6 +1264,36 @@ describe('config check island', () => {
     expect(list(h)).toEqual(items)
   })
 
+  it.each<{ L: 'en' | 'ja'; heading: string; items: string[] }>([
+    {
+      L: 'en',
+      heading: 'Advice from this site',
+      items: [
+        'nginx.conf, line 4: A request such as /admin/x.php goes to location ~ \\.php$ on line 7, so the restriction in location /admin/ does not apply to it. nginx -t gives no error for this.How to fix it: put a copy of location ~ \\.php$ inside location /admin/. Do not use ^~ for this: it makes nginx send the PHP source as it is.',
+        'nginx.conf, line 12: A request such as /b/x.php goes to location ~ \\.php$ on line 1 of php.conf, so the restriction in location /b does not apply to it. nginx -t gives no error for this.How to fix it: put a copy of location ~ \\.php$ inside location /b. Do not use ^~ for this: it makes nginx send the PHP source as it is.',
+      ],
+    },
+    {
+      L: 'ja',
+      heading: 'このサイトからの助言',
+      items: [
+        'nginx.conf の 4 行目：/admin/x.php のようなリクエストは 7 行目の location ~ \\.php$ に行くので、location /admin/ の制限が効きません。nginx -t では、エラーになりません。直し方：location ~ \\.php$ のブロックを、location /admin/ の中にもそのまま書きます。^~ を付ける方法では、PHP のソースがそのまま送られてしまいます。',
+        'nginx.conf の 12 行目：/b/x.php のようなリクエストは php.conf の 1 行目の location ~ \\.php$ に行くので、location /b の制限が効きません。nginx -t では、エラーになりません。直し方：location ~ \\.php$ のブロックを、location /b の中にもそのまま書きます。^~ を付ける方法では、PHP のソースがそのまま送られてしまいます。',
+      ],
+    },
+  ])('advises on a restriction that PHP files get around ($L)', async ({ L, heading: h, items }) => {
+    await mount(L)
+    const php = 'location ~ \\.php$ {\nfastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name; fastcgi_pass 127.0.0.1:9000;\n}'
+    await type(
+      [
+        '# configuration file nginx.conf:\nevents {}\nhttp {\nserver {\nlocation /admin/ {\ndeny all;\n}\n' + php,
+        '}\nserver {\nlocation /b {\ndeny all;\n}\ninclude php.conf;\n}\n}\n',
+        `# configuration file php.conf:\n${php}\n`,
+      ].join('\n'),
+    )
+    expect(list(h)).toEqual(items)
+  })
+
   it.each<{ L: 'en' | 'ja'; verdict: string; heading: string; items: string[] }>([
     {
       L: 'en',

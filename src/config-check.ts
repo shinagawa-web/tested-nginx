@@ -56,6 +56,8 @@ export type ConfigCheckText = {
   uriBreak: string
   uriInstead: string
   uriCapture: string
+  phpOpen: string
+  phpInside: string
   fixH: string
   addSemicolon: string
   wrongOutside: string

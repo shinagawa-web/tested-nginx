@@ -50,6 +50,7 @@ import { explainNamesHash } from './explain-names-hash'
 import { explainNested } from './explain-nested'
 import { explainOpenBrace } from './explain-open-brace'
 import { explainParameter } from './explain-parameter'
+import { explainPhp, type PhpExplanation } from './explain-php'
 import { explainRange } from './explain-range'
 import { explainRegex } from './explain-regex'
 import { explainResolver, type ResolverExplanation } from './explain-resolver'
@@ -112,6 +113,7 @@ export type Checked = Judged & {
   tls?: TlsExplanation[]
   allows?: AllowExplanation[]
   uris?: UriExplanation[]
+  phps?: PhpExplanation[]
   adviceExplanations?: AdviceExplanation[]
 }
 
@@ -679,6 +681,15 @@ const withUris = (answer: Checked, engine: Engine, files: Files, main: string, n
   }
 }
 
+const withPhps = (answer: Checked, engine: Engine, files: Files, main: string, nginx: string): Checked => {
+  try {
+    const phps = explainPhp(files, answer, (next) => treeOf(engine, next, main, nginx).tree)
+    return phps.length > 0 ? { ...answer, phps } : answer
+  } catch {
+    return answer
+  }
+}
+
 const swallowingOf = ({ silentSemicolons = [], explanation, error }: Checked, main: string): SilentSemicolon[] => {
   if (explanation?.kind !== 'missing-semicolon' || !explanation.next) return silentSemicolons
   const { next, file = error?.file ?? main } = explanation
@@ -764,7 +775,7 @@ export const checked = (engine: Engine, files: Files, main: string, nginx: strin
   const rooted = withRoots(withTryFiles(secured, engine, files, main, nginx), engine, files, main, nginx)
   const passed = withSelfPasses(withHidden(rooted, engine, files, main, nginx), engine, files, main, nginx)
   const allowed = withAllows(withTls(passed, engine, files, main, nginx), engine, files, main, nginx)
-  const answer = withUris(allowed, engine, files, main, nginx)
+  const answer = withPhps(withUris(allowed, engine, files, main, nginx), engine, files, main, nginx)
   const kept = { ...answer, advice: answer.advice.filter((m) => !isScriptAdvice(m)) }
   const dropped = withAdviceExplained(kept, engine, files, main, nginx)
   const slashed = withFixesExplained(dropped, engine, files, main, nginx, explainSlashes, (m) => slashOf(m) !== null)
