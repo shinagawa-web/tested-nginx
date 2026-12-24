@@ -19,6 +19,8 @@ export type PhpExplanation = {
 type Open = { location: Directive; path: string; request: string; php: Directive }
 
 const ANSWERS_ITSELF = /^(?:alias|root|return|stub_status|\w+_pass)$/
+const PHP_SNIPPET = /(?:^|\/)snippets\/fastcgi-php\.conf$/
+const HOLDS_NONE = new RegExp(`${KNOWN_INCLUDES.source}|${PHP_SNIPPET.source}`)
 const NOT_OPEN = new Set(['deny', 'allow', 'auth_basic', 'auth_request', 'internal', 'return', UNREAD])
 
 const isRestriction = ({ name, args }: Directive): boolean =>
@@ -28,7 +30,11 @@ const isAnyEnough = ({ name, args }: Directive): boolean => name === 'satisfy' &
 
 const isLimited = (block: Directive[]): boolean => block.some((d) => d.name === 'allow' || isRestriction(d) || isAnyEnough(d))
 
-const isEnded = (server: Directive[]): boolean => server.some(({ name }) => name === 'return' || name === UNREAD)
+const stopsByPath = ({ name, args, block }: Directive): boolean =>
+  name === 'if' && /uri|request_filename/i.test(args.join(' ')) && named(block, 'return').length > 0
+
+const isEnded = (server: Directive[]): boolean =>
+  server.some(({ name }) => name === 'return' || name === UNREAD) || server.some(stopsByPath)
 
 const mayTakeInside = ({ block }: Directive, request: string): boolean =>
   named(block, 'location').some((d) => takes(d, request) || (isRegex(d) && !regexOf(d.args)))
@@ -45,7 +51,7 @@ const openIn = (server: Directive[]): Open[] => {
     const request = `${path.replace(/\/?$/, '/')}x.php`
     const isNearer = (d: Directive) => !isRegex(d) && (prefixOf(d.args)?.length ?? Infinity) > path.length && takes(d, request)
     const php = regexes.find((d) => takes(d, request))
-    if (!php || named(php.block, 'fastcgi_pass').length === 0 || holds(php, NOT_OPEN)) return []
+    if (!php || named(php.block, 'fastcgi_pass').length === 0 || holds(php, NOT_OPEN) || php.block?.some(stopsByPath)) return []
     return locations.some(isNearer) || [location, php].some((d) => mayTakeInside(d, request)) ? [] : [{ location, path, request, php }]
   })
 }
@@ -57,7 +63,7 @@ export const explainPhp = (
 ): PhpExplanation[] => {
   const order = Object.keys(files)
   const seen = new Set<string>()
-  return named(treeIn(withUnread(files, notes, KNOWN_INCLUDES)), 'http')
+  return named(treeIn(withUnread(files, notes, HOLDS_NONE)), 'http')
     .flatMap(({ block }) => (isLimited(block ?? []) ? [] : named(block, 'server')))
     .flatMap(({ block }) => openIn(block ?? []))
     .flatMap(({ location, path, request, php }) => {
