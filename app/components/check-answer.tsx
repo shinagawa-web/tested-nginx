@@ -958,11 +958,13 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     return paragraphs(said, <Words text={fill(add === null ? t.changeLine : t.allowAdd, { n: line })} code={{ x }} />)
   }
 
-  const uriExplained = ({ line, variable, fixed }: UriExplanation): Child =>
-    paragraphs(
+  const uriExplained = ({ line, directive, variable, fixed }: UriExplanation): Child => {
+    const instead = directive === 'rewrite' ? t.uriCapture : t.uriInstead
+    return paragraphs(
       <Words text={t.uriBreak} code={{ u: variable }} />,
-      <Words text={fixed === null ? t.uriInstead : fill(t.changeLine, { n: line })} code={{ x: fixed ?? '' }} />,
+      <Words text={fixed === null ? instead : fill(t.changeLine, { n: line })} code={{ u: variable, x: fixed ?? '' }} />,
     )
+  }
 
   const serversAt = (servers: At[]): Child => {
     const more = Math.max(0, servers.length - MAX_SERVERS)

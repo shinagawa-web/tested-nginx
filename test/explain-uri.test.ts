@@ -15,10 +15,13 @@ const broken = (line: number, fixed: string | null, more: Partial<UriExplanation
   kind: 'uri',
   file: main,
   line,
+  directive: 'return',
   variable: '$uri',
   fixed,
   ...more,
 })
+
+const directiveIn = (body: string) => (/\brewrite\s[^;]*\$\{?(?:document_)?uri\b/i.test(body) ? 'rewrite' : 'return')
 
 const fixes: [body: string, fixed: string, variable?: string][] = [
   ...[301, 302, 303, 307, 308].map((code): [string, string] => [
@@ -66,6 +69,7 @@ const fixes: [body: string, fixed: string, variable?: string][] = [
   ['rewrite ^ https://$host$uri? redirect;', 'rewrite ^(.*)$ https://$host$1? redirect;'],
   ['rewrite ^/foo https://$host$uri;', 'rewrite ^(/foo.*)$ https://$host$1;'],
   ['rewrite ^/foo http://a.example$uri last;', 'rewrite ^(/foo.*)$ http://a.example$1 last;'],
+  ['rewrite ^/.* https://$host$uri permanent;', 'rewrite ^(/.*)$ https://$host$1 permanent;'],
   ['rewrite foo $uri redirect;', 'rewrite ^(.*foo.*)$ $1 redirect;'],
   ['rewrite /foo\\$ $uri/ redirect;', 'rewrite ^(.*/foo\\$.*)$ $1/ redirect;'],
   ['rewrite ^/foo ${uri}/ permanent;', 'rewrite ^(/foo.*)$ $1/ permanent;', '${uri}'],
@@ -112,6 +116,8 @@ const quiet = [
   'location ~^/foo$ { rewrite ^ $uri/ permanent; }',
   'location ~ "^/a{2}$" { return 301 $uri/; }',
   'location ~ ^/[^/\\n]+$ { return 301 $uri/; }',
+  'location ~ ^/[^\\s/]+$ { return 301 $uri/; }',
+  'location ~ (?i)^/foo$ { return 301 $uri/; }',
   'location ~ ^/[a|(]\\w\\d\\S\\.x$ { return 301 $uri/; }',
   'location ~ ^/a { location ~ ^/a/b$ { return 301 $uri/; } }',
   'if ($uri = /x) { return 301 $uri/; }',
@@ -128,7 +134,7 @@ describe.each(['1.18', '1.30'])('a decoded path in a redirect, on nginx %s', (ng
     for (const given of [text, new TextEncoder().encode(text)]) {
       const answer = answerOf({ [main]: given }, nginx)
       expect(answer.error).toBeNull()
-      expect(answer.uris).toEqual([broken(4, fixed, { variable })])
+      expect(answer.uris).toEqual([broken(4, fixed, { directive: directiveIn(body), variable })])
       expect(checkView(answer).uris).toEqual(answer.uris)
     }
     const after = answerOf(inServer(fixed), nginx)
@@ -139,7 +145,7 @@ describe.each(['1.18', '1.30'])('a decoded path in a redirect, on nginx %s', (ng
   it.each(unfixed)('is reported without a fix: %s', (body, variable = '$uri') => {
     const answer = answerOf(inServer(body), nginx)
     expect(answer.error).toBeNull()
-    expect(answer.uris).toEqual([broken(4, null, { variable })])
+    expect(answer.uris).toEqual([broken(4, null, { directive: directiveIn(body), variable })])
   })
 
   it.each(quiet)('is left alone: %s', (body) => {
@@ -164,7 +170,7 @@ describe.each(['1.18', '1.30'])('a decoded path in a redirect, on nginx %s', (ng
       [main]: inHttp(`server { listen 81; include a.conf; }\nserver { listen 82; include a.conf; ${body} }`),
       'a.conf': 'location /a {\nreturn 301 $uri;\n}\nrewrite ^/b $uri/ permanent;\n',
     })
-    const rewritten = broken(4, 'rewrite ^(/b.*)$ $1/ permanent;', { file: 'a.conf' })
+    const rewritten = broken(4, 'rewrite ^(/b.*)$ $1/ permanent;', { file: 'a.conf', directive: 'rewrite' })
     expect(answerOf(files(), nginx).uris).toEqual([broken(2, 'return 301 $request_uri;', { file: 'a.conf' }), rewritten])
     expect(answerOf(files('rewrite ^/c$ /d last;'), nginx).uris).toEqual([broken(2, null, { file: 'a.conf' }), rewritten])
   })

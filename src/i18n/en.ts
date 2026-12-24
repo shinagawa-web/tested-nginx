@@ -103,6 +103,7 @@ export const en = {
     uriBreak:
       '{u} has `%0a` in the request turned into a real line break, so a link can add headers such as `Set-Cookie` to this redirect. `nginx -t` gives no error for this.',
     uriInstead: ' use `$request_uri`, which stays as it was sent. It also has the part after `?`.',
+    uriCapture: ' put the whole path in the regular expression in `( )`, and use its number, such as `$1`, instead of {u}.',
     fixH: 'How to fix it:',
     addSemicolon: ' make line {n} {x}.',
     wrongOutside: '{d} is outside every block.',

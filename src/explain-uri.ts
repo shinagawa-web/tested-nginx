@@ -11,6 +11,7 @@ export type UriExplanation = {
   kind: 'uri'
   file: string
   line: number
+  directive: string
   variable: string
   fixed: string | null
 }
@@ -22,14 +23,14 @@ const PATH_AT_END = /\$(?:(?:document_)?uri(?!\w)|\{(?:document_)?uri\})(?:(?:\$
 const REDIRECT_CODE = /^30[12378]$/
 const TOKEN = /\\(?:x\{?[\da-f]*\}?|\d+|[\s\S])|\[\^?\]?(?:\\[\s\S]|\[:\^?\w+:\]|[^\]\\])*\]|\(\?[a-z^-]+|[\s\S]/gi
 const TAKES_LINE_BREAK = /\n|\\(?:[nsvRWDHNXCPpco]|0|1\d|x(?![1-9a-fA-F][\da-fA-F]))|\[:(?:space|cntrl|\^)|^\[\^|^\(\?[a-zA-Z^]*[ms]/
-const EXCLUDES_LINE_BREAK = /^\[\^[\s\S]*(?:\\n|\n)/
+const EXCLUDES_LINE_BREAK = /^\[\^[\s\S]*(?:\\[nsvWD]|\n)/
 const PATH_CONDITION = /^\(\s*\$(?:document_)?uri\s+(=|~\*?)\s+([\s\S]*?)\s*\)$/i
 const FILE_CONDITION = /^\(\s*-[fdex]\s/
 
 const tokensOf = (regex: string): string[] => regex.match(TOKEN) ?? []
 
 const isClosed = (regex: string): boolean => {
-  const tokens = tokensOf(regex)
+  const tokens = tokensOf(regex.replace(/^\(\?i\)/, ''))
   if (tokens[0] !== '^' || tokens.at(-1) !== '$') return false
   let depth = 0
   return tokens.every((token) => {
@@ -75,7 +76,8 @@ const captured = (regex: string): string => {
   const isFromStart = tokens[0] === '^'
   const isToEnd = tokens.at(-1) === '$'
   const inside = tokens.slice(isFromStart ? 1 : 0, isToEnd ? -1 : undefined).join('')
-  return `^(${isFromStart ? '' : '.*'}${inside}${isToEnd ? '' : '.*'})$`
+  const hasRest = isToEnd || /(?:^|[^\\])\.\*$/.test(inside)
+  return `^(${isFromStart ? '' : '.*'}${inside}${hasRest ? '' : '.*'})$`
 }
 
 const isFixable = ({ name, args }: Directive): boolean => {
@@ -131,7 +133,7 @@ export const explainUri = (
       if (variable === undefined || file === null || line === null || seen.has(key) || (error && samePlace(error, at))) return []
       seen.add(key)
       const servers = uses.filter((use) => use.key === key).map(({ server }) => server)
-      return [{ kind: 'uri' as const, file, line, variable, fix: () => fixOf(directive, servers) }]
+      return [{ kind: 'uri' as const, file, line, directive: directive.name, variable, fix: () => fixOf(directive, servers) }]
     })
     .sort((x, y) => order.indexOf(x.file) - order.indexOf(y.file) || x.line - y.line)
     .map(({ fix, ...one }) => ({ ...one, fixed: fix() }))
