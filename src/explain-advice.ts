@@ -248,9 +248,9 @@ export const regexOf = ([first = '', second]: string[]): RegExp | null => {
   }
 }
 
-const holds = ({ block }: Directive, names: ReadonlySet<string>): boolean => (block ?? []).some((d) => names.has(d.name))
+export const holds = ({ block }: Directive, names: ReadonlySet<string>): boolean => (block ?? []).some((d) => names.has(d.name))
 
-const takes = (d: Directive, request: string): boolean => {
+export const takes = (d: Directive, request: string): boolean => {
   if (isRegex(d)) return regexOf(d.args)?.test(request) ?? false
   const prefix = prefixOf(d.args)
   return prefix === null ? isExact(d.args, request) : request.startsWith(prefix)

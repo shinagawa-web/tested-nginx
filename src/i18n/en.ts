@@ -104,6 +104,9 @@ export const en = {
       '{u} has `%0a` in the request turned into a real line break, so a link can add headers such as `Set-Cookie` to this redirect. `nginx -t` gives no error for this.',
     uriInstead: ' use `$request_uri`, which stays as it was sent. It also has the part after `?`.',
     uriCapture: ' put the whole path in the regular expression in `( )`, and use its number, such as `$1`, instead of {u}.',
+    phpOpen:
+      'A request such as {r} goes to {p} on {w}, so the restriction in {l} does not apply to it. `nginx -t` gives no error for this.',
+    phpInside: ' put a copy of {p} inside {l}. Do not use `^~` for this: it makes nginx send the PHP source as it is.',
     fixH: 'How to fix it:',
     addSemicolon: ' make line {n} {x}.',
     wrongOutside: '{d} is outside every block.',
