@@ -1323,16 +1323,16 @@ describe('config check island', () => {
       L: 'en',
       heading: 'Advice from this site',
       items: [
-        'nginx.conf, line 5: $arg_u comes from the request, so anyone can make nginx connect to a server they choose, also one that only nginx can reach. nginx -t gives no error for this.How to fix it: if there is one server, write it instead of $arg_u. To choose among several, list the allowed ones in http, such as map $arg_u $backend { app1 10.0.0.1:8080; }, and use $backend.',
-        'nginx.conf, line 8: ${cookie_u} comes from the request, so anyone can make nginx connect to a server they choose, also one that only nginx can reach. nginx -t gives no error for this.How to fix it: if there is one server, write it instead of ${cookie_u}. To choose among several, list the allowed ones in http, such as map $cookie_u $backend { app1 10.0.0.1:8080; }, and use $backend.',
+        'nginx.conf, line 5: $arg_u comes from the request, so anyone can make nginx connect to a server they choose, also one that only nginx can reach. nginx -t gives no error for this.How to fix it: if there is one server, write it in proxy_pass without $arg_u. To choose among several, list the allowed ones in http, such as map $arg_u $backend { app1 10.0.0.1:8080; }, and use $backend.',
+        'nginx.conf, line 8: ${cookie_u} comes from the request, so anyone can make nginx connect to a server they choose, also one that only nginx can reach. nginx -t gives no error for this.How to fix it: if there is one server, write it in proxy_pass without ${cookie_u}. To choose among several, list the allowed ones in http, such as map $cookie_u $backend { app1 10.0.0.1:8080; }, and use $backend.',
       ],
     },
     {
       L: 'ja',
       heading: 'このサイトからの助言',
       items: [
-        'nginx.conf の 5 行目：$arg_u はリクエストで決まる値なので、外部から見えないサーバーも含めて、nginx の接続先を誰でも選べてしまいます。nginx -t では、エラーになりません。直し方：接続先が 1 つなら、$arg_u の代わりにそのサーバーを書きます。いくつかから選ぶなら、map $arg_u $backend { app1 10.0.0.1:8080; } のように、許可するものだけを http の中に並べ、$backend を使います。',
-        'nginx.conf の 8 行目：${cookie_u} はリクエストで決まる値なので、外部から見えないサーバーも含めて、nginx の接続先を誰でも選べてしまいます。nginx -t では、エラーになりません。直し方：接続先が 1 つなら、${cookie_u} の代わりにそのサーバーを書きます。いくつかから選ぶなら、map $cookie_u $backend { app1 10.0.0.1:8080; } のように、許可するものだけを http の中に並べ、$backend を使います。',
+        'nginx.conf の 5 行目：$arg_u はリクエストで決まる値なので、外部から見えないサーバーも含めて、nginx の接続先を誰でも選べてしまいます。nginx -t では、エラーになりません。直し方：接続先が 1 つなら、$arg_u を使わずに、そのサーバーを proxy_pass に書きます。いくつかから選ぶなら、map $arg_u $backend { app1 10.0.0.1:8080; } のように、許可するものだけを http の中に並べ、$backend を使います。',
+        'nginx.conf の 8 行目：${cookie_u} はリクエストで決まる値なので、外部から見えないサーバーも含めて、nginx の接続先を誰でも選べてしまいます。nginx -t では、エラーになりません。直し方：接続先が 1 つなら、${cookie_u} を使わずに、そのサーバーを proxy_pass に書きます。いくつかから選ぶなら、map $cookie_u $backend { app1 10.0.0.1:8080; } のように、許可するものだけを http の中に並べ、$backend を使います。',
       ],
     },
   ])('advises on a server that the request chooses ($L)', async ({ L, heading: h, items }) => {
