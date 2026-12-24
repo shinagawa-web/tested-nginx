@@ -1341,6 +1341,32 @@ describe('config check island', () => {
     expect(list(h)).toEqual(items)
   })
 
+  it.each<{ L: 'en' | 'ja'; heading: string; items: string[] }>([
+    {
+      L: 'en',
+      heading: 'Advice from this site',
+      items: [
+        'nginx.conf, line 5: $http_origin allows whichever site asks, so with Access-Control-Allow-Credentials a page of any site can read the responses with the cookies of your visitors. nginx -t gives no error for this.How to fix it: list the allowed sites in http, such as map $http_origin $allowed_origin { https://app.example.com $http_origin; }, and write $allowed_origin instead of $http_origin. For other sites the header is then not sent.',
+        'nginx.conf, line 9: ${http_origin} allows whichever site asks, so with Access-Control-Allow-Credentials a page of any site can read the responses with the cookies of your visitors. nginx -t gives no error for this.How to fix it: list the allowed sites in http, such as map $http_origin $allowed_origin { https://app.example.com $http_origin; }, and write $allowed_origin instead of ${http_origin}. For other sites the header is then not sent.',
+      ],
+    },
+    {
+      L: 'ja',
+      heading: 'このサイトからの助言',
+      items: [
+        'nginx.conf の 5 行目：$http_origin は、アクセス元のサイトをそのまま許可します。Access-Control-Allow-Credentials もあるので、どのサイトのページからでも、ログイン中の利用者の Cookie を使って応答を読めてしまいます。nginx -t では、エラーになりません。直し方：map $http_origin $allowed_origin { https://app.example.com $http_origin; } のように、許可するサイトを http の中に並べ、$http_origin の代わりに $allowed_origin を書きます。ほかのサイトには、このヘッダーが送られなくなります。',
+        'nginx.conf の 9 行目：${http_origin} は、アクセス元のサイトをそのまま許可します。Access-Control-Allow-Credentials もあるので、どのサイトのページからでも、ログイン中の利用者の Cookie を使って応答を読めてしまいます。nginx -t では、エラーになりません。直し方：map $http_origin $allowed_origin { https://app.example.com $http_origin; } のように、許可するサイトを http の中に並べ、${http_origin} の代わりに $allowed_origin を書きます。ほかのサイトには、このヘッダーが送られなくなります。',
+      ],
+    },
+  ])('advises on a header that allows every site ($L)', async ({ L, heading: h, items }) => {
+    await mount(L)
+    const credentials = 'add_header Access-Control-Allow-Credentials true;'
+    const a = `location /a {\nadd_header Access-Control-Allow-Origin $http_origin;\n${credentials}\n}`
+    const b = `location /b {\nadd_header Access-Control-Allow-Origin \${http_origin};\n${credentials}\n}`
+    await type(inHttp(`server {\n${a}\n${b}\n}`))
+    expect(list(h)).toEqual(items)
+  })
+
   it.each<{ L: 'en' | 'ja'; verdict: string; heading: string; items: string[] }>([
     {
       L: 'en',

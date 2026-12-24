@@ -62,6 +62,8 @@ export type ConfigCheckText = {
   phpInside: string
   targetOpen: string
   targetMap: string
+  originAny: string
+  originMap: string
   fixH: string
   addSemicolon: string
   wrongOutside: string

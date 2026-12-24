@@ -50,6 +50,7 @@ import type { SyntaxExplanation } from '../../src/explain-syntax'
 import type { ValueExplanation } from '../../src/explain-value'
 import type { TlsExplanation } from '../../src/explain-tls'
 import type { TryFilesExplanation } from '../../src/explain-try-files'
+import type { OriginExplanation } from '../../src/explain-origin'
 import type { PhpExplanation } from '../../src/explain-php'
 import type { TargetExplanation } from '../../src/explain-target'
 import type { UriExplanation } from '../../src/explain-uri'
@@ -63,6 +64,7 @@ type Props = { view: CheckView; nginx: string; t: ConfigCheckText }
 const MAX_SERVERS = 5
 const MAX_NAMES = 3
 const MAX_DROPPED = 5
+const ORIGIN_MAP = 'map $http_origin $allowed_origin { https://app.example.com $http_origin; }'
 const UPGRADE_MAP = "map $http_upgrade $connection_upgrade { default upgrade; '' close; }"
 
 type WordsProps = { text: string; code: Record<string, string>; parts?: Record<string, Child> }
@@ -981,6 +983,11 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     return paragraphs(<Words text={t.targetOpen} code={code} />, <Words text={t.targetMap} code={code} />)
   }
 
+  const originExplained = ({ variable }: OriginExplanation): Child => {
+    const code = { u: variable, m: ORIGIN_MAP, v: '$allowed_origin' }
+    return paragraphs(<Words text={t.originAny} code={code} />, <Words text={t.originMap} code={code} />)
+  }
+
   const serversAt = (servers: At[]): Child => {
     const more = Math.max(0, servers.length - MAX_SERVERS)
     const lines = listed(servers.slice(0, MAX_SERVERS).map(lineOf), t.listSep, more > 0 ? t.listSep : t.listAnd)
@@ -1212,6 +1219,7 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
       view.uris.length +
       view.phps.length +
       view.targets.length +
+      view.origins.length +
       view.advice.length ? (
         <section class="mt-6 mb-4 rounded-lg bg-muted px-6 py-4 narrow:px-4">
           <h3 class="mb-2 font-semibold">{t.adviceH}</h3>
@@ -1310,6 +1318,12 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
               <li>
                 {where(one)}
                 {targetExplained(one)}
+              </li>
+            ))}
+            {view.origins.map((one) => (
+              <li>
+                {where(one)}
+                {originExplained(one)}
               </li>
             ))}
             {view.advice.map((m) => (
