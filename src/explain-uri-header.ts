@@ -15,13 +15,14 @@ const isSent = ({ args }: Directive, place: Directive[], server: Directive[]): b
   if (place.some(changesPath) || named(server, UNREAD).length > 0) return false
   if (place !== server && named(server, 'return').length > 0) return false
   const isAlways = args[2] === 'always'
+  const [answer] = named(place, 'return')
+  if (answer) {
+    const [first = ''] = answer.args
+    return SENT_CODE.test(first) || OTHER_SITE.test(first) || (isAlways && first !== '444')
+  }
   const [tried] = named(place, 'try_files')
   if (tried) return isAlways && (tried.args.at(-1) ?? '').startsWith('=')
-  const [answer] = named(place, 'return')
-  if (isAlways) return true
-  if (!answer) return place.some(({ name }) => PASS.test(name))
-  const [first = ''] = answer.args
-  return SENT_CODE.test(first) || OTHER_SITE.test(first)
+  return isAlways || place.some(({ name }) => PASS.test(name))
 }
 
 const isPlace = (block: Directive[], server: Directive[]): boolean =>
