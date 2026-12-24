@@ -125,6 +125,8 @@ export const ja: Strings = {
       '`set_real_ip_from` が {v} だと、誰がヘッダーに書いたアドレスでも、nginx は接続元として信じます。nginx に直接つながる相手なら、アドレスを偽って `allow` や `deny` を通り抜けられます。`nginx -t` では、エラーになりません。',
     realIpProxy:
       '`set_real_ip_from 10.0.0.5;` のように、手前にあるプロキシのアドレスだけを書きます。手前にプロキシがなければ、この行を消します。',
+    alwaysErrors: '{h} は、404 や 500 などのエラー応答には付きません。',
+    alwaysAdd: 'エラー応答にも付けるなら、最後に `always` を書きます。',
     fixH: '直し方：',
     addSemicolon: '{n} 行目を {x} にします。',
     wrongOutside: '{d} を、どのブロックの中でもないところに書いています。',

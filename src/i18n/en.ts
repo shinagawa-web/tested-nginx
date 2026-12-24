@@ -121,6 +121,8 @@ export const en = {
       'With `set_real_ip_from` {v}, nginx believes the address that any client writes in a header, so a client that reaches nginx directly can get past `allow` and `deny`. `nginx -t` gives no error for this.',
     realIpProxy:
       ' write only the address of your proxy, such as `set_real_ip_from 10.0.0.5;`. If there is no proxy in front of nginx, remove the line.',
+    alwaysErrors: '{h} {k:is|are} not sent with error responses such as 404 and 500.',
+    alwaysAdd: ' to send {k:it|them} with error responses too, write `always` at the end of {k:the|each} line.',
     fixH: 'How to fix it:',
     addSemicolon: ' make line {n} {x}.',
     wrongOutside: '{d} is outside every block.',

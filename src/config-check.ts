@@ -66,6 +66,8 @@ export type ConfigCheckText = {
   originMap: string
   realIpAny: string
   realIpProxy: string
+  alwaysErrors: string
+  alwaysAdd: string
   fixH: string
   addSemicolon: string
   wrongOutside: string

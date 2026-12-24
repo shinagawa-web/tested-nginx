@@ -1176,6 +1176,7 @@ describe('config check island', () => {
     expect(box?.tagName).toBe('SECTION')
     expect(box?.querySelector(':scope > p')).toBeNull()
     expect(list('Advice from this site')).toEqual([
+      '/etc/nginx/conf.d/site.conf, line 5: X-Frame-Options is not sent with error responses such as 404 and 500.How to fix it: to send it with error responses too, write always at the end of the line.',
       '/etc/nginx/conf.d/site.conf, line 11: This location has its own add_header, so what is set outside it has no effect here: X-Frame-Options (line 5).How to fix it: if it should apply here too, add add_header_inherit merge; to this location.',
       '/etc/nginx/conf.d/site.conf, line 8: The location /app does not end with /, but the URL of proxy_pass does. So a request for /app/x is sent on as //x.How to fix it: change location /app { on line 7 to location /app/ {. Then /app/x is sent on as /x, and a request for /app is redirected to /app/.',
       '/etc/nginx/conf.d/site.conf, line 22: This location is never used: location ~ .* on line 19, written before it, handles all of the same requests.How to fix it: move this location before location ~ .* on line 19.',
@@ -1388,6 +1389,33 @@ describe('config check island', () => {
     await mount(L)
     await type(inHttp('server {\nset_real_ip_from 0.0.0.0/0;\nset_real_ip_from ::/0;\nallow 192.0.2.1;\ndeny all;\n}'))
     expect(list(h)).toEqual(items)
+  })
+
+  it.each<{ L: 'en' | 'ja'; heading: string; items: string[] }>([
+    {
+      L: 'en',
+      heading: 'Advice from this site',
+      items: [
+        'nginx.conf, line 5: X-Frame-Options is not sent with error responses such as 404 and 500.How to fix it: to send it with error responses too, write always at the end of the line.',
+        'nginx.conf, line 8: X-Frame-Options, X-Content-Type-Options, Referrer-Policy are not sent with error responses such as 404 and 500.How to fix it: to send them with error responses too, write always at the end of each line.',
+      ],
+    },
+    {
+      L: 'ja',
+      heading: 'このサイトからの助言',
+      items: [
+        'nginx.conf の 5 行目：X-Frame-Options は、404 や 500 などのエラー応答には付きません。直し方：エラー応答にも付けるなら、最後に always を書きます。',
+        'nginx.conf の 8 行目：X-Frame-Options、X-Content-Type-Options、Referrer-Policy は、404 や 500 などのエラー応答には付きません。直し方：エラー応答にも付けるなら、最後に always を書きます。',
+      ],
+    },
+  ])('advises on a header that error responses do not get ($L)', async ({ L, heading: h, items }) => {
+    await mount(L)
+    const frame = 'add_header X-Frame-Options DENY;'
+    const others = 'add_header X-Content-Type-Options nosniff;\nadd_header Referrer-Policy no-referrer;'
+    await type(inHttp(`server {\nlocation /a {\n${frame}\n}\nlocation /b {\n${frame}\n${others}\n}\n}`))
+    expect(list(h)).toEqual(items)
+    const names = [...$('cres').querySelectorAll('li code')].map((x) => x.textContent)
+    expect(names).toEqual(expect.arrayContaining(['X-Frame-Options', 'X-Content-Type-Options', 'Referrer-Policy', 'always']))
   })
 
   it.each<{ L: 'en' | 'ja'; verdict: string; heading: string; items: string[] }>([

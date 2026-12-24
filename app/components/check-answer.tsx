@@ -39,6 +39,7 @@ import type { ResolverExplanation } from '../../src/explain-resolver'
 import type { SilentSemicolon } from '../../src/explain-silent'
 import type { AliasExplanation } from '../../src/explain-alias'
 import type { AllowExplanation } from '../../src/explain-allow'
+import type { AlwaysExplanation } from '../../src/explain-always'
 import type { HiddenExplanation } from '../../src/explain-hidden'
 import type { HttpsExplanation } from '../../src/explain-https'
 import type { RootExplanation } from '../../src/explain-root'
@@ -992,6 +993,11 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
   const realIpExplained = ({ value }: RealIpExplanation): Child =>
     paragraphs(<Words text={t.realIpAny} code={{ v: value }} />, <Words text={t.realIpProxy} code={{}} />)
 
+  const alwaysExplained = ({ headers }: AlwaysExplanation): Child => {
+    const say = (text: string) => <Words text={counted(text, { k: headers.length })} code={{}} parts={{ h: codesOf(headers, t.listSep) }} />
+    return paragraphs(say(t.alwaysErrors), say(t.alwaysAdd))
+  }
+
   const serversAt = (servers: At[]): Child => {
     const more = Math.max(0, servers.length - MAX_SERVERS)
     const lines = listed(servers.slice(0, MAX_SERVERS).map(lineOf), t.listSep, more > 0 ? t.listSep : t.listAnd)
@@ -1225,6 +1231,7 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
       view.targets.length +
       view.origins.length +
       view.realIps.length +
+      view.always.length +
       view.advice.length ? (
         <section class="mt-6 mb-4 rounded-lg bg-muted px-6 py-4 narrow:px-4">
           <h3 class="mb-2 font-semibold">{t.adviceH}</h3>
@@ -1335,6 +1342,12 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
               <li>
                 {where(one)}
                 {realIpExplained(one)}
+              </li>
+            ))}
+            {view.always.map((one) => (
+              <li>
+                {where(one)}
+                {alwaysExplained(one)}
               </li>
             ))}
             {view.advice.map((m) => (

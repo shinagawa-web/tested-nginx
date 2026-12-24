@@ -29,6 +29,7 @@ import {
 } from './explain-advice'
 import { type AliasExplanation, explainAlias } from './explain-alias'
 import { type AllowExplanation, explainAllow } from './explain-allow'
+import { type AlwaysExplanation, explainAlways } from './explain-always'
 import { explainBrace } from './explain-brace'
 import { explainBuffers } from './explain-buffers'
 import { explainCertificate } from './explain-certificate'
@@ -120,6 +121,7 @@ export type Checked = Judged & {
   targets?: TargetExplanation[]
   origins?: OriginExplanation[]
   realIps?: RealIpExplanation[]
+  always?: AlwaysExplanation[]
   adviceExplanations?: AdviceExplanation[]
 }
 
@@ -723,6 +725,15 @@ const withRealIps = (answer: Checked, engine: Engine, files: Files, main: string
   }
 }
 
+const withAlways = (answer: Checked, engine: Engine, files: Files, main: string, nginx: string): Checked => {
+  try {
+    const always = explainAlways(files, answer, treeOf(engine, files, main, nginx).tree)
+    return always.length > 0 ? { ...answer, always } : answer
+  } catch {
+    return answer
+  }
+}
+
 const swallowingOf = ({ silentSemicolons = [], explanation, error }: Checked, main: string): SilentSemicolon[] => {
   if (explanation?.kind !== 'missing-semicolon' || !explanation.next) return silentSemicolons
   const { next, file = error?.file ?? main } = explanation
@@ -810,7 +821,7 @@ export const checked = (engine: Engine, files: Files, main: string, nginx: strin
   const allowed = withAllows(withTls(passed, engine, files, main, nginx), engine, files, main, nginx)
   const limited = withPhps(withUris(allowed, engine, files, main, nginx), engine, files, main, nginx)
   const opened = withOrigins(withTargets(limited, engine, files, main, nginx), engine, files, main, nginx)
-  const answer = withRealIps(opened, engine, files, main, nginx)
+  const answer = withAlways(withRealIps(opened, engine, files, main, nginx), engine, files, main, nginx)
   const kept = { ...answer, advice: answer.advice.filter((m) => !isScriptAdvice(m)) }
   const dropped = withAdviceExplained(kept, engine, files, main, nginx)
   const slashed = withFixesExplained(dropped, engine, files, main, nginx, explainSlashes, (m) => slashOf(m) !== null)
