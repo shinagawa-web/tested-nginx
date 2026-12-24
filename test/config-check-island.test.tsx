@@ -1190,8 +1190,8 @@ describe('config check island', () => {
       verdict: 'nginx 1.30 would accept this configuration.',
       heading: 'Advice from this site',
       items: [
-        'nginx.conf, line 4: \u201c \u201d are not read as quotes. They become part of the value of return. nginx -t gives no error for this.How to fix it: change line 4 to return 301 "http://a/";.',
-        'nginx.conf, line 5: This line has invisible characters (U+00A0). They become part of the value of location. nginx -t gives no error for this.How to fix it: change line 5 to location /e { }.',
+        'nginx.conf, line 4: \u201c \u201d are not read as quotes. They become part of the value of return.How to fix it: change line 4 to return 301 "http://a/";.',
+        'nginx.conf, line 5: This line has invisible characters (U+00A0). They become part of the value of location.How to fix it: change line 5 to location /e { }.',
       ],
     },
     {
@@ -1199,8 +1199,8 @@ describe('config check island', () => {
       verdict: 'nginx 1.30 では、この設定を受け付けます。',
       heading: 'このサイトからの助言',
       items: [
-        'nginx.conf の 4 行目：\u201c \u201d は、引用符として扱われません。return の値の一部になります。nginx -t では、エラーになりません。直し方：4 行目を return 301 "http://a/"; にします。',
-        'nginx.conf の 5 行目：見えない文字（U+00A0）があります。location の値の一部になります。nginx -t では、エラーになりません。直し方：5 行目を location /e { } にします。',
+        'nginx.conf の 4 行目：\u201c \u201d は、引用符として扱われません。return の値の一部になります。直し方：4 行目を return 301 "http://a/"; にします。',
+        'nginx.conf の 5 行目：見えない文字（U+00A0）があります。location の値の一部になります。直し方：5 行目を location /e { } にします。',
       ],
     },
   ])('advises on curly quotes and invisible characters that nginx accepts ($L)', async ({ L, verdict, heading: h, items }) => {
@@ -1216,8 +1216,8 @@ describe('config check island', () => {
       verdict: 'nginx 1.30 would accept this configuration.',
       heading: 'Advice from this site',
       items: [
-        '/etc/nginx/conf.d/a.conf, line 2: location /a does not end in /, so a request that starts with /a../ can read the files in /srv/, the folder above the alias. nginx -t gives no error for this.How to fix it: change line 2 to location /a/ {. To answer /a without the / too, add location = /a { return 301 /a/; } as well.',
-        '/etc/nginx/conf.d/b.conf, line 3: alias /srv/pub does not end in /, so for a request for /b/x.html nginx looks for /srv/pubx.html. nginx -t gives no error for this.How to fix it: change line 3 to alias /srv/pub/;.',
+        '/etc/nginx/conf.d/a.conf, line 2: location /a does not end in /, so a request that starts with /a../ can read the files in /srv/, the folder above the alias.How to fix it: change line 2 to location /a/ {. To answer /a without the / too, add location = /a { return 301 /a/; } as well.',
+        '/etc/nginx/conf.d/b.conf, line 3: alias /srv/pub does not end in /, so for a request for /b/x.html nginx looks for /srv/pubx.html.How to fix it: change line 3 to alias /srv/pub/;.',
       ],
     },
     {
@@ -1225,8 +1225,8 @@ describe('config check island', () => {
       verdict: 'nginx 1.30 では、この設定を受け付けます。',
       heading: 'このサイトからの助言',
       items: [
-        '/etc/nginx/conf.d/a.conf の 2 行目：location /a が / で終わっていないので、/a../ で始まるリクエストで、alias の 1 つ上の /srv/ にあるファイルが読めてしまいます。nginx -t では、エラーになりません。直し方：2 行目を location /a/ { にします。/ のない /a にも答えるなら、location = /a { return 301 /a/; } も足します。',
-        '/etc/nginx/conf.d/b.conf の 3 行目：alias /srv/pub が / で終わっていないので、/b/x.html へのリクエストで /srv/pubx.html を探してしまいます。nginx -t では、エラーになりません。直し方：3 行目を alias /srv/pub/; にします。',
+        '/etc/nginx/conf.d/a.conf の 2 行目：location /a が / で終わっていないので、/a../ で始まるリクエストで、alias の 1 つ上の /srv/ にあるファイルが読めてしまいます。直し方：2 行目を location /a/ { にします。/ のない /a にも答えるなら、location = /a { return 301 /a/; } も足します。',
+        '/etc/nginx/conf.d/b.conf の 3 行目：alias /srv/pub が / で終わっていないので、/b/x.html へのリクエストで /srv/pubx.html を探してしまいます。直し方：3 行目を alias /srv/pub/; にします。',
       ],
     },
   ])('advises on a location and its alias of which one ends in a slash ($L)', async ({ L, verdict, heading: h, items }) => {
@@ -1247,16 +1247,16 @@ describe('config check island', () => {
       L: 'en',
       heading: 'Advice from this site',
       items: [
-        'nginx.conf, line 5: $uri has %0a in the request turned into a real line break, so a link can add headers such as Set-Cookie to this redirect. nginx -t gives no error for this.How to fix it: change line 5 to return 301 https://$host$request_uri;.',
-        'nginx.conf, line 8: ${uri} has %0a in the request turned into a real line break, so a link can add headers such as Set-Cookie to this redirect. nginx -t gives no error for this.How to fix it: use $request_uri, which stays as it was sent. It also has the part after ?.',
+        'nginx.conf, line 5: $uri has %0a in the request turned into a real line break, so a link can add headers such as Set-Cookie to this redirect.How to fix it: change line 5 to return 301 https://$host$request_uri;.',
+        'nginx.conf, line 8: ${uri} has %0a in the request turned into a real line break, so a link can add headers such as Set-Cookie to this redirect.How to fix it: use $request_uri, which stays as it was sent. It also has the part after ?.',
       ],
     },
     {
       L: 'ja',
       heading: 'このサイトからの助言',
       items: [
-        'nginx.conf の 5 行目：$uri では、リクエストの %0a が本物の改行に戻るので、細工した URL で、このリダイレクトの応答に Set-Cookie などのヘッダーを足せてしまいます。nginx -t では、エラーになりません。直し方：5 行目を return 301 https://$host$request_uri; にします。',
-        'nginx.conf の 8 行目：${uri} では、リクエストの %0a が本物の改行に戻るので、細工した URL で、このリダイレクトの応答に Set-Cookie などのヘッダーを足せてしまいます。nginx -t では、エラーになりません。直し方：届いたままの値の $request_uri を使います。? から後ろも含まれます。',
+        'nginx.conf の 5 行目：$uri では、リクエストの %0a が本物の改行に戻るので、細工した URL で、このリダイレクトの応答に Set-Cookie などのヘッダーを足せてしまいます。直し方：5 行目を return 301 https://$host$request_uri; にします。',
+        'nginx.conf の 8 行目：${uri} では、リクエストの %0a が本物の改行に戻るので、細工した URL で、このリダイレクトの応答に Set-Cookie などのヘッダーを足せてしまいます。直し方：届いたままの値の $request_uri を使います。? から後ろも含まれます。',
       ],
     },
   ])('advises on a decoded path in a redirect ($L)', async ({ L, heading: h, items }) => {
@@ -1270,16 +1270,16 @@ describe('config check island', () => {
       L: 'en',
       heading: 'Advice from this site',
       items: [
-        'nginx.conf, line 5: $uri has %0a in the request turned into a real line break, so a link can add headers such as Set-Cookie to the response. nginx -t gives no error for this.How to fix it: change line 5 to add_header X-P $request_uri;. $request_uri also has the part after ?.',
-        'nginx.conf, line 9: ${uri} has %0a in the request turned into a real line break, so a link can add headers such as Set-Cookie to the response. nginx -t gives no error for this.How to fix it: use $request_uri, which stays as it was sent. It also has the part after ?.',
+        'nginx.conf, line 5: $uri has %0a in the request turned into a real line break, so a link can add headers such as Set-Cookie to the response.How to fix it: change line 5 to add_header X-P $request_uri;. $request_uri also has the part after ?.',
+        'nginx.conf, line 9: ${uri} has %0a in the request turned into a real line break, so a link can add headers such as Set-Cookie to the response.How to fix it: use $request_uri, which stays as it was sent. It also has the part after ?.',
       ],
     },
     {
       L: 'ja',
       heading: 'このサイトからの助言',
       items: [
-        'nginx.conf の 5 行目：$uri では、リクエストの %0a が本物の改行に戻るので、細工した URL で、応答に Set-Cookie などのヘッダーを足せてしまいます。nginx -t では、エラーになりません。直し方：5 行目を add_header X-P $request_uri; にします。$request_uri には、? から後ろも含まれます。',
-        'nginx.conf の 9 行目：${uri} では、リクエストの %0a が本物の改行に戻るので、細工した URL で、応答に Set-Cookie などのヘッダーを足せてしまいます。nginx -t では、エラーになりません。直し方：届いたままの値の $request_uri を使います。? から後ろも含まれます。',
+        'nginx.conf の 5 行目：$uri では、リクエストの %0a が本物の改行に戻るので、細工した URL で、応答に Set-Cookie などのヘッダーを足せてしまいます。直し方：5 行目を add_header X-P $request_uri; にします。$request_uri には、? から後ろも含まれます。',
+        'nginx.conf の 9 行目：${uri} では、リクエストの %0a が本物の改行に戻るので、細工した URL で、応答に Set-Cookie などのヘッダーを足せてしまいます。直し方：届いたままの値の $request_uri を使います。? から後ろも含まれます。',
       ],
     },
   ])('advises on a decoded path in an added header ($L)', async ({ L, heading: h, items }) => {
@@ -1294,16 +1294,16 @@ describe('config check island', () => {
       L: 'en',
       heading: 'Advice from this site',
       items: [
-        'nginx.conf, line 4: A request such as /admin/x.php goes to location ~ \\.php$ on line 7, so the restriction in location /admin/ does not apply to it. nginx -t gives no error for this.How to fix it: put a copy of location ~ \\.php$ inside location /admin/. Do not use ^~ for this: it makes nginx send the PHP source as it is.',
-        'nginx.conf, line 12: A request such as /b/x.php goes to location ~ \\.php$ on line 1 of php.conf, so the restriction in location /b does not apply to it. nginx -t gives no error for this.How to fix it: put a copy of location ~ \\.php$ inside location /b. Do not use ^~ for this: it makes nginx send the PHP source as it is.',
+        'nginx.conf, line 4: A request such as /admin/x.php goes to location ~ \\.php$ on line 7, so the restriction in location /admin/ does not apply to it.How to fix it: put a copy of location ~ \\.php$ inside location /admin/. Do not use ^~ for this: it makes nginx send the PHP source as it is.',
+        'nginx.conf, line 12: A request such as /b/x.php goes to location ~ \\.php$ on line 1 of php.conf, so the restriction in location /b does not apply to it.How to fix it: put a copy of location ~ \\.php$ inside location /b. Do not use ^~ for this: it makes nginx send the PHP source as it is.',
       ],
     },
     {
       L: 'ja',
       heading: 'このサイトからの助言',
       items: [
-        'nginx.conf の 4 行目：/admin/x.php のようなリクエストは 7 行目の location ~ \\.php$ に行くので、location /admin/ の制限が効きません。nginx -t では、エラーになりません。直し方：location ~ \\.php$ のブロックを、location /admin/ の中にもそのまま書きます。^~ を付ける方法では、PHP のソースがそのまま送られてしまいます。',
-        'nginx.conf の 12 行目：/b/x.php のようなリクエストは php.conf の 1 行目の location ~ \\.php$ に行くので、location /b の制限が効きません。nginx -t では、エラーになりません。直し方：location ~ \\.php$ のブロックを、location /b の中にもそのまま書きます。^~ を付ける方法では、PHP のソースがそのまま送られてしまいます。',
+        'nginx.conf の 4 行目：/admin/x.php のようなリクエストは 7 行目の location ~ \\.php$ に行くので、location /admin/ の制限が効きません。直し方：location ~ \\.php$ のブロックを、location /admin/ の中にもそのまま書きます。^~ を付ける方法では、PHP のソースがそのまま送られてしまいます。',
+        'nginx.conf の 12 行目：/b/x.php のようなリクエストは php.conf の 1 行目の location ~ \\.php$ に行くので、location /b の制限が効きません。直し方：location ~ \\.php$ のブロックを、location /b の中にもそのまま書きます。^~ を付ける方法では、PHP のソースがそのまま送られてしまいます。',
       ],
     },
   ])('advises on a restriction that PHP files get around ($L)', async ({ L, heading: h, items }) => {
@@ -1324,16 +1324,16 @@ describe('config check island', () => {
       L: 'en',
       heading: 'Advice from this site',
       items: [
-        'nginx.conf, line 5: $arg_u comes from the request, so anyone can make nginx connect to a server they choose, also one that only nginx can reach. nginx -t gives no error for this.How to fix it: if there is one server, write it in proxy_pass without $arg_u. To choose among several, list the allowed ones in http, such as map $arg_u $backend { app1 10.0.0.1:8080; }, and use $backend.',
-        'nginx.conf, line 8: ${cookie_u} comes from the request, so anyone can make nginx connect to a server they choose, also one that only nginx can reach. nginx -t gives no error for this.How to fix it: if there is one server, write it in proxy_pass without ${cookie_u}. To choose among several, list the allowed ones in http, such as map $cookie_u $backend { app1 10.0.0.1:8080; }, and use $backend.',
+        'nginx.conf, line 5: $arg_u comes from the request, so anyone can make nginx connect to a server they choose, also one that only nginx can reach.How to fix it: if there is one server, write it in proxy_pass without $arg_u. To choose among several, list the allowed ones in http, such as map $arg_u $backend { app1 10.0.0.1:8080; }, and use $backend.',
+        'nginx.conf, line 8: ${cookie_u} comes from the request, so anyone can make nginx connect to a server they choose, also one that only nginx can reach.How to fix it: if there is one server, write it in proxy_pass without ${cookie_u}. To choose among several, list the allowed ones in http, such as map $cookie_u $backend { app1 10.0.0.1:8080; }, and use $backend.',
       ],
     },
     {
       L: 'ja',
       heading: 'このサイトからの助言',
       items: [
-        'nginx.conf の 5 行目：$arg_u はリクエストで決まる値なので、外部から見えないサーバーも含めて、nginx の接続先を誰でも選べてしまいます。nginx -t では、エラーになりません。直し方：接続先が 1 つなら、$arg_u を使わずに、そのサーバーを proxy_pass に書きます。いくつかから選ぶなら、map $arg_u $backend { app1 10.0.0.1:8080; } のように、許可するものだけを http の中に並べ、$backend を使います。',
-        'nginx.conf の 8 行目：${cookie_u} はリクエストで決まる値なので、外部から見えないサーバーも含めて、nginx の接続先を誰でも選べてしまいます。nginx -t では、エラーになりません。直し方：接続先が 1 つなら、${cookie_u} を使わずに、そのサーバーを proxy_pass に書きます。いくつかから選ぶなら、map $cookie_u $backend { app1 10.0.0.1:8080; } のように、許可するものだけを http の中に並べ、$backend を使います。',
+        'nginx.conf の 5 行目：$arg_u はリクエストで決まる値なので、外部から見えないサーバーも含めて、nginx の接続先を誰でも選べてしまいます。直し方：接続先が 1 つなら、$arg_u を使わずに、そのサーバーを proxy_pass に書きます。いくつかから選ぶなら、map $arg_u $backend { app1 10.0.0.1:8080; } のように、許可するものだけを http の中に並べ、$backend を使います。',
+        'nginx.conf の 8 行目：${cookie_u} はリクエストで決まる値なので、外部から見えないサーバーも含めて、nginx の接続先を誰でも選べてしまいます。直し方：接続先が 1 つなら、${cookie_u} を使わずに、そのサーバーを proxy_pass に書きます。いくつかから選ぶなら、map $cookie_u $backend { app1 10.0.0.1:8080; } のように、許可するものだけを http の中に並べ、$backend を使います。',
       ],
     },
   ])('advises on a server that the request chooses ($L)', async ({ L, heading: h, items }) => {
@@ -1347,16 +1347,16 @@ describe('config check island', () => {
       L: 'en',
       heading: 'Advice from this site',
       items: [
-        'nginx.conf, line 5: $http_origin allows whichever site asks, so with Access-Control-Allow-Credentials a page of any site can read the responses with the cookies of your visitors. nginx -t gives no error for this.How to fix it: list the allowed sites in http, such as map $http_origin $allowed_origin { https://app.example.com $http_origin; }, and write $allowed_origin instead of $http_origin. For other sites the header is then not sent.',
-        'nginx.conf, line 9: ${http_origin} allows whichever site asks, so with Access-Control-Allow-Credentials a page of any site can read the responses with the cookies of your visitors. nginx -t gives no error for this.How to fix it: list the allowed sites in http, such as map $http_origin $allowed_origin { https://app.example.com $http_origin; }, and write $allowed_origin instead of ${http_origin}. For other sites the header is then not sent.',
+        'nginx.conf, line 5: $http_origin allows whichever site asks, so with Access-Control-Allow-Credentials a page of any site can read the responses with the cookies of your visitors.How to fix it: list the allowed sites in http, such as map $http_origin $allowed_origin { https://app.example.com $http_origin; }, and write $allowed_origin instead of $http_origin. For other sites the header is then not sent.',
+        'nginx.conf, line 9: ${http_origin} allows whichever site asks, so with Access-Control-Allow-Credentials a page of any site can read the responses with the cookies of your visitors.How to fix it: list the allowed sites in http, such as map $http_origin $allowed_origin { https://app.example.com $http_origin; }, and write $allowed_origin instead of ${http_origin}. For other sites the header is then not sent.',
       ],
     },
     {
       L: 'ja',
       heading: 'このサイトからの助言',
       items: [
-        'nginx.conf の 5 行目：$http_origin は、アクセス元のサイトをそのまま許可します。Access-Control-Allow-Credentials もあるので、どのサイトのページからでも、ログイン中の利用者の Cookie を使って応答を読めてしまいます。nginx -t では、エラーになりません。直し方：map $http_origin $allowed_origin { https://app.example.com $http_origin; } のように、許可するサイトを http の中に並べ、$http_origin の代わりに $allowed_origin を書きます。ほかのサイトには、このヘッダーが送られなくなります。',
-        'nginx.conf の 9 行目：${http_origin} は、アクセス元のサイトをそのまま許可します。Access-Control-Allow-Credentials もあるので、どのサイトのページからでも、ログイン中の利用者の Cookie を使って応答を読めてしまいます。nginx -t では、エラーになりません。直し方：map $http_origin $allowed_origin { https://app.example.com $http_origin; } のように、許可するサイトを http の中に並べ、${http_origin} の代わりに $allowed_origin を書きます。ほかのサイトには、このヘッダーが送られなくなります。',
+        'nginx.conf の 5 行目：$http_origin は、アクセス元のサイトをそのまま許可します。Access-Control-Allow-Credentials もあるので、どのサイトのページからでも、ログイン中の利用者の Cookie を使って応答を読めてしまいます。直し方：map $http_origin $allowed_origin { https://app.example.com $http_origin; } のように、許可するサイトを http の中に並べ、$http_origin の代わりに $allowed_origin を書きます。ほかのサイトには、このヘッダーが送られなくなります。',
+        'nginx.conf の 9 行目：${http_origin} は、アクセス元のサイトをそのまま許可します。Access-Control-Allow-Credentials もあるので、どのサイトのページからでも、ログイン中の利用者の Cookie を使って応答を読めてしまいます。直し方：map $http_origin $allowed_origin { https://app.example.com $http_origin; } のように、許可するサイトを http の中に並べ、${http_origin} の代わりに $allowed_origin を書きます。ほかのサイトには、このヘッダーが送られなくなります。',
       ],
     },
   ])('advises on a header that allows every site ($L)', async ({ L, heading: h, items }) => {
@@ -1373,16 +1373,16 @@ describe('config check island', () => {
       L: 'en',
       heading: 'Advice from this site',
       items: [
-        'nginx.conf, line 4: With set_real_ip_from 0.0.0.0/0, nginx believes the address that any client writes in a header, so a client that reaches nginx directly can get past allow and deny. nginx -t gives no error for this.How to fix it: write only the address of your proxy, such as set_real_ip_from 10.0.0.5;. If there is no proxy in front of nginx, remove the line.',
-        'nginx.conf, line 5: With set_real_ip_from ::/0, nginx believes the address that any client writes in a header, so a client that reaches nginx directly can get past allow and deny. nginx -t gives no error for this.How to fix it: write only the address of your proxy, such as set_real_ip_from 10.0.0.5;. If there is no proxy in front of nginx, remove the line.',
+        'nginx.conf, line 4: With set_real_ip_from 0.0.0.0/0, nginx believes the address that any client writes in a header, so a client that reaches nginx directly can get past allow and deny.How to fix it: write only the address of your proxy, such as set_real_ip_from 10.0.0.5;. If there is no proxy in front of nginx, remove the line.',
+        'nginx.conf, line 5: With set_real_ip_from ::/0, nginx believes the address that any client writes in a header, so a client that reaches nginx directly can get past allow and deny.How to fix it: write only the address of your proxy, such as set_real_ip_from 10.0.0.5;. If there is no proxy in front of nginx, remove the line.',
       ],
     },
     {
       L: 'ja',
       heading: 'このサイトからの助言',
       items: [
-        'nginx.conf の 4 行目：set_real_ip_from が 0.0.0.0/0 だと、誰がヘッダーに書いたアドレスでも、nginx は接続元として信じます。nginx に直接つながる相手なら、アドレスを偽って allow や deny を通り抜けられます。nginx -t では、エラーになりません。直し方：set_real_ip_from 10.0.0.5; のように、手前にあるプロキシのアドレスだけを書きます。手前にプロキシがなければ、この行を消します。',
-        'nginx.conf の 5 行目：set_real_ip_from が ::/0 だと、誰がヘッダーに書いたアドレスでも、nginx は接続元として信じます。nginx に直接つながる相手なら、アドレスを偽って allow や deny を通り抜けられます。nginx -t では、エラーになりません。直し方：set_real_ip_from 10.0.0.5; のように、手前にあるプロキシのアドレスだけを書きます。手前にプロキシがなければ、この行を消します。',
+        'nginx.conf の 4 行目：set_real_ip_from が 0.0.0.0/0 だと、誰がヘッダーに書いたアドレスでも、nginx は接続元として信じます。nginx に直接つながる相手なら、アドレスを偽って allow や deny を通り抜けられます。直し方：set_real_ip_from 10.0.0.5; のように、手前にあるプロキシのアドレスだけを書きます。手前にプロキシがなければ、この行を消します。',
+        'nginx.conf の 5 行目：set_real_ip_from が ::/0 だと、誰がヘッダーに書いたアドレスでも、nginx は接続元として信じます。nginx に直接つながる相手なら、アドレスを偽って allow や deny を通り抜けられます。直し方：set_real_ip_from 10.0.0.5; のように、手前にあるプロキシのアドレスだけを書きます。手前にプロキシがなければ、この行を消します。',
       ],
     },
   ])('advises on an address that any client can write ($L)', async ({ L, heading: h, items }) => {
@@ -1445,11 +1445,11 @@ describe('config check island', () => {
       verdict: 'nginx 1.30 would accept this configuration.',
       heading: 'Advice from this site',
       items: [
-        'nginx.conf, line 6: With a variable in proxy_pass, nginx looks up the IP address of localhost on every request. There is no resolver, so it cannot, and it answers 502. nginx -t gives no error for this.How to fix it: change line 6 to proxy_pass http://127.0.0.1:81$request_uri;.',
-        'nginx.conf, line 9: With a variable and a port in proxy_pass, the upstream u is not used. There is no resolver either, so nginx answers 502. nginx -t gives no error for this.How to fix it: change line 9 to proxy_pass http://u$request_uri;.',
-        'nginx.conf, line 12: With a variable in proxy_pass, nginx looks up the IP address of app on every request. There is no resolver, so it cannot, and it answers 502. nginx -t gives no error for this.How to fix it: add upstream app { server app:81; } inside http, and change line 12 to proxy_pass http://app$request_uri;. If the IP address of app can change, name a DNS server with resolver instead.',
-        'nginx.conf, line 15: With a variable in proxy_pass, nginx looks up the IP address of web on every request. There is no resolver, so it cannot, and it answers 502. nginx -t gives no error for this.How to fix it: add upstream web { server web:80; } inside http. If the IP address of web can change, name a DNS server with resolver instead.',
-        'nginx.conf, line 18: With a variable in proxy_pass, nginx looks up the IP address of api on every request. There is no resolver, so it cannot, and it answers 502. nginx -t gives no error for this.How to fix it: name a DNS server with resolver.',
+        'nginx.conf, line 6: With a variable in proxy_pass, nginx looks up the IP address of localhost on every request. There is no resolver, so it cannot, and it answers 502.How to fix it: change line 6 to proxy_pass http://127.0.0.1:81$request_uri;.',
+        'nginx.conf, line 9: With a variable and a port in proxy_pass, the upstream u is not used. There is no resolver either, so nginx answers 502.How to fix it: change line 9 to proxy_pass http://u$request_uri;.',
+        'nginx.conf, line 12: With a variable in proxy_pass, nginx looks up the IP address of app on every request. There is no resolver, so it cannot, and it answers 502.How to fix it: add upstream app { server app:81; } inside http, and change line 12 to proxy_pass http://app$request_uri;. If the IP address of app can change, name a DNS server with resolver instead.',
+        'nginx.conf, line 15: With a variable in proxy_pass, nginx looks up the IP address of web on every request. There is no resolver, so it cannot, and it answers 502.How to fix it: add upstream web { server web:80; } inside http. If the IP address of web can change, name a DNS server with resolver instead.',
+        'nginx.conf, line 18: With a variable in proxy_pass, nginx looks up the IP address of api on every request. There is no resolver, so it cannot, and it answers 502.How to fix it: name a DNS server with resolver.',
       ],
     },
     {
@@ -1457,11 +1457,11 @@ describe('config check island', () => {
       verdict: 'nginx 1.30 では、この設定を受け付けます。',
       heading: 'このサイトからの助言',
       items: [
-        'nginx.conf の 6 行目：proxy_pass に変数があると、nginx はリクエストのたびに localhost の IP アドレスを調べます。resolver がないので調べられず、502 を返します。nginx -t では、エラーになりません。直し方：6 行目を proxy_pass http://127.0.0.1:81$request_uri; にします。',
-        'nginx.conf の 9 行目：proxy_pass に変数とポートがあると、upstream の u は使われません。resolver もないので、502 を返します。nginx -t では、エラーになりません。直し方：9 行目を proxy_pass http://u$request_uri; にします。',
-        'nginx.conf の 12 行目：proxy_pass に変数があると、nginx はリクエストのたびに app の IP アドレスを調べます。resolver がないので調べられず、502 を返します。nginx -t では、エラーになりません。直し方：http の中に upstream app { server app:81; } を足し、12 行目を proxy_pass http://app$request_uri; にします。app の IP アドレスが変わるなら、代わりに resolver で DNS サーバーを指定します。',
-        'nginx.conf の 15 行目：proxy_pass に変数があると、nginx はリクエストのたびに web の IP アドレスを調べます。resolver がないので調べられず、502 を返します。nginx -t では、エラーになりません。直し方：http の中に upstream web { server web:80; } を足します。web の IP アドレスが変わるなら、代わりに resolver で DNS サーバーを指定します。',
-        'nginx.conf の 18 行目：proxy_pass に変数があると、nginx はリクエストのたびに api の IP アドレスを調べます。resolver がないので調べられず、502 を返します。nginx -t では、エラーになりません。直し方：resolver で DNS サーバーを指定します。',
+        'nginx.conf の 6 行目：proxy_pass に変数があると、nginx はリクエストのたびに localhost の IP アドレスを調べます。resolver がないので調べられず、502 を返します。直し方：6 行目を proxy_pass http://127.0.0.1:81$request_uri; にします。',
+        'nginx.conf の 9 行目：proxy_pass に変数とポートがあると、upstream の u は使われません。resolver もないので、502 を返します。直し方：9 行目を proxy_pass http://u$request_uri; にします。',
+        'nginx.conf の 12 行目：proxy_pass に変数があると、nginx はリクエストのたびに app の IP アドレスを調べます。resolver がないので調べられず、502 を返します。直し方：http の中に upstream app { server app:81; } を足し、12 行目を proxy_pass http://app$request_uri; にします。app の IP アドレスが変わるなら、代わりに resolver で DNS サーバーを指定します。',
+        'nginx.conf の 15 行目：proxy_pass に変数があると、nginx はリクエストのたびに web の IP アドレスを調べます。resolver がないので調べられず、502 を返します。直し方：http の中に upstream web { server web:80; } を足します。web の IP アドレスが変わるなら、代わりに resolver で DNS サーバーを指定します。',
+        'nginx.conf の 18 行目：proxy_pass に変数があると、nginx はリクエストのたびに api の IP アドレスを調べます。resolver がないので調べられず、502 を返します。直し方：resolver で DNS サーバーを指定します。',
       ],
     },
   ])('advises on a proxy_pass with a variable and no resolver ($L)', async ({ L, verdict, heading: h, items }) => {
@@ -1478,24 +1478,24 @@ describe('config check island', () => {
       L: 'en',
       heading: 'Advice from this site',
       items: [
-        'nginx.conf, line 5: listen 443 has no ssl, so https connections to it fail. nginx -t gives no error for this.How to fix it: change line 5 to listen 443 ssl;.',
-        'nginx.conf, line 10: listen 127.0.0.1:443 has no ssl, so https connections to it fail. nginx -t gives no error for this.How to fix it: change line 10 to listen 127.0.0.1:443 ssl;, and name the certificate and its key with ssl_certificate and ssl_certificate_key.',
-        'nginx.conf, line 13: listen 80 has ssl, so http requests to it get a 400. nginx -t gives no error for this.How to fix it: change line 13 to listen 80;.',
-        'nginx.conf, line 20: This server takes https too, so it redirects again after the redirect to https. nginx -t gives no error for this.How to fix it: put the redirect in a server of its own that has only listen 81.',
-        'nginx.conf, line 26: This server takes https too, so it redirects again after the redirect to https. nginx -t gives no error for this.How to fix it: remove line 26.',
-        'nginx.conf, line 31: listen [::]:443 has no ssl, so https connections to it fail. nginx -t gives no error for this.',
+        'nginx.conf, line 5: listen 443 has no ssl, so https connections to it fail.How to fix it: change line 5 to listen 443 ssl;.',
+        'nginx.conf, line 10: listen 127.0.0.1:443 has no ssl, so https connections to it fail.How to fix it: change line 10 to listen 127.0.0.1:443 ssl;, and name the certificate and its key with ssl_certificate and ssl_certificate_key.',
+        'nginx.conf, line 13: listen 80 has ssl, so http requests to it get a 400.How to fix it: change line 13 to listen 80;.',
+        'nginx.conf, line 20: This server takes https too, so it redirects again after the redirect to https.How to fix it: put the redirect in a server of its own that has only listen 81.',
+        'nginx.conf, line 26: This server takes https too, so it redirects again after the redirect to https.How to fix it: remove line 26.',
+        'nginx.conf, line 31: listen [::]:443 has no ssl, so https connections to it fail.',
       ],
     },
     {
       L: 'ja',
       heading: 'このサイトからの助言',
       items: [
-        'nginx.conf の 5 行目：listen 443 に ssl がないので、https ではつながりません。nginx -t では、エラーになりません。直し方：5 行目を listen 443 ssl; にします。',
-        'nginx.conf の 10 行目：listen 127.0.0.1:443 に ssl がないので、https ではつながりません。nginx -t では、エラーになりません。直し方：10 行目を listen 127.0.0.1:443 ssl; にして、ssl_certificate と ssl_certificate_key で証明書と秘密鍵を指定します。',
-        'nginx.conf の 13 行目：listen 80 に ssl があるので、http でつなぐと 400 を返します。nginx -t では、エラーになりません。直し方：13 行目を listen 80; にします。',
-        'nginx.conf の 20 行目：この server は https も受けるので、https に転送した後も、また転送します。nginx -t では、エラーになりません。直し方：転送は、listen 81 だけの server に分けて書きます。',
-        'nginx.conf の 26 行目：この server は https も受けるので、https に転送した後も、また転送します。nginx -t では、エラーになりません。直し方：26 行目を消します。',
-        'nginx.conf の 31 行目：listen [::]:443 に ssl がないので、https ではつながりません。nginx -t では、エラーになりません。',
+        'nginx.conf の 5 行目：listen 443 に ssl がないので、https ではつながりません。直し方：5 行目を listen 443 ssl; にします。',
+        'nginx.conf の 10 行目：listen 127.0.0.1:443 に ssl がないので、https ではつながりません。直し方：10 行目を listen 127.0.0.1:443 ssl; にして、ssl_certificate と ssl_certificate_key で証明書と秘密鍵を指定します。',
+        'nginx.conf の 13 行目：listen 80 に ssl があるので、http でつなぐと 400 を返します。直し方：13 行目を listen 80; にします。',
+        'nginx.conf の 20 行目：この server は https も受けるので、https に転送した後も、また転送します。直し方：転送は、listen 81 だけの server に分けて書きます。',
+        'nginx.conf の 26 行目：この server は https も受けるので、https に転送した後も、また転送します。直し方：26 行目を消します。',
+        'nginx.conf の 31 行目：listen [::]:443 に ssl がないので、https ではつながりません。',
       ],
     },
   ])('advises on https mistakes ($L)', async ({ L, heading: h, items }) => {
@@ -1519,22 +1519,22 @@ describe('config check island', () => {
       L: 'en',
       heading: 'Advice from this site',
       items: [
-        'nginx.conf, line 4: The last value of try_files, $uri/, is where a request goes when no file is there. It leads back to the same place, so nginx answers 500, not 404. nginx -t gives no error for this.How to fix it: change line 4 to location /a { try_files $uri $uri/ =404; }.',
-        'nginx.conf, line 5: The last value of try_files, index.html, does not start with /, so it does not lead to the file in root. nginx -t gives no error for this.How to fix it: change line 5 to location /b { try_files $uri /index.html; }.',
-        'nginx.conf, line 6: There is no location named @nope. When no file is there, nginx answers 500. nginx -t gives no error for this.How to fix it: add location @nope { … } to the same server, or change @nope to =404.',
-        'nginx.conf, line 7: There is no location named @bakend. When no file is there, nginx answers 500. nginx -t gives no error for this.How to fix it: change line 7 to location /d { try_files $uri @backend; }.',
-        'nginx.conf, line 9: The last value of try_files, $uri/, is where a request goes when no file is there. It leads back to the same place, so nginx answers 500, not 404. nginx -t gives no error for this.',
+        'nginx.conf, line 4: The last value of try_files, $uri/, is where a request goes when no file is there. It leads back to the same place, so nginx answers 500, not 404.How to fix it: change line 4 to location /a { try_files $uri $uri/ =404; }.',
+        'nginx.conf, line 5: The last value of try_files, index.html, does not start with /, so it does not lead to the file in root.How to fix it: change line 5 to location /b { try_files $uri /index.html; }.',
+        'nginx.conf, line 6: There is no location named @nope. When no file is there, nginx answers 500.How to fix it: add location @nope { … } to the same server, or change @nope to =404.',
+        'nginx.conf, line 7: There is no location named @bakend. When no file is there, nginx answers 500.How to fix it: change line 7 to location /d { try_files $uri @backend; }.',
+        'nginx.conf, line 9: The last value of try_files, $uri/, is where a request goes when no file is there. It leads back to the same place, so nginx answers 500, not 404.',
       ],
     },
     {
       L: 'ja',
       heading: 'このサイトからの助言',
       items: [
-        'nginx.conf の 4 行目：try_files の最後の $uri/ は、ファイルがないときの転送先です。同じ場所に戻るので、404 ではなく 500 を返します。nginx -t では、エラーになりません。直し方：4 行目を location /a { try_files $uri $uri/ =404; } にします。',
-        'nginx.conf の 5 行目：try_files の最後の index.html は / で始まっていないので、root の中のファイルになりません。nginx -t では、エラーになりません。直し方：5 行目を location /b { try_files $uri /index.html; } にします。',
-        'nginx.conf の 6 行目：@nope という名前の location がありません。ほかのファイルがないときに、500 を返します。nginx -t では、エラーになりません。直し方：同じ server に location @nope { … } を足すか、@nope を =404 にします。',
-        'nginx.conf の 7 行目：@bakend という名前の location がありません。ほかのファイルがないときに、500 を返します。nginx -t では、エラーになりません。直し方：7 行目を location /d { try_files $uri @backend; } にします。',
-        'nginx.conf の 9 行目：try_files の最後の $uri/ は、ファイルがないときの転送先です。同じ場所に戻るので、404 ではなく 500 を返します。nginx -t では、エラーになりません。',
+        'nginx.conf の 4 行目：try_files の最後の $uri/ は、ファイルがないときの転送先です。同じ場所に戻るので、404 ではなく 500 を返します。直し方：4 行目を location /a { try_files $uri $uri/ =404; } にします。',
+        'nginx.conf の 5 行目：try_files の最後の index.html は / で始まっていないので、root の中のファイルになりません。直し方：5 行目を location /b { try_files $uri /index.html; } にします。',
+        'nginx.conf の 6 行目：@nope という名前の location がありません。ほかのファイルがないときに、500 を返します。直し方：同じ server に location @nope { … } を足すか、@nope を =404 にします。',
+        'nginx.conf の 7 行目：@bakend という名前の location がありません。ほかのファイルがないときに、500 を返します。直し方：7 行目を location /d { try_files $uri @backend; } にします。',
+        'nginx.conf の 9 行目：try_files の最後の $uri/ は、ファイルがないときの転送先です。同じ場所に戻るので、404 ではなく 500 を返します。',
       ],
     },
   ])('advises on the last value of try_files ($L)', async ({ L, heading: h, items }) => {
@@ -1553,16 +1553,16 @@ describe('config check island', () => {
       L: 'en',
       heading: 'Advice from this site',
       items: [
-        'nginx.conf, line 4: The whole path of the request is added to root. For a request for /static/x.html, nginx looks for /srv/w/static/static/x.html. nginx -t gives no error for this.How to fix it: change line 4 to location /static { root /srv/w; }.',
-        'nginx.conf, line 5: The whole path of the request is added to root. For a request for /b/x.html, nginx looks for /srv/b/b/x.html. nginx -t gives no error for this.',
+        'nginx.conf, line 4: The whole path of the request is added to root. For a request for /static/x.html, nginx looks for /srv/w/static/static/x.html.How to fix it: change line 4 to location /static { root /srv/w; }.',
+        'nginx.conf, line 5: The whole path of the request is added to root. For a request for /b/x.html, nginx looks for /srv/b/b/x.html.',
       ],
     },
     {
       L: 'ja',
       heading: 'このサイトからの助言',
       items: [
-        'nginx.conf の 4 行目：root には、リクエストのパス全体が足されます。/static/x.html へのリクエストで /srv/w/static/static/x.html を探してしまいます。nginx -t では、エラーになりません。直し方：4 行目を location /static { root /srv/w; } にします。',
-        'nginx.conf の 5 行目：root には、リクエストのパス全体が足されます。/b/x.html へのリクエストで /srv/b/b/x.html を探してしまいます。nginx -t では、エラーになりません。',
+        'nginx.conf の 4 行目：root には、リクエストのパス全体が足されます。/static/x.html へのリクエストで /srv/w/static/static/x.html を探してしまいます。直し方：4 行目を location /static { root /srv/w; } にします。',
+        'nginx.conf の 5 行目：root には、リクエストのパス全体が足されます。/b/x.html へのリクエストで /srv/b/b/x.html を探してしまいます。',
       ],
     },
   ])('advises on a root that repeats the path of its location ($L)', async ({ L, heading: h, items }) => {
@@ -1576,18 +1576,18 @@ describe('config check island', () => {
       L: 'en',
       heading: 'Advice from this site',
       items: [
-        'nginx.conf, line 5: return stands directly in the server, so every request ends there. location /ok on line 6 is never used. nginx -t gives no error for this.How to fix it: change line 5 to location / { return 301 /x; }.',
-        'nginx.conf, line 10: rewrite stands directly in the server, so every request ends there. location / on line 11 and location = /b on line 12 are never used. nginx -t gives no error for this.How to fix it: if the locations are not needed, remove them. If they are, remove the rewrite on line 10.',
-        'nginx.conf, line 16: return stands directly in the server, so every request ends there. location /0 on line 17, location /1 on line 18, location /2 on line 19, location /3 on line 20, location /4 on line 21, and 1 more are never used. nginx -t gives no error for this.How to fix it: change line 16 to location / { return 404; }.',
+        'nginx.conf, line 5: return stands directly in the server, so every request ends there. location /ok on line 6 is never used.How to fix it: change line 5 to location / { return 301 /x; }.',
+        'nginx.conf, line 10: rewrite stands directly in the server, so every request ends there. location / on line 11 and location = /b on line 12 are never used.How to fix it: if the locations are not needed, remove them. If they are, remove the rewrite on line 10.',
+        'nginx.conf, line 16: return stands directly in the server, so every request ends there. location /0 on line 17, location /1 on line 18, location /2 on line 19, location /3 on line 20, location /4 on line 21, and 1 more are never used.How to fix it: change line 16 to location / { return 404; }.',
       ],
     },
     {
       L: 'ja',
       heading: 'このサイトからの助言',
       items: [
-        'nginx.conf の 5 行目：return が server の直下にあるので、すべてのリクエストがここで終わります。6 行目の location /ok は使われません。nginx -t では、エラーになりません。直し方：5 行目を location / { return 301 /x; } にします。',
-        'nginx.conf の 10 行目：rewrite が server の直下にあるので、すべてのリクエストがここで終わります。11 行目の location /、12 行目の location = /b は使われません。nginx -t では、エラーになりません。直し方：location が要らないなら、消します。使うなら、10 行目の rewrite を消します。',
-        'nginx.conf の 16 行目：return が server の直下にあるので、すべてのリクエストがここで終わります。17 行目の location /0、18 行目の location /1、19 行目の location /2、20 行目の location /3、21 行目の location /4、ほか 1 件 は使われません。nginx -t では、エラーになりません。直し方：16 行目を location / { return 404; } にします。',
+        'nginx.conf の 5 行目：return が server の直下にあるので、すべてのリクエストがここで終わります。6 行目の location /ok は使われません。直し方：5 行目を location / { return 301 /x; } にします。',
+        'nginx.conf の 10 行目：rewrite が server の直下にあるので、すべてのリクエストがここで終わります。11 行目の location /、12 行目の location = /b は使われません。直し方：location が要らないなら、消します。使うなら、10 行目の rewrite を消します。',
+        'nginx.conf の 16 行目：return が server の直下にあるので、すべてのリクエストがここで終わります。17 行目の location /0、18 行目の location /1、19 行目の location /2、20 行目の location /3、21 行目の location /4、ほか 1 件 は使われません。直し方：16 行目を location / { return 404; } にします。',
       ],
     },
   ])('advises on locations that a return or rewrite in the server hides ($L)', async ({ L, heading: h, items }) => {
@@ -1606,16 +1606,16 @@ describe('config check island', () => {
       L: 'en',
       heading: 'Advice from this site',
       items: [
-        'nginx.conf, line 5: This proxy_pass sends the request back to the same server (listen 81 on line 4). nginx passes it on again and again and then answers 500 or 502. nginx -t gives no error for this.How to fix it: change proxy_pass to the port of the application.',
-        'nginx.conf, line 8: This proxy_pass sends the request back to the same server. nginx passes it on again and again and then answers 500 or 502. nginx -t gives no error for this.How to fix it: change proxy_pass to the port of the application.',
+        'nginx.conf, line 5: This proxy_pass sends the request back to the same server (listen 81 on line 4). nginx passes it on again and again and then answers 500 or 502.How to fix it: change proxy_pass to the port of the application.',
+        'nginx.conf, line 8: This proxy_pass sends the request back to the same server. nginx passes it on again and again and then answers 500 or 502.How to fix it: change proxy_pass to the port of the application.',
       ],
     },
     {
       L: 'ja',
       heading: 'このサイトからの助言',
       items: [
-        'nginx.conf の 5 行目：この proxy_pass の転送先は、この server 自身です（4 行目の listen 81）。転送を繰り返して、500 か 502 を返します。nginx -t では、エラーになりません。直し方：proxy_pass を、転送したいアプリのポートに変えます。',
-        'nginx.conf の 8 行目：この proxy_pass の転送先は、この server 自身です。転送を繰り返して、500 か 502 を返します。nginx -t では、エラーになりません。直し方：proxy_pass を、転送したいアプリのポートに変えます。',
+        'nginx.conf の 5 行目：この proxy_pass の転送先は、この server 自身です（4 行目の listen 81）。転送を繰り返して、500 か 502 を返します。直し方：proxy_pass を、転送したいアプリのポートに変えます。',
+        'nginx.conf の 8 行目：この proxy_pass の転送先は、この server 自身です。転送を繰り返して、500 か 502 を返します。直し方：proxy_pass を、転送したいアプリのポートに変えます。',
       ],
     },
   ])('advises on a proxy_pass to its own server ($L)', async ({ L, heading: h, items }) => {
@@ -1630,18 +1630,18 @@ describe('config check island', () => {
       L: 'en',
       heading: 'Advice from this site',
       items: [
-        'nginx.conf, line 4: server_name takes no port. The name a.test:88 matches no request. nginx -t gives no error for this.How to fix it: change line 4 to server_name a.test;.',
-        'nginx.conf, line 5: Names in server_name are separated by spaces, not by ,. The name b.test, matches no request. nginx -t gives no error for this.How to fix it: change line 5 to server_name b.test c.test;.',
-        'nginx.conf, line 6: Names in server_name are separated by spaces, not by ,. The name d.test, matches no request. nginx -t gives no error for this.',
+        'nginx.conf, line 4: server_name takes no port. The name a.test:88 matches no request.How to fix it: change line 4 to server_name a.test;.',
+        'nginx.conf, line 5: Names in server_name are separated by spaces, not by ,. The name b.test, matches no request.How to fix it: change line 5 to server_name b.test c.test;.',
+        'nginx.conf, line 6: Names in server_name are separated by spaces, not by ,. The name d.test, matches no request.',
       ],
     },
     {
       L: 'ja',
       heading: 'このサイトからの助言',
       items: [
-        'nginx.conf の 4 行目：server_name にはポートを書けません。a.test:88 という名前は、どのリクエストとも一致しません。nginx -t では、エラーになりません。直し方：4 行目を server_name a.test; にします。',
-        'nginx.conf の 5 行目：server_name の名前は、, ではなく空白で区切ります。b.test, という名前は、どのリクエストとも一致しません。nginx -t では、エラーになりません。直し方：5 行目を server_name b.test c.test; にします。',
-        'nginx.conf の 6 行目：server_name の名前は、, ではなく空白で区切ります。d.test, という名前は、どのリクエストとも一致しません。nginx -t では、エラーになりません。',
+        'nginx.conf の 4 行目：server_name にはポートを書けません。a.test:88 という名前は、どのリクエストとも一致しません。直し方：4 行目を server_name a.test; にします。',
+        'nginx.conf の 5 行目：server_name の名前は、, ではなく空白で区切ります。b.test, という名前は、どのリクエストとも一致しません。直し方：5 行目を server_name b.test c.test; にします。',
+        'nginx.conf の 6 行目：server_name の名前は、, ではなく空白で区切ります。d.test, という名前は、どのリクエストとも一致しません。',
       ],
     },
   ])('advises on a server_name with a port or a comma ($L)', async ({ L, heading: h, items }) => {
@@ -1655,16 +1655,16 @@ describe('config check island', () => {
       L: 'en',
       heading: 'Advice from this site',
       items: [
-        'nginx.conf, line 7: Browsers of today connect with TLS 1.2 or later only. With only TLSv1 TLSv1.1 they cannot connect. nginx -t gives no error for this.How to fix it: change line 7 to ssl_protocols TLSv1.2 TLSv1.3;.',
-        'nginx.conf, line 13: Browsers of today connect with TLS 1.2 or later only. With only SSLv3 TLSv1 they cannot connect. nginx -t gives no error for this.',
+        'nginx.conf, line 7: Browsers of today connect with TLS 1.2 or later only. With only TLSv1 TLSv1.1 they cannot connect.How to fix it: change line 7 to ssl_protocols TLSv1.2 TLSv1.3;.',
+        'nginx.conf, line 13: Browsers of today connect with TLS 1.2 or later only. With only SSLv3 TLSv1 they cannot connect.',
       ],
     },
     {
       L: 'ja',
       heading: 'このサイトからの助言',
       items: [
-        'nginx.conf の 7 行目：今のブラウザは、TLS 1.2 以上でしか接続しません。TLSv1 TLSv1.1 だけでは、つながりません。nginx -t では、エラーになりません。直し方：7 行目を ssl_protocols TLSv1.2 TLSv1.3; にします。',
-        'nginx.conf の 13 行目：今のブラウザは、TLS 1.2 以上でしか接続しません。SSLv3 TLSv1 だけでは、つながりません。nginx -t では、エラーになりません。',
+        'nginx.conf の 7 行目：今のブラウザは、TLS 1.2 以上でしか接続しません。TLSv1 TLSv1.1 だけでは、つながりません。直し方：7 行目を ssl_protocols TLSv1.2 TLSv1.3; にします。',
+        'nginx.conf の 13 行目：今のブラウザは、TLS 1.2 以上でしか接続しません。SSLv3 TLSv1 だけでは、つながりません。',
       ],
     },
   ])('advises on ssl_protocols without TLS 1.2 or later ($L)', async ({ L, heading: h, items }) => {
@@ -1687,18 +1687,18 @@ describe('config check island', () => {
       L: 'en',
       heading: 'Advice from this site',
       items: [
-        'nginx.conf, line 6: allow alone does not keep other addresses out. nginx -t gives no error for this. The deny outside does not count inside a server that has an allow.How to fix it: add deny all; after line 6.',
-        'nginx.conf, line 7: allow alone does not keep other addresses out. nginx -t gives no error for this. The deny outside does not count inside a location that has an allow.How to fix it: change line 7 to location /a { allow 10.0.0.1; deny all; }.',
-        'nginx.conf, line 8: allow alone does not keep other addresses out. nginx -t gives no error for this. The deny outside does not count inside a location that has an allow.',
+        'nginx.conf, line 6: allow alone does not keep other addresses out. The deny outside does not count inside a server that has an allow.How to fix it: add deny all; after line 6.',
+        'nginx.conf, line 7: allow alone does not keep other addresses out. The deny outside does not count inside a location that has an allow.How to fix it: change line 7 to location /a { allow 10.0.0.1; deny all; }.',
+        'nginx.conf, line 8: allow alone does not keep other addresses out. The deny outside does not count inside a location that has an allow.',
       ],
     },
     {
       L: 'ja',
       heading: 'このサイトからの助言',
       items: [
-        'nginx.conf の 6 行目：allow だけでは、ほかのアドレスからのアクセスを止められません。nginx -t では、エラーになりません。外側の deny は、allow を書いた server の中では効きません。直し方：6 行目の次に deny all; を足します。',
-        'nginx.conf の 7 行目：allow だけでは、ほかのアドレスからのアクセスを止められません。nginx -t では、エラーになりません。外側の deny は、allow を書いた location の中では効きません。直し方：7 行目を location /a { allow 10.0.0.1; deny all; } にします。',
-        'nginx.conf の 8 行目：allow だけでは、ほかのアドレスからのアクセスを止められません。nginx -t では、エラーになりません。外側の deny は、allow を書いた location の中では効きません。',
+        'nginx.conf の 6 行目：allow だけでは、ほかのアドレスからのアクセスを止められません。外側の deny は、allow を書いた server の中では効きません。直し方：6 行目の次に deny all; を足します。',
+        'nginx.conf の 7 行目：allow だけでは、ほかのアドレスからのアクセスを止められません。外側の deny は、allow を書いた location の中では効きません。直し方：7 行目を location /a { allow 10.0.0.1; deny all; } にします。',
+        'nginx.conf の 8 行目：allow だけでは、ほかのアドレスからのアクセスを止められません。外側の deny は、allow を書いた location の中では効きません。',
       ],
     },
   ])('advises on an allow without a deny ($L)', async ({ L, heading: h, items }) => {
@@ -1713,15 +1713,13 @@ describe('config check island', () => {
     {
       L: 'en',
       heading: 'Advice from this site',
-      items: [
-        'nginx.conf, line 5: allow alone does not keep other addresses out. nginx -t gives no error for this.How to fix it: add deny all; after line 5.',
-      ],
+      items: ['nginx.conf, line 5: allow alone does not keep other addresses out.How to fix it: add deny all; after line 5.'],
     },
     {
       L: 'ja',
       heading: 'このサイトからの助言',
       items: [
-        'nginx.conf の 5 行目：allow だけでは、ほかのアドレスからのアクセスを止められません。nginx -t では、エラーになりません。直し方：5 行目の次に deny all; を足します。',
+        'nginx.conf の 5 行目：allow だけでは、ほかのアドレスからのアクセスを止められません。直し方：5 行目の次に deny all; を足します。',
       ],
     },
   ])('advises on an allow without any deny around it ($L)', async ({ L, heading: h, items }) => {
@@ -1735,22 +1733,22 @@ describe('config check island', () => {
       L: 'en',
       heading: 'Advice from this site',
       items: [
-        'nginx.conf, line 6: WebSocket cannot be passed on. Without proxy_http_version, nginx 1.24 passes requests on as HTTP/1.0. nginx -t gives no error for this.How to fix it: add proxy_http_version 1.1; in the same block.',
-        'nginx.conf, line 11: WebSocket cannot be passed on, because HTTP/1.0 does not have it. nginx -t gives no error for this.How to fix it: change line 11 to proxy_http_version 1.1;.',
-        'nginx.conf, line 18: WebSocket cannot be passed on. The Connection header is needed too. nginx -t gives no error for this.How to fix it: add proxy_set_header Connection "upgrade"; in the same block.',
-        'nginx.conf, line 22: WebSocket cannot be passed on. It also needs HTTP/1.1 and the Connection header. nginx -t gives no error for this.How to fix it: add proxy_http_version 1.1; and proxy_set_header Connection "upgrade"; in the same block.',
-        'nginx.conf, line 26: WebSocket cannot be passed on, because HTTP/1.0 does not have it. nginx -t gives no error for this.',
+        'nginx.conf, line 6: WebSocket cannot be passed on. Without proxy_http_version, nginx 1.24 passes requests on as HTTP/1.0.How to fix it: add proxy_http_version 1.1; in the same block.',
+        'nginx.conf, line 11: WebSocket cannot be passed on, because HTTP/1.0 does not have it.How to fix it: change line 11 to proxy_http_version 1.1;.',
+        'nginx.conf, line 18: WebSocket cannot be passed on. The Connection header is needed too.How to fix it: add proxy_set_header Connection "upgrade"; in the same block.',
+        'nginx.conf, line 22: WebSocket cannot be passed on. It also needs HTTP/1.1 and the Connection header.How to fix it: add proxy_http_version 1.1; and proxy_set_header Connection "upgrade"; in the same block.',
+        'nginx.conf, line 26: WebSocket cannot be passed on, because HTTP/1.0 does not have it.',
       ],
     },
     {
       L: 'ja',
       heading: 'このサイトからの助言',
       items: [
-        'nginx.conf の 6 行目：WebSocket を転送できません。nginx 1.24 は、proxy_http_version がないと HTTP/1.0 で転送します。nginx -t では、エラーになりません。直し方：同じブロックに proxy_http_version 1.1; を足します。',
-        'nginx.conf の 11 行目：WebSocket を転送できません。HTTP/1.0 では使えないからです。nginx -t では、エラーになりません。直し方：11 行目を proxy_http_version 1.1; にします。',
-        'nginx.conf の 18 行目：WebSocket を転送できません。Connection ヘッダーも要ります。nginx -t では、エラーになりません。直し方：同じブロックに proxy_set_header Connection "upgrade"; を足します。',
-        'nginx.conf の 22 行目：WebSocket を転送できません。HTTP/1.1 での転送と、Connection ヘッダーも要ります。nginx -t では、エラーになりません。直し方：同じブロックに proxy_http_version 1.1;、proxy_set_header Connection "upgrade"; を足します。',
-        'nginx.conf の 26 行目：WebSocket を転送できません。HTTP/1.0 では使えないからです。nginx -t では、エラーになりません。',
+        'nginx.conf の 6 行目：WebSocket を転送できません。nginx 1.24 は、proxy_http_version がないと HTTP/1.0 で転送します。直し方：同じブロックに proxy_http_version 1.1; を足します。',
+        'nginx.conf の 11 行目：WebSocket を転送できません。HTTP/1.0 では使えないからです。直し方：11 行目を proxy_http_version 1.1; にします。',
+        'nginx.conf の 18 行目：WebSocket を転送できません。Connection ヘッダーも要ります。直し方：同じブロックに proxy_set_header Connection "upgrade"; を足します。',
+        'nginx.conf の 22 行目：WebSocket を転送できません。HTTP/1.1 での転送と、Connection ヘッダーも要ります。直し方：同じブロックに proxy_http_version 1.1;、proxy_set_header Connection "upgrade"; を足します。',
+        'nginx.conf の 26 行目：WebSocket を転送できません。HTTP/1.0 では使えないからです。',
       ],
     },
   ])('advises on a location that cannot pass WebSocket on ($L)', async ({ L, heading: h, items }) => {
@@ -1926,7 +1924,7 @@ describe('config check island', () => {
       heading: 'Advice from this site',
       items: [
         'nginx.conf, line 5: With autoindex on, anyone who opens a directory without an index file sees the list of its files.How to fix it: if you do not mean to show the list, remove this line.',
-        'nginx.conf, line 8: With a variable in proxy_pass, nginx looks up the IP address of localhost on every request. There is no resolver, so it cannot, and it answers 502. nginx -t gives no error for this.How to fix it: change line 8 to proxy_pass http://127.0.0.1:81$request_uri;.',
+        'nginx.conf, line 8: With a variable in proxy_pass, nginx looks up the IP address of localhost on every request. There is no resolver, so it cannot, and it answers 502.How to fix it: change line 8 to proxy_pass http://127.0.0.1:81$request_uri;.',
         'nginx.conf, line 11: X-Frame-Options is not sent with error responses such as 404 and 500.How to fix it: to send it with error responses too, write always at the end of the line.',
       ],
     },
@@ -1935,7 +1933,7 @@ describe('config check island', () => {
       heading: 'このサイトからの助言',
       items: [
         'nginx.conf の 5 行目：autoindex on があるので、index ファイルのないディレクトリを開くと、ファイルの一覧が誰にでも見えます。直し方：一覧を見せるつもりがなければ、この行を消します。',
-        'nginx.conf の 8 行目：proxy_pass に変数があると、nginx はリクエストのたびに localhost の IP アドレスを調べます。resolver がないので調べられず、502 を返します。nginx -t では、エラーになりません。直し方：8 行目を proxy_pass http://127.0.0.1:81$request_uri; にします。',
+        'nginx.conf の 8 行目：proxy_pass に変数があると、nginx はリクエストのたびに localhost の IP アドレスを調べます。resolver がないので調べられず、502 を返します。直し方：8 行目を proxy_pass http://127.0.0.1:81$request_uri; にします。',
         'nginx.conf の 11 行目：X-Frame-Options は、404 や 500 などのエラー応答には付きません。直し方：エラー応答にも付けるなら、最後に always を書きます。',
       ],
     },
