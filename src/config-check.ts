@@ -68,6 +68,8 @@ export type ConfigCheckText = {
   realIpProxy: string
   alwaysErrors: string
   alwaysAdd: string
+  autoindexAny: string
+  autoindexOff: string
   fixH: string
   addSemicolon: string
   wrongOutside: string

@@ -127,6 +127,8 @@ export const ja: Strings = {
       '`set_real_ip_from 10.0.0.5;` のように、手前にあるプロキシのアドレスだけを書きます。手前にプロキシがなければ、この行を消します。',
     alwaysErrors: '{h} は、404 や 500 などのエラー応答には付きません。',
     alwaysAdd: 'エラー応答にも付けるなら、最後に `always` を書きます。',
+    autoindexAny: '`autoindex on` があるので、index ファイルのないディレクトリを開くと、ファイルの一覧が誰にでも見えます。',
+    autoindexOff: '一覧を見せるつもりがなければ、この行を消します。',
     fixH: '直し方：',
     addSemicolon: '{n} 行目を {x} にします。',
     wrongOutside: '{d} を、どのブロックの中でもないところに書いています。',

@@ -998,6 +998,8 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     return paragraphs(say(t.alwaysErrors), say(t.alwaysAdd))
   }
 
+  const autoindexExplained = (): Child => paragraphs(<Words text={t.autoindexAny} code={{}} />, <Words text={t.autoindexOff} code={{}} />)
+
   const serversAt = (servers: At[]): Child => {
     const more = Math.max(0, servers.length - MAX_SERVERS)
     const lines = listed(servers.slice(0, MAX_SERVERS).map(lineOf), t.listSep, more > 0 ? t.listSep : t.listAnd)
@@ -1232,6 +1234,7 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
       view.origins.length +
       view.realIps.length +
       view.always.length +
+      view.autoindexes.length +
       view.advice.length ? (
         <section class="mt-6 mb-4 rounded-lg bg-muted px-6 py-4 narrow:px-4">
           <h3 class="mb-2 font-semibold">{t.adviceH}</h3>
@@ -1348,6 +1351,12 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
               <li>
                 {where(one)}
                 {alwaysExplained(one)}
+              </li>
+            ))}
+            {view.autoindexes.map((one) => (
+              <li>
+                {where(one)}
+                {autoindexExplained()}
               </li>
             ))}
             {view.advice.map((m) => (

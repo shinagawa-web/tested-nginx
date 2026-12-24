@@ -30,6 +30,7 @@ import {
 import { type AliasExplanation, explainAlias } from './explain-alias'
 import { type AllowExplanation, explainAllow } from './explain-allow'
 import { type AlwaysExplanation, explainAlways } from './explain-always'
+import { explainAutoindex, type AutoindexExplanation } from './explain-autoindex'
 import { explainBrace } from './explain-brace'
 import { explainBuffers } from './explain-buffers'
 import { explainCertificate } from './explain-certificate'
@@ -122,6 +123,7 @@ export type Checked = Judged & {
   origins?: OriginExplanation[]
   realIps?: RealIpExplanation[]
   always?: AlwaysExplanation[]
+  autoindexes?: AutoindexExplanation[]
   adviceExplanations?: AdviceExplanation[]
 }
 
@@ -734,6 +736,15 @@ const withAlways = (answer: Checked, engine: Engine, files: Files, main: string,
   }
 }
 
+const withAutoindexes = (answer: Checked, engine: Engine, files: Files, main: string, nginx: string): Checked => {
+  try {
+    const autoindexes = explainAutoindex(files, answer, (next) => treeOf(engine, next, main, nginx).tree)
+    return autoindexes.length > 0 ? { ...answer, autoindexes } : answer
+  } catch {
+    return answer
+  }
+}
+
 const swallowingOf = ({ silentSemicolons = [], explanation, error }: Checked, main: string): SilentSemicolon[] => {
   if (explanation?.kind !== 'missing-semicolon' || !explanation.next) return silentSemicolons
   const { next, file = error?.file ?? main } = explanation
@@ -821,7 +832,8 @@ export const checked = (engine: Engine, files: Files, main: string, nginx: strin
   const allowed = withAllows(withTls(passed, engine, files, main, nginx), engine, files, main, nginx)
   const limited = withPhps(withUris(allowed, engine, files, main, nginx), engine, files, main, nginx)
   const opened = withOrigins(withTargets(limited, engine, files, main, nginx), engine, files, main, nginx)
-  const answer = withAlways(withRealIps(opened, engine, files, main, nginx), engine, files, main, nginx)
+  const headed = withAlways(withRealIps(opened, engine, files, main, nginx), engine, files, main, nginx)
+  const answer = withAutoindexes(headed, engine, files, main, nginx)
   const kept = { ...answer, advice: answer.advice.filter((m) => !isScriptAdvice(m)) }
   const dropped = withAdviceExplained(kept, engine, files, main, nginx)
   const slashed = withFixesExplained(dropped, engine, files, main, nginx, explainSlashes, (m) => slashOf(m) !== null)
