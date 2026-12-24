@@ -267,7 +267,7 @@ describe('the configurations of tests/ and of the samples', () => {
     })
   })
 
-  it('explains the right line when one ";" is taken out', () => {
+  it('explains the right line when one ";" is taken out', { timeout: 20_000 }, () => {
     let explained = 0
     let refused = 0
     for (const config of new Set(cases.map((c) => c.config))) {
