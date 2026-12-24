@@ -1269,6 +1269,30 @@ describe('config check island', () => {
       L: 'en',
       heading: 'Advice from this site',
       items: [
+        'nginx.conf, line 5: $uri has %0a in the request turned into a real line break, so a link can add headers such as Set-Cookie to the response. nginx -t gives no error for this.How to fix it: change line 5 to add_header X-P $request_uri;. $request_uri also has the part after ?.',
+        'nginx.conf, line 9: ${uri} has %0a in the request turned into a real line break, so a link can add headers such as Set-Cookie to the response. nginx -t gives no error for this.How to fix it: use $request_uri, which stays as it was sent. It also has the part after ?.',
+      ],
+    },
+    {
+      L: 'ja',
+      heading: 'このサイトからの助言',
+      items: [
+        'nginx.conf の 5 行目：$uri では、リクエストの %0a が本物の改行に戻るので、細工した URL で、応答に Set-Cookie などのヘッダーを足せてしまいます。nginx -t では、エラーになりません。直し方：5 行目を add_header X-P $request_uri; にします。$request_uri には、? から後ろも含まれます。',
+        'nginx.conf の 9 行目：${uri} では、リクエストの %0a が本物の改行に戻るので、細工した URL で、応答に Set-Cookie などのヘッダーを足せてしまいます。nginx -t では、エラーになりません。直し方：届いたままの値の $request_uri を使います。? から後ろも含まれます。',
+      ],
+    },
+  ])('advises on a decoded path in an added header ($L)', async ({ L, heading: h, items }) => {
+    await mount(L)
+    const pass = 'proxy_pass http://127.0.0.1:81;'
+    await type(inHttp(`server {\nlocation /a {\nadd_header X-P $uri;\n${pass}\n}\nlocation /b {\nadd_header X-P \${uri}b;\n${pass}\n}\n}`))
+    expect(list(h)).toEqual(items)
+  })
+
+  it.each<{ L: 'en' | 'ja'; heading: string; items: string[] }>([
+    {
+      L: 'en',
+      heading: 'Advice from this site',
+      items: [
         'nginx.conf, line 4: A request such as /admin/x.php goes to location ~ \\.php$ on line 7, so the restriction in location /admin/ does not apply to it. nginx -t gives no error for this.How to fix it: put a copy of location ~ \\.php$ inside location /admin/. Do not use ^~ for this: it makes nginx send the PHP source as it is.',
         'nginx.conf, line 12: A request such as /b/x.php goes to location ~ \\.php$ on line 1 of php.conf, so the restriction in location /b does not apply to it. nginx -t gives no error for this.How to fix it: put a copy of location ~ \\.php$ inside location /b. Do not use ^~ for this: it makes nginx send the PHP source as it is.',
       ],
