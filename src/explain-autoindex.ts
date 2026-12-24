@@ -1,6 +1,6 @@
 import type { CheckAnswer, Directive, Files } from '@shinagawa-web/twinx-engine'
 import { samePlace } from './check-view'
-import { prefixOf } from './explain-advice'
+import { isRegex, prefixOf } from './explain-advice'
 import { KNOWN_INCLUDES, UNREAD, withUnread } from './explain-resolver'
 import { named } from './explain-ssl'
 import { isRestricted } from './explain-target'
@@ -11,9 +11,13 @@ export type AutoindexExplanation = {
   line: number
 }
 
-const ANSWERS_ITSELF = /^(?:return|\w+_pass)$/
+const ANSWERS_ITSELF = /^(?:return|stub_status|empty_gif|\w+_pass)$/
+const ENDS_IN_EXTENSION = /\\\.[\w()|?:]+\$$/
 
-const isOneFile = ({ args }: Directive): boolean => (args[0] ?? '').startsWith('=') && !args[args.length - 1].endsWith('/')
+const takesOnlyFiles = (location: Directive): boolean => {
+  const last = location.args.at(-1) ?? ''
+  return isRegex(location) ? ENDS_IN_EXTENSION.test(last) : (location.args[0] ?? '').startsWith('=') && !last.endsWith('/')
+}
 
 const skipsDirectories = ({ args }: Directive): boolean => !args.slice(0, -1).some((path) => path.endsWith('/'))
 
@@ -21,7 +25,7 @@ const locationsIn = (block: Directive[], outer: Directive[][]): Directive[][][] 
   named(block, 'location').flatMap((location) => {
     const own = location.block ?? []
     const around = [own, ...outer]
-    return [...(isOneFile(location) ? [] : [around]), ...locationsIn(own, around)]
+    return [...(takesOnlyFiles(location) ? [] : [around]), ...locationsIn(own, around)]
   })
 
 const placesIn = (server: Directive[], http: Directive[]): Directive[][][] => {
