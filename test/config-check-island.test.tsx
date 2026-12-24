@@ -1418,6 +1418,27 @@ describe('config check island', () => {
     expect(names).toEqual(expect.arrayContaining(['X-Frame-Options', 'X-Content-Type-Options', 'Referrer-Policy', 'always']))
   })
 
+  it.each<{ L: 'en' | 'ja'; heading: string; items: string[] }>([
+    {
+      L: 'en',
+      heading: 'Advice from this site',
+      items: [
+        'nginx.conf, line 5: With autoindex on, anyone who opens a directory without an index file sees the list of its files.How to fix it: if you do not mean to show the list, remove this line.',
+      ],
+    },
+    {
+      L: 'ja',
+      heading: 'このサイトからの助言',
+      items: [
+        'nginx.conf の 5 行目：autoindex on があるので、index ファイルのないディレクトリを開くと、ファイルの一覧が誰にでも見えます。直し方：一覧を見せるつもりがなければ、この行を消します。',
+      ],
+    },
+  ])('advises on a list of files that anyone can see ($L)', async ({ L, heading: h, items }) => {
+    await mount(L)
+    await type(inHttp('server {\nlocation /a {\nautoindex on;\n}\n}'))
+    expect(list(h)).toEqual(items)
+  })
+
   it.each<{ L: 'en' | 'ja'; verdict: string; heading: string; items: string[] }>([
     {
       L: 'en',

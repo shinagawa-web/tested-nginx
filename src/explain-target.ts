@@ -43,7 +43,7 @@ const passesIn = (block: Directive[], outer: Directive[][]): Pass[] =>
     return [...passes.map((directive) => ({ directive, own, around })), ...passesIn(own, around)]
   })
 
-const isRestricted = (block: Directive[]): boolean => block.some((d) => d.name === 'internal' || isRestriction(d))
+export const isRestricted = (block: Directive[]): boolean => block.some((d) => d.name === 'internal' || isRestriction(d))
 
 const mayCheck = (block: Directive[], name: string): boolean =>
   named(block, UNREAD).length > 0 || named(block, 'if').some(({ args }) => useOf(name).test(args.join(' ')))
