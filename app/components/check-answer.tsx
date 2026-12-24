@@ -61,7 +61,7 @@ import type { ConflictExplanation, WarningExplanation } from '../../src/explain-
 import { fill } from '../../src/upgrade'
 import { Fmt } from './fmt'
 
-type Props = { view: CheckView; nginx: string; t: ConfigCheckText }
+type Props = { view: CheckView; files: string[]; nginx: string; t: ConfigCheckText }
 
 const MAX_SERVERS = 5
 const MAX_NAMES = 3
@@ -137,7 +137,7 @@ const unjudgedSubject = (u: Unjudged): string | null => {
   }
 }
 
-export const CheckAnswer = ({ view, nginx, t }: Props) => {
+export const CheckAnswer = ({ view, files: given, nginx, t }: Props) => {
   const { why } = view
   const where = ({ file, line }: Place) =>
     line === null ? null : (
@@ -1133,6 +1133,34 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     }
   }
 
+  const withPlace = <T extends Place>(xs: T[], say: (x: T) => Child) => xs.map((x) => ({ file: x.file, line: x.line, content: say(x) }))
+  const order = [...given, null]
+  const advice = [
+    ...withPlace(view.silentSemicolons, silentExplained),
+    ...withPlace(view.silentCharacters, silentCharactersExplained),
+    ...withPlace(view.aliases, aliasExplained),
+    ...withPlace(view.resolvers, resolverExplained),
+    ...withPlace(view.websockets, websocketExplained),
+    ...withPlace(view.https, httpsExplained),
+    ...withPlace(view.tryFiles, tryFilesExplained),
+    ...withPlace(view.roots, rootExplained),
+    ...withPlace(view.hidden, hiddenExplained),
+    ...withPlace(view.selfPasses, selfExplained),
+    ...withPlace(view.serverNames, serverNameExplained),
+    ...withPlace(view.tls, tlsExplained),
+    ...withPlace(view.allows, allowExplained),
+    ...withPlace(view.uris, uriExplained),
+    ...withPlace(view.phps, phpExplained),
+    ...withPlace(view.targets, targetExplained),
+    ...withPlace(view.origins, originExplained),
+    ...withPlace(view.realIps, realIpExplained),
+    ...withPlace(view.always, alwaysExplained),
+    ...withPlace(view.autoindexes, autoindexExplained),
+    ...withPlace(view.advice, (m) => ('kind' in m ? adviceExplained(m) : m.message)),
+  ].sort(
+    (x, y) => order.indexOf(x.file) - order.indexOf(y.file) || (x.line ?? Number.MAX_SAFE_INTEGER) - (y.line ?? Number.MAX_SAFE_INTEGER),
+  )
+
   const items = (xs: Note[], say = words) =>
     xs.map((n) => (
       <li>
@@ -1215,154 +1243,14 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
           </ul>
         </>
       ) : null}
-      {view.silentSemicolons.length +
-      view.silentCharacters.length +
-      view.aliases.length +
-      view.resolvers.length +
-      view.websockets.length +
-      view.https.length +
-      view.tryFiles.length +
-      view.roots.length +
-      view.hidden.length +
-      view.selfPasses.length +
-      view.serverNames.length +
-      view.tls.length +
-      view.allows.length +
-      view.uris.length +
-      view.phps.length +
-      view.targets.length +
-      view.origins.length +
-      view.realIps.length +
-      view.always.length +
-      view.autoindexes.length +
-      view.advice.length ? (
+      {advice.length ? (
         <section class="mt-6 mb-4 rounded-lg bg-muted px-6 py-4 narrow:px-4">
           <h3 class="mb-2 font-semibold">{t.adviceH}</h3>
           <ul class="list-disc pl-[1.2em] wrap-anywhere">
-            {view.silentSemicolons.map((s) => (
-              <li>
-                {where(s)}
-                {silentExplained(s)}
-              </li>
-            ))}
-            {view.silentCharacters.map((s) => (
-              <li>
-                {where(s)}
-                {silentCharactersExplained(s)}
-              </li>
-            ))}
-            {view.aliases.map((a) => (
-              <li>
-                {where(a)}
-                {aliasExplained(a)}
-              </li>
-            ))}
-            {view.resolvers.map((r) => (
-              <li>
-                {where(r)}
-                {resolverExplained(r)}
-              </li>
-            ))}
-            {view.websockets.map((w) => (
-              <li>
-                {where(w)}
-                {websocketExplained(w)}
-              </li>
-            ))}
-            {view.https.map((h) => (
-              <li>
-                {where(h)}
-                {httpsExplained(h)}
-              </li>
-            ))}
-            {view.tryFiles.map((f) => (
-              <li>
-                {where(f)}
-                {tryFilesExplained(f)}
-              </li>
-            ))}
-            {view.roots.map((r) => (
-              <li>
-                {where(r)}
-                {rootExplained(r)}
-              </li>
-            ))}
-            {view.hidden.map((h) => (
-              <li>
-                {where(h)}
-                {hiddenExplained(h)}
-              </li>
-            ))}
-            {view.selfPasses.map((s) => (
-              <li>
-                {where(s)}
-                {selfExplained(s)}
-              </li>
-            ))}
-            {view.serverNames.map((s) => (
-              <li>
-                {where(s)}
-                {serverNameExplained(s)}
-              </li>
-            ))}
-            {view.tls.map((one) => (
+            {advice.map((one) => (
               <li>
                 {where(one)}
-                {tlsExplained(one)}
-              </li>
-            ))}
-            {view.allows.map((one) => (
-              <li>
-                {where(one)}
-                {allowExplained(one)}
-              </li>
-            ))}
-            {view.uris.map((one) => (
-              <li>
-                {where(one)}
-                {uriExplained(one)}
-              </li>
-            ))}
-            {view.phps.map((one) => (
-              <li>
-                {where(one)}
-                {phpExplained(one)}
-              </li>
-            ))}
-            {view.targets.map((one) => (
-              <li>
-                {where(one)}
-                {targetExplained(one)}
-              </li>
-            ))}
-            {view.origins.map((one) => (
-              <li>
-                {where(one)}
-                {originExplained(one)}
-              </li>
-            ))}
-            {view.realIps.map((one) => (
-              <li>
-                {where(one)}
-                {realIpExplained(one)}
-              </li>
-            ))}
-            {view.always.map((one) => (
-              <li>
-                {where(one)}
-                {alwaysExplained(one)}
-              </li>
-            ))}
-            {view.autoindexes.map((one) => (
-              <li>
-                {where(one)}
-                {autoindexExplained()}
-              </li>
-            ))}
-            {view.advice.map((m) => (
-              <li>
-                {where(m)}
-                {'kind' in m ? adviceExplained(m) : m.message}
+                {one.content}
               </li>
             ))}
           </ul>

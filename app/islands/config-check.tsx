@@ -7,7 +7,9 @@ import { field, label, noSpellcheck, row, textarea } from '../components/fields'
 import { Fmt } from '../components/fmt'
 import { ask, preload } from '../engine-client'
 
-type Result = { state: 'empty' | 'checking' | 'failed' } | { state: 'answered'; nginx: string; answer: Checked; dump: boolean }
+type Result =
+  | { state: 'empty' | 'checking' | 'failed' }
+  | { state: 'answered'; nginx: string; answer: Checked; files: string[]; dump: boolean }
 
 export default function ConfigCheck(p: ConfigCheckProps) {
   const { t } = p
@@ -28,7 +30,7 @@ export default function ConfigCheck(p: ConfigCheckProps) {
     setResult({ state: 'checking' })
     try {
       const answer = await ask({ kind: 'check', files: read.files, main: read.main, nginx: at })
-      if (id === latest.current) setResult({ state: 'answered', nginx: at, answer, dump: read.dump })
+      if (id === latest.current) setResult({ state: 'answered', nginx: at, answer, files: Object.keys(read.files), dump: read.dump })
     } catch {
       if (id === latest.current) setResult({ state: 'failed' })
     }
@@ -83,7 +85,7 @@ export default function ConfigCheck(p: ConfigCheckProps) {
         ) : result.state === 'failed' ? (
           <p>{t.failed}</p>
         ) : result.state === 'answered' ? (
-          <CheckAnswer view={checkView(result.answer, result.dump)} nginx={result.nginx} t={t} />
+          <CheckAnswer view={checkView(result.answer, result.dump)} files={result.files} nginx={result.nginx} t={t} />
         ) : null}
       </div>
     </div>

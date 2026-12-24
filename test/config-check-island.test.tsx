@@ -1177,10 +1177,10 @@ describe('config check island', () => {
     expect(box?.querySelector(':scope > p')).toBeNull()
     expect(list('Advice from this site')).toEqual([
       '/etc/nginx/conf.d/site.conf, line 5: X-Frame-Options is not sent with error responses such as 404 and 500.How to fix it: to send it with error responses too, write always at the end of the line.',
-      '/etc/nginx/conf.d/site.conf, line 11: This location has its own add_header, so what is set outside it has no effect here: X-Frame-Options (line 5).How to fix it: if it should apply here too, add add_header_inherit merge; to this location.',
       '/etc/nginx/conf.d/site.conf, line 8: The location /app does not end with /, but the URL of proxy_pass does. So a request for /app/x is sent on as //x.How to fix it: change location /app { on line 7 to location /app/ {. Then /app/x is sent on as /x, and a request for /app is redirected to /app/.',
-      '/etc/nginx/conf.d/site.conf, line 22: This location is never used: location ~ .* on line 19, written before it, handles all of the same requests.How to fix it: move this location before location ~ .* on line 19.',
+      '/etc/nginx/conf.d/site.conf, line 11: This location has its own add_header, so what is set outside it has no effect here: X-Frame-Options (line 5).How to fix it: if it should apply here too, add add_header_inherit merge; to this location.',
       '/etc/nginx/conf.d/site.conf, line 15: For a request that matches this if, try_files on line 14 is not run.How to fix it: move this if out of the location, into the server.',
+      '/etc/nginx/conf.d/site.conf, line 22: This location is never used: location ~ .* on line 19, written before it, handles all of the same requests.How to fix it: move this location before location ~ .* on line 19.',
     ])
   })
 
@@ -1786,7 +1786,7 @@ describe('config check island', () => {
         'nginx.conf の 6 行目：root /b の末尾に ; がありません。nginx はエラーを出しませんが、7 行目の autoindex は index の値として読まれるので、効きません。直し方：6 行目を root /b; にします。',
       ],
     },
-  ])('advises on a missing ";" that nginx accepts, before the advice of the engine ($L)', async ({ L, heading: h, items }) => {
+  ])('advises on a missing ";" that nginx accepts, with the advice of the engine ($L)', async ({ L, heading: h, items }) => {
     await mount(L)
     const text = 'events {}\nhttp {\nserver {\nlisten 80;\nindex a\nroot /b\nautoindex on;\n}\n}\n'
     await type(text)
@@ -1800,7 +1800,7 @@ describe('config check island', () => {
     ])
     ask.mockImplementation(async (q) => ({ ...(await byEngine(q)), advice: [{ message: 'x', file: 'nginx.conf', line: 4 }] }))
     await type(`${text}\n`)
-    expect(list(h)).toEqual([...items, L === 'en' ? 'nginx.conf, line 4: x' : 'nginx.conf の 4 行目：x'])
+    expect(list(h)).toEqual([L === 'en' ? 'nginx.conf, line 4: x' : 'nginx.conf の 4 行目：x', ...items])
   })
 
   it.each<{ L: 'en' | 'ja'; heading: string; merge: string; repeat: string }>([
@@ -1840,18 +1840,18 @@ describe('config check island', () => {
       L: 'en',
       heading: 'Advice from this site',
       items: [
-        'p.conf, line 1: The location /app does not end with /, but the URL of proxy_pass does. So a request for /app/x is sent on as //x.How to fix it: change location /app { on line 3 of nginx.conf to location /app/ {. Then /app/x is sent on as /x, and a request for /app is redirected to /app/.',
         'nginx.conf, line 5: The location /w/ ends with /, but the URL of proxy_pass does not. So a request for /w/x is sent on as /webx.How to fix it: change proxy_pass http://h/web; on line 5 to proxy_pass http://h/web/;. Then /w/x is sent on as /web/x.',
         'nginx.conf, line 8: The location /ws/ ends with /, but the URL of proxy_pass does not. So a request for /ws/x is sent on as /s.phpx.How to fix it: if only requests for /ws/ should be sent on, change location /ws/ { on line 7 to location = /ws/ {.',
+        'p.conf, line 1: The location /app does not end with /, but the URL of proxy_pass does. So a request for /app/x is sent on as //x.How to fix it: change location /app { on line 3 of nginx.conf to location /app/ {. Then /app/x is sent on as /x, and a request for /app is redirected to /app/.',
       ],
     },
     {
       L: 'ja',
       heading: 'このサイトからの助言',
       items: [
-        'p.conf の 1 行目：/app の location は / で終わっていませんが、proxy_pass の URL は / で終わっています。そのため、/app/x へのリクエストは //x として転送されます。直し方：nginx.conf の 3 行目の location /app { を location /app/ { にします。/app/x は /x として転送されます。/app へのリクエストは、/app/ へリダイレクトされます。',
         'nginx.conf の 5 行目：/w/ の location は / で終わっていますが、proxy_pass の URL は / で終わっていません。そのため、/w/x へのリクエストは /webx として転送されます。直し方：5 行目の proxy_pass http://h/web; を proxy_pass http://h/web/; にします。/w/x は /web/x として転送されます。',
         'nginx.conf の 8 行目：/ws/ の location は / で終わっていますが、proxy_pass の URL は / で終わっていません。そのため、/ws/x へのリクエストは /s.phpx として転送されます。直し方：/ws/ へのリクエストだけを転送するなら、7 行目の location /ws/ { を location = /ws/ { にします。',
+        'p.conf の 1 行目：/app の location は / で終わっていませんが、proxy_pass の URL は / で終わっています。そのため、/app/x へのリクエストは //x として転送されます。直し方：nginx.conf の 3 行目の location /app { を location /app/ { にします。/app/x は /x として転送されます。/app へのリクエストは、/app/ へリダイレクトされます。',
       ],
     },
   ])('explains a "/" that only the location or the URL of proxy_pass ends with ($L)', async ({ L, heading: h, items }) => {
@@ -1889,12 +1889,12 @@ describe('config check island', () => {
       L: 'en',
       heading: 'Advice from this site',
       items: [
-        'nginx.conf, line 11: This location is never used: location ~ \\.php$ on line 8, written before it, handles all of the same requests.How to fix it: remove one of them. If you need the settings of both, put them together in one location.',
-        'nginx.conf, line 17: This location is never used: location ~ .* on line 1 of q.conf, written before it, handles all of the same requests.How to fix it: move this location before location ~ .* on line 1 of q.conf.',
         'nginx.conf, line 5: For a request that matches this if, try_files on line 1 of p.conf is not run.How to fix it: move this if out of the location, into the server.',
         'nginx.conf, line 6: For a request that matches this if, try_files on line 1 of p.conf is not run.How to fix it: take this if out, and set the value with a map in http.',
         'nginx.conf, line 9: This fastcgi_pass gets no fastcgi_param at all, so PHP runs nothing and answers with an empty page.How to fix it: add include fastcgi_params; and fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name; next to this fastcgi_pass.',
+        'nginx.conf, line 11: This location is never used: location ~ \\.php$ on line 8, written before it, handles all of the same requests.How to fix it: remove one of them. If you need the settings of both, put them together in one location.',
         'nginx.conf, line 14: This fastcgi_pass gets no SCRIPT_FILENAME, so PHP does not know which file to run and answers File not found.How to fix it: add fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name; next to this fastcgi_pass.',
+        'nginx.conf, line 17: This location is never used: location ~ .* on line 1 of q.conf, written before it, handles all of the same requests.How to fix it: move this location before location ~ .* on line 1 of q.conf.',
         'nginx.conf, line 22: This fastcgi_pass gets no SCRIPT_FILENAME, so PHP does not know which file to run and answers File not found.How to fix it: add fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name; next to the fastcgi_param on line 20.',
       ],
     },
@@ -1902,12 +1902,12 @@ describe('config check island', () => {
       L: 'ja',
       heading: 'このサイトからの助言',
       items: [
-        'nginx.conf の 11 行目：この location は使われません。先に書いてある 8 行目の location ~ \\.php$ が、同じリクエストを全部処理するからです。直し方：どちらかを消します。両方の設定が要るなら、1 つの location にまとめます。',
-        'nginx.conf の 17 行目：この location は使われません。先に書いてある q.conf の 1 行目の location ~ .* が、同じリクエストを全部処理するからです。直し方：この location を、q.conf の 1 行目の location ~ .* より前に移します。',
         'nginx.conf の 5 行目：この if に当たるリクエストでは、p.conf の 1 行目の try_files は動きません。直し方：この if を、location の外の server に移します。',
         'nginx.conf の 6 行目：この if に当たるリクエストでは、p.conf の 1 行目の try_files は動きません。直し方：この if をやめて、http に書く map で値を決めます。',
         'nginx.conf の 9 行目：この fastcgi_pass には fastcgi_param が 1 つも渡らないので、PHP は何も動かさず、空のページを返します。直し方：この fastcgi_pass と同じ場所に、include fastcgi_params;、fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name; を足します。',
+        'nginx.conf の 11 行目：この location は使われません。先に書いてある 8 行目の location ~ \\.php$ が、同じリクエストを全部処理するからです。直し方：どちらかを消します。両方の設定が要るなら、1 つの location にまとめます。',
         'nginx.conf の 14 行目：この fastcgi_pass には SCRIPT_FILENAME が渡らないので、PHP はどのファイルを動かすかがわからず、File not found. を返します。直し方：この fastcgi_pass と同じ場所に、fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name; を足します。',
+        'nginx.conf の 17 行目：この location は使われません。先に書いてある q.conf の 1 行目の location ~ .* が、同じリクエストを全部処理するからです。直し方：この location を、q.conf の 1 行目の location ~ .* より前に移します。',
         'nginx.conf の 22 行目：この fastcgi_pass には SCRIPT_FILENAME が渡らないので、PHP はどのファイルを動かすかがわからず、File not found. を返します。直し方：20 行目の fastcgi_param と同じ場所に、fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name; を足します。',
       ],
     },
@@ -1918,6 +1918,97 @@ describe('config check island', () => {
     const parts = '# configuration file p.conf:\ntry_files $uri =404;\n\n# configuration file q.conf:\nlocation ~ .* { return 403; }\n'
     await type(`# configuration file nginx.conf:\n${text}\n${parts}`)
     expect(list(h)).toEqual(items)
+  })
+
+  it.each<{ L: 'en' | 'ja'; heading: string; items: string[] }>([
+    {
+      L: 'en',
+      heading: 'Advice from this site',
+      items: [
+        'nginx.conf, line 5: With autoindex on, anyone who opens a directory without an index file sees the list of its files.How to fix it: if you do not mean to show the list, remove this line.',
+        'nginx.conf, line 8: With a variable in proxy_pass, nginx looks up the IP address of localhost on every request. There is no resolver, so it cannot, and it answers 502. nginx -t gives no error for this.How to fix it: change line 8 to proxy_pass http://127.0.0.1:81$request_uri;.',
+        'nginx.conf, line 11: X-Frame-Options is not sent with error responses such as 404 and 500.How to fix it: to send it with error responses too, write always at the end of the line.',
+      ],
+    },
+    {
+      L: 'ja',
+      heading: 'このサイトからの助言',
+      items: [
+        'nginx.conf の 5 行目：autoindex on があるので、index ファイルのないディレクトリを開くと、ファイルの一覧が誰にでも見えます。直し方：一覧を見せるつもりがなければ、この行を消します。',
+        'nginx.conf の 8 行目：proxy_pass に変数があると、nginx はリクエストのたびに localhost の IP アドレスを調べます。resolver がないので調べられず、502 を返します。nginx -t では、エラーになりません。直し方：8 行目を proxy_pass http://127.0.0.1:81$request_uri; にします。',
+        'nginx.conf の 11 行目：X-Frame-Options は、404 や 500 などのエラー応答には付きません。直し方：エラー応答にも付けるなら、最後に always を書きます。',
+      ],
+    },
+  ])('gives the advice of several kinds in the order of the lines ($L)', async ({ L, heading: h, items }) => {
+    await mount(L)
+    const passed = 'location /b {\nproxy_pass http://localhost:81$request_uri;\n}'
+    await type(inHttp(`server {\nlocation /a {\nautoindex on;\n}\n${passed}\nlocation /c {\nadd_header X-Frame-Options DENY;\n}\n}`))
+    expect(list(h)).toEqual(items)
+  })
+
+  it.each<{ L: 'en' | 'ja'; heading: string; items: string[] }>([
+    {
+      L: 'en',
+      heading: 'Advice from this site',
+      items: [
+        'nginx.conf, line 5: X-Frame-Options is not sent with error responses such as 404 and 500.How to fix it: to send it with error responses too, write always at the end of the line.',
+        'nginx.conf, line 5: With autoindex on, anyone who opens a directory without an index file sees the list of its files.How to fix it: if you do not mean to show the list, remove this line.',
+        'nginx.conf, line 8: X-Frame-Options is not sent with error responses such as 404 and 500.How to fix it: to send it with error responses too, write always at the end of the line.',
+      ],
+    },
+    {
+      L: 'ja',
+      heading: 'このサイトからの助言',
+      items: [
+        'nginx.conf の 5 行目：X-Frame-Options は、404 や 500 などのエラー応答には付きません。直し方：エラー応答にも付けるなら、最後に always を書きます。',
+        'nginx.conf の 5 行目：autoindex on があるので、index ファイルのないディレクトリを開くと、ファイルの一覧が誰にでも見えます。直し方：一覧を見せるつもりがなければ、この行を消します。',
+        'nginx.conf の 8 行目：X-Frame-Options は、404 や 500 などのエラー応答には付きません。直し方：エラー応答にも付けるなら、最後に always を書きます。',
+      ],
+    },
+  ])('keeps two pieces of advice for one line together, in the order of the kinds ($L)', async ({ L, heading: h, items }) => {
+    await mount(L)
+    const frame = 'add_header X-Frame-Options DENY;'
+    await type(inHttp(`server {\nlocation /a {\nautoindex on; ${frame}\n}\nlocation /b {\n${frame}\n}\n}`))
+    expect(list(h)).toEqual(items)
+  })
+
+  it.each<{ L: 'en' | 'ja'; heading: string; items: string[] }>([
+    {
+      L: 'en',
+      heading: 'Advice from this site',
+      items: [
+        'nginx.conf, line 7: With autoindex on, anyone who opens a directory without an index file sees the list of its files.How to fix it: if you do not mean to show the list, remove this line.',
+        'b.conf, line 4: With autoindex on, anyone who opens a directory without an index file sees the list of its files.How to fix it: if you do not mean to show the list, remove this line.',
+        'b.conf, line 5: X-Frame-Options is not sent with error responses such as 404 and 500.How to fix it: to send it with error responses too, write always at the end of the line.',
+        'a.conf, line 3: With autoindex on, anyone who opens a directory without an index file sees the list of its files.How to fix it: if you do not mean to show the list, remove this line.',
+      ],
+    },
+    {
+      L: 'ja',
+      heading: 'このサイトからの助言',
+      items: [
+        'nginx.conf の 7 行目：autoindex on があるので、index ファイルのないディレクトリを開くと、ファイルの一覧が誰にでも見えます。直し方：一覧を見せるつもりがなければ、この行を消します。',
+        'b.conf の 4 行目：autoindex on があるので、index ファイルのないディレクトリを開くと、ファイルの一覧が誰にでも見えます。直し方：一覧を見せるつもりがなければ、この行を消します。',
+        'b.conf の 5 行目：X-Frame-Options は、404 や 500 などのエラー応答には付きません。直し方：エラー応答にも付けるなら、最後に always を書きます。',
+        'a.conf の 3 行目：autoindex on があるので、index ファイルのないディレクトリを開くと、ファイルの一覧が誰にでも見えます。直し方：一覧を見せるつもりがなければ、この行を消します。',
+      ],
+    },
+  ])('gives the advice in the order in which the files were pasted, then of the lines ($L)', async ({ L, heading: h, items }) => {
+    await mount(L)
+    const main = inHttp('include a.conf;\ninclude b.conf;\nserver {\nlocation /n {\nautoindex on;\n}\n}')
+    const b = 'server {\nlisten 82;\nlocation /b {\nautoindex on;\nadd_header X-Frame-Options DENY;\n}\n}\n'
+    const a = 'server {\nlisten 81;\nautoindex on;\n}\n'
+    await type(`# configuration file nginx.conf:\n${main}\n# configuration file b.conf:\n${b}\n# configuration file a.conf:\n${a}`)
+    expect(list(h)).toEqual(items)
+  })
+
+  it('gives advice without a line after the rest of its file, and advice without a file last', async () => {
+    const at = (file: string | null, line: number | null, message: string) => ({ message, file, line })
+    const advice = [at(null, null, 'no file'), at('nginx.conf', null, 'no line'), at('a.conf', 1, 'x'), at('nginx.conf', 3, 'y')]
+    ask.mockImplementation(async (q) => ({ ...(await byEngine(q)), advice }))
+    await mount()
+    await type(`# configuration file nginx.conf:\n${inHttp('include a.conf;')}\n# configuration file a.conf:\ngzip on;\n`)
+    expect(list('Advice from this site')).toEqual(['nginx.conf, line 3: y', 'no line', 'a.conf, line 1: x', 'no file'])
   })
 
   it('shows a conflict under what nginx says, as the engine gives it (07-duplicate-server-name)', async () => {

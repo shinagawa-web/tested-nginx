@@ -40,7 +40,7 @@ const Sample = ({ name, text, nginx, L }: { name: string; text: string; nginx: s
       const answer = checkByEngine({ ...read, nginx })
       const view = checkView(answer, read.dump)
       state = view.state
-      body = <CheckAnswer view={view} nginx={nginx} t={t} />
+      body = <CheckAnswer view={view} files={Object.keys(read.files)} nginx={nginx} t={t} />
     } catch {
       state = 'failed'
       body = <p>{t.failed}</p>
