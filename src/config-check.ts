@@ -60,6 +60,8 @@ export type ConfigCheckText = {
   uriQuery: string
   phpOpen: string
   phpInside: string
+  targetOpen: string
+  targetMap: string
   fixH: string
   addSemicolon: string
   wrongOutside: string

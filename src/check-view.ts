@@ -21,6 +21,7 @@ import type { WebsocketExplanation } from './explain-websocket'
 import type { MimeExplanation } from './explain-mime'
 import type { NameExplanation } from './explain-names'
 import type { PhpExplanation } from './explain-php'
+import type { TargetExplanation } from './explain-target'
 import type { ConflictExplanation, WarningExplanation } from './explain-warnings'
 import { fileName, loadsUnknownModule, MODULE_FILES, type Module } from './modules'
 
@@ -121,6 +122,7 @@ export type CheckView = {
   allows: AllowExplanation[]
   uris: UriExplanation[]
   phps: PhpExplanation[]
+  targets: TargetExplanation[]
   advice: (Message | AdviceExplanation)[]
   folded: { users: Note[]; hosts: Note[]; files: Note[]; cpu: Note[] }
   dropped: Note[]
@@ -587,6 +589,7 @@ export const checkView = (answer: Checked, dump = false): CheckView => {
     allows: answer.allows ?? [],
     uris: answer.uris ?? [],
     phps: answer.phps ?? [],
+    targets: answer.targets ?? [],
     advice: adviceOf(answer),
     folded: {
       users: at('users'),
