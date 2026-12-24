@@ -21,7 +21,7 @@ const broken = (line: number, fixed: string | null, more: Partial<UriExplanation
   ...more,
 })
 
-const directiveIn = (body: string) => (/\brewrite\s[^;]*\$\{?(?:document_)?uri\b/i.test(body) ? 'rewrite' : 'return')
+const directiveIn = (body: string) => /\b(rewrite|error_page)\s[^;]*\$\{?(?:document_)?uri\b/i.exec(body)?.[1] ?? 'return'
 
 const fixes: [body: string, fixed: string, variable?: string][] = [
   ...[301, 302, 303, 307, 308].map((code): [string, string] => [
@@ -76,6 +76,21 @@ const fixes: [body: string, fixed: string, variable?: string][] = [
   ['rewrite "^/a{2}"  \'https://$host$document_uri\' permanent;', 'rewrite "^(/a{2}.*)$"  \'https://$host$1\' permanent;', '$document_uri'],
   ['rewrite ^/あ https://$host$uri permanent;', 'rewrite ^(/あ.*)$ https://$host$1 permanent;'],
   ['if ($host = a.example) { rewrite ^ $uri/ permanent; }', 'if ($host = a.example) { rewrite ^(.*)$ $1/ permanent; }'],
+  ['error_page 404 https://$host$uri;', 'error_page 404 https://$host$request_uri;'],
+  ['error_page 403 404 500 https://$host$uri;', 'error_page 403 404 500 https://$host$request_uri;'],
+  ['error_page 404 = https://$host$uri;', 'error_page 404 = https://$host$request_uri;'],
+  ['error_page 404 =301 https://$host$uri;', 'error_page 404 =301 https://$host$request_uri;'],
+  ['error_page 404 http://a.example$uri;', 'error_page 404 http://a.example$request_uri;'],
+  ['error_page 404 $scheme://$host$uri;', 'error_page 404 $scheme://$host$request_uri;'],
+  ['error_page 404 "https://$host$uri";', 'error_page 404 "https://$host$request_uri";'],
+  ["error_page 404 'https://$host$uri?$args'; # あ", "error_page 404 'https://$host$request_uri'; # あ"],
+  ['error_page 404 https://$host${uri};', 'error_page 404 https://$host$request_uri;', '${uri}'],
+  ['error_page 404 https://$host$document_uri;', 'error_page 404 https://$host$request_uri;', '$document_uri'],
+  ['location / { error_page 404 https://$host$uri; }', 'location / { error_page 404 https://$host$request_uri; }'],
+  [
+    'location / { if ($arg_a) { error_page 404 =301 https://$host$uri; } }',
+    'location / { if ($arg_a) { error_page 404 =301 https://$host$request_uri; } }',
+  ],
 ]
 
 const unfixed: [body: string, variable?: string][] = [
@@ -94,6 +109,9 @@ const unfixed: [body: string, variable?: string][] = [
   ['rewrite ^ https://$host$uri$uri permanent;'],
   ['rewrite ^ https://$host${uri}2 permanent;', '${uri}'],
   ['rewrite ^\nhttps://$host$uri permanent;'],
+  ['error_page 404 https://$host$uri/;'],
+  ['error_page 404\nhttps://$host$uri;'],
+  ['error_page 404 https://$host$uri; rewrite ^/a$ /b last;'],
 ]
 
 const quiet = [
@@ -125,6 +143,14 @@ const quiet = [
   'if ($uri ~ ^/foo$) { return 301 $uri/; }',
   'if ($uri ~* "^/a b$") { return 301 $uri/; }',
   'if ($document_uri ~ ^/foo$) { return 301 $uri/; }',
+  'error_page 404 /errors$uri;',
+  'error_page 404 = $uri;',
+  'error_page 404 @name; location @name { return 404; }',
+  'error_page 404 https://$host/a;',
+  'error_page 404 https://$host$request_uri;',
+  'location = /a { error_page 404 https://$host$uri; }',
+  'location ~ ^/a$ { error_page 404 https://$host$uri; }',
+  'location / { if ($uri = /a) { error_page 404 https://$host$uri; } }',
   ...['-f', '-d', '-e', '-x'].map((test) => `if (${test} $request_filename) { return 301 $uri/; }`),
 ]
 
@@ -153,6 +179,12 @@ describe.each(['1.18', '1.30'])('a decoded path in a redirect, on nginx %s', (ng
     expect(answer.error).toBeNull()
     expect(answer).not.toHaveProperty('uris')
     expect(checkView(answer).uris).toEqual([])
+  })
+
+  it('is left alone in an error_page in http', () => {
+    const answer = answerOf(inHttp('error_page 404 https://$host$uri;\nserver { listen 81; }'), nginx)
+    expect(answer.error).toBeNull()
+    expect(answer).not.toHaveProperty('uris')
   })
 
   it('is reported with the whole line of a configuration on one line', () => {
