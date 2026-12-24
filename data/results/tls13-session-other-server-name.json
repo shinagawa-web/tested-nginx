@@ -219,10 +219,10 @@
     }
   },
   "1.30": {
-    "tag": "1.30.8",
-    "ran": "2026-12-09",
+    "tag": "1.30.9",
+    "ran": "2026-12-23",
     "openssl": [
-      "built with OpenSSL 3.5.7 9 Jun 2026 (running with OpenSSL 3.5.9 29 Sep 2026)"
+      "built with OpenSSL 3.5.7 9 Jun 2026 (running with OpenSSL 3.5.10 1 Dec 2026)"
     ],
     "cases": {
       "test": {
@@ -233,15 +233,15 @@
         "body": "a\n",
         "exit": 0,
         "output": "New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384\nHTTP/1.1 200 OK",
-        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.17.0.1 - - [09/Dec/2026:02:32:40 +0000] \"GET / HTTP/1.0\" 200 2 \"-\" \"-\"\n172.17.0.1 - - [09/Dec/2026:02:32:40 +0000] \"GET / HTTP/1.0\" 200 2 \"-\" \"-\""
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.17.0.1 - - [23/Dec/2026:03:22:27 +0000] \"GET / HTTP/1.0\" 200 2 \"-\" \"-\"\n172.17.0.1 - - [23/Dec/2026:03:22:27 +0000] \"GET / HTTP/1.0\" 200 2 \"-\" \"-\""
       }
     }
   },
   "1.31": {
-    "tag": "1.31.10",
-    "ran": "2026-12-09",
+    "tag": "1.31.11",
+    "ran": "2026-12-23",
     "openssl": [
-      "built with OpenSSL 3.5.7 9 Jun 2026 (running with OpenSSL 3.5.9 29 Sep 2026)"
+      "built with OpenSSL 3.5.7 9 Jun 2026 (running with OpenSSL 3.5.10 1 Dec 2026)"
     ],
     "cases": {
       "test": {
@@ -252,7 +252,7 @@
         "body": "a\n",
         "exit": 0,
         "output": "New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384\nHTTP/1.1 200 OK",
-        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.17.0.1 - - [09/Dec/2026:02:32:39 +0000] \"GET / HTTP/1.0\" 200 2 \"-\" \"-\"\n172.17.0.1 - - [09/Dec/2026:02:32:39 +0000] \"GET / HTTP/1.0\" 200 2 \"-\" \"-\""
+        "log": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n172.17.0.1 - - [23/Dec/2026:03:22:47 +0000] \"GET / HTTP/1.0\" 200 2 \"-\" \"-\"\n172.17.0.1 - - [23/Dec/2026:03:22:47 +0000] \"GET / HTTP/1.0\" 200 2 \"-\" \"-\""
       }
     }
   }
