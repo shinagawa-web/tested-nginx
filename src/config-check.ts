@@ -53,6 +53,9 @@ export type ConfigCheckText = {
   allowOnly: string
   allowOutside: string
   allowAdd: string
+  uriBreak: string
+  uriInstead: string
+  uriCapture: string
   fixH: string
   addSemicolon: string
   wrongOutside: string

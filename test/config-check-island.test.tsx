@@ -1241,6 +1241,29 @@ describe('config check island', () => {
     expect(list(h)).toEqual(items)
   })
 
+  it.each<{ L: 'en' | 'ja'; heading: string; items: string[] }>([
+    {
+      L: 'en',
+      heading: 'Advice from this site',
+      items: [
+        'nginx.conf, line 5: $uri has %0a in the request turned into a real line break, so a link can add headers such as Set-Cookie to this redirect. nginx -t gives no error for this.How to fix it: change line 5 to return 301 https://$host$request_uri;.',
+        'nginx.conf, line 8: ${uri} has %0a in the request turned into a real line break, so a link can add headers such as Set-Cookie to this redirect. nginx -t gives no error for this.How to fix it: use $request_uri, which stays as it was sent. It also has the part after ?.',
+      ],
+    },
+    {
+      L: 'ja',
+      heading: 'このサイトからの助言',
+      items: [
+        'nginx.conf の 5 行目：$uri では、リクエストの %0a が本物の改行に戻るので、細工した URL で、このリダイレクトの応答に Set-Cookie などのヘッダーを足せてしまいます。nginx -t では、エラーになりません。直し方：5 行目を return 301 https://$host$request_uri; にします。',
+        'nginx.conf の 8 行目：${uri} では、リクエストの %0a が本物の改行に戻るので、細工した URL で、このリダイレクトの応答に Set-Cookie などのヘッダーを足せてしまいます。nginx -t では、エラーになりません。直し方：届いたままの値の $request_uri を使います。? から後ろも含まれます。',
+      ],
+    },
+  ])('advises on a decoded path in a redirect ($L)', async ({ L, heading: h, items }) => {
+    await mount(L)
+    await type(inHttp('server {\nlocation /a {\nreturn 301 https://$host$uri;\n}\nlocation /b {\nreturn 301 ${uri}/;\n}\n}'))
+    expect(list(h)).toEqual(items)
+  })
+
   it.each<{ L: 'en' | 'ja'; verdict: string; heading: string; items: string[] }>([
     {
       L: 'en',

@@ -104,6 +104,10 @@ export const ja: Strings = {
     allowOnly: '`allow` だけでは、ほかのアドレスからのアクセスを止められません。`nginx -t` では、エラーになりません。',
     allowOutside: '外側の `deny` は、`allow` を書いた {b} の中では効きません。',
     allowAdd: '{n} 行目の次に {x} を足します。',
+    uriBreak:
+      '{u} では、リクエストの `%0a` が本物の改行に戻るので、細工した URL で、このリダイレクトの応答に `Set-Cookie` などのヘッダーを足せてしまいます。`nginx -t` では、エラーになりません。',
+    uriInstead: '届いたままの値の `$request_uri` を使います。`?` から後ろも含まれます。',
+    uriCapture: '正規表現の中でパス全体を `( )` で囲み、{u} の代わりに、`$1` のようにその番号で書きます。',
     fixH: '直し方：',
     addSemicolon: '{n} 行目を {x} にします。',
     wrongOutside: '{d} を、どのブロックの中でもないところに書いています。',
