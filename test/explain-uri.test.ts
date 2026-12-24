@@ -192,6 +192,146 @@ describe.each(['1.18', '1.30'])('a decoded path in a redirect, on nginx %s', (ng
   })
 })
 
+const PROXY = 'proxy_pass http://127.0.0.1:81;'
+const inProxy = (header: string) => `location / { ${header} ${PROXY} }`
+const header = (line: number, fixed: string | null, more: Partial<UriExplanation> = {}) =>
+  broken(line, fixed, { directive: 'add_header', ...more })
+
+const headerFixes: [body: string, fixed: string, variable?: string][] = [
+  ...[
+    ['add_header X-P $uri;', 'add_header X-P $request_uri;'],
+    ['add_header X-P $uri always;', 'add_header X-P $request_uri always;'],
+    ['add_header X-P "$uri" always;', 'add_header X-P "$request_uri" always;'],
+    ["add_header X-P 'a $uri b';", "add_header X-P 'a $request_uri b';"],
+    ['add_header X-P $uri$uri;', 'add_header X-P $request_uri$request_uri;'],
+    ['add_header X-P $uri$is_args$args;', 'add_header X-P $request_uri;'],
+    ['add_header X-P $uri?$args;', 'add_header X-P $request_uri;'],
+    ['add_header X-P $uri$is_args$query_string;', 'add_header X-P $request_uri;'],
+    ['add_header X-P "$uri?$query_string b";', 'add_header X-P "$request_uri b";'],
+    ['add_header Link "<https://$host$uri>; rel=canonical";', 'add_header Link "<https://$host$request_uri>; rel=canonical";'],
+    ['add_header X-P /あ$uri;', 'add_header X-P /あ$request_uri;'],
+  ].map(([given, fixed]): [string, string] => [inProxy(given), inProxy(fixed)]),
+  ...['$document_uri', '${uri}', '${document_uri}', '$URI'].map((variable): [string, string, string] => [
+    inProxy(`add_header X-P ${variable};`),
+    inProxy('add_header X-P $request_uri;'),
+    variable,
+  ]),
+  ...[
+    ...['fastcgi', 'uwsgi', 'scgi', 'grpc'].map((name) => `location / { add_header X-P $uri; ${name}_pass 127.0.0.1:81; }`),
+    ...[200, 201, 204, 206, 301, 302, 303, 304, 307, 308].map((code) => `location / { add_header X-P $uri; return ${code} /a; }`),
+    'location / { set $memcached_key a; add_header X-P $uri; memcached_pass 127.0.0.1:81; }',
+    'location / { add_header X-P $uri; return https://a.example/; }',
+    'location / { add_header X-P $uri always; return 404; }',
+    'location / { add_header X-P $uri always; root /a; }',
+    'location / { add_header X-P $uri always; try_files $uri =404; }',
+    'location / { try_files $uri @a; } location @a { add_header X-P $uri; proxy_pass http://127.0.0.1:81; }',
+    'location ~ ^/a { add_header X-P $uri; proxy_pass http://127.0.0.1:81; }',
+    'location /a { location /a/b { add_header X-P $uri; proxy_pass http://127.0.0.1:81; } }',
+    'location / { if ($arg_a) { add_header X-P $uri; } proxy_pass http://127.0.0.1:81; }',
+    'location / { if ($arg_a) { add_header X-P $uri; return 204; } }',
+    'add_header X-P $uri; location / { proxy_pass http://127.0.0.1:81; }',
+    'add_header X-P $uri; location /a { location /a/b { proxy_pass http://127.0.0.1:81; } }',
+    'add_header X-P $uri; return 200 ok;',
+    'add_header X-P $uri; return 200 ok; location / { root /a; }',
+    'add_header X-P $uri always;',
+    'add_header X-P $uri; location = /a { proxy_pass http://127.0.0.1:81; } location / { proxy_pass http://127.0.0.1:81; }',
+  ].map((body): [string, string] => [body, body.replace('X-P $uri', 'X-P $request_uri')]),
+]
+
+const headerUnfixed: [body: string, variable?: string][] = [
+  ['rewrite ^/a$ /b last; location / { add_header X-P $uri; proxy_pass http://127.0.0.1:81; }'],
+  ['location / { add_header X-P $uri; proxy_pass http://127.0.0.1:81; } location /b { rewrite ^ /c break; }'],
+  ['location / { add_header X-P $uri; proxy_pass http://127.0.0.1:81; } location /b { include a.conf; }'],
+  [inProxy('add_header X-P ${uri}b;'), '${uri}'],
+  [inProxy('add_header X-P $uri; add_header X-P $uri;')],
+  [inProxy('add_header X-P "$uri\nb";')],
+]
+
+const headerQuiet = [
+  inProxy('add_header X-P $request_uri;'),
+  inProxy('add_header X-P $host;'),
+  inProxy('set $uri_x a; add_header X-P $uri_x;'),
+  'location = /a { add_header X-P $uri; proxy_pass http://127.0.0.1:81; }',
+  'location ~ ^/a$ { add_header X-P $uri; proxy_pass http://127.0.0.1:81; }',
+  'location / { if ($uri = /a) { add_header X-P $uri; } proxy_pass http://127.0.0.1:81; }',
+  'location / { if (-f $request_filename) { add_header X-P $uri; } proxy_pass http://127.0.0.1:81; }',
+  'location / { if ($arg_a) { add_header X-P $uri; return 403; } proxy_pass http://127.0.0.1:81; }',
+  'location / { add_header X-P $uri; root /a; }',
+  'location / { add_header X-P $uri; return 404; }',
+  'location / { add_header X-P $uri; try_files $uri /a.html; }',
+  'location / { add_header X-P $uri always; try_files $uri /a.html; }',
+  'location / { add_header X-P $uri; try_files $uri =404; }',
+  'location / { add_header X-P $uri always; try_files $uri @a; } location @a { add_header X-Q a; proxy_pass http://127.0.0.1:81; }',
+  'location / { add_header X-P $uri; rewrite ^/a /b break; proxy_pass http://127.0.0.1:81; }',
+  'location / { add_header X-P $uri; include a.conf; proxy_pass http://127.0.0.1:81; }',
+  'include a.conf; location / { add_header X-P $uri; proxy_pass http://127.0.0.1:81; }',
+  'return 301 /a; location / { add_header X-P $uri; proxy_pass http://127.0.0.1:81; }',
+  'add_header X-P $uri;',
+  'add_header X-P $uri always; location / { add_header X-Q a; proxy_pass http://127.0.0.1:81; }',
+  'add_header X-P $uri; location / { root /a; }',
+  'add_header X-P $uri; location = /a { proxy_pass http://127.0.0.1:81; } location / { root /a; }',
+]
+
+describe.each(['1.18', '1.30'])('a decoded path in an added header, on nginx %s', (nginx) => {
+  it.each(headerFixes)('is reported with a fix: %s', (body, fixed, variable = '$uri') => {
+    const text = inServer(body)
+    for (const given of [text, new TextEncoder().encode(text)]) {
+      const answer = answerOf({ [main]: given }, nginx)
+      expect(answer.error).toBeNull()
+      expect(answer.uris).toEqual([header(4, fixed, { variable })])
+    }
+    const after = answerOf(inServer(fixed), nginx)
+    expect(after.error).toBeNull()
+    expect(after).not.toHaveProperty('uris')
+  })
+
+  it.each(headerUnfixed)('is reported without a fix: %s', (body, variable = '$uri') => {
+    const answer = answerOf(inServer(body), nginx)
+    expect(answer.error).toBeNull()
+    expect(answer.uris).toEqual([header(4, null, { variable })])
+  })
+
+  it.each(headerQuiet)('is left alone: %s', (body) => {
+    const answer = answerOf(inServer(body), nginx)
+    expect(answer.error).toBeNull()
+    expect(answer).not.toHaveProperty('uris')
+  })
+
+  it('is reported in http when a server lets it through', () => {
+    const files = (own: string) => inHttp(`add_header X-P $uri;\nserver {\n${own}\nlocation / { ${PROXY} }\n}`)
+    expect(answerOf(files(''), nginx).uris).toEqual([header(3, 'add_header X-P $request_uri;')])
+    expect(answerOf(files('rewrite ^/a$ /b last;'), nginx).uris).toEqual([header(3, null)])
+    expect(answerOf(files('add_header X-Q a;'), nginx)).not.toHaveProperty('uris')
+  })
+
+  it('is reported once in a file that two servers include', () => {
+    const files = (body = '') => ({
+      [main]: inHttp(`server { listen 81; include a.conf; }\nserver { listen 82; include a.conf; ${body} }`),
+      'a.conf': `add_header X-P $uri;\nlocation / { ${PROXY} }\n`,
+    })
+    expect(answerOf(files(), nginx).uris).toEqual([header(1, 'add_header X-P $request_uri;', { file: 'a.conf' })])
+    expect(answerOf(files('rewrite ^/c$ /d last;'), nginx).uris).toEqual([header(1, null, { file: 'a.conf' })])
+  })
+
+  it('is reported in line order with a redirect', () => {
+    const text = inServer('location /a {\nadd_header X-P $uri;\nreturn 301 $uri;\n}\nlocation /b {\nreturn 301 $uri;\n}')
+    expect(answerOf(text, nginx).uris).toEqual([
+      header(5, 'add_header X-P $request_uri;'),
+      broken(6, 'return 301 $request_uri;'),
+      broken(9, 'return 301 $request_uri;'),
+    ])
+  })
+})
+
+it('takes an added header as not inherited where add_header_inherit is used', () => {
+  const files = (place: string) => inServer(`add_header_inherit merge;\n${place}`)
+  const outside = files(`add_header X-P $uri;\nlocation / { ${PROXY} }`)
+  const inside = files(inProxy('add_header X-P $uri;'))
+  expect(answerOf(outside).error).toBeNull()
+  expect(answerOf(outside)).not.toHaveProperty('uris')
+  expect(answerOf(inside).uris).toEqual([header(5, inProxy('add_header X-P $request_uri;'))])
+})
+
 it('gives no fix past the checks it takes', () => {
   const spy = vi.fn<typeof check>(check)
   const text = inServer(Array.from({ length: 30 }, (_, i) => `location /b${i} {\nreturn 301 $uri;\n}`).join('\n'))

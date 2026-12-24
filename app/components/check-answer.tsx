@@ -961,9 +961,11 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
 
   const uriExplained = ({ line, directive, variable, fixed }: UriExplanation): Child => {
     const instead = directive === 'rewrite' ? t.uriCapture : t.uriInstead
+    const isHeader = directive === 'add_header'
+    const change = fill(t.changeLine, { n: line }) + (isHeader ? t.uriQuery : '')
     return paragraphs(
-      <Words text={t.uriBreak} code={{ u: variable }} />,
-      <Words text={fixed === null ? instead : fill(t.changeLine, { n: line })} code={{ u: variable, x: fixed ?? '' }} />,
+      <Words text={isHeader ? t.uriHeader : t.uriBreak} code={{ u: variable }} />,
+      <Words text={fixed === null ? instead : change} code={{ u: variable, x: fixed ?? '' }} />,
     )
   }
 
