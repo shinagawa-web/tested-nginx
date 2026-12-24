@@ -52,6 +52,7 @@ import type { TlsExplanation } from '../../src/explain-tls'
 import type { TryFilesExplanation } from '../../src/explain-try-files'
 import type { OriginExplanation } from '../../src/explain-origin'
 import type { PhpExplanation } from '../../src/explain-php'
+import type { RealIpExplanation } from '../../src/explain-real-ip'
 import type { TargetExplanation } from '../../src/explain-target'
 import type { UriExplanation } from '../../src/explain-uri'
 import type { WebsocketExplanation } from '../../src/explain-websocket'
@@ -988,6 +989,9 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     return paragraphs(<Words text={t.originAny} code={code} />, <Words text={t.originMap} code={code} />)
   }
 
+  const realIpExplained = ({ value }: RealIpExplanation): Child =>
+    paragraphs(<Words text={t.realIpAny} code={{ v: value }} />, <Words text={t.realIpProxy} code={{}} />)
+
   const serversAt = (servers: At[]): Child => {
     const more = Math.max(0, servers.length - MAX_SERVERS)
     const lines = listed(servers.slice(0, MAX_SERVERS).map(lineOf), t.listSep, more > 0 ? t.listSep : t.listAnd)
@@ -1220,6 +1224,7 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
       view.phps.length +
       view.targets.length +
       view.origins.length +
+      view.realIps.length +
       view.advice.length ? (
         <section class="mt-6 mb-4 rounded-lg bg-muted px-6 py-4 narrow:px-4">
           <h3 class="mb-2 font-semibold">{t.adviceH}</h3>
@@ -1324,6 +1329,12 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
               <li>
                 {where(one)}
                 {originExplained(one)}
+              </li>
+            ))}
+            {view.realIps.map((one) => (
+              <li>
+                {where(one)}
+                {realIpExplained(one)}
               </li>
             ))}
             {view.advice.map((m) => (

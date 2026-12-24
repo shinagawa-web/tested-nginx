@@ -1367,6 +1367,29 @@ describe('config check island', () => {
     expect(list(h)).toEqual(items)
   })
 
+  it.each<{ L: 'en' | 'ja'; heading: string; items: string[] }>([
+    {
+      L: 'en',
+      heading: 'Advice from this site',
+      items: [
+        'nginx.conf, line 4: With set_real_ip_from 0.0.0.0/0, nginx believes the address that any client writes in a header, so a client that reaches nginx directly can get past allow and deny. nginx -t gives no error for this.How to fix it: write only the address of your proxy, such as set_real_ip_from 10.0.0.5;. If there is no proxy in front of nginx, remove the line.',
+        'nginx.conf, line 5: With set_real_ip_from ::/0, nginx believes the address that any client writes in a header, so a client that reaches nginx directly can get past allow and deny. nginx -t gives no error for this.How to fix it: write only the address of your proxy, such as set_real_ip_from 10.0.0.5;. If there is no proxy in front of nginx, remove the line.',
+      ],
+    },
+    {
+      L: 'ja',
+      heading: 'このサイトからの助言',
+      items: [
+        'nginx.conf の 4 行目：set_real_ip_from が 0.0.0.0/0 だと、誰がヘッダーに書いたアドレスでも、nginx は接続元として信じます。nginx に直接つながる相手なら、アドレスを偽って allow や deny を通り抜けられます。nginx -t では、エラーになりません。直し方：set_real_ip_from 10.0.0.5; のように、手前にあるプロキシのアドレスだけを書きます。手前にプロキシがなければ、この行を消します。',
+        'nginx.conf の 5 行目：set_real_ip_from が ::/0 だと、誰がヘッダーに書いたアドレスでも、nginx は接続元として信じます。nginx に直接つながる相手なら、アドレスを偽って allow や deny を通り抜けられます。nginx -t では、エラーになりません。直し方：set_real_ip_from 10.0.0.5; のように、手前にあるプロキシのアドレスだけを書きます。手前にプロキシがなければ、この行を消します。',
+      ],
+    },
+  ])('advises on an address that any client can write ($L)', async ({ L, heading: h, items }) => {
+    await mount(L)
+    await type(inHttp('server {\nset_real_ip_from 0.0.0.0/0;\nset_real_ip_from ::/0;\nallow 192.0.2.1;\ndeny all;\n}'))
+    expect(list(h)).toEqual(items)
+  })
+
   it.each<{ L: 'en' | 'ja'; verdict: string; heading: string; items: string[] }>([
     {
       L: 'en',
