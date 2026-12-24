@@ -53,76 +53,63 @@ export const ja: Strings = {
     noSemicolonBeforeOf: '{f} の {n} 行目の {x} の末尾に `;` がありません。そのため、{m} 行目の {w} まで {d} の値として読まれています。',
     silentSemicolon:
       '{x} の末尾に `;` がありません。nginx はエラーを出しませんが、{m} 行目の {w} は {d} の値として読まれるので、効きません。',
-    silentQuote: '{x} は、引用符として扱われません。{d} の値の一部になります。`nginx -t` では、エラーになりません。',
-    silentSpace: '見えない文字（{x}）があります。{d} の値の一部になります。`nginx -t` では、エラーになりません。',
-    aliasAbove:
-      '{l} が `/` で終わっていないので、{r} で始まるリクエストで、`alias` の 1 つ上の {p} にあるファイルが読めてしまいます。`nginx -t` では、エラーになりません。',
+    silentQuote: '{x} は、引用符として扱われません。{d} の値の一部になります。',
+    silentSpace: '見えない文字（{x}）があります。{d} の値の一部になります。',
+    aliasAbove: '{l} が `/` で終わっていないので、{r} で始まるリクエストで、`alias` の 1 つ上の {p} にあるファイルが読めてしまいます。',
     aliasRedirect: '`/` のない {q} にも答えるなら、{x} も足します。',
-    aliasJoined: '{a} が `/` で終わっていないので、{r} へのリクエストで {p} を探してしまいます。`nginx -t` では、エラーになりません。',
+    aliasJoined: '{a} が `/` で終わっていないので、{r} へのリクエストで {p} を探してしまいます。',
     resolverMissing:
-      '`proxy_pass` に変数があると、nginx はリクエストのたびに {h} の IP アドレスを調べます。`resolver` がないので調べられず、502 を返します。`nginx -t` では、エラーになりません。',
-    resolverPort:
-      '`proxy_pass` に変数とポートがあると、`upstream` の {h} は使われません。`resolver` もないので、502 を返します。`nginx -t` では、エラーになりません。',
+      '`proxy_pass` に変数があると、nginx はリクエストのたびに {h} の IP アドレスを調べます。`resolver` がないので調べられず、502 を返します。',
+    resolverPort: '`proxy_pass` に変数とポートがあると、`upstream` の {h} は使われません。`resolver` もないので、502 を返します。',
     resolverAddChange: '`http` の中に {u} を足し、{n} 行目を {x} にします。',
     resolverAdd: '`http` の中に {u} を足します。',
     resolverInstead: '{h} の IP アドレスが変わるなら、代わりに `resolver` で DNS サーバーを指定します。',
     resolverOnly: '`resolver` で DNS サーバーを指定します。',
-    websocketDefault:
-      'WebSocket を転送できません。nginx {v} は、`proxy_http_version` がないと HTTP/1.0 で転送します。`nginx -t` では、エラーになりません。',
-    websocketHttp10: 'WebSocket を転送できません。HTTP/1.0 では使えないからです。`nginx -t` では、エラーになりません。',
-    websocketConnection: 'WebSocket を転送できません。`Connection` ヘッダーも要ります。`nginx -t` では、エラーになりません。',
-    websocketBoth:
-      'WebSocket を転送できません。HTTP/1.1 での転送と、`Connection` ヘッダーも要ります。`nginx -t` では、エラーになりません。',
+    websocketDefault: 'WebSocket を転送できません。nginx {v} は、`proxy_http_version` がないと HTTP/1.0 で転送します。',
+    websocketHttp10: 'WebSocket を転送できません。HTTP/1.0 では使えないからです。',
+    websocketConnection: 'WebSocket を転送できません。`Connection` ヘッダーも要ります。',
+    websocketBoth: 'WebSocket を転送できません。HTTP/1.1 での転送と、`Connection` ヘッダーも要ります。',
     websocketAdd: '同じブロックに {x} を足します。',
-    httpsNoSsl: '{l} に `ssl` がないので、https ではつながりません。`nginx -t` では、エラーになりません。',
-    httpsOn80: '{l} に `ssl` があるので、http でつなぐと 400 を返します。`nginx -t` では、エラーになりません。',
-    httpsLoop: 'この `server` は https も受けるので、https に転送した後も、また転送します。`nginx -t` では、エラーになりません。',
+    httpsNoSsl: '{l} に `ssl` がないので、https ではつながりません。',
+    httpsOn80: '{l} に `ssl` があるので、http でつなぐと 400 を返します。',
+    httpsLoop: 'この `server` は https も受けるので、https に転送した後も、また転送します。',
     httpsAddCertificate: '{n} 行目を {x} にして、`ssl_certificate` と `ssl_certificate_key` で証明書と秘密鍵を指定します。',
     httpsSplit: '転送は、{l} だけの `server` に分けて書きます。',
     httpsRemove: '{n} 行目を消します。',
-    tryFilesCycle:
-      '`try_files` の最後の {v} は、ファイルがないときの転送先です。同じ場所に戻るので、404 ではなく 500 を返します。`nginx -t` では、エラーになりません。',
-    tryFilesNoSlash:
-      '`try_files` の最後の {v} は `/` で始まっていないので、`root` の中のファイルになりません。`nginx -t` では、エラーになりません。',
-    tryFilesNoName:
-      '{v} という名前の `location` がありません。ほかのファイルがないときに、500 を返します。`nginx -t` では、エラーになりません。',
+    tryFilesCycle: '`try_files` の最後の {v} は、ファイルがないときの転送先です。同じ場所に戻るので、404 ではなく 500 を返します。',
+    tryFilesNoSlash: '`try_files` の最後の {v} は `/` で始まっていないので、`root` の中のファイルになりません。',
+    tryFilesNoName: '{v} という名前の `location` がありません。ほかのファイルがないときに、500 を返します。',
     tryFilesAddName: '同じ `server` に {l} を足すか、{v} を `=404` にします。',
-    rootAdded:
-      '`root` には、リクエストのパス全体が足されます。{r} へのリクエストで {p} を探してしまいます。`nginx -t` では、エラーになりません。',
-    hiddenLocations:
-      '{d} が `server` の直下にあるので、すべてのリクエストがここで終わります。{l} は使われません。`nginx -t` では、エラーになりません。',
+    rootAdded: '`root` には、リクエストのパス全体が足されます。{r} へのリクエストで {p} を探してしまいます。',
+    hiddenLocations: '{d} が `server` の直下にあるので、すべてのリクエストがここで終わります。{l} は使われません。',
     hiddenRemove: '`location` が要らないなら、消します。使うなら、{n} 行目の {d} を消します。',
-    selfPass:
-      'この `proxy_pass` の転送先は、この `server` 自身です{l}。転送を繰り返して、500 か 502 を返します。`nginx -t` では、エラーになりません。',
+    selfPass: 'この `proxy_pass` の転送先は、この `server` 自身です{l}。転送を繰り返して、500 か 502 を返します。',
     selfListen: '（{w}の {l}）',
     selfFix: '`proxy_pass` を、転送したいアプリのポートに変えます。',
-    serverNamePort:
-      '`server_name` にはポートを書けません。{s} という名前は、どのリクエストとも一致しません。`nginx -t` では、エラーになりません。',
-    serverNameComma:
-      '`server_name` の名前は、`,` ではなく空白で区切ります。{s} という名前は、どのリクエストとも一致しません。`nginx -t` では、エラーになりません。',
-    tlsOld: '今のブラウザは、TLS 1.2 以上でしか接続しません。{p} だけでは、つながりません。`nginx -t` では、エラーになりません。',
-    allowOnly: '`allow` だけでは、ほかのアドレスからのアクセスを止められません。`nginx -t` では、エラーになりません。',
+    serverNamePort: '`server_name` にはポートを書けません。{s} という名前は、どのリクエストとも一致しません。',
+    serverNameComma: '`server_name` の名前は、`,` ではなく空白で区切ります。{s} という名前は、どのリクエストとも一致しません。',
+    tlsOld: '今のブラウザは、TLS 1.2 以上でしか接続しません。{p} だけでは、つながりません。',
+    allowOnly: '`allow` だけでは、ほかのアドレスからのアクセスを止められません。',
     allowOutside: '外側の `deny` は、`allow` を書いた {b} の中では効きません。',
     allowAdd: '{n} 行目の次に {x} を足します。',
     uriBreak:
-      '{u} では、リクエストの `%0a` が本物の改行に戻るので、細工した URL で、このリダイレクトの応答に `Set-Cookie` などのヘッダーを足せてしまいます。`nginx -t` では、エラーになりません。',
+      '{u} では、リクエストの `%0a` が本物の改行に戻るので、細工した URL で、このリダイレクトの応答に `Set-Cookie` などのヘッダーを足せてしまいます。',
     uriInstead: '届いたままの値の `$request_uri` を使います。`?` から後ろも含まれます。',
     uriCapture: '正規表現の中でパス全体を `( )` で囲み、{u} の代わりに、`$1` のようにその番号で書きます。',
     uriHeader:
-      '{u} では、リクエストの `%0a` が本物の改行に戻るので、細工した URL で、応答に `Set-Cookie` などのヘッダーを足せてしまいます。`nginx -t` では、エラーになりません。',
+      '{u} では、リクエストの `%0a` が本物の改行に戻るので、細工した URL で、応答に `Set-Cookie` などのヘッダーを足せてしまいます。',
     uriQuery: '`$request_uri` には、`?` から後ろも含まれます。',
-    phpOpen: '{r} のようなリクエストは {w}の {p} に行くので、{l} の制限が効きません。`nginx -t` では、エラーになりません。',
+    phpOpen: '{r} のようなリクエストは {w}の {p} に行くので、{l} の制限が効きません。',
     phpInside: '{p} のブロックを、{l} の中にもそのまま書きます。`^~` を付ける方法では、PHP のソースがそのまま送られてしまいます。',
-    targetOpen:
-      '{u} はリクエストで決まる値なので、外部から見えないサーバーも含めて、nginx の接続先を誰でも選べてしまいます。`nginx -t` では、エラーになりません。',
+    targetOpen: '{u} はリクエストで決まる値なので、外部から見えないサーバーも含めて、nginx の接続先を誰でも選べてしまいます。',
     targetMap:
       '接続先が 1 つなら、{u} を使わずに、そのサーバーを `proxy_pass` に書きます。いくつかから選ぶなら、{m} のように、許可するものだけを `http` の中に並べ、`$backend` を使います。',
     originAny:
-      '{u} は、アクセス元のサイトをそのまま許可します。`Access-Control-Allow-Credentials` もあるので、どのサイトのページからでも、ログイン中の利用者の Cookie を使って応答を読めてしまいます。`nginx -t` では、エラーになりません。',
+      '{u} は、アクセス元のサイトをそのまま許可します。`Access-Control-Allow-Credentials` もあるので、どのサイトのページからでも、ログイン中の利用者の Cookie を使って応答を読めてしまいます。',
     originMap:
       '{m} のように、許可するサイトを `http` の中に並べ、{u} の代わりに {v} を書きます。ほかのサイトには、このヘッダーが送られなくなります。',
     realIpAny:
-      '`set_real_ip_from` が {v} だと、誰がヘッダーに書いたアドレスでも、nginx は接続元として信じます。nginx に直接つながる相手なら、アドレスを偽って `allow` や `deny` を通り抜けられます。`nginx -t` では、エラーになりません。',
+      '`set_real_ip_from` が {v} だと、誰がヘッダーに書いたアドレスでも、nginx は接続元として信じます。nginx に直接つながる相手なら、アドレスを偽って `allow` や `deny` を通り抜けられます。',
     realIpProxy:
       '`set_real_ip_from 10.0.0.5;` のように、手前にあるプロキシのアドレスだけを書きます。手前にプロキシがなければ、この行を消します。',
     alwaysErrors: '{h} は、404 や 500 などのエラー応答には付きません。',
