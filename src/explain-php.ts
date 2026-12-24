@@ -23,7 +23,7 @@ const PHP_SNIPPET = /(?:^|\/)snippets\/fastcgi-php\.conf$/
 const HOLDS_NONE = new RegExp(`${KNOWN_INCLUDES.source}|${PHP_SNIPPET.source}`)
 const NOT_OPEN = new Set(['deny', 'allow', 'auth_basic', 'auth_request', 'internal', 'return', UNREAD])
 
-const isRestriction = ({ name, args }: Directive): boolean =>
+export const isRestriction = ({ name, args }: Directive): boolean =>
   name === 'deny' || ((name === 'auth_basic' || name === 'auth_request') && args[0] !== 'off')
 
 const isAnyEnough = ({ name, args }: Directive): boolean => name === 'satisfy' && args[0]?.toLowerCase() === 'any'

@@ -51,6 +51,7 @@ import type { ValueExplanation } from '../../src/explain-value'
 import type { TlsExplanation } from '../../src/explain-tls'
 import type { TryFilesExplanation } from '../../src/explain-try-files'
 import type { PhpExplanation } from '../../src/explain-php'
+import type { TargetExplanation } from '../../src/explain-target'
 import type { UriExplanation } from '../../src/explain-uri'
 import type { WebsocketExplanation } from '../../src/explain-websocket'
 import type { ConflictExplanation, WarningExplanation } from '../../src/explain-warnings'
@@ -975,6 +976,11 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
     return paragraphs(<Words text={t.phpOpen} code={code} parts={{ w }} />, <Words text={t.phpInside} code={code} />)
   }
 
+  const targetExplained = ({ variable }: TargetExplanation): Child => {
+    const code = { u: variable, m: `map ${variable.replace(/[{}]/g, '')} $backend { app1 10.0.0.1:8080; }` }
+    return paragraphs(<Words text={t.targetOpen} code={code} />, <Words text={t.targetMap} code={code} />)
+  }
+
   const serversAt = (servers: At[]): Child => {
     const more = Math.max(0, servers.length - MAX_SERVERS)
     const lines = listed(servers.slice(0, MAX_SERVERS).map(lineOf), t.listSep, more > 0 ? t.listSep : t.listAnd)
@@ -1205,6 +1211,7 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
       view.allows.length +
       view.uris.length +
       view.phps.length +
+      view.targets.length +
       view.advice.length ? (
         <section class="mt-6 mb-4 rounded-lg bg-muted px-6 py-4 narrow:px-4">
           <h3 class="mb-2 font-semibold">{t.adviceH}</h3>
@@ -1297,6 +1304,12 @@ export const CheckAnswer = ({ view, nginx, t }: Props) => {
               <li>
                 {where(one)}
                 {phpExplained(one)}
+              </li>
+            ))}
+            {view.targets.map((one) => (
+              <li>
+                {where(one)}
+                {targetExplained(one)}
               </li>
             ))}
             {view.advice.map((m) => (

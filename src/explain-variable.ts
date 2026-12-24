@@ -21,7 +21,7 @@ const UNKNOWN_IN_IF = /^unknown "\{([1-9])\}" variable$/
 const IF_CAPTURE = /^if\s*\(\s*\$[1-9](?!\w)/
 const CAPTURE = /\(\?P?<(\w+)>/g
 
-const definedIn = (directives: Directive[]): string[] =>
+export const definedIn = (directives: Directive[]): string[] =>
   directives.flatMap(({ name, args }) => {
     const words = [name, ...args]
     const set = words.filter((_, i) => i > 0 && SETS.has(words[i - 1]))

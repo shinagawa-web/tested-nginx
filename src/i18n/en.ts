@@ -110,6 +110,10 @@ export const en = {
     phpOpen:
       'A request such as {r} goes to {p} on {w}, so the restriction in {l} does not apply to it. `nginx -t` gives no error for this.',
     phpInside: ' put a copy of {p} inside {l}. Do not use `^~` for this: it makes nginx send the PHP source as it is.',
+    targetOpen:
+      '{u} comes from the request, so anyone can make nginx connect to a server they choose, also one that only nginx can reach. `nginx -t` gives no error for this.',
+    targetMap:
+      ' if there is one server, write it in `proxy_pass` without {u}. To choose among several, list the allowed ones in `http`, such as {m}, and use `$backend`.',
     fixH: 'How to fix it:',
     addSemicolon: ' make line {n} {x}.',
     wrongOutside: '{d} is outside every block.',
